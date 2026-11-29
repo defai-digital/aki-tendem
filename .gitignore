@@ -1,5 +1,7 @@
 /.local/
 /.build/
+/CLAUDE.md
+/AGENTS.md
 __pycache__/
 .pytest_cache/
 *.pyc
