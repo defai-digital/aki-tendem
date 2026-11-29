@@ -1,0 +1,24 @@
+{
+  "device": "Apple M2 Ultra",
+  "qualifying_hardware": false,
+  "server_sha256": "de3862e3f73dd1a4251aadeea1ea91d133f17a762ab57683327a2af71041b9e7",
+  "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "retrieval_sha256": "3b2a1409fef24a8a863019246225fc17bf4c6e8f114957e8642d3f2000e4f653",
+  "scope": "Fresh warmed process per arm. Per-request tokens and stop reason compared with direct target decoding. Forward and reverse runs pair the same code fixture. The prospective six-request suite was committed before native evaluation.",
+  "suites": {
+    "code": {
+      "fixture_sha256": "fb75f1bf266e5cbf4ae61e4d93a17ebf9c5e04ab7346af37ce9ec82cacfbb8f7",
+      "runs": {
+        "direct": {
+          "requests": 8,
+          "exact": 8,
+          "mismatches": [],
+          "decode_tok_s": 35.76498157384643,
+          "service_tok_s": 34.41862645984008,
+          "matching_stops": 8
+        }
+      }
+    }
+  }
+}
