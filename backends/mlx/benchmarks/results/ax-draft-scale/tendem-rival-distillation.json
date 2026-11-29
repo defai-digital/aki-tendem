@@ -1,0 +1,251 @@
+{
+  "scope": "Training uses reached code anchors, correct next teacher token and eight distinct top rivals. Optimizes a rank-64 FFN correction over frozen parent states. Folded weight is requantized to Q4 before each four-step self-fed evaluation. Zero scale wins ties. Diagnostic tasks were seen in earlier experiments.",
+  "context_sha256": "5e382195be9b57672446a9c88845dd2db228cb934f1f04129bae193ebe905917",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "head_sha256": "d7bf56528a2a309001e5eac9d21faeb6e3ee57bf5facb3ab9668e64a458a1f65",
+  "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+  "fit_tasks": 77,
+  "selection_tasks": 18,
+  "diagnostic_tasks": 23,
+  "fit_states": 4318,
+  "training_prefix": 3.2063492063492065,
+  "training_losses": [
+    0.3113049761288696,
+    0.23908101725909445,
+    0.19898046764234703
+  ],
+  "selection": {
+    "0.0": {
+      "anchors": 288,
+      "prefix_hits": [
+        279,
+        259,
+        236,
+        210
+      ],
+      "mean_prefix": 3.4166666666666665,
+      "per_task": {
+        "mbpp-train-802": 3.0,
+        "mbpp-train-756": 3.0625,
+        "mbpp-train-778": 3.5625,
+        "mbpp-train-759": 3.375,
+        "mbpp-train-619": 3.5625,
+        "mbpp-train-772": 3.5625,
+        "mbpp-train-602": 3.3125,
+        "mbpp-train-804": 3.5,
+        "mbpp-train-744": 3.375,
+        "mbpp-train-796": 3.6875,
+        "mbpp-train-605": 3.875,
+        "mbpp-train-792": 2.875,
+        "mbpp-train-615": 3.5625,
+        "mbpp-train-777": 3.5625,
+        "mbpp-train-760": 3.6875,
+        "mbpp-train-625": 2.875,
+        "mbpp-train-722": 3.4375,
+        "mbpp-train-624": 3.625
+      }
+    },
+    "0.25": {
+      "anchors": 288,
+      "prefix_hits": [
+        278,
+        258,
+        236,
+        213
+      ],
+      "mean_prefix": 3.420138888888889,
+      "per_task": {
+        "mbpp-train-802": 3.0,
+        "mbpp-train-756": 3.0625,
+        "mbpp-train-778": 3.625,
+        "mbpp-train-759": 3.375,
+        "mbpp-train-619": 3.5625,
+        "mbpp-train-772": 3.3125,
+        "mbpp-train-602": 3.3125,
+        "mbpp-train-804": 3.5,
+        "mbpp-train-744": 3.4375,
+        "mbpp-train-796": 3.6875,
+        "mbpp-train-605": 3.875,
+        "mbpp-train-792": 2.9375,
+        "mbpp-train-615": 3.5,
+        "mbpp-train-777": 3.625,
+        "mbpp-train-760": 3.6875,
+        "mbpp-train-625": 3.0,
+        "mbpp-train-722": 3.4375,
+        "mbpp-train-624": 3.625
+      }
+    },
+    "0.5": {
+      "anchors": 288,
+      "prefix_hits": [
+        276,
+        259,
+        235,
+        215
+      ],
+      "mean_prefix": 3.420138888888889,
+      "per_task": {
+        "mbpp-train-802": 2.8125,
+        "mbpp-train-756": 3.0,
+        "mbpp-train-778": 3.625,
+        "mbpp-train-759": 3.375,
+        "mbpp-train-619": 3.625,
+        "mbpp-train-772": 3.3125,
+        "mbpp-train-602": 3.3125,
+        "mbpp-train-804": 3.5,
+        "mbpp-train-744": 3.4375,
+        "mbpp-train-796": 3.625,
+        "mbpp-train-605": 3.9375,
+        "mbpp-train-792": 2.9375,
+        "mbpp-train-615": 3.5625,
+        "mbpp-train-777": 3.625,
+        "mbpp-train-760": 3.75,
+        "mbpp-train-625": 3.0,
+        "mbpp-train-722": 3.4375,
+        "mbpp-train-624": 3.6875
+      }
+    },
+    "1.0": {
+      "anchors": 288,
+      "prefix_hits": [
+        275,
+        260,
+        231,
+        212
+      ],
+      "mean_prefix": 3.3958333333333335,
+      "per_task": {
+        "mbpp-train-802": 2.75,
+        "mbpp-train-756": 3.0,
+        "mbpp-train-778": 3.625,
+        "mbpp-train-759": 3.25,
+        "mbpp-train-619": 3.625,
+        "mbpp-train-772": 3.3125,
+        "mbpp-train-602": 3.3125,
+        "mbpp-train-804": 3.5625,
+        "mbpp-train-744": 3.375,
+        "mbpp-train-796": 3.625,
+        "mbpp-train-605": 3.9375,
+        "mbpp-train-792": 2.9375,
+        "mbpp-train-615": 3.5625,
+        "mbpp-train-777": 3.625,
+        "mbpp-train-760": 3.625,
+        "mbpp-train-625": 2.875,
+        "mbpp-train-722": 3.4375,
+        "mbpp-train-624": 3.6875
+      }
+    },
+    "2.0": {
+      "anchors": 288,
+      "prefix_hits": [
+        268,
+        252,
+        220,
+        198
+      ],
+      "mean_prefix": 3.2569444444444446,
+      "per_task": {
+        "mbpp-train-802": 2.6875,
+        "mbpp-train-756": 2.625,
+        "mbpp-train-778": 3.5625,
+        "mbpp-train-759": 3.0,
+        "mbpp-train-619": 3.25,
+        "mbpp-train-772": 3.25,
+        "mbpp-train-602": 3.375,
+        "mbpp-train-804": 3.1875,
+        "mbpp-train-744": 3.25,
+        "mbpp-train-796": 3.625,
+        "mbpp-train-605": 3.875,
+        "mbpp-train-792": 3.0,
+        "mbpp-train-615": 3.25,
+        "mbpp-train-777": 3.4375,
+        "mbpp-train-760": 3.1875,
+        "mbpp-train-625": 2.8125,
+        "mbpp-train-722": 3.4375,
+        "mbpp-train-624": 3.8125
+      }
+    }
+  },
+  "selected_scale": 0.25,
+  "exported_sha256": "0056426f1b36499d9a12440ce969f1eeb2f735b651c5f89aa154d3c0b2fba14e",
+  "diagnostic_control": {
+    "anchors": 364,
+    "prefix_hits": [
+      353,
+      327,
+      296,
+      263
+    ],
+    "mean_prefix": 3.3994565217391304,
+    "per_task": {
+      "mbpp-train-607": 3.5625,
+      "mbpp-train-610": 3.8125,
+      "mbpp-train-617": 3.1875,
+      "mbpp-train-720": 3.6875,
+      "mbpp-train-726": 3.375,
+      "mbpp-train-728": 3.8125,
+      "mbpp-train-733": 3.625,
+      "mbpp-train-743": 3.0625,
+      "mbpp-train-747": 3.25,
+      "mbpp-train-750": 3.0,
+      "mbpp-train-755": 3.3125,
+      "mbpp-train-764": 2.875,
+      "mbpp-train-773": 3.1875,
+      "mbpp-train-779": 3.5,
+      "mbpp-train-780": 2.3125,
+      "mbpp-train-781": 3.25,
+      "mbpp-train-783": 3.5,
+      "mbpp-train-784": 3.625,
+      "mbpp-train-790": 3.625,
+      "mbpp-train-791": 3.5625,
+      "mbpp-train-805": 3.5625,
+      "mbpp-train-806": 3.625,
+      "mbpp-train-807": 3.875
+    }
+  },
+  "diagnostic_selected": {
+    "anchors": 364,
+    "prefix_hits": [
+      352,
+      327,
+      297,
+      268
+    ],
+    "mean_prefix": 3.4184782608695654,
+    "per_task": {
+      "mbpp-train-607": 3.5625,
+      "mbpp-train-610": 3.6875,
+      "mbpp-train-617": 3.1875,
+      "mbpp-train-720": 3.625,
+      "mbpp-train-726": 3.25,
+      "mbpp-train-728": 3.8125,
+      "mbpp-train-733": 3.625,
+      "mbpp-train-743": 3.0625,
+      "mbpp-train-747": 3.0625,
+      "mbpp-train-750": 3.5,
+      "mbpp-train-755": 3.375,
+      "mbpp-train-764": 2.9375,
+      "mbpp-train-773": 3.375,
+      "mbpp-train-779": 3.5,
+      "mbpp-train-780": 2.3125,
+      "mbpp-train-781": 3.25,
+      "mbpp-train-783": 3.5,
+      "mbpp-train-784": 3.75,
+      "mbpp-train-790": 3.625,
+      "mbpp-train-791": 3.625,
+      "mbpp-train-805": 3.5,
+      "mbpp-train-806": 3.625,
+      "mbpp-train-807": 3.875
+    }
+  },
+  "export_check": {
+    "reloaded_student_sha256": "0056426f1b36499d9a12440ce969f1eeb2f735b651c5f89aa154d3c0b2fba14e",
+    "matching_all_diagnostic_task_scores": true,
+    "changed_tensors": [
+      "mtp.layers.0.mlp.down_proj.weight"
+    ],
+    "source_tensor_count": 15,
+    "export_dtype": "bfloat16",
+    "native_quantization_bits": 4
+  }
+}

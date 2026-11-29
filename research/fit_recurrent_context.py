@@ -14,12 +14,15 @@ for key in ("student", "embed", "head", "readout", "rollouts", "output"):
 parser.add_argument("--warm", type=int, default=12)
 parser.add_argument("--anchors", type=int, default=16)
 parser.add_argument("--context", type=Path, required=True)
-parser.add_argument("--objective", choices=("state", "margin", "suffix-ffn", "capture-readout", "retrieval"), default="state")
+parser.add_argument("--objective", choices=("score", "state", "margin", "rival-distillation", "suffix-ffn", "capture-readout", "retrieval"), default="state")
+parser.add_argument("--student-out", type=Path, help="Export the selection-winning rival-distilled student")
 parser.add_argument("--retrieval-sidecar", type=Path, help="Frozen candidate retrieval sidecar")
 parser.add_argument("--wide-positions", type=int, choices=range(4), default=3,
                     help="Number of full-width leading proposals for suffix-ffn")
 parser.add_argument("--suffix-out", type=Path, help="Export the development-selected suffix block")
 args = parser.parse_args()
+if args.student_out is not None and args.objective != "rival-distillation":
+    parser.error("--student-out requires --objective rival-distillation")
 if (args.suffix_out is not None or args.wide_positions != 3) and args.objective != "suffix-ffn":
     parser.error("--suffix-out and --wide-positions require --objective suffix-ffn")
 if (args.retrieval_sidecar is not None) != (args.objective == "retrieval"):
@@ -189,7 +192,7 @@ def evaluate(keys, collect=False, *, ffn=None, capture_ffn=False, capture_readou
         for j in range(4):
             mask=mx.concatenate([history_mask,mx.ones((len(ix),j+1),dtype=mx.bool_)],axis=-1)[:,None,None,:]
             hidden, ids, cache, act, pre, logits, update = step(
-                hidden, ids, off+j, cache, mask, collect and args.objective=="margin",
+                hidden, ids, off+j, cache, mask, collect and args.objective in ("margin", "rival-distillation"),
                 ffn if j >= args.wide_positions else None,
             )
             if capture_readout and alive.any():
@@ -198,7 +201,21 @@ def evaluate(keys, collect=False, *, ffn=None, capture_ffn=False, capture_readou
             if capture_ffn and alive.any():
                 captured.append((np.asarray(act[:, 0].astype(mx.float32))[alive],
                                  np.asarray(update[:, 0].astype(mx.float32))[alive]))
-            if collect:
+            if collect and args.objective == "rival-distillation":
+                scores = logits[:, 0, :]
+                gold = token_index[gather(1, j+1, j+2)[:, 0]]
+                use = alive & (gold >= 0)
+                if use.any():
+                    target = mx.array(np.maximum(gold, 0))
+                    masked = mx.where(mx.arange(scores.shape[1])[None, :] == target[:, None],
+                                      -float("inf"), scores)
+                    rivals = mx.argpartition(-masked, kth=7, axis=1)[:, :8]
+                    rows = mx.concatenate([target[:, None], rivals], axis=1)
+                    branch = mx.take_along_axis(scores, rows, axis=1)
+                    features = act[:, 0, :].astype(mx.float32) @ sketch
+                    captured.append(tuple(np.asarray(v)[use] for v in
+                                          (features, pre[:, 0].astype(mx.float32), rows, branch)))
+            elif collect:
                 # h[i] is the row preceding anchor i. h[i+j+1] scores the next target token.
                 goal = mx.array(gather(2,j+1,j+2)).astype(mx.float32)/gamma
                 y = mx.fast.rms_norm(goal,None,eps)*mx.sqrt(mx.mean(pre.astype(mx.float32)**2,axis=-1,keepdims=True)+eps)-pre.astype(mx.float32)
@@ -260,6 +277,48 @@ if args.objective == "retrieval":
     args.output.write_text(json.dumps(dict(scope="Self-fed four-step diagnostic using a frozen retrieval sidecar with verified full teacher KV; parent and candidate evaluated in the same batched MLX graph shapes.",
         manifest=artifact, tasks=len(held), parent=parent, candidate=candidate), indent=2)+"\n")
     print("parent",parent["mean_prefix"],"retrieval",candidate["mean_prefix"],flush=True)
+    raise SystemExit(0)
+
+if args.objective == "score":
+    stats, _ = evaluate(held)
+    args.output.write_text(json.dumps(dict(student_sha256=manifest["student_sha256"], diagnostic=stats),
+                                      indent=2) + "\n")
+    raise SystemExit(0)
+
+if args.objective == "rival-distillation":
+    from fit_rival_distillation import fit_update
+    base_train, examples = evaluate(train, collect=True)
+    delta, losses = fit_update(examples, head, gamma, sketch)
+    scores = {}
+    for scale in (0., .25, .5, 1., 2.):
+        install(delta, scale)
+        scores[scale] = evaluate(dev)[0]
+    selected = max(scores, key=lambda scale: scores[scale]["mean_prefix"])
+    install(delta, 0.)
+    control = evaluate(held)[0]
+    selected_weight = install(delta, selected)
+    exported_sha = None
+    if args.student_out and selected:
+        args.student_out.mkdir(parents=True, exist_ok=False)
+        output_weights = dict(raw)
+        output_weights["mtp." + down_key + ".weight"] = selected_weight
+        payload = args.student_out / "ax-draft.safetensors"
+        mx.save_safetensors(str(payload), output_weights)
+        exported_sha = digest(payload)
+        (args.student_out / "results.json").write_text(json.dumps(
+            {name: splits[name] for name in ("fit", "selection", "held")}, indent=2) + "\n")
+        (args.student_out / "ax-draft.json").write_text(
+            json.dumps(dict(manifest, student_sha256=exported_sha), indent=2) + "\n")
+    measured = evaluate(held)[0] if selected else control
+    result = dict(scope="Training uses reached code anchors, correct next teacher token and eight distinct top rivals. Optimizes a rank-64 FFN correction over frozen parent states. Folded weight is requantized to Q4 before each four-step self-fed evaluation. Zero scale wins ties. Diagnostic tasks were seen in earlier experiments.",
+                  context_sha256=digest(args.context/"capture.json"), student_sha256=manifest["student_sha256"],
+                  head_sha256=digest(args.head), readout_sha256=digest(args.readout),
+                  fit_tasks=len(train), selection_tasks=len(dev), diagnostic_tasks=len(held),
+                  fit_states=sum(len(e[0]) for e in examples), training_prefix=base_train["mean_prefix"],
+                  training_losses=losses, selection=scores, selected_scale=selected, exported_sha256=exported_sha,
+                  diagnostic_control=control, diagnostic_selected=measured)
+    args.output.write_text(json.dumps(result, indent=2)+"\n")
+    print("scale", selected, "diagnostic", control["mean_prefix"], measured["mean_prefix"], flush=True)
     raise SystemExit(0)
 
 if args.objective == "capture-readout":
