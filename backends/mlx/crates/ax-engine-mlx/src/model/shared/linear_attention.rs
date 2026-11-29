@@ -297,6 +297,73 @@ pub(crate) fn linear_attention_forward_tree(
     Some(LinearAttentionTreeOutput { output, qkv, a, b })
 }
 
+pub(crate) type JournalGdnInputs = (MlxArray, MlxArray, MlxArray, MlxArray);
+
+/// Project four canonical replay rows together. Only position-wise work is
+/// shared. The caller consumes each set of inputs in its original cache order.
+pub(crate) fn journal_gdn_inputs(
+    cfg: &ModelConfig,
+    w: &LayerWeights,
+    hidden: &MlxArray,
+) -> Option<Vec<JournalGdnInputs>> {
+    let shape = hidden.shape();
+    if shape.len() != 3
+        || shape[0] != 1
+        || shape[1] != 4
+        || linear_attention_profile_enabled()
+        || fastpath::linear_attention_whole_layer_metal_enabled()
+        || fastpath::should_qwen_la_norm_qkvz_fuse(&cfg.model_family, 1)
+        || fastpath::should_qwen_prefill_interlayer_add_rms(&cfg.model_family, 1)
+    {
+        return None;
+    }
+    let la = cfg.linear_attention.as_ref()?;
+    let weights = w.linear_attn.as_ref()?;
+    let normed = mlx_sys::rms_norm(hidden, Some(&w.attn_norm), cfg.rms_norm_eps, None);
+    let project = |matrix: &QuantizedWeight| {
+        if matrix.linear_bias.is_some() {
+            return None;
+        }
+        super::utils::invariant_mxfp4_projection(&normed, matrix, true)
+    };
+    let (qkvz_width, ba_width) = packed_qkvz_ba_widths(la);
+    let (qkvz, ba) = if let Some(fused) = weights.fused_qkvz_ba.as_ref() {
+        let y = project(fused)?;
+        if y.shape()[2] != qkvz_width + ba_width {
+            return None;
+        }
+        (
+            slice_last_dim(&y, 0, qkvz_width, None),
+            slice_last_dim(&y, qkvz_width, qkvz_width + ba_width, None),
+        )
+    } else {
+        let qkvz = project(weights.in_proj_qkvz.as_ref()?)?;
+        let ba = project(weights.in_proj_ba.as_ref()?)?;
+        if qkvz.shape()[2] != qkvz_width || ba.shape()[2] != ba_width {
+            return None;
+        }
+        (qkvz, ba)
+    };
+    let (qkv, z, a, b) = split_packed_qkvz_ba_projection(la, &qkvz, &ba, 1, 4);
+    let row = |x: &MlxArray, i: i32| {
+        let mut end = x.shape();
+        let mut begin = vec![0; end.len()];
+        begin[1] = i;
+        end[1] = i + 1;
+        mlx_sys::contiguous(
+            &mlx_sys::slice(x, &begin, &end, &vec![1; end.len()], None),
+            None,
+        )
+    };
+    static FIRST: std::sync::Once = std::sync::Once::new();
+    FIRST.call_once(|| tracing::info!("using grouped canonical GDN input projection"));
+    Some(
+        (0..4)
+            .map(|i| (row(&qkv, i), row(&z, i), row(&a, i), row(&b, i)))
+            .collect(),
+    )
+}
+
 pub(crate) fn linear_attention_forward(
     cfg: &ModelConfig,
     w: &LayerWeights,
@@ -316,11 +383,12 @@ pub(crate) fn linear_attention_forward(
         last_token_out_proj,
         false,
         false,
+        None,
     )
 }
 
 #[allow(clippy::too_many_arguments)]
-fn linear_attention_forward_inner(
+pub(crate) fn linear_attention_forward_inner(
     cfg: &ModelConfig,
     w: &LayerWeights,
     x: &MlxArray,
@@ -330,6 +398,7 @@ fn linear_attention_forward_inner(
     last_token_out_proj: bool,
     stop_before_out_proj: bool,
     stop_before_gate: bool,
+    journal_inputs: Option<JournalGdnInputs>,
 ) -> MlxArray {
     let linear_cfg = cfg
         .linear_attention
@@ -347,6 +416,7 @@ fn linear_attention_forward_inner(
     // Falls back to the standard multi-dispatch path on failure or when
     // the fastpath flag is disabled.
     if seq == 1
+        && journal_inputs.is_none()
         && let Some(out) = try_linear_attention_whole_layer_metal(cfg, w, x, cache, layer_idx)
     {
         return out;
@@ -358,14 +428,14 @@ fn linear_attention_forward_inner(
     }
 
     let profile_started = Instant::now();
-    let (qkv, z, a, b) = with_ax_draft_gdn_input_layer(layer_idx, || {
+    let (qkv, z, a, b) = journal_inputs.unwrap_or_else(|| with_ax_draft_gdn_input_layer(layer_idx, || {
         if seq > 1 && cache.fitted_gdn_inputs == Some(crate::kv_cache::FittedGdnInputs::Singleton) {
             tracing::trace!(target: "ax_engine_mlx::fitted_gdn_inputs", layer_idx, seq, "AX fitted singleton GDN inputs");
             singleton_gdn_inputs(cfg, linear_cfg, linear_w, x, profile_enabled)
         } else {
             linear_attention_inputs(cfg, linear_cfg, linear_w, x, seq, profile_enabled)
         }
-    });
+    }));
     observe_gdn_stages(layer_idx, &[("qkv", &qkv), ("z", &z), ("a", &a), ("b", &b)]);
     if cache.linear_prefix_capture_after().is_some() {
         // oMLX's Qwen verifier avoids a partial-accept backbone replay by

@@ -115,6 +115,7 @@ parser.add_argument("--ax-fitted-lead-acceptance", action="store_true", help="ro
 parser.add_argument("--ax-fitted-native-bonus", nargs="?", const="adjudicate", choices=("adjudicate", "canonical", "boundary", "guarded-anchor"), help="guarded-anchor also checks first-row BF16 near-tie rejections against singleton decode; use boundary for first rejected corrections after a nonempty prefix, or adjudicate reached FP16 or BF16 bonuses whose native target scores are one positive step apart")
 parser.add_argument("--ax-fitted-overlap-recovery", action="store_true", help="submit pairs of four-row history chunks on the same stream")
 parser.add_argument("--ax-fitted-journal-stream-weights", action="store_true", help="reuse decoded MXFP4 weight quartets across four committed journal inputs")
+parser.add_argument("--ax-fitted-journal-gdn", action="store_true", help="group only GDN input projections during four-row canonical replay")
 parser.add_argument("--ax-fitted-journal-ffn", action="store_true", help="batch the dense FFN across four committed journal inputs")
 parser.add_argument("--ax-fitted-bf16-bonus", action="store_true", help="reconstruct the canonical state for a fully accepted BF16 bonus with adjacent target scores")
 parser.add_argument("--ax-fitted-adjacent-margin", action="store_true", help="recheck winners within one representable step of the runner-up in the native target logit dtype")
@@ -195,6 +196,8 @@ if args.lane != "target-mtp" and (args.mtp_depth or (args.mtp_readout and args.a
 lane = args.lane
 if args.ax_fitted_adaptive_width and (lane != "ax-draft" or args.ax_fitted_verifier_depth != {"3-7": 7, "1-4": 4, "0-4": 4, "2-4": 4}[args.ax_fitted_adaptive_width] or args.ax_fitted_oracle):
     parser.error("adaptive fitted widths require a learned drafter with the selected maximum depth")
+if args.ax_fitted_journal_gdn and not args.ax_fitted_journal_ffn:
+    parser.error("--ax-fitted-journal-gdn requires --ax-fitted-journal-ffn")
 if args.ax_fitted_journal_stream_weights and not args.ax_fitted_journal_ffn:
     parser.error("streamed journal weights require the grouped journal FFN")
 if args.ax_fitted_overlap_recovery and not args.ax_fitted_journal_ffn:
@@ -372,6 +375,8 @@ if args.ax_fitted_verifier_depth is not None:
         env["AX_DRAFT_EXPERIMENT_FITTED_OVERLAP_RECOVERY"] = "1"
     if args.ax_fitted_journal_stream_weights:
         env["AX_DRAFT_EXPERIMENT_FITTED_JOURNAL_STREAM_WEIGHTS"] = "1"
+    if args.ax_fitted_journal_gdn:
+        env["AX_DRAFT_EXPERIMENT_FITTED_JOURNAL_GDN"] = "1"
     if args.ax_fitted_journal_ffn:
         env["AX_DRAFT_EXPERIMENT_FITTED_JOURNAL_FFN"] = "1"
     if args.ax_fitted_lead_acceptance:

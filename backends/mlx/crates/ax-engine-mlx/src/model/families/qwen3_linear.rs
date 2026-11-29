@@ -6,6 +6,9 @@ use super::super::profile::{
     DecodeProfileStage, decode_profile_enabled, forward_profile_eval_elapsed,
     prefill_profile_enabled,
 };
+use super::super::shared::linear_attention::{
+    JournalGdnInputs, journal_gdn_inputs, linear_attention_forward_inner,
+};
 use super::super::shared::{
     LinearAttentionVerifyOutput, ffn_swiglu, ffn_swiglu_plus_residual, flatten_compiled_moe_inputs,
     linear_attention_forward, linear_attention_forward_verify_functional, moe_experts_forward,
@@ -202,6 +205,7 @@ pub(crate) fn layer_forward(
         last_position_only,
         skip_post_attention_ffn,
         None,
+        None,
     )
 }
 
@@ -228,6 +232,17 @@ pub(crate) fn journal_ffn_layer(
     let start = cache.seq_len();
     let mut residuals = Vec::with_capacity(shape[1] as usize);
     let mut normed = Vec::with_capacity(shape[1] as usize);
+    static GROUP_GDN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let mut grouped = if *GROUP_GDN.get_or_init(|| {
+        std::env::var_os("AX_DRAFT_EXPERIMENT_FITTED_JOURNAL_GDN").is_some_and(|v| v == "1")
+    }) {
+        super::super::shared::utils::with_ax_draft_gdn_input_layer(layer_idx, || {
+            journal_gdn_inputs(cfg, w, hidden)
+        })
+        .map(Vec::into_iter)
+    } else {
+        None
+    };
     for row in 0..shape[1] {
         let x = slice(
             hidden,
@@ -246,6 +261,7 @@ pub(crate) fn journal_ffn_layer(
             false,
             false,
             Some(&mut normed),
+            grouped.as_mut().and_then(Iterator::next),
         ));
     }
     cache.set_seq_len(start);
@@ -283,6 +299,7 @@ fn layer_forward_split(
     last_position_only: bool,
     skip_post_attention_ffn: bool,
     journal_norms: Option<&mut Vec<MlxArray>>,
+    journal_inputs: Option<JournalGdnInputs>,
 ) -> MlxArray {
     use crate::model::layer_capture::observe_gdn_stages;
     observe_gdn_stages(layer_idx, &[("residual_input", hidden)]);
@@ -356,15 +373,29 @@ fn layer_forward_split(
         last_position_only,
         seq as i32,
     );
-    let attn_proj = linear_attention_forward(
-        cfg,
-        w,
-        &normed,
-        cache,
-        layer_idx,
-        skip_unused_la_out,
-        last_token_out_proj,
-    );
+    let attn_proj = match journal_inputs {
+        Some(inputs) => linear_attention_forward_inner(
+            cfg,
+            w,
+            &normed,
+            cache,
+            layer_idx,
+            skip_unused_la_out,
+            last_token_out_proj,
+            false,
+            false,
+            Some(inputs),
+        ),
+        None => linear_attention_forward(
+            cfg,
+            w,
+            &normed,
+            cache,
+            layer_idx,
+            skip_unused_la_out,
+            last_token_out_proj,
+        ),
+    };
     observe_gdn_stages(layer_idx, &[("attention_out", &attn_proj)]);
     if fuse_la_norm {
         crate::model::shared::set_qwen_la_norm_qkvz_fuse_weights(None);

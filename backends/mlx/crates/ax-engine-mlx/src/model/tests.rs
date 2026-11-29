@@ -5248,6 +5248,91 @@ fn fitted_journal_ffn_matches_singleton_rows_for_split_and_packed_mxfp4() {
 }
 
 #[test]
+fn fitted_journal_gdn_packed_inputs_match_four_independent_singletons() {
+    use mlx_sys::{MlxQuantizationMode, quantize};
+    let (mut cfg, mut weights) = patterned_qwen35_hybrid_with_value_head_dim(Some(32));
+    let la = cfg.linear_attention.as_mut().unwrap();
+    la.num_value_heads = 4;
+    la.num_key_heads = 1;
+    let qkvz_rows = 2 * (la.key_dim() + la.value_dim()) as i32;
+    let ba_rows = (2 * la.num_value_heads) as i32;
+    let width = 512;
+    let make = |rows: i32, seed| {
+        let dense = array_f32(
+            &pat((rows * width) as usize, seed, -0.8, 0.8),
+            &[rows, width],
+        );
+        let w = quantize(
+            &dense,
+            Some(32),
+            Some(4),
+            MlxQuantizationMode::Mxfp4,
+            None,
+            None,
+        );
+        let mut out = dense_weight(&[1, 1]);
+        out.weight = w[0].clone();
+        out.scales = Some(w[1].clone());
+        out.group_size = 32;
+        out.bits = 4;
+        out.mode = "mxfp4".into();
+        out
+    };
+    let layer = &mut weights.layers[0];
+    layer.attn_norm = astype(
+        &array_f32(&pat(width as usize, 14, 0.7, 1.4), &[width]),
+        MlxDtype::Bfloat16,
+        None,
+    );
+    let linear = layer.linear_attn.as_mut().unwrap();
+    linear.in_proj_qkvz = Some(make(qkvz_rows, 91));
+    linear.in_proj_ba = Some(make(ba_rows, 92));
+    linear.fused_qkvz_ba = None;
+    let h = astype(
+        &array_f32(&pat((4 * width) as usize, 94, -2., 2.), &[1, 4, width]),
+        MlxDtype::Bfloat16,
+        None,
+    );
+    for fused in [false, true] {
+        if fused {
+            layer
+                .linear_attn
+                .as_mut()
+                .unwrap()
+                .prepare_fused_qkvz_ba_prefill();
+        }
+        let got = shared::linear_attention::journal_gdn_inputs(&cfg, layer, &h)
+            .expect("supported journal geometry");
+        assert_eq!(got.len(), 4);
+        for (i, (qkv, z, a, b)) in got.into_iter().enumerate() {
+            let row = slice(
+                &h,
+                &[0, i as i32, 0],
+                &[1, i as i32 + 1, width],
+                &[1, 1, 1],
+                None,
+            );
+            let norm = mlx_sys::rms_norm(&row, Some(&layer.attn_norm), cfg.rms_norm_eps, None);
+            let (rq, rz, ra, rb) = shared::linear_attention::linear_attention_inputs(
+                &cfg,
+                cfg.linear_attention.as_ref().unwrap(),
+                layer.linear_attn.as_ref().unwrap(),
+                &norm,
+                1,
+                false,
+            );
+            for (expected, actual) in [(rq, qkv), (rz, z), (ra, a), (rb, b)] {
+                let mut want = Vec::new();
+                let mut found = Vec::new();
+                MlxKVCache::serialize_tensor(&mut want, &expected);
+                MlxKVCache::serialize_tensor(&mut found, &actual);
+                assert!(want == found, "GDN input changed at row {i}, fused={fused}");
+            }
+        }
+    }
+}
+
+#[test]
 fn fitted_layer_major_journal_reproduces_singleton_attention_and_recurrent_state() {
     let (cfg, weights) = patterned_qwen35_hybrid();
     let mut direct = MlxKVCache::new(cfg.layer_count);

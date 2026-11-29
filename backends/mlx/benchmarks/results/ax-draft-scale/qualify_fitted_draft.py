@@ -140,6 +140,8 @@ def run_arm(args, common, lane, arm, opts, prompt_ids, depth):
             cmd.extend(["--ax-fitted-history-tail", args.history_tail])
         if args.overlap_recovery:
             cmd.append("--ax-fitted-overlap-recovery")
+        if args.journal_gdn:
+            cmd.append("--ax-fitted-journal-gdn")
         if args.journal_ffn:
             cmd.append("--ax-fitted-journal-ffn")
         if args.low_depth is not None:
@@ -435,6 +437,7 @@ def main():
     parser.add_argument("--witness-singleton-tail", type=int, help="number of recent witness inputs to reconstruct using singleton arithmetic")
     parser.add_argument("--witness-serial-layers", type=int, help="run the first K witness layers with singleton arithmetic in eight-input chunks")
     parser.add_argument("--overlap-recovery", action="store_true", help="submit two journal chunks before waiting for reconstructed target state")
+    parser.add_argument("--journal-gdn", action="store_true", help="group GDN input projections in canonical replay")
     parser.add_argument("--journal-ffn", action="store_true", help="batch the dense FFN across four committed journal inputs")
     parser.add_argument("--low-depth", type=int, choices=(1, 2, 3), help="learned positions to retain on low confidence")
     parser.add_argument("--first-margin", type=float, help="choose the learned proposal depth using the first draft score gap")
@@ -479,6 +482,8 @@ def main():
         parser.error("witness serial layers require a prefill witness and a nonnegative layer count")
     if args.overlap_recovery and not args.journal_ffn:
         parser.error("overlapped recovery requires journal FFN")
+    if args.journal_gdn and not args.journal_ffn:
+        parser.error("--journal-gdn requires --journal-ffn")
     if args.journal_ffn and (not args.grouped_replay or not (args.replay or "").startswith("checkpoint") or args.replay == "checkpoint-prefill"):
         parser.error("journal FFN requires grouped singleton history replay")
     if args.low_depth is not None and args.first_margin is None:
@@ -550,6 +555,7 @@ def main():
         "ax_witness_singleton_tail": args.witness_singleton_tail,
         "ax_witness_serial_layers": args.witness_serial_layers,
         "ax_overlap_recovery": args.overlap_recovery,
+        "ax_journal_gdn": args.journal_gdn,
         "ax_journal_ffn": args.journal_ffn,
         "ax_low_depth": args.low_depth,
         "ax_first_margin": args.first_margin,

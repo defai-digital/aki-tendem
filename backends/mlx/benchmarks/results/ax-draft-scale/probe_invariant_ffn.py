@@ -24,7 +24,10 @@ parser.add_argument(
     type=Path,
     default=Path(__file__).resolve().parents[3] / "crates/ax-engine-mlx/src/model/shared/utils.rs",
 )
+parser.add_argument("--journal-gdn", type=Path, help="Compare four singleton packed GDN inputs with the four-row journal kernel")
 args = parser.parse_args()
+if args.journal_gdn and (args.rows != 4 or args.projection != "gdn_fused_input"):
+    parser.error("--journal-gdn requires --rows 4 --projection gdn_fused_input")
 pack = args.pack
 weights = json.loads((pack / "model.safetensors.index.json").read_text())["weight_map"]
 shards = {}
@@ -156,9 +159,21 @@ for mode, source in (("original", original), ("hoisted", hoisted)):
             )
 
 
+if args.journal_gdn:
+    kernels["journal_four"] = (mx.fast.metal_kernel(
+        name="tendem_journal_gdn_four", input_names=["x", "weight", "scales"],
+        output_names=["out"], source=args.journal_gdn.read_text()), 2, 4)
+
+
 def run(name, x, weight, scales):
     rows, k = x.shape
     n = weight.shape[0]
+    if name == "serial_packed":
+        cut = packed_gdn_width
+        return mx.concatenate([
+            mx.concatenate([run("stock", x[row:row+1], weight[:cut], scales[:cut]),
+                            run("stock", x[row:row+1], weight[cut:], scales[cut:])], axis=-1)
+            for row in range(rows)])
     if name == "stock":
         return mx.quantized_matmul(
             x, weight, scales, transpose=True, group_size=32, bits=4, mode="mxfp4"
@@ -196,6 +211,7 @@ projections = {
 for name in (args.projection,) if args.projection else tuple(projections):
     if name == "gdn_fused_input":
         (weight, scales), parts, order = packed_gdn_input()
+        packed_gdn_width = parts[0][0].shape[0] + parts[1][0].shape[0]
     else:
         weight, scales = projections[name]()
     x = mx.random.normal((args.rows, weight.shape[1] * 8)).astype(getattr(mx, args.dtype))
@@ -213,7 +229,7 @@ for name in (args.projection,) if args.projection else tuple(projections):
     mx.eval(reference)
     mx.eval(batched_reference)
     result = {}
-    kinds = ["stock", *kernels]
+    kinds = ["serial_packed", "stock", "journal_four"] if args.journal_gdn else ["stock", *kernels]
     schedules = {kind: [] for kind in kinds}
     for _ in range(3):
         for kind in kinds:

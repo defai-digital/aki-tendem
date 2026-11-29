@@ -1,0 +1,47 @@
+{
+  "device": "Apple M4",
+  "qualifying_hardware": false,
+  "scope": "Real Qwen3.8-27B MXFP4 GDN input matrices at layers 0 and 57 with four deterministic BF16 input vectors. Measures only QKVZ and BA projections. Serial control uses separate packed QKVZ and BA at every row. All reported bit comparisons use four individual projections (QKV, Z, B, A) evaluated one row at a time with the same ordering.",
+  "seed": 81,
+  "repetitions": 25,
+  "warmups": 3,
+  "target_pack": "ax-qwen38-27b-mxfp4-b2c5354f",
+  "kernel_sha256": "953184f5a654045da95aca7075c2db3f56d79ecbf96ce83847be3e5cb30770c4",
+  "sample_weights_sha256": "a80429f6c36f8b4f9975f3fff372cdccb52a4745c042c826c2e823b092f2b9db",
+  "layers": {
+    "0": {
+      "serial_packed": {
+        "median_ms": 2.2517499746754766,
+        "different_bits": 0,
+        "different_bits_from_batched_stock": 7
+      },
+      "stock": {
+        "median_ms": 1.1840409133583307,
+        "different_bits": 7,
+        "different_bits_from_batched_stock": 0
+      },
+      "journal_four": {
+        "median_ms": 1.194500015117228,
+        "different_bits": 0,
+        "different_bits_from_batched_stock": 7
+      }
+    },
+    "57": {
+      "serial_packed": {
+        "median_ms": 2.066750079393387,
+        "different_bits": 0,
+        "different_bits_from_batched_stock": 6
+      },
+      "stock": {
+        "median_ms": 0.8509580511599779,
+        "different_bits": 6,
+        "different_bits_from_batched_stock": 0
+      },
+      "journal_four": {
+        "median_ms": 0.8875000057742,
+        "different_bits": 0,
+        "different_bits_from_batched_stock": 6
+      }
+    }
+  }
+}
