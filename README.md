@@ -25,6 +25,12 @@ Use `research/capture_teacher_rollouts.py` to record the teacher continuations a
 
 The MLX experiments under `research/` compare self-fed four-token proposals, quantization, and teacher-state alignment. Their command-line inputs include the draft, readout and recorded continuations. Two small fitted routing fixtures accompany the historical experiments. Supply the target and draft model checkpoints separately.
 
+## Experimental retrieval readout
+
+A fitted PCA projection retrieves candidate rows from the compact vocabulary. The native MLX runner scores those rows with the original Q3 weights and biases before choosing each draft token. Target verification still uses the full target model.
+
+Use `research/fit_recurrent_context.py --objective capture-readout` to capture the draft states. Fit a sidecar with `research/screen_factorized_readout.py --rows ROWS --head HEAD --readout READOUT --output report.json --export SIDECAR`. The `--selection-recall` and `--candidate-counts` options control the coverage target and the candidate counts tested on the selection split. For serving tests, pass `--retrieval-head SIDECAR` to `qualify_fitted_draft.py`. The sidecar manifest binds its tensors to the primary compact vocabulary by checksum.
+
 ## License
 
 Original AkiTendem code uses the MIT License. Files imported from AX Engine and AX Engine for SGLang under `backends/` retain Apache-2.0 and the accompanying notices. The original source revisions and upstream repositories are recorded in `backends/sources.json`. Model weights and datasets follow their respective publishers' terms.

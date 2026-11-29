@@ -1,0 +1,89 @@
+{
+  "device": "Apple M4 Pro, development",
+  "server_sha256": "2c7ca29cad93717a80718a2e80628272c771968e0f3d4933da8b1cb80f432c19",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "suffix_sha256": "886b9a29a1e994c8215dd2c7d26003d6191291e7ea15a77251ec7ecacb0ce006",
+  "fixture_sha256": "fb75f1bf266e5cbf4ae61e4d93a17ebf9c5e04ab7346af37ce9ec82cacfbb8f7",
+  "scope": "Eight multilingual coding requests, 256-token cap. Same binary and prior direct reference with matching fixture. Full baseline and narrow fourth step in forward and reverse orders. Each arm starts a fresh warmed server.",
+  "runs": {
+    "wide": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.169908708262327,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 15.70687522676897,
+      "matching_stops": 8,
+      "decode_steps": 623,
+      "accepted_tokens": 1417,
+      "draft_tokens": 2464,
+      "checkpoint_replayed_inputs": 1335,
+      "checkpoint_recovery_us": 59512293
+    },
+    "candidate": {
+      "requests": 8,
+      "exact": 6,
+      "mismatches": [
+        {
+          "id": "recovery-code-python-bursts",
+          "first_difference": 47
+        },
+        {
+          "id": "recovery-code-go-merge",
+          "first_difference": 150
+        }
+      ],
+      "decode_tok_s": 16.542960328529567,
+      "history_copy_proposed_tokens": 1,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 16.07334531169046,
+      "matching_stops": 8,
+      "decode_steps": 630,
+      "accepted_tokens": 1410,
+      "draft_tokens": 2499,
+      "checkpoint_replayed_inputs": 1338,
+      "checkpoint_recovery_us": 57589999
+    },
+    "reverse-candidate": {
+      "requests": 8,
+      "exact": 6,
+      "mismatches": [
+        {
+          "id": "recovery-code-go-merge",
+          "first_difference": 150
+        },
+        {
+          "id": "recovery-code-python-bursts",
+          "first_difference": 47
+        }
+      ],
+      "decode_tok_s": 16.623310113203846,
+      "history_copy_proposed_tokens": 1,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 16.150063870032866,
+      "matching_stops": 8,
+      "decode_steps": 630,
+      "accepted_tokens": 1410,
+      "draft_tokens": 2499,
+      "checkpoint_replayed_inputs": 1338,
+      "checkpoint_recovery_us": 57537575
+    },
+    "reverse-wide": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.576276259310067,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 16.105846997331817,
+      "matching_stops": 8,
+      "decode_steps": 623,
+      "accepted_tokens": 1417,
+      "draft_tokens": 2464,
+      "checkpoint_replayed_inputs": 1335,
+      "checkpoint_recovery_us": 58916576
+    }
+  },
+  "decision": "Retain the full-width reference. The narrowed fourth proposal produced two divergent request streams in both test orders."
+}

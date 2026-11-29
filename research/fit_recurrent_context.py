@@ -14,8 +14,17 @@ for key in ("student", "embed", "head", "readout", "rollouts", "output"):
 parser.add_argument("--warm", type=int, default=12)
 parser.add_argument("--anchors", type=int, default=16)
 parser.add_argument("--context", type=Path, required=True)
-parser.add_argument("--objective", choices=("state", "margin"), default="state")
+parser.add_argument("--objective", choices=("state", "margin", "suffix-ffn", "capture-readout", "retrieval"), default="state")
+parser.add_argument("--retrieval-sidecar", type=Path, help="Frozen candidate retrieval sidecar")
+parser.add_argument("--wide-positions", type=int, choices=range(4), default=3,
+                    help="Number of full-width leading proposals for suffix-ffn")
+parser.add_argument("--suffix-out", type=Path, help="Export the development-selected suffix block")
 args = parser.parse_args()
+if (args.suffix_out is not None or args.wide_positions != 3) and args.objective != "suffix-ffn":
+    parser.error("--suffix-out and --wide-positions require --objective suffix-ffn")
+if (args.retrieval_sidecar is not None) != (args.objective == "retrieval"):
+    parser.error("--objective retrieval requires --retrieval-sidecar")
+retrieval = None
 assert args.warm >= 1 and args.anchors >= 1
 dtype = mx.bfloat16
 eps = 1e-6
@@ -95,7 +104,7 @@ def kv(z, offset):
 def rope(x, offset):
     return mx.fast.rope(x, 64, traditional=False, base=10000000., scale=1., offset=offset)
 
-def step(h, ids, offset, cache, mask, keep_logits=False):
+def step(h, ids, offset, cache, mask, keep_logits=False, ffn=None):
     x, z = project(h, ids)
     k, v = kv(z, offset)
     k, v = (mx.concatenate([a, b], axis=2) for a, b in zip(cache, (k, v)))
@@ -105,12 +114,22 @@ def step(h, ids, offset, cache, mask, keep_logits=False):
     a = mx.fast.scaled_dot_product_attention(q, k, v, scale=256**-.5, mask=mask).transpose(0, 2, 1, 3).reshape(len(ids), 1, -1)
     x = x + qmv(a * mx.sigmoid(gate.reshape(a.shape)), projections[attn + "o_proj"])
     z = norm(x, layer + "post_attention_layernorm")
-    activation = nn.silu(qmv(z, projections[mlp + "gate_proj"])) * qmv(z, projections[mlp + "up_proj"])
-    pre = x + qmv(activation, projections[down_key])
+    weights = projections if ffn is None else ffn
+    activation = nn.silu(qmv(z, weights[mlp + "gate_proj"])) * qmv(z, weights[mlp + "up_proj"])
+    update = qmv(activation, weights[down_key])
+    pre = x + update
     hidden = norm(pre, "norm")
-    logits = qmv(hidden, head, 3).astype(mx.float32) + bias
-    pred = vocab_ids[mx.argmax(logits, axis=-1)]
-    return hidden, pred, (k, v), activation, pre, logits if keep_logits else None
+    if retrieval is None:
+        logits = qmv(hidden, head, 3).astype(mx.float32) + bias
+        pred = vocab_ids[mx.argmax(logits, axis=-1)]
+    else:
+        factors, candidates = retrieval
+        z = (hidden.astype(mx.float32) - factors["center"]).astype(dtype) @ factors["encoder"]
+        coarse = qmv(z, triple(factors), 8).astype(mx.float32) + factors["intercept"]
+        rows = mx.sort(mx.argpartition(-coarse[:, 0], kth=candidates-1, axis=1)[:, :candidates], axis=1)
+        logits = qmv(hidden, tuple(w[rows] for w in head), 3).astype(mx.float32) + bias[rows][:, None, :]
+        pred = vocab_ids[mx.take_along_axis(rows, mx.argmax(logits, axis=-1), axis=1)]
+    return hidden, pred, (k, v), activation, pre, logits if keep_logits else None, update
 
 splits = json.loads((args.student / "results.json").read_text())
 tasks = {}
@@ -135,7 +154,7 @@ for directory in ("fit", "cal"):
                 assert tasks[name][4].shape == (start-1,5120)
 train, dev, held = [[k for k in splits[group] if k in tasks] for group in ("fit","selection","held")]
 assert train and dev and held and len(set(train+dev+held)) == len(train+dev+held)
-def evaluate(keys, collect=False):
+def evaluate(keys, collect=False, *, ffn=None, capture_ffn=False, capture_readout=False):
     samples = [(name,i) for name in keys for i in candidates[name]]
     counts = {k:[] for k in keys}
     hit = np.zeros(4, np.int64)
@@ -169,7 +188,16 @@ def evaluate(keys, collect=False):
         length = np.zeros(len(ix),int)
         for j in range(4):
             mask=mx.concatenate([history_mask,mx.ones((len(ix),j+1),dtype=mx.bool_)],axis=-1)[:,None,None,:]
-            hidden, ids, cache, act, pre, logits = step(hidden,ids,off+j,cache,mask,collect and args.objective=="margin")
+            hidden, ids, cache, act, pre, logits, update = step(
+                hidden, ids, off+j, cache, mask, collect and args.objective=="margin",
+                ffn if j >= args.wide_positions else None,
+            )
+            if capture_readout and alive.any():
+                captured.append((np.asarray(hidden[:, 0].astype(mx.float32))[alive],
+                                 np.asarray(ids[:, 0])[alive], np.full(int(alive.sum()), j, np.uint8)))
+            if capture_ffn and alive.any():
+                captured.append((np.asarray(act[:, 0].astype(mx.float32))[alive],
+                                 np.asarray(update[:, 0].astype(mx.float32))[alive]))
             if collect:
                 # h[i] is the row preceding anchor i. h[i+j+1] scores the next target token.
                 goal = mx.array(gather(2,j+1,j+2)).astype(mx.float32)/gamma
@@ -220,6 +248,40 @@ def fit(rows,shuffled):
     gram=z.T@z
     coeff=np.linalg.solve(gram+np.eye(rank)*(.05*np.trace(gram)/rank),z.T@y)
     return (sketch@mx.array(coeff.astype(np.float32))).T
+
+if args.objective == "retrieval":
+    artifact = json.loads((args.retrieval_sidecar/"retrieval.json").read_text())
+    payload = args.retrieval_sidecar/"retrieval.safetensors"
+    assert artifact["version"] == 1 and artifact["payload_sha256"] == digest(payload)
+    assert artifact["parent_sha256"] == digest(args.readout)
+    parent = evaluate(held)[0]
+    retrieval = mx.load(str(payload)), artifact["candidates"]
+    candidate = evaluate(held)[0]
+    args.output.write_text(json.dumps(dict(scope="Self-fed four-step diagnostic using a frozen retrieval sidecar with verified full teacher KV; parent and candidate evaluated in the same batched MLX graph shapes.",
+        manifest=artifact, tasks=len(held), parent=parent, candidate=candidate), indent=2)+"\n")
+    print("parent",parent["mean_prefix"],"retrieval",candidate["mean_prefix"],flush=True)
+    raise SystemExit(0)
+
+if args.objective == "capture-readout":
+    args.output.mkdir(parents=True, exist_ok=False)
+    for split_name, keys in (("fit", train), ("selection", dev), ("diagnostic", held)):
+        stats, groups = evaluate(keys, capture_readout=True)
+        hidden, token, depth = (np.concatenate(item) for item in zip(*groups))
+        np.savez(args.output / (split_name + ".npz"), hidden=hidden, token=token, depth=depth)
+        print(split_name, len(token), stats["mean_prefix"], flush=True)
+    provenance = {"context_sha256": digest(args.context/"capture.json"), "head_sha256": digest(args.head),
+                  "readout_sha256": digest(args.readout), "student_sha256": digest(student_file),
+                  "tasks": {"fit": train, "selection": dev, "diagnostic": held}}
+    (args.output/"provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+    raise SystemExit(0)
+
+if args.objective == "suffix-ffn":
+    from fit_suffix_ffn import screen
+    report = screen(evaluate, train, dev, held, raw, manifest, args.suffix_out, args.wide_positions)
+    report.update(context_sha256=digest(args.context/"capture.json"),
+                  readout_sha256=digest(args.readout), student_sha256=digest(student_file))
+    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    raise SystemExit(0)
 
 print("fit tasks",len(train),"dev",len(dev),"held",len(held),flush=True)
 base,rows=evaluate(train,True)

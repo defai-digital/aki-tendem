@@ -15,6 +15,7 @@ struct Vocabulary {
 
 pub(crate) struct CompactReadout {
     pub(crate) gate: Option<crate::ax_draft::resident_gate::ResidentGate>,
+    retrieval: Option<super::retrieval_readout::RetrievalReadout>,
     residual: Option<super::readout_residual::ReadoutResidual>,
     weight: QuantizedWeight,
     tokens: MlxArray,
@@ -151,7 +152,22 @@ impl CompactReadout {
                 super::readout_residual::ReadoutResidual::load(Path::new(&path), width, head.bits)
             })
             .transpose()?;
+        let retrieval = std::env::var_os("AX_DRAFT_EXPERIMENT_RETRIEVAL_HEAD")
+            .map(|dir| {
+                super::retrieval_readout::RetrievalReadout::load(
+                    Path::new(&dir),
+                    path,
+                    width,
+                    v.tokens.len() as i32,
+                    head.bits,
+                )
+            })
+            .transpose()?;
+        if retrieval.is_some() {
+            tracing::info!("loaded fitted compact Q3 retrieval head");
+        }
         Ok(Self {
+            retrieval,
             residual,
             gate: std::env::var_os("AX_MLX_EXPERIMENT_MTP_READOUT_GATE")
                 .map(|path| crate::ax_draft::resident_gate::ResidentGate::load(Path::new(&path)))
@@ -223,6 +239,9 @@ impl CompactReadout {
     }
 
     fn project_scores(&self, hidden: &MlxArray, cfg: &ModelConfig) -> MlxArray {
+        if let Some(retrieval) = &self.retrieval {
+            return retrieval.scores(hidden, &self.weight, &self.bias, cfg);
+        }
         let raw = qw(hidden, &self.weight);
         let compact = add(
             &reshape(

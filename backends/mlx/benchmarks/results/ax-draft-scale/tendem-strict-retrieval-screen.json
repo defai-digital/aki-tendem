@@ -1,0 +1,638 @@
+{
+  "scope": "M4 development device. Frozen reached MTP states, not an autoregressive rollout or server benchmark. Coverage counts include the first rejected draft position. Matched singleton readout timings in randomized order.",
+  "fit_rows": 4318,
+  "source": {
+    "context_sha256": "5e382195be9b57672446a9c88845dd2db228cb934f1f04129bae193ebe905917",
+    "head_sha256": "d7bf56528a2a309001e5eac9d21faeb6e3ee57bf5facb3ab9668e64a458a1f65",
+    "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+    "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+    "tasks": {
+      "fit": [
+        "mbpp-train-611",
+        "mbpp-train-740",
+        "mbpp-train-732",
+        "mbpp-train-644",
+        "mbpp-train-627",
+        "mbpp-train-767",
+        "mbpp-train-749",
+        "mbpp-train-616",
+        "mbpp-train-752",
+        "mbpp-train-737",
+        "mbpp-train-739",
+        "mbpp-train-730",
+        "mbpp-train-735",
+        "mbpp-train-633",
+        "mbpp-train-788",
+        "mbpp-train-785",
+        "mbpp-train-630",
+        "mbpp-train-754",
+        "mbpp-train-763",
+        "mbpp-train-725",
+        "mbpp-train-612",
+        "mbpp-train-734",
+        "mbpp-train-635",
+        "mbpp-train-623",
+        "mbpp-train-803",
+        "mbpp-train-776",
+        "mbpp-train-736",
+        "mbpp-train-751",
+        "mbpp-train-762",
+        "mbpp-train-808",
+        "mbpp-train-723",
+        "mbpp-train-738",
+        "mbpp-train-793",
+        "mbpp-train-639",
+        "mbpp-train-742",
+        "mbpp-train-638",
+        "mbpp-train-787",
+        "mbpp-train-608",
+        "mbpp-train-766",
+        "mbpp-train-631",
+        "mbpp-train-794",
+        "mbpp-train-724",
+        "mbpp-train-746",
+        "mbpp-train-757",
+        "mbpp-train-782",
+        "mbpp-train-604",
+        "mbpp-train-606",
+        "mbpp-train-721",
+        "mbpp-train-640",
+        "mbpp-train-799",
+        "mbpp-train-753",
+        "mbpp-train-786",
+        "mbpp-train-741",
+        "mbpp-train-769",
+        "mbpp-train-641",
+        "mbpp-train-801",
+        "mbpp-train-771",
+        "mbpp-train-618",
+        "mbpp-train-745",
+        "mbpp-train-622",
+        "mbpp-train-643",
+        "mbpp-train-775",
+        "mbpp-train-632",
+        "mbpp-train-758",
+        "mbpp-train-628",
+        "mbpp-train-620",
+        "mbpp-train-770",
+        "mbpp-train-797",
+        "mbpp-train-629",
+        "mbpp-train-765",
+        "mbpp-train-748",
+        "mbpp-train-800",
+        "mbpp-train-809",
+        "mbpp-train-603",
+        "mbpp-train-731",
+        "mbpp-train-637",
+        "mbpp-train-614"
+      ],
+      "selection": [
+        "mbpp-train-802",
+        "mbpp-train-756",
+        "mbpp-train-778",
+        "mbpp-train-759",
+        "mbpp-train-619",
+        "mbpp-train-772",
+        "mbpp-train-602",
+        "mbpp-train-804",
+        "mbpp-train-744",
+        "mbpp-train-796",
+        "mbpp-train-605",
+        "mbpp-train-792",
+        "mbpp-train-615",
+        "mbpp-train-777",
+        "mbpp-train-760",
+        "mbpp-train-625",
+        "mbpp-train-722",
+        "mbpp-train-624"
+      ],
+      "diagnostic": [
+        "mbpp-train-607",
+        "mbpp-train-610",
+        "mbpp-train-617",
+        "mbpp-train-720",
+        "mbpp-train-726",
+        "mbpp-train-728",
+        "mbpp-train-733",
+        "mbpp-train-743",
+        "mbpp-train-747",
+        "mbpp-train-750",
+        "mbpp-train-755",
+        "mbpp-train-764",
+        "mbpp-train-773",
+        "mbpp-train-779",
+        "mbpp-train-780",
+        "mbpp-train-781",
+        "mbpp-train-783",
+        "mbpp-train-784",
+        "mbpp-train-790",
+        "mbpp-train-791",
+        "mbpp-train-805",
+        "mbpp-train-806",
+        "mbpp-train-807"
+      ]
+    }
+  },
+  "selection": {
+    "64": {
+      "32": {
+        "count": 1062,
+        "covered": 999,
+        "covered_by_depth": [
+          264,
+          262,
+          249,
+          224
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "128": {
+        "count": 1062,
+        "covered": 1032,
+        "covered_by_depth": [
+          274,
+          271,
+          256,
+          231
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "512": {
+        "count": 1062,
+        "covered": 1049,
+        "covered_by_depth": [
+          284,
+          275,
+          257,
+          233
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "1024": {
+        "count": 1062,
+        "covered": 1055,
+        "covered_by_depth": [
+          286,
+          277,
+          257,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "2048": {
+        "count": 1062,
+        "covered": 1058,
+        "covered_by_depth": [
+          288,
+          278,
+          257,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "4096": {
+        "count": 1062,
+        "covered": 1060,
+        "covered_by_depth": [
+          288,
+          279,
+          257,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      }
+    },
+    "128": {
+      "32": {
+        "count": 1062,
+        "covered": 1030,
+        "covered_by_depth": [
+          276,
+          270,
+          254,
+          230
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "128": {
+        "count": 1062,
+        "covered": 1050,
+        "covered_by_depth": [
+          284,
+          276,
+          257,
+          233
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "512": {
+        "count": 1062,
+        "covered": 1058,
+        "covered_by_depth": [
+          288,
+          278,
+          257,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "1024": {
+        "count": 1062,
+        "covered": 1059,
+        "covered_by_depth": [
+          288,
+          279,
+          257,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "2048": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "4096": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      }
+    },
+    "256": {
+      "32": {
+        "count": 1062,
+        "covered": 1052,
+        "covered_by_depth": [
+          284,
+          277,
+          257,
+          234
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "128": {
+        "count": 1062,
+        "covered": 1058,
+        "covered_by_depth": [
+          286,
+          279,
+          258,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "512": {
+        "count": 1062,
+        "covered": 1061,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "1024": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "2048": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "4096": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      }
+    },
+    "512": {
+      "32": {
+        "count": 1062,
+        "covered": 1058,
+        "covered_by_depth": [
+          286,
+          279,
+          258,
+          235
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "128": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "512": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "1024": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "2048": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      },
+      "4096": {
+        "count": 1062,
+        "covered": 1062,
+        "covered_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ],
+        "rows_by_depth": [
+          288,
+          279,
+          259,
+          236
+        ]
+      }
+    }
+  },
+  "selected_rank": 128,
+  "selected_candidates": 2048,
+  "required_selection_recall": 1.0,
+  "selection_met_target": true,
+  "diagnostic": {
+    "count": 1340,
+    "covered": 1340,
+    "covered_by_depth": [
+      364,
+      353,
+      327,
+      296
+    ],
+    "rows_by_depth": [
+      364,
+      353,
+      327,
+      296
+    ]
+  },
+  "singleton": {
+    "measured": 80,
+    "matching_parent": 80,
+    "full_median_ms": 1.4035625,
+    "candidate_median_ms": 0.7353335,
+    "paired_delta_ms": -0.6769164999999999
+  },
+  "rollout": {
+    "scope": "Self-fed four-step diagnostic using a frozen retrieval sidecar with verified full teacher KV; parent and candidate evaluated in the same batched MLX graph shapes.",
+    "manifest": {
+      "version": 1,
+      "rank": 128,
+      "candidates": 2048,
+      "parent_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+      "payload_sha256": "3b2a1409fef24a8a863019246225fc17bf4c6e8f114957e8642d3f2000e4f653"
+    },
+    "tasks": 23,
+    "parent": {
+      "anchors": 364,
+      "prefix_hits": [
+        353,
+        327,
+        296,
+        263
+      ],
+      "mean_prefix": 3.3994565217391304,
+      "per_task": {
+        "mbpp-train-607": 3.5625,
+        "mbpp-train-610": 3.8125,
+        "mbpp-train-617": 3.1875,
+        "mbpp-train-720": 3.6875,
+        "mbpp-train-726": 3.375,
+        "mbpp-train-728": 3.8125,
+        "mbpp-train-733": 3.625,
+        "mbpp-train-743": 3.0625,
+        "mbpp-train-747": 3.25,
+        "mbpp-train-750": 3.0,
+        "mbpp-train-755": 3.3125,
+        "mbpp-train-764": 2.875,
+        "mbpp-train-773": 3.1875,
+        "mbpp-train-779": 3.5,
+        "mbpp-train-780": 2.3125,
+        "mbpp-train-781": 3.25,
+        "mbpp-train-783": 3.5,
+        "mbpp-train-784": 3.625,
+        "mbpp-train-790": 3.625,
+        "mbpp-train-791": 3.5625,
+        "mbpp-train-805": 3.5625,
+        "mbpp-train-806": 3.625,
+        "mbpp-train-807": 3.875
+      }
+    },
+    "candidate": {
+      "anchors": 364,
+      "prefix_hits": [
+        353,
+        327,
+        296,
+        263
+      ],
+      "mean_prefix": 3.3994565217391304,
+      "per_task": {
+        "mbpp-train-607": 3.5625,
+        "mbpp-train-610": 3.8125,
+        "mbpp-train-617": 3.1875,
+        "mbpp-train-720": 3.6875,
+        "mbpp-train-726": 3.375,
+        "mbpp-train-728": 3.8125,
+        "mbpp-train-733": 3.625,
+        "mbpp-train-743": 3.0625,
+        "mbpp-train-747": 3.25,
+        "mbpp-train-750": 3.0,
+        "mbpp-train-755": 3.3125,
+        "mbpp-train-764": 2.875,
+        "mbpp-train-773": 3.1875,
+        "mbpp-train-779": 3.5,
+        "mbpp-train-780": 2.3125,
+        "mbpp-train-781": 3.25,
+        "mbpp-train-783": 3.5,
+        "mbpp-train-784": 3.625,
+        "mbpp-train-790": 3.625,
+        "mbpp-train-791": 3.5625,
+        "mbpp-train-805": 3.5625,
+        "mbpp-train-806": 3.625,
+        "mbpp-train-807": 3.875
+      }
+    }
+  }
+}

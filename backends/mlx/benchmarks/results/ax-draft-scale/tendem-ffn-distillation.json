@@ -1,0 +1,102 @@
+{
+  "scope": "Four self-fed proposals on verified single-pass teacher KV. Calibration uses all reached positions from the training split. Selection and diagnostic splits fixed by task. This report measures accepted prefix length per task, without serving latency.",
+  "fits": {
+    "fourth": {
+      "fit_tasks": 77,
+      "selection_tasks": 18,
+      "held_tasks": 23,
+      "fit_reached_rows": 4318,
+      "selected_width": 4096,
+      "selected_blend": 0.5,
+      "context_sha256": "5e382195be9b57672446a9c88845dd2db228cb934f1f04129bae193ebe905917",
+      "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+      "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+      "dev": {
+        "1024/0.0": 3.3402777777777777,
+        "1024/0.5": 3.388888888888889,
+        "1024/1.0": 3.3854166666666665,
+        "2048/0.0": 3.3680555555555554,
+        "2048/0.5": 3.3993055555555554,
+        "2048/1.0": 3.3854166666666665,
+        "4096/0.0": 3.3854166666666665,
+        "4096/0.5": 3.4166666666666665,
+        "4096/1.0": 3.4166666666666665
+      },
+      "dev_baseline": 3.4166666666666665,
+      "held": {
+        "held_baseline": {
+          "mean_prefix": 3.3994565217391304,
+          "prefix_hits": [
+            353,
+            327,
+            296,
+            263
+          ],
+          "anchors": 364
+        },
+        "held_candidate": {
+          "mean_prefix": 3.3940217391304346,
+          "prefix_hits": [
+            353,
+            327,
+            296,
+            261
+          ],
+          "anchors": 364
+        }
+      }
+    },
+    "all": {
+      "wide_positions": 0,
+      "fit_tasks": 77,
+      "selection_tasks": 18,
+      "held_tasks": 23,
+      "fit_reached_rows": 4318,
+      "selected_width": 4096,
+      "selected_blend": 1.0,
+      "context_sha256": "5e382195be9b57672446a9c88845dd2db228cb934f1f04129bae193ebe905917",
+      "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+      "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+      "dev": {
+        "1024/0.0": 1.7361111111111112,
+        "1024/0.5": 2.6215277777777777,
+        "1024/1.0": 2.826388888888889,
+        "2048/0.0": 2.1597222222222223,
+        "2048/0.5": 2.9097222222222223,
+        "2048/1.0": 3.0069444444444446,
+        "4096/0.0": 2.8784722222222223,
+        "4096/0.5": 3.1180555555555554,
+        "4096/1.0": 3.1944444444444446
+      },
+      "dev_baseline": 3.4166666666666665,
+      "held": {
+        "held_baseline": {
+          "mean_prefix": 3.3994565217391304,
+          "prefix_hits": [
+            353,
+            327,
+            296,
+            263
+          ],
+          "anchors": 364
+        },
+        "held_candidate": {
+          "mean_prefix": 3.3061594202898545,
+          "prefix_hits": [
+            349,
+            323,
+            288,
+            244
+          ],
+          "anchors": 364
+        }
+      }
+    }
+  },
+  "qa": {
+    "claude": "ca51497f28494ae7a4cd968acd240514ca2f0b78200014465493d0684a436815",
+    "grok": "9852bc00ea1efb3312dafb4fa5fe9fabd8cfbe0e411cb44d935edcd046a45658",
+    "agy": "1ab9db554558c20828b67aaa5dd945a3055cf6c32cd485b8d380c09e48f4cc09",
+    "qwen": "77be052431f94bd336a62eed1a5e4f083eabded7bc44e914f3dc3cd9fbb88cac"
+  }
+}

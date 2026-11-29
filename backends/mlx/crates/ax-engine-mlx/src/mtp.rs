@@ -2,6 +2,7 @@ pub(crate) mod compact_readout;
 #[cfg(test)]
 mod fitted_history_tests;
 mod readout_residual;
+mod retrieval_readout;
 use mlx_sys::{
     MlxArray, MlxClosure, MlxDtype, MlxVectorArray, ScaledDotProductAttentionMask, add, arange,
     argmax, astype, broadcast_to, concatenate, cumsum, equal, eval, multiply, random_categorical,

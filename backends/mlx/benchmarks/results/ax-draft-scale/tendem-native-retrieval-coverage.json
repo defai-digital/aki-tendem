@@ -1,0 +1,62 @@
+{
+  "scope": "Retrospective coverage of native parent winners at reached positions. Ties at the retrieval cutoff counted adversely. Offline; this measures coverage of candidate sets, not serving latency or token-stream parity.",
+  "requests": 44,
+  "native_profile_sha256": "7fc069690fe7b0779547074be9d65317c554e2b24e505a4f23865ecb62af7f2b",
+  "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+  "verified_logits": 26960,
+  "max_abs_rival_error": 0.0,
+  "results": {
+    "512": {
+      "rank": 128,
+      "artifact_sha256": "3b2a1409fef24a8a863019246225fc17bf4c6e8f114957e8642d3f2000e4f653",
+      "domains": {
+        "chat": {
+          "rows": 1137,
+          "covered": 916,
+          "worst_rank": 41376
+        },
+        "coding": {
+          "rows": 1248,
+          "covered": 1245,
+          "worst_rank": 2199
+        },
+        "math": {
+          "rows": 985,
+          "covered": 929,
+          "worst_rank": 5707
+        }
+      },
+      "total": {
+        "rows": 3370,
+        "covered": 3090,
+        "worst_rank": 41376
+      }
+    },
+    "2048": {
+      "rank": 128,
+      "artifact_sha256": "3b2a1409fef24a8a863019246225fc17bf4c6e8f114957e8642d3f2000e4f653",
+      "domains": {
+        "chat": {
+          "rows": 1137,
+          "covered": 1042,
+          "worst_rank": 41376
+        },
+        "coding": {
+          "rows": 1248,
+          "covered": 1247,
+          "worst_rank": 2199
+        },
+        "math": {
+          "rows": 985,
+          "covered": 974,
+          "worst_rank": 5707
+        }
+      },
+      "total": {
+        "rows": 3370,
+        "covered": 3263,
+        "worst_rank": 41376
+      }
+    }
+  }
+}
