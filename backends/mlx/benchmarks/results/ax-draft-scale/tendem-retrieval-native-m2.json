@@ -96,6 +96,19 @@
           "matching_stops": 8
         }
       }
+    },
+    "prospective": {
+      "fixture_sha256": "681aecf32de7b677b56723d20bd1f0a905214dbe3dad59cfcead944f983b7165",
+      "runs": {
+        "direct": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 35.74020092417423,
+          "service_tok_s": 33.96447905152306,
+          "matching_stops": 6
+        }
+      }
     }
   }
 }
