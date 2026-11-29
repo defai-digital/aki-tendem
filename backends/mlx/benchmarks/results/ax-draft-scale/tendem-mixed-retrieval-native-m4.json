@@ -1,0 +1,107 @@
+{
+  "device": "Apple M4 Pro",
+  "qualifying_hardware": false,
+  "scope": "Six fixed 192-token coding, math and chat requests with EOS. Same warmed server binary, fresh process for each arm, forward and reverse orders. Candidate uses balanced logit fitting, rank 128 and 4096 retrieved rows.",
+  "server_sha256": "6cac7642cc16eeb9ac56c3bd555fa774b55406ec669cabd93ab676e161035836",
+  "retrieval_sha256": "366550b2df94a82fe8c89cc67fb74ecba43162500d6f372c5567395eb81874cc",
+  "fixture_sha256": "681aecf32de7b677b56723d20bd1f0a905214dbe3dad59cfcead944f983b7165",
+  "runs": {
+    "direct": {
+      "requests": 6,
+      "exact": 6,
+      "mismatches": [],
+      "decode_tok_s": 15.800014719106208,
+      "service_tok_s": 15.147487615613988,
+      "matching_stops": 6
+    },
+    "full": {
+      "requests": 6,
+      "exact": 6,
+      "mismatches": [],
+      "decode_tok_s": 13.913181649382675,
+      "history_copy_proposed_tokens": 2,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 13.471468587236565,
+      "matching_stops": 6,
+      "accepted_tokens": 764,
+      "decode_steps": 382,
+      "draft_tokens": 1501,
+      "checkpoint_recovery_us": 42016717,
+      "checkpoint_replayed_inputs": 918
+    },
+    "retrieve": {
+      "requests": 6,
+      "exact": 6,
+      "mismatches": [],
+      "decode_tok_s": 14.17704516680407,
+      "history_copy_proposed_tokens": 2,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 13.732029621752078,
+      "matching_stops": 6,
+      "accepted_tokens": 762,
+      "decode_steps": 384,
+      "draft_tokens": 1509,
+      "checkpoint_recovery_us": 41525947,
+      "checkpoint_replayed_inputs": 919
+    },
+    "reverse-retrieve": {
+      "requests": 6,
+      "exact": 6,
+      "mismatches": [],
+      "decode_tok_s": 14.188112031016352,
+      "history_copy_proposed_tokens": 2,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 13.742360702803413,
+      "matching_stops": 6,
+      "accepted_tokens": 762,
+      "decode_steps": 384,
+      "draft_tokens": 1509,
+      "checkpoint_recovery_us": 41551604,
+      "checkpoint_replayed_inputs": 919
+    },
+    "reverse-full": {
+      "requests": 6,
+      "exact": 6,
+      "mismatches": [],
+      "decode_tok_s": 14.195909848688695,
+      "history_copy_proposed_tokens": 2,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 13.74918376156471,
+      "matching_stops": 6,
+      "accepted_tokens": 764,
+      "decode_steps": 382,
+      "draft_tokens": 1501,
+      "checkpoint_recovery_us": 41497604,
+      "checkpoint_replayed_inputs": 918
+    },
+    "dflash": {
+      "requests": 6,
+      "exact": 1,
+      "mismatches": [
+        {
+          "id": "tendem-code-fold",
+          "first_difference": 167
+        },
+        {
+          "id": "tendem-code-reservation",
+          "first_difference": 179
+        },
+        {
+          "id": "tendem-math-parity",
+          "first_difference": 109
+        },
+        {
+          "id": "tendem-chat-schedule",
+          "first_difference": 18
+        },
+        {
+          "id": "tendem-chat-explain",
+          "first_difference": 78
+        }
+      ],
+      "decode_tok_s": 30.69164505932004,
+      "service_tok_s": 28.545875340311067,
+      "matching_stops": 6
+    }
+  }
+}
