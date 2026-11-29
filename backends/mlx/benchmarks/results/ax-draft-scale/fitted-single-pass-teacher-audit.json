@@ -1,0 +1,32 @@
+{
+  "scope": "Teacher-state recapture of original fixed token sequences, including prompt and generated rows from one causal pass per sequence. The original recording contains only generated rows. Comparison is offline and measures reproducibility, not serving speed.",
+  "tasks": 119,
+  "generated_rows": 15722,
+  "target_manifest_sha256": "ee704531cca3bbe083f8acb3e65d34c972d24b95b076aa51b77f21b01cd62bb1",
+  "target_index_sha256": "e20dbf6b96058c7b6ccfc1d79745c3f5f4cf8ea4d287ed408da95bdaa4833911",
+  "original_split_manifests_sha256": {
+    "fit": "3c33c16e9a768454658feb8179edeb0dec975523c83c20fd54eb6b87ad5fa56c",
+    "cal": "38119d1deab61b91ddfeff28958c1d4fbb59a2b3c4a8b5bce93a3712b3b73416"
+  },
+  "m4_pro": {
+    "mlx": "0.32.4",
+    "mlx_lm": "0.32.2",
+    "audit_sha256": "5e382195be9b57672446a9c88845dd2db228cb934f1f04129bae193ebe905917",
+    "identical_generated_rows": 15722,
+    "identical_target_labels": 15722,
+    "identical_anchor_match_flags": 15722,
+    "max_absolute_difference": 0.0,
+    "altered_future_control": {
+      "tasks": 4,
+      "unchanged_prefix_rows": 217,
+      "compared_prefix_rows": 217
+    }
+  },
+  "m2_ultra_prior_recapture": {
+    "audit_sha256": "432e746328f7c9a14abbd4cc31dba42518100dca1f33f35836cf200683377b83",
+    "identical_generated_rows": 0,
+    "generated_rows": 15722,
+    "max_absolute_difference": 19.875
+  },
+  "interpretation": "The M4 Pro recapture reproduces the stored FP16 rows and target labels exactly, so its matching prompt states can be paired with those rows. The prior M2 pass differs; device-specific kernels or another execution difference have not been isolated."
+}
