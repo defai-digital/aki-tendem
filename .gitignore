@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .venv/
 *.safetensors
+!/backends/mlx/benchmarks/results/ax-draft-scale/compact-mtp-prompt-gate.safetensors
+!/backends/mlx/benchmarks/results/ax-draft-scale/resident-context-gate.safetensors
