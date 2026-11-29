@@ -1,0 +1,78 @@
+{
+  "device": "Apple M4 Pro, development",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "fixture_sha256": "fb75f1bf266e5cbf4ae61e4d93a17ebf9c5e04ab7346af37ce9ec82cacfbb8f7",
+  "server_sha256": "de3862e3f73dd1a4251aadeea1ea91d133f17a762ab57683327a2af71041b9e7",
+  "retrieval_sha256": "3b2a1409fef24a8a863019246225fc17bf4c6e8f114957e8642d3f2000e4f653",
+  "scope": "Code-only PCA, rank 128 with 2048 candidates. Fresh warmed server per arm, same binary and same eight multilingual code requests with 256 output tokens. Reverse order applied to both full and retrieval.",
+  "runs": {
+    "direct": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 15.905129086027662,
+      "service_tok_s": 15.430455847159527,
+      "matching_stops": 8
+    },
+    "full": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.40686582296236,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 15.941087593622074,
+      "matching_stops": 8,
+      "decode_steps": 623,
+      "accepted_tokens": 1417,
+      "draft_tokens": 2464,
+      "checkpoint_recovery_us": 59409642,
+      "checkpoint_replayed_inputs": 1335
+    },
+    "retrieve": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.374918989302433,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 15.917583354566494,
+      "matching_stops": 8,
+      "decode_steps": 632,
+      "accepted_tokens": 1408,
+      "draft_tokens": 2500,
+      "checkpoint_recovery_us": 59983467,
+      "checkpoint_replayed_inputs": 1353
+    },
+    "reverse-retrieve": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.385201830265597,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 15.925917236600784,
+      "matching_stops": 8,
+      "decode_steps": 632,
+      "accepted_tokens": 1408,
+      "draft_tokens": 2500,
+      "checkpoint_recovery_us": 59962123,
+      "checkpoint_replayed_inputs": 1353
+    },
+    "reverse-full": {
+      "requests": 8,
+      "exact": 8,
+      "mismatches": [],
+      "decode_tok_s": 16.541665999729396,
+      "history_copy_proposed_tokens": 0,
+      "history_copy_accepted_tokens": 0,
+      "service_tok_s": 16.072711439736672,
+      "matching_stops": 8,
+      "decode_steps": 623,
+      "accepted_tokens": 1417,
+      "draft_tokens": 2464,
+      "checkpoint_recovery_us": 58988796,
+      "checkpoint_replayed_inputs": 1335
+    }
+  }
+}
