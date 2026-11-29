@@ -1,0 +1,96 @@
+{
+  "device": "Apple M2 Ultra",
+  "qualifying_hardware": false,
+  "server_sha256": "de2b1db8f623b0173154ec84b95b64c55d666fef557e2428e1140ddaccce7874",
+  "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "retrieval_sha256": "366550b2df94a82fe8c89cc67fb74ecba43162500d6f372c5567395eb81874cc",
+  "scope": "Fresh warmed process per arm. Per-request tokens and stop reason compared with direct target decoding. Forward and reverse runs pair the same code fixture. The six-request mixed suite was fixed prior to the earlier code-only retrieval run. This revision uses the same prompts and serves the mixed logit basis at rank 128, K=4096 with greedy candidate reduction.",
+  "suites": {
+    "prospective": {
+      "fixture_sha256": "681aecf32de7b677b56723d20bd1f0a905214dbe3dad59cfcead944f983b7165",
+      "runs": {
+        "direct": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 35.861472202305265,
+          "service_tok_s": 34.08030236328259,
+          "matching_stops": 6
+        },
+        "full": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 43.43619739970303,
+          "history_copy_proposed_tokens": 5,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 40.99538648881027,
+          "matching_stops": 6,
+          "decode_steps": 373,
+          "accepted_tokens": 773,
+          "draft_tokens": 1489,
+          "checkpoint_recovery_us": 2597062,
+          "checkpoint_replayed_inputs": 114,
+          "checkpoint_recovery_count": 1
+        },
+        "retrieve": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 43.6018689754706,
+          "history_copy_proposed_tokens": 5,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 41.14194026533123,
+          "matching_stops": 6,
+          "decode_steps": 374,
+          "accepted_tokens": 772,
+          "draft_tokens": 1489,
+          "checkpoint_recovery_us": 2425654,
+          "checkpoint_replayed_inputs": 114,
+          "checkpoint_recovery_count": 1
+        },
+        "reverse-retrieve": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 43.7241415674769,
+          "history_copy_proposed_tokens": 5,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 41.25342959420054,
+          "matching_stops": 6,
+          "decode_steps": 374,
+          "accepted_tokens": 772,
+          "draft_tokens": 1489,
+          "checkpoint_recovery_us": 2420989,
+          "checkpoint_replayed_inputs": 114,
+          "checkpoint_recovery_count": 1
+        },
+        "reverse-full": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 44.20155957450329,
+          "history_copy_proposed_tokens": 5,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 41.675282693716625,
+          "matching_stops": 6,
+          "decode_steps": 373,
+          "accepted_tokens": 773,
+          "draft_tokens": 1489,
+          "checkpoint_recovery_us": 2425697,
+          "checkpoint_replayed_inputs": 114,
+          "checkpoint_recovery_count": 1
+        },
+        "dflash": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 45.85246269936169,
+          "service_tok_s": 43.15544200612867,
+          "matching_stops": 6
+        }
+      }
+    }
+  }
+}
