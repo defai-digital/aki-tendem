@@ -1,0 +1,12 @@
+{
+  "mlx": {
+    "url": "https://github.com/defai-digital/ax-engine.git",
+    "base": "1f98f16a8c158547b9fe5f604904b332f3ec9d85",
+    "source": "170d737287c740f20978d5af0479821eb0bf20cd"
+  },
+  "sglang": {
+    "url": "https://github.com/defai-digital/ax-engine-sglang.git",
+    "base": "ddfe8e61f66f693404eeea53264ec3639fae13f6",
+    "source": "4d9599ef3d06d2e5d653d4bc660bdb38652c6277"
+  }
+}

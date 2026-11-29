@@ -1,0 +1,7 @@
+/.local/
+/.build/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+*.safetensors

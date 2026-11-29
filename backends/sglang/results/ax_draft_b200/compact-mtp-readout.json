@@ -1,0 +1,310 @@
+{
+  "readout_sha256": "52b78da5fc57a041f681f8845b10d5597f41415a43a53bdb52927aa45e42eab3",
+  "protocol": "CUDA events, one BF16 postnorm row, 40 calls per block, eight alternating-order blocks per arm per process, 10 warmup calls per arm",
+  "processes": [
+    {
+      "device": "NVIDIA B200",
+      "torch_version": "2.8.0+cu129",
+      "batch": 1,
+      "dtype": "bfloat16",
+      "full_rows": 248320,
+      "compact_rows": 98479,
+      "requests": [
+        {
+          "id": "code-cache",
+          "positions": 95
+        },
+        {
+          "id": "math-cistern",
+          "positions": 95
+        },
+        {
+          "id": "prose-operations",
+          "positions": 95
+        },
+        {
+          "id": "code-checksum",
+          "positions": 95
+        },
+        {
+          "id": "code-intervals",
+          "positions": 95
+        },
+        {
+          "id": "code-retry",
+          "positions": 95
+        },
+        {
+          "id": "code-queries",
+          "positions": 95
+        },
+        {
+          "id": "code-sliding",
+          "positions": 95
+        },
+        {
+          "id": "math-urn",
+          "positions": 95
+        },
+        {
+          "id": "math-compound",
+          "positions": 95
+        },
+        {
+          "id": "math-triangles",
+          "positions": 95
+        },
+        {
+          "id": "math-cipher",
+          "positions": 95
+        },
+        {
+          "id": "prose-archives",
+          "positions": 95
+        },
+        {
+          "id": "prose-studio",
+          "positions": 95
+        },
+        {
+          "id": "prose-gardens",
+          "positions": 95
+        },
+        {
+          "id": "prose-print",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-heap",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-uri",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-join",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-break",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-hyper",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-rate",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-bayes",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-area",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-rail",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-hall",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-tides",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-rest",
+          "positions": 95
+        }
+      ],
+      "positions": 2660,
+      "full_correct": 2190,
+      "compact_correct": 2192,
+      "compact_matches_full": 2619,
+      "median_ms": {
+        "full": 0.3754415988922119,
+        "compact": 0.2724436044692993
+      },
+      "timings_ms": {
+        "full": [
+          0.37587919235229494,
+          0.3750936031341553,
+          0.3754159927368164,
+          0.37548959255218506,
+          0.3755631923675537,
+          0.3754231929779053,
+          0.37546000480651853,
+          0.3749824047088623
+        ],
+        "compact": [
+          0.2724184036254883,
+          0.27246880531311035,
+          0.2725928068161011,
+          0.27240400314331054,
+          0.27229359149932864,
+          0.2723736047744751,
+          0.27247440814971924,
+          0.2725208044052124
+        ]
+      }
+    },
+    {
+      "device": "NVIDIA B200",
+      "torch_version": "2.8.0+cu129",
+      "batch": 1,
+      "dtype": "bfloat16",
+      "full_rows": 248320,
+      "compact_rows": 98479,
+      "requests": [
+        {
+          "id": "code-cache",
+          "positions": 95
+        },
+        {
+          "id": "math-cistern",
+          "positions": 95
+        },
+        {
+          "id": "prose-operations",
+          "positions": 95
+        },
+        {
+          "id": "code-checksum",
+          "positions": 95
+        },
+        {
+          "id": "code-intervals",
+          "positions": 95
+        },
+        {
+          "id": "code-retry",
+          "positions": 95
+        },
+        {
+          "id": "code-queries",
+          "positions": 95
+        },
+        {
+          "id": "code-sliding",
+          "positions": 95
+        },
+        {
+          "id": "math-urn",
+          "positions": 95
+        },
+        {
+          "id": "math-compound",
+          "positions": 95
+        },
+        {
+          "id": "math-triangles",
+          "positions": 95
+        },
+        {
+          "id": "math-cipher",
+          "positions": 95
+        },
+        {
+          "id": "prose-archives",
+          "positions": 95
+        },
+        {
+          "id": "prose-studio",
+          "positions": 95
+        },
+        {
+          "id": "prose-gardens",
+          "positions": 95
+        },
+        {
+          "id": "prose-print",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-heap",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-uri",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-join",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-code-break",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-hyper",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-rate",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-bayes",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-math-area",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-rail",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-hall",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-tides",
+          "positions": 95
+        },
+        {
+          "id": "tap-test-prose-rest",
+          "positions": 95
+        }
+      ],
+      "positions": 2660,
+      "full_correct": 2190,
+      "compact_correct": 2192,
+      "compact_matches_full": 2619,
+      "median_ms": {
+        "full": 0.3753656029701233,
+        "compact": 0.27240599393844606
+      },
+      "timings_ms": {
+        "full": [
+          0.37539761066436766,
+          0.37535600662231444,
+          0.37523839473724363,
+          0.3753751993179321,
+          0.37499198913574217,
+          0.375433611869812,
+          0.3752351999282837,
+          0.375654411315918
+        ],
+        "compact": [
+          0.2725928068161011,
+          0.27243680953979493,
+          0.27240159511566164,
+          0.27240159511566164,
+          0.27241039276123047,
+          0.2725816011428833,
+          0.2722896099090576,
+          0.2722376108169556
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "device": "Apple M4 CPU, PyTorch",
+  "torch_version": "2.15.0",
+  "student_sha256": "fd26eeffee79166bdf204534dc85f01fd785c7cf4c867e087c35c004976301cb",
+  "inputs_sha256": "dee8b262454734ff71fcfc1334abfd8fc755827912b6c86e7ae5a880533f7cdf",
+  "requests": [
+    {
+      "id": "code-shards",
+      "row": 0,
+      "anchors": [
+        71093,
+        12305,
+        198,
+        464,
+        85475,
+        198,
+        1445,
+        18904,
+        1120,
+        1697,
+        11,
+        23846
+      ]
+    },
+    {
+      "id": "math-trains",
+      "row": 96,
+      "anchors": [
+        8160,
+        369,
+        279,
+        2923,
+        13909,
+        28253,
+        19214,
+        37557,
+        310,
+        7995,
+        948,
+        321
+      ]
+    },
+    {
+      "id": "short_chat_help",
+      "row": 768,
+      "anchors": [
+        271,
+        32,
+        15291,
+        1220,
+        9845,
+        279,
+        27502,
+        579,
+        35822,
+        11,
+        2583,
+        3315
+      ]
+    }
+  ],
+  "scope": "B200 teacher predecessor states and matching BF16 anchor embeddings from the source target. Compares the fitted draft hidden state. Vocabulary readout, target verification, GPU timing and serving are excluded.",
+  "runs": {
+    "bfloat16": {
+      "positions": 36,
+      "minimum_cosine": 0.999995231628418,
+      "maximum_absolute_difference": 0.25,
+      "mean_absolute_difference": 0.0010575107298791409,
+      "exact_hidden_rows": 14
+    },
+    "float32": {
+      "positions": 36,
+      "minimum_cosine": 0.9999998211860657,
+      "maximum_absolute_difference": 2.765655517578125e-05,
+      "mean_absolute_difference": 1.5230237977448269e-06,
+      "exact_hidden_rows": 3
+    }
+  },
+  "implementation": "7862088",
+  "qa": {
+    "grok": "4404ab959a622c9a0d5400f3d343984ea00be68d3c4a3c26882f6394faf53850",
+    "claude": "e90d0ddb94de14444e741bffab5678681ef46c86721445b450b20e9aec793910",
+    "agy": "8225c4034365f451708a4089ca02e217ebe0ae0ace0d602c0db4b190209520ff",
+    "qwen": "d191d2b907af502ffc8cae27a9fe50f57b2539dd179bb428c28288b287085ae2"
+  }
+}
