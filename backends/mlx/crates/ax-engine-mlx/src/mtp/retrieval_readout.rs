@@ -28,6 +28,7 @@ pub(super) struct RetrievalReadout {
     biases: MlxArray,
     intercept: MlxArray,
     candidates: i32,
+    indexed_q3: bool,
 }
 
 impl RetrievalReadout {
@@ -70,6 +71,8 @@ impl RetrievalReadout {
             biases: tensor("biases", &[rows, rank / 64], MlxDtype::Bfloat16)?,
             intercept: tensor("intercept", &[rows], MlxDtype::Float32)?,
             candidates: manifest.candidates,
+            indexed_q3: std::env::var_os("AX_DRAFT_EXPERIMENT_INDEXED_Q3")
+                .is_some_and(|v| v == "1"),
         })
     }
 
@@ -107,7 +110,7 @@ impl RetrievalReadout {
         );
         let ranked = argpartition_axis(&negative(&coarse, None), self.candidates - 1, 0, None);
         let indices = slice(&ranked, &[0], &[self.candidates], &[1], None);
-        let fine = selected_scores(hidden, parent, bias, &indices);
+        let fine = selected_scores(hidden, parent, bias, &indices, self.indexed_q3);
         let fine = super::apply_final_logit_softcap(cfg, &fine);
         (indices, fine)
     }
@@ -135,25 +138,95 @@ impl RetrievalReadout {
     }
 }
 
+fn indexed_projection(
+    hidden: &MlxArray,
+    parent: &QuantizedWeight,
+    indices: &MlxArray,
+) -> Option<MlxArray> {
+    use mlx_sys::{KernelOutputSpec, KernelTemplateArg, MlxMetalKernel};
+    static KERNEL: std::sync::OnceLock<MlxMetalKernel> = std::sync::OnceLock::new();
+    let shape = hidden.shape();
+    let (&width, leading) = shape.split_last()?;
+    let count = *indices.shape().first()?;
+    let scales = parent.scales.as_ref()?;
+    let offsets = parent.biases.as_ref()?;
+    let rows = *parent.weight.shape().first()?;
+    if width <= 0
+        || width % 512 != 0
+        || leading.iter().any(|&s| s != 1)
+        || count <= 0
+        || count % 8 != 0
+        || indices.shape() != [count]
+        || indices.dtype() != MlxDtype::Uint32
+        || hidden.dtype() != MlxDtype::Bfloat16
+        || parent.bits != 3
+        || parent.group_size != 64
+        || parent.weight.dtype() != MlxDtype::Uint32
+        || parent.weight.shape() != [rows, width / 32 * 3]
+        || scales.shape() != [rows, width / 64]
+        || offsets.shape() != scales.shape()
+        || scales.dtype() != MlxDtype::Bfloat16
+        || offsets.dtype() != MlxDtype::Bfloat16
+    {
+        return None;
+    }
+    let kernel = KERNEL.get_or_init(|| {
+        MlxMetalKernel::new(
+            "tendem_indexed_affine_q3",
+            &["x", "rows", "packed", "scales", "offsets"],
+            &["score"],
+            include_str!("indexed_q3.metal"),
+            "",
+            true,
+        )
+    });
+    let projected = kernel
+        .try_apply_with_template(
+            &[hidden, indices, &parent.weight, scales, offsets],
+            &[KernelOutputSpec {
+                shape: vec![count],
+                dtype: MlxDtype::Bfloat16,
+            }],
+            &[KernelTemplateArg::Int {
+                name: "D",
+                value: width,
+            }],
+            (count.checked_mul(8)?, 1, 1),
+            (64, 1, 1),
+            None,
+        )
+        .ok()?
+        .pop()?;
+    static FIRST: std::sync::Once = std::sync::Once::new();
+    FIRST.call_once(|| tracing::info!(width, count, "using indexed Q3 retrieval projection"));
+    Some(projected)
+}
+
 fn selected_scores(
     hidden: &MlxArray,
     parent: &QuantizedWeight,
     bias: &MlxArray,
     indices: &MlxArray,
+    indexed: bool,
 ) -> MlxArray {
     let gather = |w: &MlxArray| take(w, indices, 0, None);
-    let raw = quantized_matmul(
-        hidden,
-        &gather(&parent.weight),
-        &gather(parent.scales.as_ref().expect("validated compact scales")),
-        Some(&gather(
-            parent.biases.as_ref().expect("validated compact biases"),
-        )),
-        true,
-        Some(parent.group_size),
-        Some(parent.bits),
-        None,
-    );
+    let raw = indexed
+        .then(|| indexed_projection(hidden, parent, indices))
+        .flatten()
+        .unwrap_or_else(|| {
+            quantized_matmul(
+                hidden,
+                &gather(&parent.weight),
+                &gather(parent.scales.as_ref().expect("validated compact scales")),
+                Some(&gather(
+                    parent.biases.as_ref().expect("validated compact biases"),
+                )),
+                true,
+                Some(parent.group_size),
+                Some(parent.bits),
+                None,
+            )
+        });
     add(
         &reshape(
             &astype(&raw, MlxDtype::Float32, None),
@@ -198,11 +271,11 @@ mod tests {
     use super::*;
     #[test]
     fn retrieval_reranks_the_same_q3_rows_scales_and_biases_as_the_parent() {
-        let values: Vec<f32> = (0..64 * 128)
-            .map(|i| ((i * 113 % 199) as f32 - 99.) * (1. + (i / 128) as f32) / 100.)
+        let values: Vec<f32> = (0..64 * 512)
+            .map(|i| ((i * 113 % 199) as f32 - 99.) * (1. + (i / 512) as f32) / 100.)
             .collect();
         let dense = astype(
-            &reshape(&MlxArray::from_f32_slice(&values), &[64, 128], None),
+            &reshape(&MlxArray::from_f32_slice(&values), &[64, 512], None),
             MlxDtype::Bfloat16,
             None,
         );
@@ -221,7 +294,7 @@ mod tests {
         );
         parent.bits = 3;
         parent.group_size = 64;
-        let h = slice(&dense, &[0, 0], &[1, 128], &[1, 1], None);
+        let h = slice(&dense, &[0, 0], &[1, 512], &[1, 1], None);
         let bias =
             MlxArray::from_f32_slice(&(0..64).map(|i| (i as f32 - 20.) / 7.).collect::<Vec<_>>());
         let ix = astype(
@@ -239,9 +312,35 @@ mod tests {
             None,
         );
         let expected = take(&full, &ix, 0, None);
-        let selected = selected_scores(&h, &parent, &bias, &ix);
+        let selected = selected_scores(&h, &parent, &bias, &ix, false);
+        let indexed = indexed_projection(&h, &parent, &ix).expect("eligible BF16 Q3 projection");
+        let indexed = add(
+            &astype(&indexed, MlxDtype::Float32, None),
+            &take(&bias, &ix, 0, None),
+            None,
+        );
+        mlx_sys::eval(&[&indexed, &expected]);
+        assert_eq!(indexed.data_f32(), expected.data_f32());
         mlx_sys::eval(&[&expected, &selected]);
         assert_eq!(selected.data_f32(), expected.data_f32());
+
+        let matrix = reshape(&dense, &[512, 64], None);
+        let strided = reshape(
+            &slice(&matrix, &[0, 0], &[512, 1], &[1, 1], None),
+            &[1, 512],
+            None,
+        );
+        let repeats = astype(
+            &MlxArray::from_f32_slice(&[63., 0., 0., 32., 31., 2., 63., 1.]),
+            MlxDtype::Uint32,
+            None,
+        );
+        let want = selected_scores(&strided, &parent, &bias, &repeats, false);
+        let got = selected_scores(&strided, &parent, &bias, &repeats, true);
+        mlx_sys::eval(&[&want, &got]);
+        assert_eq!(got.data_f32(), want.data_f32());
+        let ragged = slice(&repeats, &[0], &[7], &[1], None);
+        assert!(indexed_projection(&strided, &parent, &ragged).is_none());
     }
     #[test]
     fn retrieval_scatter_preserves_parent_tie_order_and_masks_missing_rows() {

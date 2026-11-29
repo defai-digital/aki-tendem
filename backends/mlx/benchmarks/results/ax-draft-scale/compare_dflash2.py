@@ -128,6 +128,7 @@ parser.add_argument("--ax-fitted-first-margin", type=float, help="choose one or 
 parser.add_argument("--ax-fitted-suffix-block", type=Path, help="load only the FFN projections for later learned proposals")
 parser.add_argument("--ax-fitted-wide-positions", type=int, help="initial proposals using the primary fitted FFN")
 parser.add_argument("--ax-fitted-suffix-readout", type=Path, help="use a separate compact vocabulary after the first learned proposal")
+parser.add_argument("--ax-fitted-indexed-q3", action="store_true", help="score retrieved Q3 rows directly with an indexed Metal kernel")
 parser.add_argument("--ax-fitted-retrieval-head", type=Path, help="retrieve compact Q3 candidates with a fitted PCA head")
 parser.add_argument("--ax-fitted-readout-residual", type=Path, help="apply a trained hidden correction to draft readout only")
 parser.add_argument("--ax-fitted-state-dir", type=Path, help="write paired draft and verifier hidden rows for offline fitting")
@@ -395,6 +396,10 @@ if args.ax_fitted_verifier_depth is not None:
         env["AX_DRAFT_EXPERIMENT_FITTED_LOW_DEPTH"] = str(args.ax_fitted_low_depth)
     if args.ax_fitted_first_margin is not None:
         env["AX_DRAFT_EXPERIMENT_FITTED_FIRST_MARGIN"] = str(args.ax_fitted_first_margin)
+    if args.ax_fitted_indexed_q3:
+        if not args.ax_fitted_retrieval_head:
+            parser.error("--ax-fitted-indexed-q3 requires --ax-fitted-retrieval-head")
+        env["AX_DRAFT_EXPERIMENT_INDEXED_Q3"] = "1"
     if args.ax_fitted_retrieval_head:
         env["AX_DRAFT_EXPERIMENT_RETRIEVAL_HEAD"] = str(args.ax_fitted_retrieval_head.resolve())
     if args.ax_fitted_readout_residual:

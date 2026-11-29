@@ -29,7 +29,7 @@ The MLX experiments under `research/` compare self-fed four-token proposals, qua
 
 A fitted PCA projection retrieves candidate rows from the compact vocabulary. The native MLX runner scores those rows with the original Q3 weights and biases before choosing each draft token. Target verification still uses the full target model.
 
-Use `research/fit_recurrent_context.py --objective capture-readout` to capture the draft states. Fit a sidecar with `research/screen_factorized_readout.py --rows ROWS --head HEAD --readout READOUT --output report.json --export SIDECAR`. The `--selection-recall` and `--candidate-counts` options control the coverage target and the candidate counts tested on the selection split. For serving tests, pass `--retrieval-head SIDECAR` to `qualify_fitted_draft.py`. The sidecar manifest binds its tensors to the primary compact vocabulary by checksum.
+Use `research/fit_recurrent_context.py --objective capture-readout` to capture the draft states. Fit a sidecar with `research/screen_factorized_readout.py --rows ROWS --head HEAD --readout READOUT --output report.json --export SIDECAR`. The `--selection-recall` and `--candidate-counts` options control the coverage target and the candidate counts tested on the selection split. For serving tests, pass `--retrieval-head SIDECAR` to `qualify_fitted_draft.py`. The sidecar manifest binds its tensors to the primary compact vocabulary by checksum. Add `--indexed-q3` to the qualification command to test direct scoring of the retrieved rows with the Metal kernel. The qualification log records when the kernel is used.
 
 ## License
 

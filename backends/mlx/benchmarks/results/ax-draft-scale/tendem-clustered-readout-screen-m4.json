@@ -1,0 +1,402 @@
+{
+  "scope": "Development device, recorded draft states. Only training rows form cluster tables; selection maximizes worst-domain coverage when the 99.5% per-domain gate is missed. Diagnostic rows used once for the selected configuration. Timings are component-only and exclude target verification.",
+  "device": "Apple M4",
+  "mlx": "0.32.4",
+  "head_sha256": "d7bf56528a2a309001e5eac9d21faeb6e3ee57bf5facb3ab9668e64a458a1f65",
+  "readout_sha256": "3054f56b8371f2425fd0b17097a7ded65891647138dba0823f094226a273d612",
+  "splits": {
+    "fit": [
+      "mbpp-train-611",
+      "mbpp-train-740",
+      "mbpp-train-732",
+      "mbpp-train-644",
+      "mbpp-train-627",
+      "mbpp-train-767",
+      "mbpp-train-749",
+      "mbpp-train-616",
+      "mbpp-train-752",
+      "mbpp-train-737",
+      "mbpp-train-739",
+      "mbpp-train-730",
+      "mbpp-train-735",
+      "mbpp-train-633",
+      "mbpp-train-788",
+      "mbpp-train-785",
+      "mbpp-train-630",
+      "mbpp-train-754",
+      "mbpp-train-763",
+      "mbpp-train-725",
+      "mbpp-train-612",
+      "mbpp-train-734",
+      "mbpp-train-635",
+      "mbpp-train-623",
+      "mbpp-train-803",
+      "mbpp-train-776",
+      "mbpp-train-736",
+      "mbpp-train-751",
+      "mbpp-train-762",
+      "mbpp-train-808",
+      "mbpp-train-723",
+      "mbpp-train-738",
+      "mbpp-train-793",
+      "mbpp-train-639",
+      "mbpp-train-742",
+      "mbpp-train-638",
+      "mbpp-train-787",
+      "mbpp-train-608",
+      "mbpp-train-766",
+      "mbpp-train-631",
+      "mbpp-train-794",
+      "mbpp-train-724",
+      "mbpp-train-746",
+      "mbpp-train-757",
+      "mbpp-train-782",
+      "mbpp-train-604",
+      "mbpp-train-606",
+      "mbpp-train-721",
+      "mbpp-train-640",
+      "mbpp-train-799",
+      "mbpp-train-753",
+      "mbpp-train-786",
+      "mbpp-train-741",
+      "mbpp-train-769",
+      "mbpp-train-641",
+      "mbpp-train-801",
+      "mbpp-train-771",
+      "mbpp-train-618",
+      "mbpp-train-745",
+      "mbpp-train-622",
+      "mbpp-train-643",
+      "mbpp-train-775",
+      "mbpp-train-632",
+      "mbpp-train-758",
+      "mbpp-train-628",
+      "mbpp-train-620",
+      "mbpp-train-770",
+      "mbpp-train-797",
+      "mbpp-train-629",
+      "mbpp-train-765",
+      "mbpp-train-748",
+      "mbpp-train-800",
+      "mbpp-train-809",
+      "mbpp-train-603",
+      "mbpp-train-731",
+      "mbpp-train-637",
+      "mbpp-train-614",
+      "train-chat-16",
+      "train-chat-18",
+      "train-chat-28",
+      "train-chat-14",
+      "train-chat-19",
+      "train-chat-30",
+      "train-chat-17",
+      "train-chat-06",
+      "math-savings",
+      "math-visitors"
+    ],
+    "selection": [
+      "mbpp-train-802",
+      "mbpp-train-756",
+      "mbpp-train-778",
+      "mbpp-train-759",
+      "mbpp-train-619",
+      "mbpp-train-772",
+      "mbpp-train-602",
+      "mbpp-train-804",
+      "mbpp-train-744",
+      "mbpp-train-796",
+      "mbpp-train-605",
+      "mbpp-train-792",
+      "mbpp-train-615",
+      "mbpp-train-777",
+      "mbpp-train-760",
+      "mbpp-train-625",
+      "mbpp-train-722",
+      "mbpp-train-624",
+      "train-chat-10",
+      "train-chat-21",
+      "train-chat-01",
+      "train-chat-15",
+      "math-boxes"
+    ],
+    "diagnostic": [
+      "mbpp-train-607",
+      "mbpp-train-610",
+      "mbpp-train-617",
+      "mbpp-train-720",
+      "mbpp-train-726",
+      "mbpp-train-728",
+      "mbpp-train-733",
+      "mbpp-train-743",
+      "mbpp-train-747",
+      "mbpp-train-750",
+      "mbpp-train-755",
+      "mbpp-train-764",
+      "mbpp-train-773",
+      "mbpp-train-779",
+      "mbpp-train-780",
+      "mbpp-train-781",
+      "mbpp-train-783",
+      "mbpp-train-784",
+      "mbpp-train-790",
+      "mbpp-train-791",
+      "mbpp-train-805",
+      "mbpp-train-806",
+      "mbpp-train-807",
+      "train-chat-05",
+      "train-chat-11",
+      "train-chat-26",
+      "train-chat-08",
+      "math-distance"
+    ]
+  },
+  "routing_rank": 64,
+  "selected_clusters": 4,
+  "selected_rows": 8192,
+  "selection": {
+    "1x512": {
+      "chat": [
+        148,
+        236
+      ],
+      "coding": [
+        917,
+        1062
+      ],
+      "math": [
+        169,
+        239
+      ]
+    },
+    "1x1024": {
+      "chat": [
+        161,
+        236
+      ],
+      "coding": [
+        982,
+        1062
+      ],
+      "math": [
+        190,
+        239
+      ]
+    },
+    "1x2048": {
+      "chat": [
+        177,
+        236
+      ],
+      "coding": [
+        999,
+        1062
+      ],
+      "math": [
+        198,
+        239
+      ]
+    },
+    "1x4096": {
+      "chat": [
+        197,
+        236
+      ],
+      "coding": [
+        1019,
+        1062
+      ],
+      "math": [
+        199,
+        239
+      ]
+    },
+    "1x8192": {
+      "chat": [
+        218,
+        236
+      ],
+      "coding": [
+        1038,
+        1062
+      ],
+      "math": [
+        208,
+        239
+      ]
+    },
+    "4x512": {
+      "chat": [
+        160,
+        236
+      ],
+      "coding": [
+        967,
+        1062
+      ],
+      "math": [
+        185,
+        239
+      ]
+    },
+    "4x1024": {
+      "chat": [
+        164,
+        236
+      ],
+      "coding": [
+        986,
+        1062
+      ],
+      "math": [
+        191,
+        239
+      ]
+    },
+    "4x2048": {
+      "chat": [
+        181,
+        236
+      ],
+      "coding": [
+        1001,
+        1062
+      ],
+      "math": [
+        197,
+        239
+      ]
+    },
+    "4x4096": {
+      "chat": [
+        201,
+        236
+      ],
+      "coding": [
+        1023,
+        1062
+      ],
+      "math": [
+        199,
+        239
+      ]
+    },
+    "4x8192": {
+      "chat": [
+        222,
+        236
+      ],
+      "coding": [
+        1043,
+        1062
+      ],
+      "math": [
+        211,
+        239
+      ]
+    },
+    "16x512": {
+      "chat": [
+        157,
+        236
+      ],
+      "coding": [
+        972,
+        1062
+      ],
+      "math": [
+        179,
+        239
+      ]
+    },
+    "16x1024": {
+      "chat": [
+        163,
+        236
+      ],
+      "coding": [
+        985,
+        1062
+      ],
+      "math": [
+        190,
+        239
+      ]
+    },
+    "16x2048": {
+      "chat": [
+        180,
+        236
+      ],
+      "coding": [
+        1001,
+        1062
+      ],
+      "math": [
+        197,
+        239
+      ]
+    },
+    "16x4096": {
+      "chat": [
+        202,
+        236
+      ],
+      "coding": [
+        1021,
+        1062
+      ],
+      "math": [
+        202,
+        239
+      ]
+    },
+    "16x8192": {
+      "chat": [
+        221,
+        236
+      ],
+      "coding": [
+        1044,
+        1062
+      ],
+      "math": [
+        209,
+        239
+      ]
+    }
+  },
+  "diagnostic": {
+    "chat": [
+      254,
+      273
+    ],
+    "coding": [
+      1291,
+      1340
+    ],
+    "math": [
+      238,
+      244
+    ]
+  },
+  "full_singleton_audit": {
+    "selection": {
+      "rows": 1537,
+      "same_routing": 1537,
+      "same_q3_winner": 1476,
+      "full_q3_matches_recorded": 1537
+    },
+    "diagnostic": {
+      "rows": 1857,
+      "same_routing": 1857,
+      "same_q3_winner": 1783,
+      "full_q3_matches_recorded": 1857
+    }
+  },
+  "singleton": {
+    "measured": 80,
+    "matching_full_q3": 79,
+    "full_ms": 1.3354585,
+    "clustered_ms": 0.9050415
+  }
+}

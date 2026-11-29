@@ -132,6 +132,8 @@ def run_arm(args, common, lane, arm, opts, prompt_ids, depth):
             "layer",
             "--ax-draft-singleton-submit",
         ]
+        if args.indexed_q3:
+            cmd.append("--ax-fitted-indexed-q3")
         if args.retrieval_head:
             cmd.extend(["--ax-fitted-retrieval-head", str(args.retrieval_head)])
         if args.history_tail:
@@ -214,6 +216,8 @@ def run_arm(args, common, lane, arm, opts, prompt_ids, depth):
                 )
             if args.retrieval_head:
                 markers.append("loaded fitted compact Q3 retrieval head")
+            if args.indexed_q3:
+                markers.append("using indexed Q3 retrieval projection")
             if args.overlap_recovery:
                 markers.append("overlap_recovery=true")
             if args.journal_ffn:
@@ -336,6 +340,7 @@ def choose_depth(trials):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--indexed-q3", action="store_true", help="score retrieved Q3 rows with the indexed Metal kernel")
     parser.add_argument("--retrieval-head", type=Path, help="Optional fitted Q3 candidate retrieval sidecar")
     for name in ("server", "target", "dflash", "student", "readout", "ax_pair", "output"):
         parser.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
@@ -531,6 +536,7 @@ def main():
         "dflash_weights_sha256": digest(args.dflash / "model.safetensors"),
         "target_manifest_sha256": digest(args.target / "axquant_manifest.json"),
         "readout_sha256": digest(args.readout),
+        "indexed_q3": args.indexed_q3,
         "retrieval_sha256": digest(args.retrieval_head / "retrieval.safetensors") if args.retrieval_head else None,
         "student": json.loads((args.student / "ax-draft.json").read_text()),
         "depth": args.depth,

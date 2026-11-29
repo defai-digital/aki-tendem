@@ -1,0 +1,101 @@
+{
+  "scope": "Indexed Q3 fine projection only. Distinct random parent rows and real diagnostic hidden states, paired and shuffled per trial. Excludes coarse selection, readout bias, verification and server overhead.",
+  "device": "Apple M4",
+  "kernel_sha256": "9213d3b18a50e14d68a2d2b93fe16d475a3d68b6e3e664c7e5c6d8b73d33df0a",
+  "head_sha256": "d7bf56528a2a309001e5eac9d21faeb6e3ee57bf5facb3ab9668e64a458a1f65",
+  "mlx": "0.32.4",
+  "runs": {
+    "512": {
+      "gather_then_qmm": {
+        "median_ms": 0.2341455,
+        "changed_scores": 0,
+        "checked_scores": 16384,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      },
+      "gather_qmm": {
+        "median_ms": 0.225854,
+        "changed_scores": 2,
+        "checked_scores": 16384,
+        "changed_winners": 0,
+        "max_abs_error": 3.0517578125e-05
+      },
+      "indexed_metal": {
+        "median_ms": 0.2199375,
+        "changed_scores": 0,
+        "checked_scores": 16384,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      }
+    },
+    "2048": {
+      "gather_then_qmm": {
+        "median_ms": 0.325521,
+        "changed_scores": 0,
+        "checked_scores": 65536,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      },
+      "gather_qmm": {
+        "median_ms": 0.28829150000000003,
+        "changed_scores": 2,
+        "checked_scores": 65536,
+        "changed_winners": 0,
+        "max_abs_error": 0.0078125
+      },
+      "indexed_metal": {
+        "median_ms": 0.27418750000000003,
+        "changed_scores": 0,
+        "checked_scores": 65536,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      }
+    },
+    "4096": {
+      "gather_then_qmm": {
+        "median_ms": 0.4969165,
+        "changed_scores": 0,
+        "checked_scores": 131072,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      },
+      "gather_qmm": {
+        "median_ms": 0.3652915,
+        "changed_scores": 13,
+        "checked_scores": 131072,
+        "changed_winners": 0,
+        "max_abs_error": 0.0078125
+      },
+      "indexed_metal": {
+        "median_ms": 0.351146,
+        "changed_scores": 0,
+        "checked_scores": 131072,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      }
+    },
+    "8192": {
+      "gather_then_qmm": {
+        "median_ms": 0.7969584999999999,
+        "changed_scores": 0,
+        "checked_scores": 262144,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      },
+      "gather_qmm": {
+        "median_ms": 0.49802100000000005,
+        "changed_scores": 22,
+        "checked_scores": 262144,
+        "changed_winners": 0,
+        "max_abs_error": 0.015625
+      },
+      "indexed_metal": {
+        "median_ms": 0.482271,
+        "changed_scores": 0,
+        "checked_scores": 262144,
+        "changed_winners": 0,
+        "max_abs_error": 0
+      }
+    }
+  }
+}
