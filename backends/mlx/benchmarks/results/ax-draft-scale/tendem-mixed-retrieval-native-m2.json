@@ -91,6 +91,64 @@
           "matching_stops": 6
         }
       }
+    },
+    "code": {
+      "fixture_sha256": "fb75f1bf266e5cbf4ae61e4d93a17ebf9c5e04ab7346af37ce9ec82cacfbb8f7",
+      "runs": {
+        "direct": {
+          "requests": 8,
+          "exact": 8,
+          "mismatches": [],
+          "decode_tok_s": 35.70211124434844,
+          "service_tok_s": 34.36098055634924,
+          "matching_stops": 8
+        },
+        "full": {
+          "requests": 8,
+          "exact": 8,
+          "mismatches": [],
+          "decode_tok_s": 39.84919501891313,
+          "history_copy_proposed_tokens": 1,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 38.29082185827079,
+          "matching_stops": 8,
+          "decode_steps": 626,
+          "accepted_tokens": 1414,
+          "draft_tokens": 2469,
+          "checkpoint_recovery_us": 11982648,
+          "checkpoint_replayed_inputs": 567,
+          "checkpoint_recovery_count": 7
+        },
+        "retrieve": {
+          "requests": 8,
+          "exact": 8,
+          "mismatches": [],
+          "decode_tok_s": 39.38501001885152,
+          "history_copy_proposed_tokens": 1,
+          "history_copy_accepted_tokens": 0,
+          "service_tok_s": 37.86392865104688,
+          "matching_stops": 8,
+          "decode_steps": 630,
+          "accepted_tokens": 1410,
+          "draft_tokens": 2485,
+          "checkpoint_recovery_us": 11899093,
+          "checkpoint_replayed_inputs": 567,
+          "checkpoint_recovery_count": 7
+        },
+        "dflash": {
+          "requests": 8,
+          "exact": 7,
+          "mismatches": [
+            {
+              "id": "recovery-code-typescript-tree",
+              "first_difference": 170
+            }
+          ],
+          "decode_tok_s": 49.84484326508939,
+          "service_tok_s": 47.4063813665144,
+          "matching_stops": 8
+        }
+      }
     }
   }
 }
