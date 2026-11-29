@@ -139,6 +139,14 @@
           "checkpoint_recovery_us": 1111323,
           "checkpoint_replayed_inputs": 54,
           "checkpoint_recovery_count": 1
+        },
+        "dflash": {
+          "requests": 6,
+          "exact": 6,
+          "mismatches": [],
+          "decode_tok_s": 46.10638424561748,
+          "service_tok_s": 43.38071157245628,
+          "matching_stops": 6
         }
       }
     }
