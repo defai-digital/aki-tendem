@@ -73,13 +73,13 @@ impl RetrievalReadout {
         })
     }
 
-    pub(super) fn scores(
+    fn candidates(
         &self,
         hidden: &MlxArray,
         parent: &QuantizedWeight,
         bias: &MlxArray,
         cfg: &ModelConfig,
-    ) -> MlxArray {
+    ) -> (MlxArray, MlxArray) {
         let center = subtract(&astype(hidden, MlxDtype::Float32, None), &self.center, None);
         let z = matmul(
             &astype(&center, MlxDtype::Bfloat16, None),
@@ -109,6 +109,28 @@ impl RetrievalReadout {
         let indices = slice(&ranked, &[0], &[self.candidates], &[1], None);
         let fine = selected_scores(hidden, parent, bias, &indices);
         let fine = super::apply_final_logit_softcap(cfg, &fine);
+        (indices, fine)
+    }
+
+    pub(super) fn greedy_row(
+        &self,
+        hidden: &MlxArray,
+        parent: &QuantizedWeight,
+        bias: &MlxArray,
+        cfg: &ModelConfig,
+    ) -> MlxArray {
+        let (indices, fine) = self.candidates(hidden, parent, bias, cfg);
+        first_winning_row(&indices, &fine)
+    }
+
+    pub(super) fn scores(
+        &self,
+        hidden: &MlxArray,
+        parent: &QuantizedWeight,
+        bias: &MlxArray,
+        cfg: &ModelConfig,
+    ) -> MlxArray {
+        let (indices, fine) = self.candidates(hidden, parent, bias, cfg);
         scatter_scores(&indices, &fine, bias.shape()[0])
     }
 }
@@ -141,6 +163,25 @@ fn selected_scores(
         &gather(bias),
         None,
     )
+}
+
+// Score ties use the earliest compact vocabulary row, independent of the
+// argpartition order. Negated signed rows turn min(row) into a max reduction.
+fn first_winning_row(indices: &MlxArray, scores: &MlxArray) -> MlxArray {
+    let best = mlx_sys::max_axis(scores, 0, false, None);
+    let tied = mlx_sys::equal(scores, &best, None);
+    let signed = astype(indices, MlxDtype::Int32, None);
+    // The last candidate row is also a valid fallback if a NaN maximum
+    // leaves every equality false. For finite scores it cannot beat a tie.
+    let last = mlx_sys::max_axis(&signed, 0, false, None);
+    let keys = mlx_sys::where_cond(
+        &tied,
+        &negative(&signed, None),
+        &negative(&last, None),
+        None,
+    );
+    let row = negative(&mlx_sys::max_axis(&keys, 0, true, None), None);
+    astype(&row, MlxDtype::Uint32, None)
 }
 
 fn scatter_scores(indices: &MlxArray, values: &MlxArray, rows: i32) -> MlxArray {
@@ -209,10 +250,21 @@ mod tests {
             MlxDtype::Uint32,
             None,
         );
-        let logits = scatter_scores(&ix, &MlxArray::from_f32_slice(&[2., 2., -3.]), 7);
+        let scores = MlxArray::from_f32_slice(&[2., 2., -3.]);
+        let winner = first_winning_row(&ix, &scores);
+        let negative_winner = first_winning_row(&ix, &MlxArray::from_f32_slice(&[-4., -6., -4.]));
+        mlx_sys::eval(&[&winner, &negative_winner]);
+        assert_eq!(winner.data_u32(), &[1]);
+        assert_eq!(negative_winner.data_u32(), &[3]);
+        let nan_winner = first_winning_row(&ix, &MlxArray::from_f32_slice(&[f32::NAN; 3]));
+        mlx_sys::eval(&[&nan_winner]);
+        assert!(ix.data_u32().contains(&nan_winner.data_u32()[0]));
+        let logits = scatter_scores(&ix, &scores, 7);
         let token = crate::mtp::lazy_argmax_logits(&logits);
         mlx_sys::eval(&[&logits, &token]);
-        assert_eq!(token.data_u32(), &[1]);
+        assert_eq!(token.shape(), winner.shape());
+        assert_eq!(token.dtype(), winner.dtype());
+        assert_eq!(token.data_u32(), winner.data_u32());
         assert_eq!(
             logits.data_f32(),
             &[

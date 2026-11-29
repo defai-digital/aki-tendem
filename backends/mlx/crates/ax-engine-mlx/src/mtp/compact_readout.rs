@@ -202,6 +202,16 @@ impl CompactReadout {
     }
 
     pub(crate) fn greedy_token(&self, hidden: &MlxArray, cfg: &ModelConfig) -> MlxArray {
+        if let Some(retrieval) = &self.retrieval {
+            let adapted = self.residual.as_ref().map(|model| model.apply(hidden));
+            let row = retrieval.greedy_row(
+                adapted.as_ref().unwrap_or(hidden),
+                &self.weight,
+                &self.bias,
+                cfg,
+            );
+            return take(&self.tokens, &row, 0, None);
+        }
         take(
             &self.tokens,
             &lazy_argmax_logits(&self.scores(hidden, cfg)),

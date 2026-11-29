@@ -36,6 +36,21 @@ def basis_from_fit(x, max_rank, domains=None):
     return mean, np.ascontiguousarray(vt[:max_rank].T)
 
 
+def logit_basis(basis, keys, coordinates, row_weights, vocab_weights):
+    """Factor the vocabulary and queries to minimize weighted logit error."""
+    covariance = coordinates.T.astype(np.float64) @ (coordinates * row_weights[:, None])
+    variance = np.trace(covariance) / len(covariance)
+    if not np.isfinite(variance) or variance <= 0:
+        raise ValueError("logit fitting requires finite, nonconstant training features")
+    covariance.flat[::len(covariance) + 1] += 1e-8 * variance
+    lower = np.linalg.cholesky(covariance)
+    weighted_keys = keys @ lower
+    _, vectors = np.linalg.eigh(weighted_keys.T @ (vocab_weights[:, None] * weighted_keys))
+    directions = vectors[:, ::-1]
+    encoder = basis @ np.linalg.solve(lower.T, directions)
+    return encoder.astype(np.float32), (weighted_keys @ directions).astype(np.float32)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("rows", "head", "readout", "output"):
@@ -45,6 +60,8 @@ def main():
                         help="Minimum selection-set parent-token coverage used to choose a sidecar")
     parser.add_argument("--candidate-counts", nargs="+", type=int, default=[32, 128, 512])
     parser.add_argument("--balance-domains", action="store_true", help="Give each training domain equal PCA weight")
+    parser.add_argument("--basis-objective", choices=("hidden", "logits", "winners"), default="hidden",
+                        help="Order coarse directions by hidden variance or weighted logit reconstruction")
     a = parser.parse_args()
     if not 0 < a.selection_recall <= 1:
         parser.error("--selection-recall must be in (0, 1]")
@@ -80,7 +97,29 @@ def main():
         mx.eval(coarse_chunks[-1], offsets[-1])
     projections = mx.concatenate(coarse_chunks)
     intercept = mx.concatenate(offsets) + bias
-    encoders = {r: mx.array(basis[:, :r]).astype(mx.bfloat16) for r in ranks}
+    encoder = basis
+    if a.basis_objective != "hidden":
+        # Whiten query coordinates, then retain the right singular directions
+        # of vocabulary rows in those coordinates. The inverse factors cancel
+        # when all dimensions are retained. Both transformations are fitted
+        # offline and folded into the same two inference matrices.
+        with np.load(a.rows / "fit.npz") as fit:
+            z = (fit["hidden"] - mean) @ basis
+            row_weights = np.full(len(z), 1./len(z))
+            if a.balance_domains:
+                _, inverse, freqs = np.unique(fit["domain"], return_inverse=True, return_counts=True)
+                row_weights = 1./(len(freqs)*freqs[inverse])
+            importance = np.full(len(ids), 1. / len(ids))
+            if a.basis_objective == "winners":
+                winners = np.array([token_index.get(int(v), -1) for v in fit["token"]])
+                if np.any(winners < 0):
+                    raise ValueError("training winners must belong to the parent compact readout")
+                freq = np.bincount(winners, weights=row_weights, minlength=len(ids))
+                importance = .5 * importance + .5 * freq
+        encoder, keys = logit_basis(basis, np.asarray(projections.astype(mx.float32)),
+                                    z, row_weights, importance)
+        projections = mx.array(keys).astype(mx.bfloat16)
+    encoders = {r: mx.array(encoder[:, :r]).astype(mx.bfloat16) for r in ranks}
     heads = {r: mx.quantize(projections[:, :r], group_size=64, bits=8) for r in ranks}
     mx.eval(heads, intercept, encoders)
     def coarse(h, r):
@@ -149,7 +188,7 @@ def main():
             matches += outputs[True] == outputs[False]
     result = dict(scope="M4 development device. Frozen reached MTP states, not an autoregressive rollout or server benchmark. Coverage counts include the first rejected draft position. Matched singleton readout timings in randomized order.",
                   fit_rows=len(load("fit")[1]), source=provenance, selection=metrics, selected_rank=r,
-                  selected_candidates=k, balanced_domains=a.balance_domains, required_selection_recall=a.selection_recall, selection_met_target=bool(eligible), diagnostic=held,
+                  selected_candidates=k, basis_objective=a.basis_objective, balanced_domains=a.balance_domains, required_selection_recall=a.selection_recall, selection_met_target=bool(eligible), diagnostic=held,
                   singleton=dict(measured=80, matching_parent=matches, full_median_ms=float(np.median(ms[False])),
                                  candidate_median_ms=float(np.median(ms[True])),
                                  paired_delta_ms=float(np.median(np.array(ms[True])-ms[False]))))
