@@ -1,5 +1,7 @@
 # AX Tendem
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 AX Tendem develops Tendem, a speculative drafter. The drafter proposes tokens. The target language model verifies every proposal and decides the output. A change is accepted on task quality: on the same prompts the draft route must pass the task checks as often as direct decoding of the target. Speed is compared with the public DFlash2 drafter on the same route, host and prompts. A token stream identical to direct decoding is a diagnostic. A result that depends on that match says so.
 
 The primary deployment target is MLX on Apple M5 and later. M2 and M4 measurements are development results. The SGLang side is a PyTorch reference and CUDA kernels on [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang).
