@@ -25,6 +25,19 @@ Use `research/capture_teacher_rollouts.py` to record the teacher continuations a
 
 The MLX experiments under `research/` compare self-fed four-token proposals, quantization, and teacher-state alignment. Their command-line inputs include the draft, readout and recorded continuations. Two small fitted routing fixtures accompany the historical experiments. Supply the target and draft model checkpoints separately.
 
+## CUDA: retraining the served drafter
+
+On CUDA, Tendem v2 starts from the public DFlash2 drafter that AX Engine for SGLang serves and retrains it for the conditions it is served under: 16-token blocks, the NVFP4 Qwen 3.8 27B pack, greedy decoding with thinking off. On one RTX PRO 6000 development host, one epoch on 18,000 conversations answered by the served target made the 16-block, 32-node lattice tree 5.6% faster at one request on 200 holdout prompts (code +12.1%, math +7.8%, chat +2.5%). A learned path scorer, longer draft blocks and more tree nodes did not pay. As with the public drafter, the speculative routes do not reproduce direct decoding token for token on this target. The measurements, conditions and receipts are in `backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md`.
+
+The study scripts in `backends/sglang/benchmarks/sglang/` run against an AX Engine for SGLang 0.6.4 checkout passed as `--source`:
+
+- `tendem_prompts.py` builds a fitting prompt set disjoint from the holdout.
+- `tendem_scorer.py` fits and replays path scorers on `AX_LATTICE_TRACE` recordings.
+- `tendem_block_study.py` serves the lattice tree at other block and node counts, or with another drafter (`--draft DIR --tag NAME-`), with repeated passes.
+- `tendem_summary.py` writes a compact receipt of the lanes with exact-output counts against a reference lane.
+
+Training uses [SpecForge](https://github.com/sgl-project/SpecForge) at `01ee4bd`. `backends/sglang/training/tendem/` holds the run config and the scripts that generate on-policy data with the served pack (`regen.sh`, `regen-large.sh`) and train, export and publish one arm (`train-arm.sh`). The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. Capture needs the BF16 target. Fine-tuned weights are not in the repository and are identified by SHA-256 in the report.
+
 ## Experimental retrieval readout
 
 A fitted PCA projection retrieves candidate rows from the compact vocabulary. The native MLX runner scores those rows with the original Q3 weights and biases before choosing each draft token. Target verification still uses the full target model.
@@ -33,4 +46,4 @@ Use `research/fit_recurrent_context.py --objective capture-readout` to capture t
 
 ## License
 
-Original AkiTendem code uses the MIT License. Files imported from AX Engine and AX Engine for SGLang under `backends/` retain Apache-2.0 and the accompanying notices. The original source revisions and upstream repositories are recorded in `backends/sources.json`. Model weights and datasets follow their respective publishers' terms.
+Original AkiTendem code uses the MIT License. Files imported from AX Engine and AX Engine for SGLang under `backends/` retain Apache-2.0 and the accompanying notices. The original source revisions and upstream repositories are recorded in `backends/sources.json`. Model weights and datasets follow their respective publishers' terms. The public DFlash2 drafter and the Qwen 3.8 27B target are Apache-2.0; a drafter fine-tuned from them is a modified copy of the DFlash2 weights.

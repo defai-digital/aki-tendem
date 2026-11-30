@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""One-request DFlash2 tree with draft blocks longer than 16: speed lanes and lattice traces.
+
+The measured tree route drafts a 16-token block. On an RTX PRO 6000 a third of the code rounds of
+a 32-node tree accept the whole block, so the block length caps them. This driver serves the lattice
+tree with `--speculative-num-draft-tokens BLOCK` and `FC1_TREE_N NODES` for each `BLOCKxNODES` lane.
+
+    python benchmarks/sglang/tendem_block_study.py speed --source SRC --models M --ids ids200.json \\
+        --out OUT --lanes 16x32 24x32 32x32 16x64 24x64 32x64
+    python benchmarks/sglang/tendem_block_study.py trace --source SRC --models M --ids ids200.json \\
+        --out OUT --lanes 32x64
+
+`speed` runs every prompt at one request, `--passes` times, and saves the output ids
+(`lane-<tag><name>/passes.json`). `--draft DIR --tag NAME-` serves another drafter under its own name.
+`trace` adds `AX_LATTICE_TRACE` and renames the recording per prompt family; its rate is diagnostic.
+Greedy outputs can differ between lanes on NVFP4 near-ties, as in the tree-width study.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+
+def launch(args, ab, block, nodes, extra_env):
+    import tree_width_study as study
+    env = {**study.BTREE_ENV, "FC1_DRAFT_BLOCK": str(block), "FC1_TREE_N": str(nodes), **args.server_env, **extra_env}
+    widths = [w for w in (16, 8) if w <= block]
+    options = SimpleNamespace(
+        target=args.models / "27b-nvfp4", draft=args.draft or args.models / "27b-dflash2", port=args.port,
+        slots=args.slots,
+        kv_tokens=args.kv_tokens, mem_fraction_static=args.mem_fraction, widths=widths, table="1:16,4:8",
+        schedule="16x31,8x1", adaptive_env={}, server_args=args.server_args.split(), env=env)
+    command, flags = ab.launch(options, "w16")
+    command[command.index("--speculative-num-draft-tokens") + 1] = str(block)
+    return options, command, flags
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("mode", choices=("speed", "trace"))
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--models", type=Path, required=True)
+    parser.add_argument("--ids", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--lanes", nargs="+", required=True, metavar="BLOCKxNODES")
+    parser.add_argument("--draft", type=Path, help="drafter directory (default MODELS/27b-dflash2)")
+    parser.add_argument("--tag", default="", help="prefix of the lane directories, to keep drafters apart")
+    parser.add_argument("--passes", type=int, default=1, help="speed: timed passes over the prompts per lane")
+    parser.add_argument("--port", type=int, default=30540)
+    parser.add_argument("--slots", type=int, default=2)
+    parser.add_argument("--kv-tokens", type=int, default=32768)
+    parser.add_argument("--mem-fraction", type=float, default=0.82)
+    parser.add_argument("--output-tokens", type=int, default=256)
+    parser.add_argument("--limit", type=int, default=200, help="prompts per family pass (trace) or in total (speed)")
+    parser.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE")
+    parser.add_argument("--server-args", default="--disable-radix-cache "
+                        "--attention-backend flashinfer --fp4-gemm-backend flashinfer_cutlass")
+    args = parser.parse_args()
+    args.server_env = dict(item.split("=", 1) for item in args.server_env)
+    sys.path.insert(0, str(args.source / "benchmarks/sglang"))
+    import ab_adaptive_width as ab
+    import bench_27b_nvfp4 as bench
+    import tree_width_study as study
+
+    groups = study.families(json.loads(args.ids.read_text()), args.models / "27b-nvfp4")
+    args.out.mkdir(parents=True, exist_ok=True)
+    url = f"http://127.0.0.1:{args.port}"
+    for lane in args.lanes:
+        block, nodes = (int(part) for part in lane.split("x"))
+        out = args.out / f"{'trace' if args.mode == 'trace' else 'lane'}-{args.tag}{lane}"
+        out.mkdir(parents=True, exist_ok=True)
+        live = out / "live.jsonl"
+        extra = {"AX_LATTICE_TRACE": str(live)} if args.mode == "trace" else {}
+        options, command, flags = launch(args, ab, block, nodes, extra)
+        bench.write_json(out / "launch.json", {"command": command, "flags": flags, "block": block, "nodes": nodes,
+                                               "draft": str(options.draft)})
+        process, _ = study.serve(bench, command, flags, "FC1_DFLASH_TREE", options.target, args.port, out / "server.log")
+        try:
+            bench.run_pass(url, groups["chat"][-8:], min(8, args.slots), 32, True)
+            live.unlink(missing_ok=True)
+            passes = []
+            for repeat in range(1 if args.mode == "trace" else args.passes):
+                for family, prompts in groups.items():
+                    result = bench.run_pass(url, prompts[:args.limit], 1, args.output_tokens, True)
+                    if args.mode == "trace":
+                        live.rename(out / f"c1-{family}.jsonl")
+                    passes.append({**study.strip(result), "family": family, "repeat": repeat})
+                    bench.write_json(out / "passes.json", passes)
+                    note = " (diagnostic, synchronized)" if args.mode == "trace" else ""
+                    print(f"{args.mode} {args.tag}{lane} {family} #{repeat}: "
+                          f"{result['output_tokens'] / result['wall_s']:.1f} tok/s, "
+                          f"{result['tokens_per_verify']:.2f} tokens/verify{note}", flush=True)
+                done = [p for p in passes if p["repeat"] == repeat]
+                rate = sum(p["output_tokens"] for p in done) / sum(p["wall_s"] for p in done)
+                print(f"{args.mode} {args.tag}{lane} all #{repeat}: {rate:.1f} tok/s", flush=True)
+        finally:
+            bench.stop_server(process)
+
+
+if __name__ == "__main__":
+    main()

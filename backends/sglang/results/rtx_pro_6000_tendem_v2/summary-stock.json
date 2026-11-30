@@ -1,0 +1,224 @@
+{
+ "scope": "One RTX PRO 6000 Server Edition (SM120, development host), Qwen3.8-27B NVFP4 target, SGLang 0.5.23 with ax-engine-sglang 0.6.4 (b7812df), greedy, thinking off, 256 output tokens with ignore_eos, 200 holdout prompts (60 code, 60 math, 80 chat). Each lane is one server launch; draft lanes repeat the prompts. Not an M5 measurement; does not show sampling or long-context behaviour. Exact counts compare with the public drafter on the same 16x32 tree (lane-stock-16x32).",
+ "prompts_sha256": "b5f8921e0b1d7be028699b5dd43ddb5e6b0b1d80b3cb6926910c56d6045623c3",
+ "family_counts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "reference": "lane-stock-16x32",
+ "lanes": {
+  "lane-ft-b16-a-16x32": {
+   "block": 16,
+   "nodes": 32,
+   "draft": "/dev/shm/axm/ft-b16-a",
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 15360,
+     "wall_s": 36.1666,
+     "tok_s": 424.7,
+     "tokens_per_verify": 10.392422192151557,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "a0f7359deb4a10a68cf18ce800a7d91b656603638ed8852d2a73732f19bf7c37"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 15360,
+     "wall_s": 37.9522,
+     "tok_s": 404.72,
+     "tokens_per_verify": 9.820971867007673,
+     "exact_vs_direct": {
+      "math": "3/60"
+     },
+     "output_ids_sha256": "ee5f8d7d193af1d9cc998c7cc38f79fecb4e400e40652980bfc4e74aba778f6c"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 20480,
+     "wall_s": 105.7561,
+     "tok_s": 193.65,
+     "tokens_per_verify": 4.508034338542813,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "9aec626e47578579fe85827e09d84b0935a858fff09fe2d302e9dafc79dd8d2c"
+    },
+    {
+     "family": "code",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 15360,
+     "wall_s": 36.1502,
+     "tok_s": 424.89,
+     "tokens_per_verify": 10.392422192151557,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "a0f7359deb4a10a68cf18ce800a7d91b656603638ed8852d2a73732f19bf7c37"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 15360,
+     "wall_s": 37.8583,
+     "tok_s": 405.72,
+     "tokens_per_verify": 9.820971867007673,
+     "exact_vs_direct": {
+      "math": "3/60"
+     },
+     "output_ids_sha256": "ee5f8d7d193af1d9cc998c7cc38f79fecb4e400e40652980bfc4e74aba778f6c"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 20480,
+     "wall_s": 105.7213,
+     "tok_s": 193.72,
+     "tokens_per_verify": 4.508034338542813,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "9aec626e47578579fe85827e09d84b0935a858fff09fe2d302e9dafc79dd8d2c"
+    }
+   ]
+  },
+  "lane-stock-b-ft-b16-a-16x32": {
+   "block": 16,
+   "nodes": 32,
+   "draft": "/dev/shm/axm/27b-dflash2",
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 15360,
+     "wall_s": 40.5219,
+     "tok_s": 379.05,
+     "tokens_per_verify": 9.192100538599641,
+     "exact_vs_direct": {
+      "code": "60/60"
+     },
+     "output_ids_sha256": "954dfc942f890cde141ec442f1e972a0f4e69368441cc4e31a677870053db97a"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 15360,
+     "wall_s": 40.8699,
+     "tok_s": 375.83,
+     "tokens_per_verify": 9.072652096869463,
+     "exact_vs_direct": {
+      "math": "60/60"
+     },
+     "output_ids_sha256": "d52b7c3cf955ef5cf6d92fd5ee7b2755d4f99dc7f5cefd033848632352dcb736"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "repeat": 0,
+     "output_tokens": 20480,
+     "wall_s": 108.3709,
+     "tok_s": 188.98,
+     "tokens_per_verify": 4.389198456922418,
+     "exact_vs_direct": {
+      "chat": "80/80"
+     },
+     "output_ids_sha256": "1a1bfdf21f49ae39958ab6f3af5f3ddd04111f5c7f0205725ae595143af1ffb3"
+    },
+    {
+     "family": "code",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 15360,
+     "wall_s": 40.4968,
+     "tok_s": 379.29,
+     "tokens_per_verify": 9.192100538599641,
+     "exact_vs_direct": {
+      "code": "60/60"
+     },
+     "output_ids_sha256": "954dfc942f890cde141ec442f1e972a0f4e69368441cc4e31a677870053db97a"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 15360,
+     "wall_s": 40.8457,
+     "tok_s": 376.05,
+     "tokens_per_verify": 9.072652096869463,
+     "exact_vs_direct": {
+      "math": "60/60"
+     },
+     "output_ids_sha256": "d52b7c3cf955ef5cf6d92fd5ee7b2755d4f99dc7f5cefd033848632352dcb736"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "repeat": 1,
+     "output_tokens": 20480,
+     "wall_s": 108.3234,
+     "tok_s": 189.06,
+     "tokens_per_verify": 4.389198456922418,
+     "exact_vs_direct": {
+      "chat": "80/80"
+     },
+     "output_ids_sha256": "1a1bfdf21f49ae39958ab6f3af5f3ddd04111f5c7f0205725ae595143af1ffb3"
+    }
+   ]
+  },
+  "lane-16x32": {
+   "block": 16,
+   "nodes": 32,
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 40.6551,
+     "tok_s": 377.81,
+     "tokens_per_verify": 9.192100538599641,
+     "exact_vs_direct": {
+      "code": "60/60"
+     },
+     "output_ids_sha256": "954dfc942f890cde141ec442f1e972a0f4e69368441cc4e31a677870053db97a"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 41.0057,
+     "tok_s": 374.58,
+     "tokens_per_verify": 9.072652096869463,
+     "exact_vs_direct": {
+      "math": "60/60"
+     },
+     "output_ids_sha256": "d52b7c3cf955ef5cf6d92fd5ee7b2755d4f99dc7f5cefd033848632352dcb736"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 108.8044,
+     "tok_s": 188.23,
+     "tokens_per_verify": 4.389198456922418,
+     "exact_vs_direct": {
+      "chat": "80/80"
+     },
+     "output_ids_sha256": "1a1bfdf21f49ae39958ab6f3af5f3ddd04111f5c7f0205725ae595143af1ffb3"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,97 @@
+# Tendem pilot: continue the public DFlash2 drafter on conversations answered by the served
+# target (NVFP4, greedy, thinking off). One capture server and one trainer rank; measured on 2x B300
+# (two such slots at once, each GPU hosting one trainer and the other slot's capture server).
+# Paths are the pod layout of train-arm.sh; override run_id/output_dir and the draft file per arm.
+model:
+  target_model_path: /root/tendem/models/27b-bf16
+  target_backend: sglang
+  trust_remote_code: true
+  embedding_key: model.language_model.embed_tokens.weight
+  torch_dtype: bfloat16
+  sglang_attention_backend: triton
+  sglang_disable_radix_cache: true
+  sglang_context_length: 2055
+
+draft: /root/tendem/configs/draft-b16.yaml
+
+initialization:
+  weights_from:
+    checkpoint: /root/tendem/draft-canonical
+
+data:
+  train_data_path: /root/tendem/data/regen-pilot.jsonl
+  max_length: 2048
+  chat_template: qwen3.5
+  build_dataset_num_proc: 16
+  dataloader_num_workers: 8
+  cache_dir: /root/tendem/cache/pilot
+
+training:
+  loss:
+    execution:
+      chunk_size: 512
+      checkpoint: false
+    terms:
+      selector:
+        coefficient: 1.0
+  weighting:
+    kind: exponential
+    gamma: 7.0
+  num_epochs: 1
+  tp_size: 1
+  # 16 conversations per optimizer step, as on the RTX pod (4 x 4 there). Batch 16 beside a
+  # capture server ran out of the 268 GiB card.
+  batch_size: 8
+  accumulation_steps: 2
+  learning_rate: 0.00005
+  lr_scheduler: constant
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  attention_backend: flex_attention
+  objective_options:
+    num_anchors: 256
+    selector_stop_gradient: false
+  save_interval: 200
+  log_interval: 10
+  dist_timeout: 30
+  seed: 42
+  prompt_seed: 42
+
+tracking:
+  report_to: none
+
+runtime:
+  producer_lease: 4
+  producer_concurrency: 4
+  in_flight_high_watermark: 192
+  in_flight_low_watermark: 96
+
+run_id: tendem-ft-b16
+output_dir: /root/tendem/runs/tendem-ft-b16
+
+deployment:
+  mode: disaggregated
+  trainer:
+    nnodes: 1
+    nproc_per_node: 1
+  disaggregated:
+    control_dir: /root/tendem/runs/tendem-ft-b16/control
+    consumer_state_dir: /root/tendem/runs/tendem-ft-b16/consumer-state
+    backend: mooncake
+    client_buffer_size: 2147483648
+    managed_local:
+      trainer_cuda_visible_devices: ["1"]
+      mooncake:
+        protocol: tcp
+        # below the Linux ephemeral range, so a lingering client socket cannot hold them
+        rpc_port: 25551
+        metadata_port: 25880
+        metrics_port: 25903
+        default_kv_lease_ttl_ms: 10000
+        global_segment_size_bytes: 68719476736
+        local_buffer_size_bytes: 4294967296
+      capture_servers:
+        - port: 30000
+          cuda_visible_devices: ["0"]
+          tp_size: 1
+          mem_fraction_static: 0.25
