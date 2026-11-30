@@ -1,4 +1,4 @@
-"""Prepare a native backend from its pinned upstream revision and Tendem sources."""
+"""Prepare a native backend from its pinned upstream revision and AX Tendem sources."""
 import argparse
 import json
 from pathlib import Path

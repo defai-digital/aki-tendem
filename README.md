@@ -1,12 +1,14 @@
-# AkiTendem
+# AX Tendem
 
-AkiTendem develops Tendem, a speculative draft model that proposes tokens for a target language model to verify. The primary deployment target is MLX on Apple M5 and later. M2 and M4 measurements are development results. The SGLang integration includes a PyTorch reference and CUDA kernels.
+AX Tendem develops Tendem, a speculative draft model that proposes tokens for a target language model to verify. The primary deployment target is MLX on Apple M5 and later. M2 and M4 measurements are development results. The SGLang integration includes a PyTorch reference and CUDA kernels.
 
 ## Native backends
 
-The source under `backends/mlx` and `backends/sglang` overlays the exact upstream revisions recorded in `backends/sources.json`. From the repository root, prepare a clean checkout for the backend you want to work on.
+The source under `backends/mlx` and `backends/sglang` overlays the exact upstream revisions recorded in `backends/sources.json`. Clone the repository and prepare a clean checkout for the backend you want to work on.
 
 ```sh
+git clone https://github.com/defai-digital/ax-tendem.git
+cd ax-tendem
 python3 tools/materialize.py mlx
 python3 tools/materialize.py sglang
 ```
@@ -46,4 +48,4 @@ Use `research/fit_recurrent_context.py --objective capture-readout` to capture t
 
 ## License
 
-AkiTendem is licensed under the Apache License, Version 2.0 (see `LICENSE` and `NOTICE`). Releases before 2026-11-30, up to commit `b24a16f`, were published under the MIT License. Files imported from AX Engine and AX Engine for SGLang under `backends/` retain Apache-2.0 and the accompanying notices. The original source revisions and upstream repositories are recorded in `backends/sources.json`. Model weights and datasets follow their respective publishers' terms. Code reused from MIT-licensed projects keeps its MIT notice. The public DFlash2 drafter and the Qwen 3.8 27B target are Apache-2.0; a drafter fine-tuned from them is a modified copy of the DFlash2 weights. The licence grants no right to use the Tendem or AkiTendem names.
+AX Tendem is licensed under the Apache License, Version 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Releases before 2026-11-30, up to commit `b24a16f`, were published under the MIT License. Files imported from AX Engine and AX Engine for SGLang under `backends/` retain Apache-2.0 and the accompanying notices. The original source revisions and upstream repositories are recorded in `backends/sources.json`. Model weights and datasets follow their respective publishers' terms. Code reused from MIT-licensed projects keeps its MIT notice. The public DFlash2 drafter and the Qwen 3.8 27B target are Apache-2.0. A drafter fine-tuned from them is a modified copy of the DFlash2 weights. The licence grants no right to use the Tendem or AX Tendem names.

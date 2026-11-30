@@ -1,4 +1,4 @@
-AkiTendem
+AX Tendem
 Copyright 2026 DEFAI Private Limited
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -14,5 +14,5 @@ files. The upstream revisions are recorded in backends/sources.json.
 Model weights and datasets are not distributed with this repository and follow
 their publishers' terms. A drafter fine-tuned by these tools from the public
 DFlash2 drafter (Apache-2.0) is a modified copy of those weights. "Tendem" and
-"AkiTendem" are names used by DEFAI Private Limited for this project; the licence
+"AX Tendem" are names used by DEFAI Private Limited for this project. The licence
 grants no right to use them (Apache-2.0, section 6).
