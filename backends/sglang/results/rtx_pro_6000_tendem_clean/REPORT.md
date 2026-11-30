@@ -22,15 +22,18 @@ On the 16-block, 32-node lattice tree, one request at a time, 200 holdout prompt
 | `B16LD42-b2` | clean corpus, LK-λ with D-PACE weights | 418.7 (10.25) | 405.5 (9.82) | 194.7 (4.54) | 284.9 | +5.8% |
 | `ft-b16-a` (first record) | stock-route text, cross-entropy | 424.7 (10.39) | 405.6 (9.82) | 193.8 (4.51) | 284.9 | +5.6% |
 | `B16P42` | stock-route text, cross-entropy | 424.3 (10.37) | 402.1 (9.78) | 199.1 (4.64) | 288.9 | +7.3% |
+| `B16P43` | as `B16P42`, seed 43 | 403.1 (9.81) | 400.3 (9.69) | 194.0 (4.51) | 281.3 | +4.3% |
+| `B16PQ42h` | as `B16P42`, features from the NVFP4 body | 428.1 (10.48) | 402.2 (9.73) | 194.4 (4.52) | 285.3 | +5.7% |
 | `B16PLD42` | stock-route text, LK-λ with D-PACE weights | 416.8 (10.16) | 409.4 (9.92) | 197.0 (4.59) | 287.1 | +6.4% |
 | `B16A42` | stock-route text, 28,267 rows, cross-entropy | 420.3 (10.28) | 403.9 (9.78) | 194.3 (4.52) | 284.5 | +5.4% |
 
 Each fine-tune is two passes in one launch, compared with the public launches before and after it:
 269.8 and 269.6 tok/s around `B16U42` and `ft-b16-a`, 269.1 and 269.5 around `B16P42` and
-`B16LD42-b2`, 269.8 and 269.8 around `B16A42` and `B16PLD42`. The public row is the mean of the
-first four launches; the twelve passes of all six span 269.0 to 269.9. All fine-tunes are one epoch
-at block 16 from the public weights, one seed each, served under the public `config.json`. Text is
-18,000 rows unless stated.
+`B16LD42-b2`, 269.8 and 269.8 around `B16A42` and `B16PLD42`, 269.8 and 269.8 around `B16P43` and
+`B16PQ42h`. The public row is the mean of the first four launches; the fourteen passes of all seven
+span 269.0 to 269.9. All fine-tunes are one epoch at block 16 from the public weights, served under
+the public `config.json`; `B16P42` and `B16P43` are seeds 42 and 43 of one recipe, every other
+recipe has one seed. Text is 18,000 rows unless stated.
 
 Task quality on answers of natural length (to the stop token, at most 1,024 tokens): passes out of
 164 HumanEval, 257 MBPP and 500 GSM8K problems, and the pass-rate difference to direct decoding over
@@ -46,15 +49,18 @@ the four-GPU pod.
 | `B16LD42-b2` | B | 156 | 215 | 478 | +0.43, -0.44 |
 | `ft-b16-a` | A | 157 | 219 | 476 | +0.76, -0.13 |
 | `B16P42` | B | 157 | 218 | 475 | +0.54, -0.45 |
+| `B16P43` | B | 154 | 218 | 479 | +0.65, -0.26 |
+| `B16PQ42h` | B | 153 | 219 | 476 | +0.33, -0.67 |
 | `B16PLD42` | B | 156 | 218 | 476 | +0.54, -0.31 |
 | `B16A42` | B | 156 | 217 | 479 | +0.76, -0.13 |
 
-No fine-tuned drafter passes fewer problems than direct decoding on any task. The public drafter
-passes one fewer on MBPP on host A. Over the 921 problems every speculative lane, the public one
-included, has a one-sided 95% lower bound between -0.13 and -0.51 points; no margin was fixed
-before the measurement, and the bound is a normal approximation. Between 3 and 17
+Over the 921 problems no drafter passes fewer than direct decoding. On single tasks `B16P43`
+passes one fewer HumanEval problem and `B16PQ42h` two fewer (exact sign tests p = 1.0 and 0.63),
+and the public drafter one fewer on MBPP on host A. Every speculative lane, the public one
+included, has a one-sided 95% lower bound between -0.13 and -0.67 points; no margin was fixed
+before the measurement, and the bound is a normal approximation. Between 3 and 18
 problems per task change sides against direct decoding, and no exact sign test on them is below
-p = 0.33. The same drafter gives the same answers on every launch on one host and different ones
+p = 0.29. The same drafter gives the same answers on every launch on one host and different ones
 on the other (the public drafter: 6 problems of 921 pass on host B only and 4 on host A only), so
 a difference of a few problems between lanes is not a property of the drafter. Direct decoding ran
 on host B only. Between 3 and 16 answers per task end at the token limit, in every lane.
@@ -67,25 +73,32 @@ On those answers the fine-tunes are faster than the public drafter on the same G
 | `B16LD42-b2` | +4.1% | +5.7% | +6.9% |
 | `ft-b16-a` | +2.4% | +3.8% | +6.3% |
 | `B16P42` | +2.1% | +3.5% | +5.8% |
+| `B16PQ42h` | +3.2% | +2.8% | +6.9% |
 | `B16PLD42` | +4.2% | +6.1% | +6.3% |
 | `B16A42` | +4.1% | +3.9% | +6.4% |
 
-`B16PLD42` and `B16A42` are compared with the public launch on their GPU from two hours earlier,
-the others with a public launch of the same session.
+`B16PLD42`, `B16A42` and `B16PQ42h` are compared with the public launch on their GPU from two to
+four hours earlier, the others with a public launch of the same session. `B16P43` ran on a GPU
+without a public lane and has no rate here.
 
 Equal to direct decoding token for token, a diagnostic: 14 to 20 of the 200 holdout requests with
 every drafter on the tree, the public one included ([`tree-summary.json`](tree-summary.json)).
 
 ## Reading
 
+- **Fine-tuning gains 3% to 7%, and a seed moves it by as much as a recipe does.** The eight
+  block-16 fine-tunes gain between 3.4% and 7.3%, 5.5% on average. `B16P43` repeats `B16P42` with
+  training seed 43 and gains 4.3% where seed 42 gains 7.3%: code accepts 9.81 tokens per verify
+  against 10.37 and chat 4.51 against 4.64. Every difference between recipes below is smaller than
+  or about the size of that seed difference, and is one seed against one seed.
 - **The first record's gain is real, reproduces, and holds at equal task quality.** `B16P42` repeats
-  its recipe on its text through the recorded pipeline and is 7.3% faster than the public drafter;
-  `ft-b16-a` itself measures 5.6% again. The two were trained on the same file; they differ in the
-  learning-rate schedule (constant against cosine with warm-up) and in the SpecForge patch being
-  applied. What moved chat from 4.51 to 4.64 tokens per verify is not separated, and one seed each
-  does not separate it from seed noise.
-- **The training text decides much of it.** The same recipe gains 3.4% on text equal to direct
-  decoding and 7.3% on text the stock DFlash route wrote, from the same 18,000 prompts. In the
+  its recipe on its text through the recorded pipeline and is 7.3% faster than the public drafter,
+  `B16P43` 4.3%; `ft-b16-a` itself measures 5.6% again. `ft-b16-a` and `B16P42` were trained on the
+  same file; they differ in the learning-rate schedule (constant against cosine with warm-up) and in
+  the SpecForge patch being applied.
+- **The training text may decide part of it.** The same recipe gains 3.4% on text equal to direct
+  decoding and 7.3% and 4.3% (two seeds) on text the stock DFlash route wrote, from the same 18,000
+  prompts; the clean-text arm has one seed, so the gap is not established. In the
   training log, on rows not yet learned from, the selector's greedy accepted length rises from 6.48
   to 7.24 tokens with the stock-route text and from 6.53 to 6.72 with the clean text
   ([`training-curves.json`](training-curves.json)); with the stock-route text top-1 accuracy rises
@@ -94,17 +107,21 @@ every drafter on the tree, the public one included ([`tree-summary.json`](tree-s
   texts differ in route (stock DFlash at 16 requests with FP8 KV and the fast kernels, against the
   verified chain at one prefill per batch), in row layout (whole conversations with the last answer
   supervised, against one row per answered turn), and in 93% of the first answers.
-- **The token loss matters as much.** On the clean corpus the LK-λ loss with D-PACE position
+- **The token loss may matter as much.** On the clean corpus the LK-λ loss with D-PACE position
   weights (SpecForge's Qwen 3.6 recipe) gains 5.8% where cross-entropy with exponential weights gains
   3.4%, although its training log moves no more (6.62 to 6.85). The log is teacher-forced and did
   not predict the served result.
 - **The two do not add.** `B16PLD42` trains with the LK-λ loss on the stock-route text and gains
   6.4%, between the loss alone (5.8%) and the text alone (7.3%). It is the fastest arm on math and
-  on MBPP answers of natural length, and slower than `B16P42` on code and chat. With one
-  seed per recipe the order of the arms between 5.4% and 7.3% is not established.
+  on MBPP answers of natural length, and slower than `B16P42` on code and chat.
+- **Features from the quantized target do not show a gain.** `B16PQ42h` captures the five tapped
+  layers from the NVFP4 body that is served, instead of the BF16 target, and gains 5.7%, between
+  the two seeds of the same recipe on BF16 features. It has the highest code acceptance of any arm
+  (10.48 tokens per verify) and chat at 4.52.
 - **More of the same text does not help.** `B16A42` adds 10,267 rows from the same generator (1.57
   times the text, 1,767 steps against 1,125) and gains 5.4%, with chat at 4.52 tokens per verify
-  against 4.64. Generating the remaining 60,938 prompts of the pool is not supported by this.
+  against 4.64, inside the spread of the two seeds on the smaller file. Generating the remaining
+  60,938 prompts of the pool is not supported by this.
 - **Chat limits the total.** Code and math gain 5% to 12%. Chat, where a round commits 4.4 tokens
   and which takes 57% of the public drafter's time on this holdout, gains 1.6% to 5.5%.
 - **On the exact route fine-tuning buys 1% to 2%.** See below.
@@ -260,7 +277,9 @@ its plugin off, not an upstream wheel, and the answers of this route were not sc
   [`tendem-clean-rtx.yaml`](../../training/tendem/tendem-clean-rtx.yaml) with
   [`draft-b8.yaml`](../../training/tendem/draft-b8.yaml) or
   [`draft-b16.yaml`](../../training/tendem/draft-b16.yaml), one BF16 capture server and one trainer
-  rank on two GPUs, 256 anchors per sequence, 16 sequences per step, one epoch, learning rate 5e-5
+  rank on two GPUs (`B16PQ42h`: the capture server loads `RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead`,
+  the served NVFP4 body with a BF16 output head, with the `flashinfer_cutlass` FP4 backend; the
+  plain NVFP4 pack is refused because its output head is quantized), 256 anchors per sequence, 16 sequences per step, one epoch, learning rate 5e-5
   (cosine with 5% warm-up at block 8, constant at block 16), exponential position weights γ = 7.
   [`checkpoints.json`](checkpoints.json) lists every arm's overrides, data digest and weight digest.
   The weights are not in this repository.
@@ -272,10 +291,12 @@ its plugin off, not an upstream wheel, and the answers of this route were not sc
 ## What this does not show
 
 - A chat quality check. Chat is 40% of the speed holdout and has no task score here.
-- More than one seed per block-16 recipe, concurrency above one on the tree with a fine-tuned
+- More than two seeds of one block-16 recipe or a second seed of any other, concurrency above one on
+  the tree with a fine-tuned
   drafter, sampling, long contexts, other targets.
 - Why the stock-route text trains better, or whether text written by the tree route itself would.
-- Whether the arms between +5.4% and +7.3% differ by more than a seed does.
+- Whether any recipe differs from another by more than a seed does. Two seeds of one recipe are
+  3.0 points apart.
 - A margin for task quality fixed in advance. The bounds above are reported, not tested against one.
 - An upstream SGLang wheel, or vLLM. The stock-route lanes run SGLang's own algorithm inside the
   ax-engine-sglang environment.

@@ -1,5 +1,5 @@
 {
- "scope": "Drafter packages of the clean programme, written by training/tendem/train-arm.sh on a RunPod development host with four RTX PRO 6000 (SM120): one epoch each from the SpecForge conversion of the public DFlash2 weights, SpecForge 01ee4bd with specforge-realized-anchors.patch, base config training/tendem/tendem-clean-rtx.yaml plus the overrides listed. Digests are of each package's model.safetensors and of the training file; data paths are reduced to file names. The weights are not in this repository. M43 and U43 were trained and not evaluated; B16LD42-b2 and B16PLD42 ran at batch 2 with 8 accumulation steps because batch 4 did not fit in 96 GB with the LK-lambda loss. Says nothing about serving speed or task quality (see quality.json and tree-summary.json).",
+ "scope": "Drafter packages of the clean programme, written by training/tendem/train-arm.sh on a RunPod development host with four RTX PRO 6000 (SM120): one epoch each from the SpecForge conversion of the public DFlash2 weights, SpecForge 01ee4bd with specforge-realized-anchors.patch, base config training/tendem/tendem-clean-rtx.yaml plus the overrides listed. Digests are of each package's model.safetensors and of the training file; data paths are reduced to file names. The weights are not in this repository. M43 and U43 were trained and not evaluated; B16LD42-b2 and B16PLD42 ran at batch 2 with 8 accumulation steps because batch 4 did not fit in 96 GB with the LK-lambda loss. B16PQ42h captured its features from the NVFP4 body (RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead; shard SHA-256 fbcdb5ba1cdda462..., db6146a5464fb0a8..., 597573c145c2847a...) instead of the BF16 target. Says nothing about serving speed or task quality (see quality.json and tree-summary.json).",
  "arms": {
   "B16A42": {
    "block": 16,
@@ -63,6 +63,27 @@
    "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
    "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
   },
+  "B16P43": {
+   "block": 16,
+   "model_sha256": "f02a6de92b9d8814a4782206aff8a666bc04e095f8eb786c5ba9e7e90a6658ca",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "data.train_data_path=/root/tendem/data/regen-pilot.jsonl",
+    "training.seed=43",
+    "training.prompt_seed=43"
+   ],
+   "train_data": {
+    "file": "regen-pilot.jsonl",
+    "rows": 18000,
+    "sha256": "48d925171f5d8730ee14b4a18148eff98f591bf9a6974a04715733c848adecb5"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T19:22:27Z",
+   "finished": "2026-11-30T20:34:29Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
   "B16PLD42": {
    "block": 16,
    "model_sha256": "61f8cd5a20b0acec23df3a13a90ca2e242bd0cf395c790e95485911e5fdbcb39",
@@ -85,6 +106,27 @@
    "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
    "started": "2026-11-30T17:45:46Z",
    "finished": "2026-11-30T19:14:12Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "B16PQ42h": {
+   "block": 16,
+   "model_sha256": "cb8fd08f9d734d04d9bf6366e678acef3b0916574447433d555c45e20231e210",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "data.train_data_path=/root/tendem/data/regen-pilot.jsonl",
+    "model.target_model_path=/dev/shm/axm/27b-nvfp4-bf16head",
+    "model.sglang_fp4_gemm_runner_backend=flashinfer_cutlass"
+   ],
+   "train_data": {
+    "file": "regen-pilot.jsonl",
+    "rows": 18000,
+    "sha256": "48d925171f5d8730ee14b4a18148eff98f591bf9a6974a04715733c848adecb5"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T19:29:28Z",
+   "finished": "2026-11-30T20:40:05Z",
    "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
    "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
   },

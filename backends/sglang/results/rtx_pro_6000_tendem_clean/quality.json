@@ -1,5 +1,5 @@
 {
- "scope": "RunPod development hosts with RTX PRO 6000 (SM120, 96 GB), ax-engine-sglang v0.6.4 b7812df, NVFP4 Qwen 3.8 27B target, greedy, thinking off, answers to the stop token or 1,024 tokens, one request at a time. Tasks: HumanEval (164), MBPP sanitized test (257), the first 500 GSM8K test problems, scored by the checks of benchmarks/baselines/eval_quality.py. Speculative lanes are the 16-block, 32-node lattice tree; lane-ar is direct decoding on the speed profile, not the verified profile. Where each lane ran: public-a, ft-b16-a, public-b, B16U42 and public-c on the one-GPU pod; ar, B16P42 with public-d0, and B16LD42-b2 with public-d1 on GPUs of the four-GPU pod, each arm on the GPU of its public lane; B16A42 later on the GPU of public-d0 and B16PLD42 on the GPU of public-d1, without a new public launch. Rates compare only between lanes of one GPU. between_lanes pairs the public drafter with itself: two launches on one GPU, the two pods, and two GPUs of one pod. One pass per lane, one seed per training recipe. No chat quality check, no sampling, no concurrency above one, no MLX or M5 measurement.",
+ "scope": "RunPod development hosts with RTX PRO 6000 (SM120, 96 GB), ax-engine-sglang v0.6.4 b7812df, NVFP4 Qwen 3.8 27B target, greedy, thinking off, answers to the stop token or 1,024 tokens, one request at a time. Tasks: HumanEval (164), MBPP sanitized test (257), the first 500 GSM8K test problems, scored by the checks of benchmarks/baselines/eval_quality.py. Speculative lanes are the 16-block, 32-node lattice tree; lane-ar is direct decoding on the speed profile, not the verified profile. Where each lane ran: public-a, ft-b16-a, public-b, B16U42 and public-c on the one-GPU pod; ar, B16P42 with public-d0, and B16LD42-b2 with public-d1 on GPUs of the four-GPU pod, each arm on the GPU of its public lane; B16A42 later on the GPU of public-d0 and B16PLD42 on the GPU of public-d1, without a new public launch. B16PQ42h later still on the GPU of public-d0, and B16P43 on a third GPU of that pod that has no public lane. Rates compare only between lanes of one GPU. between_lanes pairs the public drafter with itself: two launches on one GPU, the two pods, and two GPUs of one pod. One pass per lane, one seed per training recipe. No chat quality check, no sampling, no concurrency above one, no MLX or M5 measurement.",
  "reference": "lane-ar (direct decoding)",
  "note": "tok_s_per_request is output tokens over summed request times at one request; comparable between lanes only on the same GPU. difference_lower_bound_95_one_sided is a normal approximation for paired pass rates (lane minus reference)",
  "lanes": {
@@ -237,6 +237,84 @@
     "identical_answers": 161
    }
   },
+  "lane-B16P43-16x32": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 154,
+     "cut_at_token_limit": 5,
+     "output_tokens": 41678,
+     "draft": "/dev/shm/axm/B16P43",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 474.92,
+     "tokens_per_verify": 12.475,
+     "against_direct": {
+      "direct_passed": 155,
+      "n": 164,
+      "only_reference_passed": 2,
+      "only_lane_passed": 1,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": -0.0061,
+      "difference_lower_bound_95_one_sided": -0.02345,
+      "identical_answers": 77
+     }
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 218,
+     "cut_at_token_limit": 5,
+     "output_tokens": 37958,
+     "draft": "/dev/shm/axm/B16P43",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 366.14,
+     "tokens_per_verify": 10.01,
+     "against_direct": {
+      "direct_passed": 215,
+      "n": 257,
+      "only_reference_passed": 6,
+      "only_lane_passed": 9,
+      "sign_test_p": 0.6072,
+      "pass_rate_difference": 0.01167,
+      "difference_lower_bound_95_one_sided": -0.01309,
+      "identical_answers": 79
+     }
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 479,
+     "cut_at_token_limit": 15,
+     "output_tokens": 201198,
+     "draft": "/dev/shm/axm/B16P43",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 430.76,
+     "tokens_per_verify": 10.66,
+     "against_direct": {
+      "direct_passed": 475,
+      "n": 500,
+      "only_reference_passed": 2,
+      "only_lane_passed": 6,
+      "sign_test_p": 0.2891,
+      "pass_rate_difference": 0.008,
+      "difference_lower_bound_95_one_sided": -0.00129,
+      "identical_answers": 21
+     }
+    }
+   },
+   "all_tasks_against_direct": {
+    "passed": 851,
+    "direct_passed": 845,
+    "n": 921,
+    "only_reference_passed": 10,
+    "only_lane_passed": 16,
+    "sign_test_p": 0.3269,
+    "pass_rate_difference": 0.00651,
+    "difference_lower_bound_95_one_sided": -0.00259,
+    "identical_answers": 177
+   }
+  },
   "lane-B16PLD42-16x32": {
    "tasks": {
     "humaneval": {
@@ -313,6 +391,84 @@
     "pass_rate_difference": 0.00543,
     "difference_lower_bound_95_one_sided": -0.00313,
     "identical_answers": 167
+   }
+  },
+  "lane-B16PQ42h-16x32": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 153,
+     "cut_at_token_limit": 5,
+     "output_tokens": 42205,
+     "draft": "/dev/shm/axm/B16PQ42h",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 474.0,
+     "tokens_per_verify": 12.384,
+     "against_direct": {
+      "direct_passed": 155,
+      "n": 164,
+      "only_reference_passed": 3,
+      "only_lane_passed": 1,
+      "sign_test_p": 0.625,
+      "pass_rate_difference": -0.0122,
+      "difference_lower_bound_95_one_sided": -0.03219,
+      "identical_answers": 78
+     }
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 219,
+     "cut_at_token_limit": 5,
+     "output_tokens": 36691,
+     "draft": "/dev/shm/axm/B16PQ42h",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 365.04,
+     "tokens_per_verify": 9.987,
+     "against_direct": {
+      "direct_passed": 215,
+      "n": 257,
+      "only_reference_passed": 7,
+      "only_lane_passed": 11,
+      "sign_test_p": 0.4807,
+      "pass_rate_difference": 0.01556,
+      "difference_lower_bound_95_one_sided": -0.01154,
+      "identical_answers": 76
+     }
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 476,
+     "cut_at_token_limit": 14,
+     "output_tokens": 204535,
+     "draft": "/dev/shm/axm/B16PQ42h",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 433.08,
+     "tokens_per_verify": 10.714,
+     "against_direct": {
+      "direct_passed": 475,
+      "n": 500,
+      "only_reference_passed": 4,
+      "only_lane_passed": 5,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.002,
+      "difference_lower_bound_95_one_sided": -0.00787,
+      "identical_answers": 21
+     }
+    }
+   },
+   "all_tasks_against_direct": {
+    "passed": 848,
+    "direct_passed": 845,
+    "n": 921,
+    "only_reference_passed": 14,
+    "only_lane_passed": 17,
+    "sign_test_p": 0.7201,
+    "pass_rate_difference": 0.00326,
+    "difference_lower_bound_95_one_sided": -0.00669,
+    "identical_answers": 175
    }
   },
   "lane-B16U42-16x32": {

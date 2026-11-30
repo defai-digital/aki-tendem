@@ -9,7 +9,7 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 ## Project status
 
 - The source and the training tools are public under [Apache-2.0](LICENSE). Fine-tuned Tendem v2 checkpoints are identified by SHA-256 in the CUDA reports and are not in this repository.
-- CUDA development results cover greedy decoding of an NVFP4 Qwen 3.8 27B pack on one RTX PRO 6000. The [first measurements](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md) and the [task-quality record](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md) are the source for the numbers below. No fine-tuned drafter passes fewer HumanEval, MBPP or GSM8K problems than direct decoding. Chat has no task score. Sampling, and a fine-tuned drafter under concurrent load on the lattice tree, have not been measured. An upstream SGLang wheel and vLLM have not been measured.
+- CUDA development results cover greedy decoding of an NVFP4 Qwen 3.8 27B pack on one RTX PRO 6000. The [first measurements](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md) and the [task-quality record](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md) are the source for the numbers below. Over HumanEval, MBPP and GSM8K together, no fine-tuned drafter passes fewer problems than direct decoding; two pass one or two fewer on HumanEval alone. Chat has no task score. Sampling, and a fine-tuned drafter under concurrent load on the lattice tree, have not been measured. An upstream SGLang wheel and vLLM have not been measured.
 - [MLX development results](backends/mlx/benchmarks/results/ax-draft-scale/README.md) include M2 and M4 runs. Speed qualification on M5 or later is still pending.
 
 ## Related projects
@@ -61,7 +61,7 @@ The MLX server loads a draft only when `AX_MLX_EXPERIMENTAL_AX_DRAFT_DIR` is set
 
 ## CUDA: Tendem v2
 
-Tendem v2 retrains the public drafter for the route it is served on: 16-token blocks, the NVFP4 Qwen 3.8 27B pack, greedy decoding, thinking off. Every figure below is from one RTX PRO 6000 Server Edition (SM120, 96 GB), a rented development host, with SGLang 0.5.23 and ax-engine-sglang 0.6.4 at `b7812df`. Each fine-tune is one epoch from the public weights and one training seed, served under the public `config.json`. The text is 18,000 conversations unless the row says otherwise.
+Tendem v2 retrains the public drafter for the route it is served on: 16-token blocks, the NVFP4 Qwen 3.8 27B pack, greedy decoding, thinking off. Every figure below is from one RTX PRO 6000 Server Edition (SM120, 96 GB), a rented development host, with SGLang 0.5.23 and ax-engine-sglang 0.6.4 at `b7812df`. Each fine-tune is one epoch from the public weights, served under the public `config.json`. One recipe has two training seeds; every other has one. The text is 18,000 conversations unless the row says otherwise.
 
 On the 16-block, 32-node lattice tree, one request at a time, 200 holdout prompts × 256 tokens, against the public drafter at 269.5 tok/s:
 
@@ -71,12 +71,14 @@ On the 16-block, 32-node lattice tree, one request at a time, 200 holdout prompt
 | `B16LD42-b2` | that text, LK-λ with D-PACE position weights | +5.8% |
 | `ft-b16-a` | stock-route text, cross-entropy (first record, measured again) | +5.6% |
 | `B16P42` | the same recipe, repeated through the recorded pipeline | +7.3% |
+| `B16P43` | the `B16P42` recipe with training seed 43 | +4.3% |
+| `B16PQ42h` | the `B16P42` recipe with features captured from the NVFP4 body | +5.7% |
 | `B16PLD42` | stock-route text, LK-λ with D-PACE position weights | +6.4% |
 | `B16A42` | 1.57 times the stock-route text, cross-entropy | +5.4% |
 
-The first measurement, before the recorded pipeline, was +5.6% overall (code +12.1%, math +7.8%, chat +2.5%). One seed does not order the arms between +5.4% and +7.3%. The clean-text cross-entropy arm is the +3.4% result, outside that band. The text and the LK-λ loss do not add: together they gain +6.4%, between either one alone.
+The first measurement, before the recorded pipeline, was +5.6% overall (code +12.1%, math +7.8%, chat +2.5%). The eight fine-tunes gain between +3.4% and +7.3%, +5.5% on average. Two seeds of one recipe are 3.0 points apart (+7.3% and +4.3%), which is as much as any recipe differs from another, so the measurements do not order the recipes: neither the training text, the LK-λ loss, their combination, 1.57 times the text, nor features from the quantized target is shown to gain more than a seed does.
 
-Task quality uses answers of natural length, stopped at the stop token or at 1,024 tokens: 164 HumanEval, 257 MBPP and the first 500 GSM8K test problems. No fine-tuned drafter passes fewer problems than direct decoding on any of the three tasks. Over all 921 problems, every speculative lane has a one-sided 95% lower bound on the pass-rate difference between −0.13 and −0.51 points. No margin was fixed before the measurement, and a difference of a few problems is not a property of the drafter: the same public drafter passes different problems on two hosts. On those answers the fine-tunes are 2% to 7% faster than the public drafter on the same GPU.
+Task quality uses answers of natural length, stopped at the stop token or at 1,024 tokens: 164 HumanEval, 257 MBPP and the first 500 GSM8K test problems. Over all 921 problems no drafter passes fewer than direct decoding (845); the fine-tunes pass 848 to 852. On HumanEval alone `B16P43` passes one fewer and `B16PQ42h` two fewer than direct decoding. Every speculative lane has a one-sided 95% lower bound on the pass-rate difference between −0.13 and −0.67 points. No margin was fixed before the measurement, and a difference of a few problems is not a property of the drafter: the same public drafter passes different problems on two hosts. On those answers the fine-tunes are 2% to 7% faster than the public drafter on the same GPU.
 
 On SGLang's own DFlash algorithm, with `SGLANG_PLUGINS=none`, `B16P42` is 6.6% faster than the public drafter at block 16 and one request, and `B16LD42-b2` is 5.2% faster. The lattice tree is about 50% faster than that route with the public drafter (269.5 against 180.5 tok/s) and with `B16P42` (288.9 against 192.3). At eight requests the public drafter's own two launches differ by 1.5% at block 16, so only `B16P42`'s gain there is resolved. The answers on this route were not scored. The SGLang package is the 0.5.23 install in the ax-engine-sglang environment.
 
@@ -86,7 +88,7 @@ Chat limits the tree. It takes 57% of the public drafter's time on this holdout.
 
 These did not pay on this host: a learned path scorer over the drafter's own scores, longer or shorter draft blocks, 64 tree nodes, where the block-8 training anchors were placed, more text from the same generator, and a target pack that keeps the output head in BF16 (8.7% slower on the tree with the public drafter; `B16P42` is 4.8% faster than the public drafter on that pack too).
 
-The measurements do not show a chat quality check, more than one seed per block-16 recipe, concurrency above one on the tree with a fine-tuned drafter, sampling, long contexts, other targets, an upstream SGLang wheel, vLLM, or any MLX or M5 result.
+The measurements do not show a chat quality check, more than two seeds of one block-16 recipe or a second seed of any other, concurrency above one on the tree with a fine-tuned drafter, sampling, long contexts, other targets, an upstream SGLang wheel, vLLM, or any MLX or M5 result.
 
 ### Scripts
 
@@ -110,7 +112,7 @@ Training uses [SpecForge](https://github.com/sgl-project/SpecForge) at `01ee4bd`
 - `train-arm.sh` trains and stages a verified export. `clean-arms.sh` is its two-slot wrapper for a four-GPU pod. `train_curve.py` summarizes a training log.
 - `specforge-realized-anchors.patch` adds training at marked anchor positions. The RTX arms were trained with it applied. The SpecForge lines it quotes remain under the MIT License.
 
-The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. The recorded arms capture features from the BF16 target. An NVFP4 pack that keeps a BF16 output head also loads as a capture target. The plain NVFP4 pack does not, because SpecForge refuses a quantized output head. The reports record the settings and the input and checkpoint checksums ([first](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md#conditions), [later](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md#conditions)).
+The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. The recorded arms capture features from the BF16 target, except `B16PQ42h`, which captures them from an NVFP4 pack that keeps a BF16 output head. The plain NVFP4 pack does not load as a capture target, because SpecForge refuses a quantized output head. The reports record the settings and the input and checkpoint checksums ([first](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md#conditions), [later](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md#conditions)).
 
 ## MLX
 
