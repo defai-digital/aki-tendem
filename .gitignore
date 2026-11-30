@@ -3,6 +3,7 @@
 /.internal/
 /CLAUDE.md
 /AGENTS.md
+/.claude/
 __pycache__/
 .pytest_cache/
 *.pyc

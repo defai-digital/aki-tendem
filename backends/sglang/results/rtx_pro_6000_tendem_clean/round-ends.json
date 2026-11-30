@@ -1,0 +1,207 @@
+{
+ "scope": "One RTX PRO 6000 (SM120, RunPod development host, one-GPU pod), ax-engine-sglang v0.6.4 b7812df, NVFP4 Qwen 3.8 27B target, 16-block lattice tree with 32 nodes, one request at a time, 200 holdout prompts x 256 output tokens, EOS ignored, with AX_LATTICE_TRACE recording every round. The tree is rebuilt offline from the recorded lattices at the launch temperature 1.55 on the anchors each drafter's route visited; recorded_tokens_per_round is what the served route accepted. Drafters: public DFlash2, B16P42 (stock-route text), B16LD42-b2 (clean corpus, LK-lambda loss with D-PACE weights), B16U42 (clean corpus), all served under the public config. Counts rounds, not time; one seed per recipe; no MLX or M5 measurement.",
+ "nodes": 32,
+ "temperature": 1.55,
+ "drafters": {
+  "public": {
+   "trace_sha256": "db7f873c75d644000b58f8add3ad9230cd7786266f4fe6e8b65f6681a13f5810",
+   "positions": 15,
+   "families": {
+    "code": {
+     "rounds": 1613,
+     "requests": 60,
+     "tokens_per_round": 9.648,
+     "oracle_tokens_per_round": 11.076,
+     "ends_outside_candidates": 0.2666,
+     "ends_candidate_not_selected": 0.3943,
+     "ends_block_exhausted": 0.3391,
+     "first_position_outside_candidates": 0.0942,
+     "recorded_tokens_per_round": 9.648
+    },
+    "math": {
+     "rounds": 1650,
+     "requests": 60,
+     "tokens_per_round": 9.502,
+     "oracle_tokens_per_round": 12.041,
+     "ends_outside_candidates": 0.2145,
+     "ends_candidate_not_selected": 0.5945,
+     "ends_block_exhausted": 0.1909,
+     "first_position_outside_candidates": 0.0352,
+     "recorded_tokens_per_round": 9.502
+    },
+    "chat": {
+     "rounds": 4517,
+     "requests": 80,
+     "tokens_per_round": 4.412,
+     "oracle_tokens_per_round": 6.163,
+     "ends_outside_candidates": 0.4532,
+     "ends_candidate_not_selected": 0.5431,
+     "ends_block_exhausted": 0.0038,
+     "first_position_outside_candidates": 0.0294,
+     "recorded_tokens_per_round": 4.412
+    },
+    "all": {
+     "rounds": 7780,
+     "requests": 200,
+     "tokens_per_round": 6.577,
+     "oracle_tokens_per_round": 8.428,
+     "ends_outside_candidates": 0.3639,
+     "ends_candidate_not_selected": 0.5231,
+     "ends_block_exhausted": 0.113,
+     "first_position_outside_candidates": 0.0441,
+     "recorded_tokens_per_round": 6.577
+    }
+   }
+  },
+  "B16P42": {
+   "trace_sha256": "f1180ff7e88b687757df9967845664bb76d9fb6324250a564248f95e6e2b57b3",
+   "positions": 15,
+   "families": {
+    "code": {
+     "rounds": 1456,
+     "requests": 60,
+     "tokens_per_round": 10.793,
+     "oracle_tokens_per_round": 12.016,
+     "ends_outside_candidates": 0.2356,
+     "ends_candidate_not_selected": 0.318,
+     "ends_block_exhausted": 0.4464,
+     "first_position_outside_candidates": 0.0701,
+     "recorded_tokens_per_round": 10.793
+    },
+    "math": {
+     "rounds": 1535,
+     "requests": 60,
+     "tokens_per_round": 10.296,
+     "oracle_tokens_per_round": 13.01,
+     "ends_outside_candidates": 0.1466,
+     "ends_candidate_not_selected": 0.5785,
+     "ends_block_exhausted": 0.2749,
+     "first_position_outside_candidates": 0.0254,
+     "recorded_tokens_per_round": 10.296
+    },
+    "chat": {
+     "rounds": 4259,
+     "requests": 80,
+     "tokens_per_round": 4.692,
+     "oracle_tokens_per_round": 6.484,
+     "ends_outside_candidates": 0.4506,
+     "ends_candidate_not_selected": 0.5429,
+     "ends_block_exhausted": 0.0066,
+     "first_position_outside_candidates": 0.0301,
+     "recorded_tokens_per_round": 4.692
+    },
+    "all": {
+     "rounds": 7250,
+     "requests": 200,
+     "tokens_per_round": 7.104,
+     "oracle_tokens_per_round": 8.977,
+     "ends_outside_candidates": 0.343,
+     "ends_candidate_not_selected": 0.5052,
+     "ends_block_exhausted": 0.1517,
+     "first_position_outside_candidates": 0.0371,
+     "recorded_tokens_per_round": 7.104
+    }
+   }
+  },
+  "B16LD42-b2": {
+   "trace_sha256": "a4c71ed4760fd52d0ce2b620bfe3f6fbb793a766ef57355d1e3b5abf7387789e",
+   "positions": 15,
+   "families": {
+    "code": {
+     "rounds": 1448,
+     "requests": 60,
+     "tokens_per_round": 10.8,
+     "oracle_tokens_per_round": 12.037,
+     "ends_outside_candidates": 0.2196,
+     "ends_candidate_not_selected": 0.3273,
+     "ends_block_exhausted": 0.453,
+     "first_position_outside_candidates": 0.0773,
+     "recorded_tokens_per_round": 10.8
+    },
+    "math": {
+     "rounds": 1514,
+     "requests": 60,
+     "tokens_per_round": 10.365,
+     "oracle_tokens_per_round": 12.767,
+     "ends_outside_candidates": 0.1598,
+     "ends_candidate_not_selected": 0.5258,
+     "ends_block_exhausted": 0.3144,
+     "first_position_outside_candidates": 0.0284,
+     "recorded_tokens_per_round": 10.365
+    },
+    "chat": {
+     "rounds": 4357,
+     "requests": 80,
+     "tokens_per_round": 4.581,
+     "oracle_tokens_per_round": 6.366,
+     "ends_outside_candidates": 0.4526,
+     "ends_candidate_not_selected": 0.5414,
+     "ends_block_exhausted": 0.006,
+     "first_position_outside_candidates": 0.0289,
+     "recorded_tokens_per_round": 4.581
+    },
+    "all": {
+     "rounds": 7319,
+     "requests": 200,
+     "tokens_per_round": 7.008,
+     "oracle_tokens_per_round": 8.812,
+     "ends_outside_candidates": 0.3459,
+     "ends_candidate_not_selected": 0.4958,
+     "ends_block_exhausted": 0.1582,
+     "first_position_outside_candidates": 0.0384,
+     "recorded_tokens_per_round": 7.008
+    }
+   }
+  },
+  "B16U42": {
+   "trace_sha256": "8c2cc31215e75bf54393d058926a73936ee7d7794d0c2f50a7d92b291749b5f2",
+   "positions": 15,
+   "families": {
+    "code": {
+     "rounds": 1528,
+     "requests": 60,
+     "tokens_per_round": 10.249,
+     "oracle_tokens_per_round": 11.441,
+     "ends_outside_candidates": 0.2343,
+     "ends_candidate_not_selected": 0.3436,
+     "ends_block_exhausted": 0.4221,
+     "first_position_outside_candidates": 0.0916,
+     "recorded_tokens_per_round": 10.249
+    },
+    "math": {
+     "rounds": 1529,
+     "requests": 60,
+     "tokens_per_round": 10.31,
+     "oracle_tokens_per_round": 13.041,
+     "ends_outside_candidates": 0.1432,
+     "ends_candidate_not_selected": 0.5801,
+     "ends_block_exhausted": 0.2767,
+     "first_position_outside_candidates": 0.0366,
+     "recorded_tokens_per_round": 10.31
+    },
+    "chat": {
+     "rounds": 4403,
+     "requests": 80,
+     "tokens_per_round": 4.527,
+     "oracle_tokens_per_round": 6.256,
+     "ends_outside_candidates": 0.4647,
+     "ends_candidate_not_selected": 0.5312,
+     "ends_block_exhausted": 0.0041,
+     "first_position_outside_candidates": 0.0354,
+     "recorded_tokens_per_round": 4.527
+    },
+    "all": {
+     "rounds": 7460,
+     "requests": 200,
+     "tokens_per_round": 6.884,
+     "oracle_tokens_per_round": 8.709,
+     "ends_outside_candidates": 0.3516,
+     "ends_candidate_not_selected": 0.5028,
+     "ends_block_exhausted": 0.1456,
+     "first_position_outside_candidates": 0.0472,
+     "recorded_tokens_per_round": 6.884
+    }
+   }
+  }
+ }
+}

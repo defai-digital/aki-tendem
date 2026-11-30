@@ -1,6 +1,25 @@
 {
- "scope": "Drafter packages of the clean programme, written by training/tendem/train-arm.sh on a RunPod development host with four RTX PRO 6000 (SM120): one epoch each from the SpecForge conversion of the public DFlash2 weights, SpecForge 01ee4bd with specforge-realized-anchors.patch, base config training/tendem/tendem-clean-rtx.yaml plus the overrides listed. Digests are of each package's model.safetensors and of the training file; data paths are reduced to file names. The weights are not in this repository. M43 and U43 were trained and not evaluated; B16LD42-b2 ran at batch 2 with 8 accumulation steps because batch 4 did not fit in 96 GB. Says nothing about serving speed or task quality (see quality.json and tree-summary.json).",
+ "scope": "Drafter packages of the clean programme, written by training/tendem/train-arm.sh on a RunPod development host with four RTX PRO 6000 (SM120): one epoch each from the SpecForge conversion of the public DFlash2 weights, SpecForge 01ee4bd with specforge-realized-anchors.patch, base config training/tendem/tendem-clean-rtx.yaml plus the overrides listed. Digests are of each package's model.safetensors and of the training file; data paths are reduced to file names. The weights are not in this repository. M43 and U43 were trained and not evaluated; B16LD42-b2 and B16PLD42 ran at batch 2 with 8 accumulation steps because batch 4 did not fit in 96 GB with the LK-lambda loss. Says nothing about serving speed or task quality (see quality.json and tree-summary.json).",
  "arms": {
+  "B16A42": {
+   "block": 16,
+   "model_sha256": "38303b62a034e0407a684c7d370a886e816b6bce49556befe0d2644f0c256a76",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "data.train_data_path=/root/tendem/data/regen-all.jsonl"
+   ],
+   "train_data": {
+    "file": "regen-all.jsonl",
+    "rows": 28267,
+    "sha256": "43b9e1cf99366c2580bb550b09aac750d916086be83edfeb1ea64bbb5fde1294"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T17:17:11Z",
+   "finished": "2026-11-30T19:08:59Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
   "B16LD42-b2": {
    "block": 16,
    "model_sha256": "e0cbe241a3f938ea48af8833d78fa6cebd29e82d50aea0bb8a97d8dce9827208",
@@ -41,6 +60,31 @@
    "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
    "started": "2026-11-30T15:34:49Z",
    "finished": "2026-11-30T16:46:50Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "B16PLD42": {
+   "block": 16,
+   "model_sha256": "61f8cd5a20b0acec23df3a13a90ca2e242bd0cf395c790e95485911e5fdbcb39",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "data.train_data_path=/root/tendem/data/regen-pilot.jsonl",
+    "training.weighting.kind=dpace",
+    "training.weighting.gamma=null",
+    "training.weighting.alpha=0.5",
+    "training.loss.terms.token.kind=lk_lambda",
+    "training.batch_size=2",
+    "training.accumulation_steps=8"
+   ],
+   "train_data": {
+    "file": "regen-pilot.jsonl",
+    "rows": 18000,
+    "sha256": "48d925171f5d8730ee14b4a18148eff98f591bf9a6974a04715733c848adecb5"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T17:45:46Z",
+   "finished": "2026-11-30T19:14:12Z",
    "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
    "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
   },

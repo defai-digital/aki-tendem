@@ -1,0 +1,620 @@
+{
+ "scope": "One RTX PRO 6000 (SM120, RunPod development host, one-GPU pod), NVFP4 Qwen 3.8 27B target, SGLang's built-in DFLASH route with SGLANG_PLUGINS=none (no AX Engine plugin, no lattice tree), as launched by the stock8 and stock16 lanes of ax-engine-sglang v0.6.4 b7812df's tree_width_study.py replay: draft blocks 8 and 16, one and eight requests, 200 holdout prompts x 256 output tokens, EOS ignored, greedy, thinking off, one pass per family. Drafters in the order public-a, B16P42, B16LD42-b2, public-b, each served as the models directory's 27b-dflash2 with its own files (the fine-tunes with the public config.json). The SGLang package is the 0.5.23 install of the ax-engine-sglang environment with its plugin switched off; it was not compared with an upstream wheel. At eight requests the public drafter's own two launches differ (code at block 16: 1163 and 1234 tok/s), so eight-request differences below that spread are not resolved. exact_vs_direct is a diagnostic against the direct lane of the earlier study. One seed per recipe; no task scoring on this route; no MLX or M5 measurement.",
+ "prompts_sha256": "b5f8921e0b1d7be028699b5dd43ddb5e6b0b1d80b3cb6926910c56d6045623c3",
+ "family_counts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "reference": "lane-ar",
+ "lanes": {
+  "lane-B16LD42-b2-stock16": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 52.2144,
+     "tok_s": 294.17,
+     "tokens_per_verify": 8.058761804826862,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "ab478081636408886af980b2b92e5676a65c7967aef9ef138aacc33ee013ae3b"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 52.3884,
+     "tok_s": 293.19,
+     "tokens_per_verify": 8.01670146137787,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "6e83764833787806ea6e34952f4b418448e950a8b7ceeae90300f3fbdf1becfd"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 165.0911,
+     "tok_s": 124.05,
+     "tokens_per_verify": 3.286791847215535,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "8a7698a0ae0342aebb946d40a410c80acc7e00507c760309ec38db71bc716871"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.4722,
+     "tok_s": 1231.54,
+     "tokens_per_verify": 8.462809917355372,
+     "exact_vs_direct": {
+      "code": "14/60"
+     },
+     "output_ids_sha256": "3464cbafeb7d27d53cf389b7886eac207cacdc4f65065cee41b9e1325ba310a4"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.7069,
+     "tok_s": 1208.79,
+     "tokens_per_verify": 8.122686409307246,
+     "exact_vs_direct": {
+      "math": "2/60"
+     },
+     "output_ids_sha256": "0db5d1fd60d9ad84da3121f3e44d0e1e3f6e1c4306de3b9a0af201ad387c4af4"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 37.8153,
+     "tok_s": 541.58,
+     "tokens_per_verify": 3.274704189318836,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "d23a30efa5e6d75abe1157d139b61b2f30e446e86d432366b464f4ad9b222323"
+    }
+   ]
+  },
+  "lane-B16LD42-b2-stock8": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 68.7406,
+     "tok_s": 223.45,
+     "tokens_per_verify": 5.441020191285866,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "215a74d86aeabcd3b9e92e60e79a688a8d0228d03e2e318371e6d43af5ca99a2"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 64.7221,
+     "tok_s": 237.32,
+     "tokens_per_verify": 5.778781038374718,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "1a42bd39b4a1ae3ca8e882fbf43c0276a5d91b0cc4ce8de7d3de8243227f2dda"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 157.2782,
+     "tok_s": 130.22,
+     "tokens_per_verify": 3.1049120679199516,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "1562e49db5080f51c7bfe70f92a7798cf386b6c0af351df826e8928a50150c61"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.5829,
+     "tok_s": 1130.83,
+     "tokens_per_verify": 5.787490580256217,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "699e1ce95a40f741257b46750b38aeba3ca4f7250f8e72d0c42626ae1fca7c94"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.8791,
+     "tok_s": 1192.63,
+     "tokens_per_verify": 5.8963531669865645,
+     "exact_vs_direct": {
+      "math": "0/60"
+     },
+     "output_ids_sha256": "045757d27329d2ce60c663ba0024a516128b3a36980e5cb435eb734679b0eb21"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 30.4914,
+     "tok_s": 671.67,
+     "tokens_per_verify": 3.1688070555469596,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "45e5c7f65f0dfa1bdbb9e7062b062cc9b89a655d7d5c43cef6eff85eb0cfb669"
+    }
+   ]
+  },
+  "lane-B16P42-stock16": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 48.3314,
+     "tok_s": 317.81,
+     "tokens_per_verify": 8.777142857142858,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "04d4e4bb337452df88af1afba2d24d8e0bcf2b0f1f530eea7737facc274f2eb1"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 51.8106,
+     "tok_s": 296.46,
+     "tokens_per_verify": 8.118393234672304,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "57408d5add223309d6fb0d77e306b974eb64fcf880268cc7bb7f40d7f607e527"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 166.0886,
+     "tok_s": 123.31,
+     "tokens_per_verify": 3.266347687400319,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "a8bdd19d51d0e92e537ade65d86541be2226d144eae829a497a224a7647d7373"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 11.4082,
+     "tok_s": 1346.4,
+     "tokens_per_verify": 9.09952606635071,
+     "exact_vs_direct": {
+      "code": "15/60"
+     },
+     "output_ids_sha256": "60f701bc3bbc6e2376ea656d081662dfcc2b961729a1e3d654b78db3aa7e3c28"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.5405,
+     "tok_s": 1224.83,
+     "tokens_per_verify": 8.07570977917981,
+     "exact_vs_direct": {
+      "math": "2/60"
+     },
+     "output_ids_sha256": "1ce3499296377ede30340babefed5aac9a94b7ad87b0a8b2252ec19b4eb02572"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 37.309,
+     "tok_s": 548.93,
+     "tokens_per_verify": 3.3241356922577503,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "ec5c4e1ac04afc419a073780e252729714af43a5e3d6d981367c8dcc62155f04"
+    }
+   ]
+  },
+  "lane-B16P42-stock8": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 64.1123,
+     "tok_s": 239.58,
+     "tokens_per_verify": 5.86707410236822,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "4d208cb2faee4544a866578f983c9584b0e7b10da166e8b33dbb68419d62537d"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 64.1533,
+     "tok_s": 239.43,
+     "tokens_per_verify": 5.844748858447488,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "722cfb9f1bb16f7324834d14fe4321fc68e2c18a054e2926246df75937b9534e"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 154.0542,
+     "tok_s": 132.94,
+     "tokens_per_verify": 3.1717515874245006,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "c27eda07ecf4e380f2356131cf6d24339040255c382af9ae43eddd7729da1533"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.9339,
+     "tok_s": 1187.58,
+     "tokens_per_verify": 6.056782334384858,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "eca56519e2df4892429dfe561a5eedac5975cb0ba704e607442ba5ce01cab0f5"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.1181,
+     "tok_s": 1170.9,
+     "tokens_per_verify": 5.969685192382433,
+     "exact_vs_direct": {
+      "math": "0/60"
+     },
+     "output_ids_sha256": "2f5ba8c58e10151f08019ebb6d1ea837a1aa3d2eacc64db28b6aff0bda990c17"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 30.5562,
+     "tok_s": 670.24,
+     "tokens_per_verify": 3.1648895070313707,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "abd9e373f745f89437b906a7e8bd82744c855d15c5d2137910bf2b139759cafb"
+    }
+   ]
+  },
+  "lane-public-a-stock16": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 54.5115,
+     "tok_s": 281.78,
+     "tokens_per_verify": 7.706974410436528,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "5461dcf90aef803bd05d21fcc7603492806b8dc20d7ef1f048b3158cb31af9ce"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 58.2462,
+     "tok_s": 263.71,
+     "tokens_per_verify": 7.194379391100703,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "2bdd6fe828b81e85afae6fa8e9633c279230e245d44795cd71ec2779442bc822"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 171.0499,
+     "tok_s": 119.73,
+     "tokens_per_verify": 3.1732259064146264,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "249b44de9f19d02d4e71757b8b48da925642539af870768dbc640d146e8771d9"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.2029,
+     "tok_s": 1163.38,
+     "tokens_per_verify": 7.860798362333674,
+     "exact_vs_direct": {
+      "code": "15/60"
+     },
+     "output_ids_sha256": "154d5fd24fe05bd06f96ac3b8e1312eb3a0fbb7f0f1e691a2f007365478f62b7"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.9746,
+     "tok_s": 1099.13,
+     "tokens_per_verify": 7.14751046998604,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "053cfd4b50d7a57d8ac03a7e031eb96af5906fabc3f1d2e7a1633fbec66ea3ba"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 38.2097,
+     "tok_s": 535.99,
+     "tokens_per_verify": 3.217596229379419,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "24e63d183f5dd361bced98b09a0dfb1bb3d552b100566ce77d94e951a3e034b9"
+    }
+   ]
+  },
+  "lane-public-a-stock8": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 69.6645,
+     "tok_s": 220.49,
+     "tokens_per_verify": 5.378151260504202,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "0dc4a58f5f0b404ca97d68fb0013351505493e9d6a4f65c757fc5d199ab3972f"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 66.1174,
+     "tok_s": 232.31,
+     "tokens_per_verify": 5.649135711658698,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "dc874283d8ad34393f423eab7fdd8f4cdec957915837313a578b583290bbc55b"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 156.9237,
+     "tok_s": 130.51,
+     "tokens_per_verify": 3.111516256457004,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "d80c38c965aabd9ddd9204024b13bb8f216dca92a61ac4f19184d4b3ef52729b"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.79,
+     "tok_s": 1113.85,
+     "tokens_per_verify": 5.642909625275533,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "8d545e1e452d9ee6c44b4bf741b38a1d9d6cef77cf468e3edea29a0f87035bac"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.4965,
+     "tok_s": 1138.07,
+     "tokens_per_verify": 5.714285714285714,
+     "exact_vs_direct": {
+      "math": "0/60"
+     },
+     "output_ids_sha256": "61807277c0da1cb4523f34dda2f7d995bf69247adf079edab74e72559a02f26d"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 30.7489,
+     "tok_s": 666.04,
+     "tokens_per_verify": 3.1420681190549247,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "736f6ca7b702f1e6c2b7204a4475224120960ac55fdf96f1740fd550ec8bc5be"
+    }
+   ]
+  },
+  "lane-public-b-stock16": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 54.5135,
+     "tok_s": 281.77,
+     "tokens_per_verify": 7.706974410436528,
+     "exact_vs_direct": {
+      "code": "17/60"
+     },
+     "output_ids_sha256": "5461dcf90aef803bd05d21fcc7603492806b8dc20d7ef1f048b3158cb31af9ce"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 58.262,
+     "tok_s": 263.64,
+     "tokens_per_verify": 7.194379391100703,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "2bdd6fe828b81e85afae6fa8e9633c279230e245d44795cd71ec2779442bc822"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 170.8539,
+     "tok_s": 119.87,
+     "tokens_per_verify": 3.1732259064146264,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "249b44de9f19d02d4e71757b8b48da925642539af870768dbc640d146e8771d9"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 12.4439,
+     "tok_s": 1234.34,
+     "tokens_per_verify": 8.519134775374376,
+     "exact_vs_direct": {
+      "code": "16/60"
+     },
+     "output_ids_sha256": "ada0d6061c7133e4f3137c8b23209a4b36ed896f13791617386b2cc4c6a7ed65"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.7018,
+     "tok_s": 1121.02,
+     "tokens_per_verify": 7.1876462330369675,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "5c39febc028665631c962ad38532825e1cf95b408600b321c99223e071c21925"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 38.2885,
+     "tok_s": 534.89,
+     "tokens_per_verify": 3.2165855190827704,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "de484c8eb7194f6cbeeed0d5f7743b9ffb1e0e8a90780b16cff071154611a17a"
+    }
+   ]
+  },
+  "lane-public-b-stock8": {
+   "passes": [
+    {
+     "family": "code",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 69.7861,
+     "tok_s": 220.1,
+     "tokens_per_verify": 5.378151260504202,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "0dc4a58f5f0b404ca97d68fb0013351505493e9d6a4f65c757fc5d199ab3972f"
+    },
+    {
+     "family": "math",
+     "concurrency": 1,
+     "output_tokens": 15360,
+     "wall_s": 66.1803,
+     "tok_s": 232.09,
+     "tokens_per_verify": 5.649135711658698,
+     "exact_vs_direct": {
+      "math": "1/60"
+     },
+     "output_ids_sha256": "dc874283d8ad34393f423eab7fdd8f4cdec957915837313a578b583290bbc55b"
+    },
+    {
+     "family": "chat",
+     "concurrency": 1,
+     "output_tokens": 20480,
+     "wall_s": 156.925,
+     "tok_s": 130.51,
+     "tokens_per_verify": 3.111516256457004,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "d80c38c965aabd9ddd9204024b13bb8f216dca92a61ac4f19184d4b3ef52729b"
+    },
+    {
+     "family": "code",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.796,
+     "tok_s": 1113.37,
+     "tokens_per_verify": 5.642909625275533,
+     "exact_vs_direct": {
+      "code": "18/60"
+     },
+     "output_ids_sha256": "8d545e1e452d9ee6c44b4bf741b38a1d9d6cef77cf468e3edea29a0f87035bac"
+    },
+    {
+     "family": "math",
+     "concurrency": 8,
+     "output_tokens": 15360,
+     "wall_s": 13.4043,
+     "tok_s": 1145.9,
+     "tokens_per_verify": 5.693106004447739,
+     "exact_vs_direct": {
+      "math": "0/60"
+     },
+     "output_ids_sha256": "e907708139fab12db10c09f6d47fe5e63679823cbcacb317c7b9348e555ed04a"
+    },
+    {
+     "family": "chat",
+     "concurrency": 8,
+     "output_tokens": 20480,
+     "wall_s": 30.5746,
+     "tok_s": 669.84,
+     "tokens_per_verify": 3.1449631449631448,
+     "exact_vs_direct": {
+      "chat": "0/80"
+     },
+     "output_ids_sha256": "cefc507b9e971c6e0d96b9ee3f60085df42fff41b345f6fb467a69855be9eea6"
+    }
+   ]
+  }
+ }
+}

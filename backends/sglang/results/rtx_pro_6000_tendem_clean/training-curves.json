@@ -1,5 +1,5 @@
 {
- "scope": "Four RTX PRO 6000 (SM120, RunPod development host); ft-b16-a was trained on two RTX PRO 6000 of an earlier pod. SpecForge 01ee4bd training logs, one epoch each from the public DFlash2 weights, metrics of batches the drafter had not yet learned from, every tenth step. Teacher-forced on each arm's own training text (ft-b16-a and B16P42: regen-pilot.jsonl, written by the stock DFLASH route; the others: the clean corpus, text equal to direct decoding), with the BF16 target supplying the features. Block 16 for the B16 and ft arms, block 8 for U42, R42 and M42, whose marked arms measure at the marked positions. Not a serving measurement; arms on different text are not strictly comparable; batches are small, so single entries are noisy.",
+ "scope": "Four RTX PRO 6000 (SM120, RunPod development host); ft-b16-a was trained on two RTX PRO 6000 of an earlier pod. SpecForge 01ee4bd training logs, one epoch each from the public DFlash2 weights, metrics of batches the drafter had not yet learned from, every tenth step. Teacher-forced on each arm's own training text (ft-b16-a, B16P42 and B16PLD42: regen-pilot.jsonl, written by the stock DFLASH route; B16A42: regen-all.jsonl, that file plus 10,267 later rows; the others: the clean corpus, text equal to direct decoding), with the BF16 target supplying the features. Block 16 for the B16 and ft arms, block 8 for U42, R42 and M42, whose marked arms measure at the marked positions. Not a serving measurement; arms on different text are not strictly comparable; batches are small, so single entries are noisy.",
  "start": "mean of the first 15 logged steps",
  "end": "mean of the last 30 logged steps",
  "length_metric": "dflash2/selector/greedy_accepted_length",
@@ -212,6 +212,66 @@
     "15": {
      "start": null,
      "end": null
+    }
+   }
+  },
+  "B16A42": {
+   "logged_steps": 176,
+   "last_step": 1760,
+   "greedy_accepted_length": {
+    "start": 6.6515,
+    "end": 7.1016
+   },
+   "top1_accuracy_by_position": {
+    "1": {
+     "start": 0.88,
+     "end": 0.8917
+    },
+    "4": {
+     "start": 0.609,
+     "end": 0.6294
+    },
+    "8": {
+     "start": 0.4096,
+     "end": 0.4348
+    },
+    "12": {
+     "start": 0.2677,
+     "end": 0.3089
+    },
+    "15": {
+     "start": 0.1879,
+     "end": 0.2352
+    }
+   }
+  },
+  "B16PLD42": {
+   "logged_steps": 112,
+   "last_step": 1120,
+   "greedy_accepted_length": {
+    "start": 6.5521,
+    "end": 7.2122
+   },
+   "top1_accuracy_by_position": {
+    "1": {
+     "start": 0.8732,
+     "end": 0.8881
+    },
+    "4": {
+     "start": 0.5965,
+     "end": 0.6312
+    },
+    "8": {
+     "start": 0.4038,
+     "end": 0.4488
+    },
+    "12": {
+     "start": 0.2758,
+     "end": 0.3251
+    },
+    "15": {
+     "start": 0.1942,
+     "end": 0.2491
     }
    }
   }
