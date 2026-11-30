@@ -97,12 +97,13 @@ upstream `tree64` lane did not start in this run and is covered by 16 × 64 abov
 ## Conditions
 
 - Serving and measurement: one RTX PRO 6000 Server Edition (SM120, 96 GB), a rented development
-  host. SGLang 0.5.23, ax-engine-sglang 0.6.4 (`b7812df`), PyTorch 2.14.1+cu130, FlashInfer 0.7.2,
+  host. SGLang 0.5.23, ax-engine-sglang 0.6.4 ([`b7812df`](https://github.com/defai-digital/ax-engine-sglang/commit/b7812dffb083b867db443cbf3f4addc541ee9bbc)), PyTorch 2.14.1+cu130, FlashInfer 0.7.2,
   FlashInfer CUTLASS FP4 GEMM, FP8 KV, radix cache off.
 - Target: Qwen 3.8 27B NVFP4 pack. Public drafter `model.safetensors` SHA-256
   `67fc76d68dc5a9415511a4f394ef744d67510cd20e93b37cc2cc7d28e4bab65c`.
 - Holdout: the 200-prompt mix of the upstream tree-width study (60 HumanEval, 60 GSM8K test, 80
-  chat), token-id SHA-256 `b5f8921e…6926910c56d6045623c3`. Greedy, thinking off, 256 output tokens
+  chat), token-id SHA-256 `b5f8921e0b1d7be028699b5dd43ddb5e6b0b1d80b3cb6926910c56d6045623c3`.
+  The receipt hashes the JSON serialization of the prompt list. Greedy, thinking off, 256 output tokens
   with EOS ignored, one request.
 - Scorer fitting set: 804 prompts disjoint from the holdout (`tendem_prompts.py`), SHA-256
   `2e2d68c3…a414a94b5`.
@@ -116,8 +117,12 @@ upstream `tree64` lane did not start in this run and is covered by 16 × 64 abov
   16 conversations per step, 1,125 steps (one epoch), learning rate 5e-5 cosine with 5% warm-up,
   exponential position weighting γ = 7. 72 minutes. `specforge export --converter sglang` wrote
   the same 81 tensors, shapes and dtypes as the public file. Config:
-  [`training/tendem/tendem-ft.yaml`](../../training/tendem/tendem-ft.yaml) (the B300 variant; the
-  RTX run used micro-batch 4 with 4 accumulation steps and chunk 256).
+  [`training/tendem/tendem-ft.yaml`](../../training/tendem/tendem-ft.yaml) is the B300 variant.
+  The recorded RTX settings differ in `training.batch_size=4`, `training.accumulation_steps=4`,
+  `training.loss.execution.chunk_size=256`, and `training.lr_scheduler=cosine`.
+  The original draft-architecture YAML, exact resolved RTX training config, and full digests
+  for the regenerated training set and scorer fitting set are absent from the public receipts.
+  Those inputs are needed to reproduce the training run.
 
 ## What this does not show
 

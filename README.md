@@ -2,9 +2,21 @@
 
 AX Tendem develops Tendem, a speculative draft model that proposes tokens for a target language model to verify. The primary deployment target is MLX on Apple M5 and later. M2 and M4 measurements are development results. The SGLang integration includes a PyTorch reference and CUDA kernels.
 
+## Project status
+
+- The source code and training tools are public under [Apache-2.0](LICENSE). The fine-tuned Tendem v2 checkpoint is identified by its checksum in the public report and is not available for download from this repository.
+- [CUDA development results](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md) cover single-request greedy decoding on AX Engine for SGLang. Stock SGLang and vLLM are unverified configurations for Tendem v2. Task quality has not been measured against the direct-decoding baseline.
+- [MLX development results](backends/mlx/benchmarks/results/ax-draft-scale/README.md) include M2 and M4 runs. Performance qualification on M5 or later remains pending.
+
+## Related projects
+
+- [AX Quant](https://github.com/defai-digital/ax-quant) — Quantizes model checkpoints and builds AXQ packs.
+- [AX Engine](https://github.com/defai-digital/ax-engine) — Runs models on Apple Silicon with MLX.
+- [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang) — Runs CUDA inference and speculative verification through SGLang.
+
 ## Native backends
 
-The source under `backends/mlx` and `backends/sglang` overlays the exact upstream revisions recorded in `backends/sources.json`. Clone the repository and prepare a clean checkout for the backend you want to work on.
+The source under `backends/mlx` and `backends/sglang` overlays the `base` revisions in [backends/sources.json](backends/sources.json). The `source` revisions record where the overlay files originated. Clone the repository and prepare a clean checkout for the backend you want to work on.
 
 ```sh
 git clone https://github.com/defai-digital/ax-tendem.git
@@ -31,14 +43,14 @@ The MLX experiments under `research/` compare self-fed four-token proposals, qua
 
 On CUDA, Tendem v2 starts from the public DFlash2 drafter that AX Engine for SGLang serves and retrains it for the conditions it is served under: 16-token blocks, the NVFP4 Qwen 3.8 27B pack, greedy decoding with thinking off. On one RTX PRO 6000 development host, one epoch on 18,000 conversations answered by the served target made the 16-block, 32-node lattice tree 5.6% faster at one request on 200 holdout prompts (code +12.1%, math +7.8%, chat +2.5%). A learned path scorer, longer draft blocks and more tree nodes did not pay. As with the public drafter, the speculative routes do not reproduce direct decoding token for token on this target. The measurements, conditions and receipts are in `backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md`.
 
-The study scripts in `backends/sglang/benchmarks/sglang/` run against an AX Engine for SGLang 0.6.4 checkout passed as `--source`:
+Pass an AX Engine for SGLang 0.6.4 checkout at commit [`b7812df`](https://github.com/defai-digital/ax-engine-sglang/commit/b7812dffb083b867db443cbf3f4addc541ee9bbc) as `--source` to the study scripts that need it. The scripts are under `backends/sglang/benchmarks/sglang/`.
 
 - `tendem_prompts.py` builds a fitting prompt set disjoint from the holdout.
 - `tendem_scorer.py` fits and replays path scorers on `AX_LATTICE_TRACE` recordings.
 - `tendem_block_study.py` serves the lattice tree at other block and node counts, or with another drafter (`--draft DIR --tag NAME-`), with repeated passes.
 - `tendem_summary.py` writes a compact receipt of the lanes with exact-output counts against a reference lane.
 
-Training uses [SpecForge](https://github.com/sgl-project/SpecForge) at `01ee4bd`. `backends/sglang/training/tendem/` holds the run config and the scripts that generate on-policy data with the served pack (`regen.sh`, `regen-large.sh`) and train, export and publish one arm (`train-arm.sh`). The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. Capture needs the BF16 target. Fine-tuned weights are not in the repository and are identified by SHA-256 in the report.
+Training uses [SpecForge](https://github.com/sgl-project/SpecForge) at `01ee4bd`. `backends/sglang/training/tendem/` holds the B300 training config, the scripts that generate on-policy data with the served pack (`regen.sh`, `regen-large.sh`), and the script that trains and stages a verified export on the shared volume (`train-arm.sh`). The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. Capture needs the BF16 target. The [CUDA report](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md#conditions) records the RTX settings and the available input and checkpoint checksums.
 
 ## Experimental retrieval readout
 

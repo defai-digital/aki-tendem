@@ -11,8 +11,9 @@ Files under backends/ that are imported from AX Engine
 by their contributors and keep their own LICENSE, NOTICE and THIRD_PARTY_NOTICES
 files. The upstream revisions are recorded in backends/sources.json.
 
-Model weights and datasets are not distributed with this repository and follow
-their publishers' terms. A drafter fine-tuned by these tools from the public
-DFlash2 drafter (Apache-2.0) is a modified copy of those weights. "Tendem" and
-"AX Tendem" are names used by DEFAI Private Limited for this project. The licence
-grants no right to use them (Apache-2.0, section 6).
+Target and draft model checkpoints and their training datasets follow their
+publishers' terms. The two MLX safetensors files in this repository are benchmark
+fixtures for the fitted routing gates. A drafter fine-tuned by these tools from
+the public DFlash2 drafter (Apache-2.0) is a modified copy of those weights.
+"Tendem" and "AX Tendem" are names used by DEFAI Private Limited for this project.
+The licence grants no right to use them (Apache-2.0, section 6).
