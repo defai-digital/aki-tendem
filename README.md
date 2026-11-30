@@ -8,6 +8,8 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 ## Project status
 
+- [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) is the first tagged release. It is a source release: the MLX and SGLang overlays, the training and study tools, and the Tendem v2 CUDA record. It contains no model weights.
+- Tendem v2 on CUDA: eight block-16 fine-tunes of the public DFlash2 drafter are 3.4% to 7.3% faster than it on the lattice tree, 5.5% on average, and over HumanEval, MBPP and GSM8K together each passes at least as many problems as direct decoding. Two seeds of one recipe are 3.0 points apart, so the recipes are not ranked. Details are in [CUDA: Tendem v2](#cuda-tendem-v2).
 - The source and the training tools are public under [Apache-2.0](LICENSE). Fine-tuned Tendem v2 checkpoints are identified by SHA-256 in the CUDA reports and are not in this repository.
 - CUDA development results cover greedy decoding of an NVFP4 Qwen 3.8 27B pack on one RTX PRO 6000. The [first measurements](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md) and the [task-quality record](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md) are the source for the numbers below. Over HumanEval, MBPP and GSM8K together, no fine-tuned drafter passes fewer problems than direct decoding; two pass one or two fewer on HumanEval alone. Chat has no task score. Sampling, and a fine-tuned drafter under concurrent load on the lattice tree, have not been measured. An upstream SGLang wheel and vLLM have not been measured.
 - [MLX development results](backends/mlx/benchmarks/results/ax-draft-scale/README.md) include M2 and M4 runs. Speed qualification on M5 or later is still pending.
