@@ -1,0 +1,344 @@
+diff --git a/specforge/algorithms/objectives/inputs.py b/specforge/algorithms/objectives/inputs.py
+index 4199daa6..dfd4e41c 100644
+--- a/specforge/algorithms/objectives/inputs.py
++++ b/specforge/algorithms/objectives/inputs.py
+@@ -6,7 +6,6 @@ from dataclasses import dataclass
+ import torch
+ from torch import Tensor
+ 
+-from specforge.algorithms.common import batch_shapes
+ from specforge.modeling.draft.layers.attention.masks import (
+     AttentionLayout,
+     ContextBlocks,
+@@ -80,12 +79,36 @@ class Blocks:
+     layer_inputs: tuple[LayerInputs, ...]
+ 
+ 
++ANCHOR_MARKS = ("any", "required", "forbidden")
++
++
++def anchor_candidates(batch, supervised, marks="any"):
++    """Positions a block may start at: adjacent supervised pairs, or a row's realized anchors.
++
++    A pre-tokenized record may mark supervised tokens with loss mask 2: the
++    positions a draft block started at when the text was served, the last token
++    each verify round committed. A row with a mark draws its anchors from its
++    marks only, and has no anchor when none of them has a supervised successor;
++    it never falls back to the unmarked rule. A row without any mark keeps every
++    adjacent supervised pair, so a batch without marks is sampled as before.
++    ``marks`` states what the data must be: ``required`` refuses a row without
++    a mark, ``forbidden`` refuses a row with one.
++    """
++    valid = supervised[:, :-1] & supervised[:, 1:]
++    marked = batch["loss_mask"] > 1.5
++    rows = marked.any(-1, keepdim=True)
++    if marks == "required" and not bool(rows.all()):
++        raise ValueError("anchor_marks is 'required' but a row carries no realized-anchor mark")
++    if marks == "forbidden" and bool(rows.any()):
++        raise ValueError("anchor_marks is 'forbidden' but a row carries a realized-anchor mark")
++    return torch.where(rows, marked[:, :-1] & valid, valid)
++
++
+ def prepare_anchor_capacity(batch, config):
+     """Encode the host-side valid-anchor count in a tensor shape before H2D."""
+     if batch["loss_mask"].device.type != "cpu":
+         return {}
+-    valid = valid_tokens(batch)
+-    count = batch_shapes.anchor_capacity(valid)
++    count = int(anchor_candidates(batch, valid_tokens(batch)).sum(-1).max())
+     return {"anchor_capacity": torch.empty(count, dtype=torch.bool)}
+ 
+ 
+@@ -155,7 +178,7 @@ def host_anchor_inputs(
+         if name in batch:
+             batch[name] = batch[name].cpu()
+     supervised = valid_tokens(batch)
+-    valid = supervised[:, :-1] & supervised[:, 1:]
++    valid = anchor_candidates(batch, supervised)
+     if len(sample_ids) != valid.shape[0]:
+         raise ValueError(
+             f"{len(sample_ids)} sample ids for a batch of {valid.shape[0]} rows"
+@@ -190,6 +213,7 @@ def prepare_blocks(
+     input_offset=0,
+     context_offset=0,
+     prefix=False,
++    anchor_marks="any",
+ ):
+     """Sample adjacent supervised anchors and isolate each independent draft block.
+ 
+@@ -204,7 +228,7 @@ def prepare_blocks(
+     supervised = valid_tokens(batch)
+     if "lengths" in batch and batch["lengths"].numel() > ids.shape[0]:
+         raise ValueError("block objectives require unpacked sequences")
+-    valid = supervised[:, :-1] & supervised[:, 1:]
++    valid = anchor_candidates(batch, supervised, anchor_marks)
+     if "anchors" in batch:
+         anchors, keep = batch["anchors"], batch["anchor_keep"]
+         if anchors.shape != keep.shape or anchors.shape[0] != ids.shape[0]:
+diff --git a/specforge/algorithms/objectives/protocols/dflash2.py b/specforge/algorithms/objectives/protocols/dflash2.py
+index 4b9a8327..04138dc0 100644
+--- a/specforge/algorithms/objectives/protocols/dflash2.py
++++ b/specforge/algorithms/objectives/protocols/dflash2.py
+@@ -10,7 +10,7 @@ from ..base import check_options
+ from ..configuration import LossDefinition
+ from ..diagnostics import block_diagnostics, diagnostic_requirements, report_token_loss
+ from ..execution import accepted_draft_tokens
+-from ..inputs import prepare_anchor_capacity, prepare_blocks
++from ..inputs import ANCHOR_MARKS, prepare_anchor_capacity, prepare_blocks
+ from ..losses import TokenLoss, decay_weighting
+ from ..plan import LossPlan, LossTerm
+ from ..predictions import PredictionBatch, block_chunk_size
+@@ -52,6 +52,8 @@ class DFlash2Objective:
+     selector_warmup_ratio: float = 0.0
+     selector_ramp_ratio: float = 0.0
+     selector_stop_gradient: bool = False
++    # what the data must carry: see inputs.anchor_candidates
++    anchor_marks: str = "any"
+ 
+     @property
+     def loss_terms(self):
+@@ -90,6 +92,8 @@ class DFlash2Objective:
+                 raise ValueError(f"selector {name} must use steps or ratio, not both")
+         if type(self.selector_stop_gradient) is not bool:
+             raise ValueError("selector_stop_gradient must be boolean")
++        if self.anchor_marks not in ANCHOR_MARKS:
++            raise ValueError(f"anchor_marks must be one of {ANCHOR_MARKS}")
+ 
+     def selector_scale(self, step, total_steps):
+         if (self.selector_warmup_ratio or self.selector_ramp_ratio) and not total_steps:
+@@ -110,6 +114,7 @@ class DFlash2Objective:
+             model.config.draft,
+             batch,
+             num_anchors=self.num_anchors,
++            anchor_marks=self.anchor_marks,
+         )
+         output = model(
+             blocks.input_ids,
+diff --git a/specforge/data/prompt_builder.py b/specforge/data/prompt_builder.py
+index 30a7c5c9..b115576d 100644
+--- a/specforge/data/prompt_builder.py
++++ b/specforge/data/prompt_builder.py
+@@ -230,6 +230,7 @@ def _prompt_from_record(
+     loss_mask = _normalize_integer_sequence(
+         record["loss_mask"], field="loss_mask", source=source, binary=True
+     )
++    # 2 is a supervised token that is also a realized anchor (see anchor_candidates).
+     if len(input_ids) != len(loss_mask):
+         raise ValueError(
+             f"{source} has mismatched input_ids/loss_mask lengths: "
+@@ -240,7 +241,7 @@ def _prompt_from_record(
+ 
+     input_ids = input_ids[:max_length]
+     loss_mask = loss_mask[:max_length]
+-    if sum(loss_mask) < min_loss_tokens:
++    if sum(value > 0 for value in loss_mask) < min_loss_tokens:
+         return None
+     return {
+         "payload": {
+@@ -277,9 +278,9 @@ def _normalize_integer_sequence(
+                 f"{type(item).__name__}"
+             )
+         integer = int(item)
+-        if binary and integer not in (0, 1):
++        if binary and integer not in (0, 1, 2):
+             raise ValueError(
+-                f"{source} field {field}[{index}] must be 0 or 1, got {integer}"
++                f"{source} field {field}[{index}] must be 0, 1 or 2, got {integer}"
+             )
+         normalized.append(integer)
+     return normalized
+diff --git a/tests/test_algorithms/test_host_anchors.py b/tests/test_algorithms/test_host_anchors.py
+index ed49d343..1f347db5 100644
+--- a/tests/test_algorithms/test_host_anchors.py
++++ b/tests/test_algorithms/test_host_anchors.py
+@@ -10,6 +10,9 @@ from torch import nn
+ 
+ from specforge.algorithms.objectives.base import ObjectiveResult
+ from specforge.algorithms.objectives.inputs import (
++    anchor_candidates,
++    prepare_anchor_capacity,
++    valid_tokens,
+     anchor_count,
+     host_anchor_inputs,
+     prepare_blocks,
+@@ -234,6 +237,141 @@ class BlocksTest(unittest.TestCase):
+             self.assertTrue(torch.equal(getattr(actual, name), getattr(expected, name)))
+ 
+ 
++def _marked(lengths, marks):
++    """A batch whose rows carry realized-anchor marks (loss mask 2) at the given positions."""
++    batch = _batch(lengths)
++    for row, positions in enumerate(marks):
++        batch["loss_mask"][row, positions] = 2
++    return batch
++
++
++class RealizedAnchorTest(unittest.TestCase):
++    def test_a_marked_row_draws_only_its_marks_and_others_stay_unrestricted(self):
++        batch = _marked([12, 9], [[2, 5, 7], []])
++        candidates = anchor_candidates(batch, valid_tokens(batch))
++        self.assertEqual(candidates[0].nonzero().flatten().tolist(), [2, 5, 7])
++        self.assertTrue(torch.equal(candidates[1], _valid(batch)[1]))
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(2, 12, 8)
++        blocks = prepare_blocks(config, batch, num_anchors=8)
++        self.assertEqual(blocks.anchors[0][blocks.keep[0]].tolist(), [2, 5, 7])
++        self.assertEqual(blocks.keep[1].sum().item(), 8)
++
++    def test_more_marks_than_anchors_gives_a_sorted_subset_of_the_marks(self):
++        marks = [1, 3, 4, 6, 8, 9]
++        batch = _marked([12], [marks])
++        batch["hidden_states"] = torch.randn(1, 12, 8)
++        config, _ = build_runtime("DFlashDraftModel")
++        seen = set()
++        torch.manual_seed(0)
++        for _ in range(40):
++            blocks = prepare_blocks(config, batch, num_anchors=3)
++            anchors = blocks.anchors[0].tolist()
++            self.assertTrue(blocks.keep.all())
++            self.assertEqual(anchors, sorted(anchors))
++            self.assertTrue(set(anchors) <= set(marks))
++            seen |= set(anchors)
++        self.assertEqual(seen, set(marks))
++        # the lowest three scores among the marks, whatever the unmarked positions scored
++        scores = torch.linspace(0, 1, 11)[None]
++        with patch("torch.rand", return_value=scores):
++            blocks = prepare_blocks(config, batch, num_anchors=3)
++        self.assertEqual(blocks.anchors[0].tolist(), [1, 3, 4])
++        drawn = host_anchor_inputs(batch, num_anchors=3, seed=0, sample_ids=["a"], epoch=0)
++        self.assertEqual(drawn["anchor_keep"].sum().item(), 3)
++        self.assertTrue(set(drawn["anchors"][0].tolist()) <= set(marks))
++
++    def test_a_mark_without_a_supervised_successor_is_dropped(self):
++        batch = _marked([9, 9, 6], [[3, 8], [8], [5]])
++        candidates = anchor_candidates(batch, valid_tokens(batch))
++        self.assertEqual(candidates[0].nonzero().flatten().tolist(), [3])
++        # a row whose marks all lack a supervised successor has no anchor; it is not sampled uniformly
++        self.assertFalse(candidates[1].any())
++        self.assertFalse(candidates[2].any())
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(3, 9, 8)
++        blocks = prepare_blocks(config, batch, num_anchors=4)
++        self.assertEqual(blocks.keep.sum(-1).tolist(), [1, 0, 0])
++        self.assertEqual(blocks.weights[1:].sum().item(), 0)
++
++    def test_a_batch_whose_marks_all_die_has_no_anchor_and_no_weight(self):
++        batch = _marked([9], [[8]])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 0)
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(1, 9, 8)
++        blocks = prepare_blocks(config, {**batch, **prepare_anchor_capacity(batch, None)}, num_anchors=4)
++        self.assertFalse(blocks.keep.any())
++        self.assertEqual(blocks.weights.sum().item(), 0)
++
++    def test_the_marks_policy_refuses_data_of_the_other_kind(self):
++        config, _ = build_runtime("DFlashDraftModel")
++        mixed, plain = _marked([12, 9], [[2, 5], []]), _batch([12, 9])
++        for batch in (mixed, plain):
++            batch["hidden_states"] = torch.randn(2, 12, 8)
++        with self.assertRaisesRegex(ValueError, "'required' but a row carries no"):
++            prepare_blocks(config, mixed, num_anchors=4, anchor_marks="required")
++        with self.assertRaisesRegex(ValueError, "'forbidden' but a row carries a"):
++            prepare_blocks(config, mixed, num_anchors=4, anchor_marks="forbidden")
++        prepare_blocks(config, plain, num_anchors=4, anchor_marks="forbidden")
++        marked = _marked([12, 9], [[2, 5], [1]])
++        marked["hidden_states"] = mixed["hidden_states"]
++        blocks = prepare_blocks(config, marked, num_anchors=4, anchor_marks="required")
++        self.assertEqual(blocks.keep.sum(-1).tolist(), [2, 1])
++
++    def test_the_objective_option_reaches_the_sampler(self):
++        from specforge.algorithms.objectives.protocols.dflash2 import DFlash2Objective
++
++        self.assertEqual(DFlash2Objective().anchor_marks, "any")
++        with self.assertRaisesRegex(ValueError, "anchor_marks must be one of"):
++            DFlash2Objective(anchor_marks="sometimes")
++        config, runtime = build_runtime("DFlash2DraftModel")
++        batch = training_batch(config)
++        objective = DFlash2Objective(num_anchors=2, anchor_marks="required")
++        with self.assertRaisesRegex(ValueError, "'required' but a row carries no"):
++            objective(runtime, batch, step=0, total_steps=1)
++
++    def test_marks_are_supervised_labels_like_any_other_token(self):
++        marked, plain = _marked([12], [[2, 5]]), _batch([12])
++        plain["input_ids"] = marked["input_ids"]
++        self.assertTrue(torch.equal(valid_tokens(marked), valid_tokens(plain)))
++        config, _ = build_runtime("DFlashDraftModel")
++        for batch in (marked, plain):
++            batch["hidden_states"] = torch.randn(1, 12, 8)
++        anchors = {"anchors": torch.tensor([[2, 5]]), "anchor_keep": torch.ones(1, 2, dtype=torch.bool)}
++        a = prepare_blocks(config, {**marked, **anchors}, num_anchors=2)
++        b = prepare_blocks(config, {**plain, **anchors}, num_anchors=2)
++        for name in ("labels", "weights", "label_positions"):
++            self.assertTrue(torch.equal(getattr(a, name), getattr(b, name)))
++
++    def test_the_capacity_is_the_largest_restricted_row(self):
++        batch = _marked([12, 9], [[2, 5, 7], [1, 4]])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 3)
++        batch = _marked([12, 9], [[2, 5, 7], []])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 8)
++
++    def test_host_anchors_take_the_same_restriction(self):
++        batch = _marked([12, 9], [[2, 5, 7], [1, 4]])
++        drawn = host_anchor_inputs(batch, num_anchors=8, seed=0, sample_ids=["a", "b"], epoch=0)
++        self.assertEqual(drawn["anchors"][0][drawn["anchor_keep"][0]].tolist(), [2, 5, 7])
++        self.assertEqual(drawn["anchors"][1][drawn["anchor_keep"][1]].tolist(), [1, 4])
++
++    def test_a_batch_without_marks_is_sampled_as_before(self):
++        batch = _batch([12, 9])
++        valid = _valid(batch)
++        self.assertTrue(torch.equal(anchor_candidates(batch, valid_tokens(batch)), valid))
++        self.assertEqual(
++            prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), int(valid.sum(-1).max())
++        )
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(2, 12, 8)
++        scores = torch.rand(valid.shape)
++        with patch("torch.rand", return_value=scores):
++            blocks = prepare_blocks(config, batch, num_anchors=4)
++        anchors, keep = select_anchors(valid, scores, anchor_count(valid, 4))
++        self.assertTrue(torch.equal(blocks.anchors, anchors))
++        self.assertTrue(torch.equal(blocks.keep, keep))
++
++
+ class ObjectiveModelTest(unittest.TestCase):
+     def test_host_sampling_is_for_block_objectives_only(self):
+         with self.assertRaisesRegex(ValueError, "block objectives only"):
+diff --git a/tests/test_data/test_prompt_builder.py b/tests/test_data/test_prompt_builder.py
+index a6dc540b..8846a363 100644
+--- a/tests/test_data/test_prompt_builder.py
++++ b/tests/test_data/test_prompt_builder.py
+@@ -363,6 +363,34 @@ class TestPreparePromptTasks(unittest.TestCase):
+             )
+         self.assertEqual(prompts, [])
+ 
++    def test_realized_anchor_marks_pass_through_and_count_as_supervised(self):
++        with tempfile.TemporaryDirectory() as tmp_dir:
++            path = os.path.join(tmp_dir, "prompts.jsonl")
++            _write_jsonl(
++                path,
++                [
++                    {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 2, 1, 2]},
++                    {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 0, 0, 2]},
++                    {"input_ids": [5, 6], "loss_mask": [1, 3]},
++                ],
++            )
++            arguments = dict(
++                tokenizer=None,
++                chat_template=None,
++                max_length=8,
++                is_preformatted=False,
++                train_only_last_turn=False,
++                cache_dir=None,
++                cache_key=None,
++                num_proc=1,
++            )
++            prompts = prepare_prompt_tasks(path, max_prompts=2, min_loss_tokens=2, **arguments)
++            self.assertEqual(
++                prompts, [{"payload": {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 2, 1, 2]}}]
++            )
++            with self.assertRaisesRegex(ValueError, "must be 0, 1 or 2"):
++                prepare_prompt_tasks(path, **arguments)
++
+     def test_rejects_incomplete_or_mismatched_token_records(self):
+         cases = [
+             ({"input_ids": [1, 2]}, "missing loss_mask"),

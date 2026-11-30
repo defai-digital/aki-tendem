@@ -1,0 +1,26 @@
+{
+ "scope": "RunPod development hosts: four RTX PRO 6000 (SM120) in one pod and one in another. ax-engine-sglang v0.6.4 b7812df, AX_QUALITY_PROFILE=verified, width-eight chain with the public DFlash2 drafter, NVFP4 Qwen 3.8 27B target, --max-prefill-tokens 1, 8 requests per server. Greedy, thinking off, EOS respected, at most min(1024, 2048 - prompt) tokens per turn. Shows that every input has one row and that turn records match the answers; says nothing about the text equalling direct decoding (see the audit) or about other GPUs or MLX.",
+ "input": "/workspace/tendem-v2/clean/data/prompts-18k.jsonl",
+ "input_sha256": "1b95f27425d79b564ddd6bcad0b70108c0f71e388c35592867a6120a05902436",
+ "data": "/workspace/tendem-v2/clean/data/onpolicy.jsonl",
+ "data_sha256": "2d83415d4f17cdb6018e77e8974cf5a553ad5791862bfcb5d8652e71ad235030",
+ "inputs": 18000,
+ "rows": 18000,
+ "statuses": {
+  "success": 17970,
+  "skipped": 30
+ },
+ "families": {
+  "codealpaca-20k": 4000,
+  "ultrachat": 7991,
+  "gsm8k": 4000,
+  "magicoder-evol-instruct": 1979
+ },
+ "missing": 0,
+ "turns": 24963,
+ "output_tokens": 12753248,
+ "turns_with_round_steps": 24963,
+ "realized_anchors": 3362938,
+ "problems": [],
+ "problem_count": 0
+}

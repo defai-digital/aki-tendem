@@ -1,0 +1,180 @@
+{
+ "scope": "Drafter packages of the clean programme, written by training/tendem/train-arm.sh on a RunPod development host with four RTX PRO 6000 (SM120): one epoch each from the SpecForge conversion of the public DFlash2 weights, SpecForge 01ee4bd with specforge-realized-anchors.patch, base config training/tendem/tendem-clean-rtx.yaml plus the overrides listed. Digests are of each package's model.safetensors and of the training file; data paths are reduced to file names. The weights are not in this repository. M43 and U43 were trained and not evaluated; B16LD42-b2 ran at batch 2 with 8 accumulation steps because batch 4 did not fit in 96 GB. Says nothing about serving speed or task quality (see quality.json and tree-summary.json).",
+ "arms": {
+  "B16LD42-b2": {
+   "block": 16,
+   "model_sha256": "e0cbe241a3f938ea48af8833d78fa6cebd29e82d50aea0bb8a97d8dce9827208",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "training.weighting.kind=dpace",
+    "training.weighting.gamma=null",
+    "training.weighting.alpha=0.5",
+    "training.loss.terms.token.kind=lk_lambda",
+    "training.batch_size=2",
+    "training.accumulation_steps=8"
+   ],
+   "train_data": {
+    "file": "clean-uniform.jsonl",
+    "rows": 24963,
+    "sha256": "db1686b249cf413aaf1227735c0edcb420f71ed40b978a5c280efa13f0c408dd"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T15:10:45Z",
+   "finished": "2026-11-30T17:09:33Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "B16P42": {
+   "block": 16,
+   "model_sha256": "9951de0446fc90f418041c11641df477933cc834acbf924ced026898fe9ac067",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant",
+    "data.train_data_path=/root/tendem/data/regen-pilot.jsonl"
+   ],
+   "train_data": {
+    "file": "regen-pilot.jsonl",
+    "rows": 18000,
+    "sha256": "48d925171f5d8730ee14b4a18148eff98f591bf9a6974a04715733c848adecb5"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T15:34:49Z",
+   "finished": "2026-11-30T16:46:50Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "B16U42": {
+   "block": 16,
+   "model_sha256": "f54b2af161a80a5c6807ee8461c2ea23f49d0572e784eff9839e0389b5a96ce3",
+   "overrides": [
+    "draft=/root/tendem/configs/draft-b16.yaml",
+    "training.lr_scheduler=constant"
+   ],
+   "train_data": {
+    "file": "clean-uniform.jsonl",
+    "rows": 24963,
+    "sha256": "db1686b249cf413aaf1227735c0edcb420f71ed40b978a5c280efa13f0c408dd"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T13:55:58Z",
+   "finished": "2026-11-30T15:33:48Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "M42": {
+   "block": 8,
+   "model_sha256": "3367f30912df288e223d81f94c62cc5c52451bfb1fa2c1f21c635b4eea5404d5",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-matched.jsonl",
+    "training.objective_options.anchor_marks=required"
+   ],
+   "train_data": {
+    "file": "clean-matched.jsonl",
+    "rows": 24963,
+    "sha256": "77c6244765452e7df7e9b1408a409b980ac453d14c8356f51ea6ebe14b235710"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T10:43:50Z",
+   "finished": "2026-11-30T11:41:14Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "M43": {
+   "block": 8,
+   "model_sha256": "82480bb52d0fdc2d427c73e0cd5919be3c90f5ef1f4851eeeb837edfcf2bcf2e",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-matched.jsonl",
+    "training.objective_options.anchor_marks=required",
+    "training.seed=43",
+    "training.prompt_seed=43"
+   ],
+   "train_data": {
+    "file": "clean-matched.jsonl",
+    "rows": 24963,
+    "sha256": "77c6244765452e7df7e9b1408a409b980ac453d14c8356f51ea6ebe14b235710"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T12:39:05Z",
+   "finished": "2026-11-30T13:35:04Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "R42": {
+   "block": 8,
+   "model_sha256": "af2cf2b28bbfa08fe8f633fd14291035194c0cc103ac5d0f284de7d1faefabb4",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-realized.jsonl",
+    "training.objective_options.anchor_marks=required"
+   ],
+   "train_data": {
+    "file": "clean-realized.jsonl",
+    "rows": 24963,
+    "sha256": "22138a8e7b510669eb902abe21c0a8271d25674a3ffdfb709061ce40cb1ea145"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T10:43:30Z",
+   "finished": "2026-11-30T11:40:34Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "R43": {
+   "block": 8,
+   "model_sha256": "d76c7afe542d294604c733c830fff873bc2a3c504843ce14925952fd224b48b8",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-realized.jsonl",
+    "training.objective_options.anchor_marks=required",
+    "training.seed=43",
+    "training.prompt_seed=43"
+   ],
+   "train_data": {
+    "file": "clean-realized.jsonl",
+    "rows": 24963,
+    "sha256": "22138a8e7b510669eb902abe21c0a8271d25674a3ffdfb709061ce40cb1ea145"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T11:42:02Z",
+   "finished": "2026-11-30T12:38:42Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "U42": {
+   "block": 8,
+   "model_sha256": "4e5cee231b892f16ff2019880412d0549bfc9e418f93016bbbc97c008b7d90ca",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-uniform.jsonl",
+    "training.objective_options.anchor_marks=forbidden"
+   ],
+   "train_data": {
+    "file": "clean-uniform.jsonl",
+    "rows": 24963,
+    "sha256": "db1686b249cf413aaf1227735c0edcb420f71ed40b978a5c280efa13f0c408dd"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T11:41:42Z",
+   "finished": "2026-11-30T12:37:51Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  },
+  "U43": {
+   "block": 8,
+   "model_sha256": "1b12961242565d09302ec045459e980a6a50827d6a90ae8300a5297715fae777",
+   "overrides": [
+    "data.train_data_path=/root/tendem/data/clean-uniform.jsonl",
+    "training.objective_options.anchor_marks=forbidden",
+    "training.seed=43",
+    "training.prompt_seed=43"
+   ],
+   "train_data": {
+    "file": "clean-uniform.jsonl",
+    "rows": 24963,
+    "sha256": "db1686b249cf413aaf1227735c0edcb420f71ed40b978a5c280efa13f0c408dd"
+   },
+   "parent_model_sha256": "ef1fbc72ea44307605e62050bc1259dbd23049d2773511556ecb3205426adbf9",
+   "started": "2026-11-30T12:39:25Z",
+   "finished": "2026-11-30T13:36:08Z",
+   "specforge_commit": "01ee4bd792fc03f449949442eea1172c21eb3ab6",
+   "specforge_patch_sha256": "1c4141a9ab75698f0137e812d6e2073a080ef62c8f72bcc771a99eba443dc43e"
+  }
+ }
+}

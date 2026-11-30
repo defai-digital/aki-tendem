@@ -1,0 +1,48 @@
+{
+ "scope": "RunPod development hosts: four RTX PRO 6000 (SM120) in one pod and one in another. ax-engine-sglang v0.6.4 b7812df, AX_QUALITY_PROFILE=verified, width-eight chain with the public DFlash2 drafter, NVFP4 Qwen 3.8 27B target, --max-prefill-tokens 1, 8 requests per server. One row per answered turn: served prompt ids plus generated ids. Realized anchors are the block starts of the public drafter on this route, read from stream events; turns whose events are not provably verify rounds are excluded. Development data; anchors of another drafter, block or route would differ.",
+ "data": "/workspace/tendem-v2/clean/data/onpolicy.jsonl",
+ "data_sha256": "2d83415d4f17cdb6018e77e8974cf5a553ad5791862bfcb5d8652e71ad235030",
+ "uniform": "/workspace/tendem-v2/clean/data/clean-uniform.jsonl",
+ "realized": "/workspace/tendem-v2/clean/data/clean-realized.jsonl",
+ "matched": "/workspace/tendem-v2/clean/data/clean-matched.jsonl",
+ "uniform_sha256": "db1686b249cf413aaf1227735c0edcb420f71ed40b978a5c280efa13f0c408dd",
+ "realized_sha256": "22138a8e7b510669eb902abe21c0a8271d25674a3ffdfb709061ce40cb1ea145",
+ "matched_sha256": "77c6244765452e7df7e9b1408a409b980ac453d14c8356f51ea6ebe14b235710",
+ "block": 8,
+ "window": 2048,
+ "matched_seed": 0,
+ "rows": 24963,
+ "tokens": 21296760,
+ "supervised_tokens": 12771482,
+ "realized_anchors": 3362938,
+ "families": {
+  "codealpaca-20k": 4000,
+  "ultrachat": 14984,
+  "gsm8k": 4000,
+  "magicoder-evol-instruct": 1979
+ },
+ "mark_shape": {
+  "realized": {
+   "prediction_slots": 23423534,
+   "distinct_targets": 12164727,
+   "rows_marking_first_token": 24963
+  },
+  "matched": {
+   "prediction_slots": 23414976,
+   "distinct_targets": 10887699,
+   "rows_marking_first_token": 5986
+  }
+ },
+ "excluded_turns": {
+  "events_are_not_rounds": 0,
+  "no_anchor": 0,
+  "longer_than_window": 0
+ },
+ "anchors_per_row": {
+  "min": 1,
+  "median": 85,
+  "max": 449,
+  "rows_above_256": 5450
+ },
+ "anchor_rule": "the last token of every stream step but the final one; the first step is the prefill token, every later step one verify round"
+}

@@ -31,7 +31,7 @@ def launch(args, ab, block, nodes, extra_env):
         slots=args.slots,
         kv_tokens=args.kv_tokens, mem_fraction_static=args.mem_fraction, widths=widths, table="1:16,4:8",
         schedule="16x31,8x1", adaptive_env={}, server_args=args.server_args.split(), env=env)
-    command, flags = ab.launch(options, "w16")
+    command, flags = ab.launch(options, f"w{widths[0]}")      # the chain width cannot exceed the block
     command[command.index("--speculative-num-draft-tokens") + 1] = str(block)
     return options, command, flags
 

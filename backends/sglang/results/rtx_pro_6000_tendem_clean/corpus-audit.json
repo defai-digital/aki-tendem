@@ -1,0 +1,13 @@
+{
+ "scope": "One RTX PRO 6000 (SM120, RunPod development host), ax-engine-sglang v0.6.4 b7812df, AX_QUALITY_PROFILE=verified, direct decoding of the NVFP4 Qwen 3.8 27B target, one request at a time. A seeded sample of 200 conversations of the training text, every answered turn regenerated from its served prompt ids and compared id for id, stop token included. A sample, not the whole corpus; says nothing about other GPUs or MLX.",
+ "data": "/workspace/tendem-v2/clean/data/onpolicy.jsonl",
+ "data_sha256": "2d83415d4f17cdb6018e77e8974cf5a553ad5791862bfcb5d8652e71ad235030",
+ "seed": 0,
+ "conversations": 200,
+ "turns": 270,
+ "tokens": 151771,
+ "audit_concurrency": 1,
+ "max_prefill_tokens": 1,
+ "exact_turns": "270/270",
+ "different": []
+}

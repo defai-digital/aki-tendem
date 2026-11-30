@@ -5,6 +5,10 @@ four levers makes the served Qwen 3.8 27B route faster: a learned path scorer, l
 blocks, more tree nodes, or retraining the drafter for the conditions it is served under. The
 first three were measured without training and did not pay. Retraining did.
 
+A [later record](../rtx_pro_6000_tendem_clean/REPORT.md) scores the answers of this drafter on
+HumanEval, MBPP and GSM8K against direct decoding, repeats the training through a recorded pipeline,
+and measures a route that reproduces direct decoding.
+
 ## Result
 
 One epoch of fine-tuning on 18,000 conversations answered by the served target made the 16-block,
@@ -33,13 +37,14 @@ public drafter. Against direct decoding (`lane-ar`), every tree, batched-tree an
 matches 13 to 20 of 200 requests exactly, almost all of them code; chat matches 0 of 80. The
 fine-tuned drafter matches 14 of 200, the public drafter on the same tree 16. The upstream report
 for this host records the same (15 to 21 of 200 at C4) and attributes it to NVFP4 GEMM shapes
-changing near-tie decisions. That attribution has not been checked here, and the CLAUDE.md gate
-(identical greedy stream to direct decoding) is not met by any CUDA route in this table.
+changing near-tie decisions. That attribution has not been checked here. No CUDA route in this
+table emits the greedy stream of direct decoding. The count is a diagnostic: a drafter is accepted
+on task quality against direct decoding, which this study did not measure and the later record does.
 
 Against the public drafter on the same tree, the fine-tuned drafter matches 21 of 200 (code 18,
 math 3, chat 0). A different drafter changes which tree is verified, so the committed tokens can
-drift the same way. Whether the fine-tuned outputs are as good as the public ones has not been
-judged beyond this count.
+drift the same way. This study did not judge whether the fine-tuned outputs are as good as the
+public ones beyond this count; the later record does, on three task sets.
 
 ## Levers that did not pay
 

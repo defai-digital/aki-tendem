@@ -1,0 +1,60 @@
+{
+ "scope": "One RTX PRO 6000 (SM120, RunPod), ax-engine-sglang v0.6.4 b7812df, AX_QUALITY_PROFILE=verified, NVFP4 27B target with the public DFlash2 drafter, server started with --max-prefill-tokens 1; 200 holdout prompts (21 to 435 prompt tokens), 256 output tokens, EOS ignored; reference is direct decoding one request at a time. Development measurement on one pod; says nothing about longer outputs, other GPUs, or MLX.",
+ "reference": "lane-ar, first pass",
+ "requests": 200,
+ "output_tokens": 256,
+ "reference_output_ids_sha256": "3334d210c137249070f064553749242aab04443ed5a17387f74b372b1180a7de",
+ "all_exact": true,
+ "lanes": {
+  "lane-ar": {
+   "profile": "verified",
+   "draft": null,
+   "max_prefill_tokens": 1,
+   "passes": [
+    {
+     "concurrency": 1,
+     "repeat": 0,
+     "exact": "200/200",
+     "first_difference_by_request": {},
+     "tok_s": 54.21,
+     "tokens_per_verify": null,
+     "output_ids_sha256": "3334d210c137249070f064553749242aab04443ed5a17387f74b372b1180a7de"
+    },
+    {
+     "concurrency": 8,
+     "repeat": 0,
+     "exact": "200/200",
+     "first_difference_by_request": {},
+     "tok_s": 375.41,
+     "tokens_per_verify": null,
+     "output_ids_sha256": "3334d210c137249070f064553749242aab04443ed5a17387f74b372b1180a7de"
+    }
+   ]
+  },
+  "lane-chain8": {
+   "profile": "verified",
+   "draft": "/dev/shm/axm/27b-dflash2",
+   "max_prefill_tokens": 1,
+   "passes": [
+    {
+     "concurrency": 1,
+     "repeat": 0,
+     "exact": "200/200",
+     "first_difference_by_request": {},
+     "tok_s": 167.54,
+     "tokens_per_verify": 4.343031639664094,
+     "output_ids_sha256": "3334d210c137249070f064553749242aab04443ed5a17387f74b372b1180a7de"
+    },
+    {
+     "concurrency": 8,
+     "repeat": 0,
+     "exact": "200/200",
+     "first_difference_by_request": {},
+     "tok_s": 764.66,
+     "tokens_per_verify": 4.339718596372267,
+     "output_ids_sha256": "3334d210c137249070f064553749242aab04443ed5a17387f74b372b1180a7de"
+    }
+   ]
+  }
+ }
+}
