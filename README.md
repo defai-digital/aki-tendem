@@ -82,7 +82,7 @@ The tree does not reproduce direct decoding token for token. On this holdout, 14
 
 Chat limits the tree. It takes 57% of the public drafter's time on this holdout. Its rounds end the same way before and after fine-tuning: about 45% on a token outside the 16 candidates, about 54% on a candidate the 32-node tree did not select, and under 1% at the end of the block.
 
-These did not pay on this host: a learned path scorer over the drafter's own scores, longer or shorter draft blocks, 64 tree nodes, where the block-8 training anchors were placed, and more text from the same generator.
+These did not pay on this host: a learned path scorer over the drafter's own scores, longer or shorter draft blocks, 64 tree nodes, where the block-8 training anchors were placed, more text from the same generator, and a target pack that keeps the output head in BF16 (8.7% slower on the tree with the public drafter; `B16P42` is 4.8% faster than the public drafter on that pack too).
 
 The measurements do not show a chat quality check, more than one seed per block-16 recipe, concurrency above one on the tree with a fine-tuned drafter, sampling, long contexts, other targets, an upstream SGLang wheel, vLLM, or any MLX or M5 result.
 

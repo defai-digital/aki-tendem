@@ -222,6 +222,21 @@ its plugin off, not an upstream wheel, and the answers of this route were not sc
 
 ## What did not pay
 
+- **A target pack with a BF16 output head.** `RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead` has the same
+  NVFP4 body and keeps `lm_head` in BF16. On the tree it is slower with both drafters
+  ([`head-summary.json`](head-summary.json)):
+
+  | Target pack | Drafter | code | math | chat | all | direct decoding |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: |
+  | NVFP4 | public DFlash2 | 379.2 (9.19) | 375.8 (9.07) | 189.0 (4.39) | 269.8 | 57.3 |
+  | BF16 head | public DFlash2 | 357.2 (9.61) | 339.0 (9.01) | 171.3 (4.40) | 246.3 | 54.2 |
+  | BF16 head | `B16P42` | 368.4 (9.90) | 367.4 (9.82) | 178.3 (4.58) | 258.2 | |
+
+  The public drafter accepts more code tokens per verify with the dense head (9.61 against 9.19)
+  and the route is 8.7% slower; `B16P42` is 4.8% faster than the public drafter on this pack too.
+  The dense head does not make the tree reproduce direct decoding either: 21 of 200 requests with
+  the public drafter. The NVFP4 direct rate is from the first record's session; answers on this
+  pack were not scored.
 - **Anchor placement** at block 8 (above).
 - **Shorter blocks with the public drafter** on the tree: 8 × 32 runs at 234.1 tok/s and 12 × 32 at
   261.4, against 269.5 at 16 × 32. Chat is 186.8, 191.1 and 188.8, so a per-family block choice has
@@ -273,8 +288,9 @@ its plugin off, not an upstream wheel, and the answers of this route were not sc
   and the public drafter paired with itself across launches, hosts and GPUs.
 - [`round-ends.json`](round-ends.json): how rounds end per drafter and family, from lattice traces recorded
   on local disk (a first recording on the network volume lost requests and was discarded).
-- [`tree-summary.json`](tree-summary.json), [`stock-summary.json`](stock-summary.json): tree lanes
-  and SGLang's own DFlash lanes per family, with exact-output counts against direct decoding.
+- [`tree-summary.json`](tree-summary.json), [`stock-summary.json`](stock-summary.json),
+  [`head-summary.json`](head-summary.json): tree lanes, SGLang's own DFlash lanes and the tree on the
+  BF16-head pack per family, with exact-output counts against direct decoding.
 - [`gate-default-prefill.json`](gate-default-prefill.json),
   [`gate-single-prefill.json`](gate-single-prefill.json): the exact-route gate.
 - [`eval-s1.json`](eval-s1.json), [`eval-s2.json`](eval-s2.json), [`eval-s4.json`](eval-s4.json):
