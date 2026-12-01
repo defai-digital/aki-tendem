@@ -21,6 +21,11 @@
    "problems": 921
   },
   "first-host/lane-ar": {
+   "gsm8k": {
+    "passed": 475,
+    "problems": 500,
+    "output_tokens": 203407
+   },
    "humaneval": {
     "passed": 155,
     "problems": 164,
@@ -31,8 +36,8 @@
     "problems": 257,
     "output_tokens": 38570
    },
-   "passed": 370,
-   "problems": 421
+   "passed": 845,
+   "problems": 921
   },
   "third-host/lane-B16L43-16x32": {
    "gsm8k": {

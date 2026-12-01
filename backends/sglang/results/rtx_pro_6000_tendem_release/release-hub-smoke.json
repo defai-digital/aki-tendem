@@ -1,0 +1,88 @@
+{
+ "scope": "A check that the published repository serves, on one rented RTX PRO 6000 development host (the second of three): AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2 downloaded without credentials, its SHA256SUMS verified, and the downloaded directory served as the drafter on the second holdout (16-block 32-node tree, one request, two passes, GPU 0) while GPU 1 ran concurrency lanes; `staged` is the same weights served from the training package 100 minutes earlier with GPU 1 idle. Shows that the public files are the measured weights and load in the engine; the two rates are not a controlled comparison.",
+ "repository": "https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2",
+ "log": [
+  "2026-12-01T03:51:55Z smoke: anonymous download exit=0 LICENSE NOTICE README.md SHA256SUMS config.json draft-config.yaml model.safetensors provenance.json receipts train-config.yaml train-overrides.txt",
+  "2026-12-01T03:51:57Z smoke: checksums exit=0",
+  "2026-12-01T03:52:01Z smoke: model d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef staged-B16L42 d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef",
+  "2026-12-01T04:00:02Z smoke: speed from the hub copy exit=0 speed hub-16x32 all #0: 250.8 tok/s speed hub-16x32 all #1: 249.2 tok/s"
+ ],
+ "hub_copy": [
+  {
+   "family": "code",
+   "repeat": 0,
+   "tok_s": 259.3,
+   "tokens_per_verify": 6.137
+  },
+  {
+   "family": "math",
+   "repeat": 0,
+   "tok_s": 410.5,
+   "tokens_per_verify": 10.132
+  },
+  {
+   "family": "chat",
+   "repeat": 0,
+   "tok_s": 190.5,
+   "tokens_per_verify": 4.426
+  },
+  {
+   "family": "code",
+   "repeat": 1,
+   "tok_s": 258.6,
+   "tokens_per_verify": 6.137
+  },
+  {
+   "family": "math",
+   "repeat": 1,
+   "tok_s": 414.1,
+   "tokens_per_verify": 10.132
+  },
+  {
+   "family": "chat",
+   "repeat": 1,
+   "tok_s": 187.9,
+   "tokens_per_verify": 4.426
+  }
+ ],
+ "staged": [
+  {
+   "family": "code",
+   "repeat": 0,
+   "tok_s": 260.0,
+   "tokens_per_verify": 6.137
+  },
+  {
+   "family": "math",
+   "repeat": 0,
+   "tok_s": 417.6,
+   "tokens_per_verify": 10.132
+  },
+  {
+   "family": "chat",
+   "repeat": 0,
+   "tok_s": 191.2,
+   "tokens_per_verify": 4.426
+  },
+  {
+   "family": "code",
+   "repeat": 1,
+   "tok_s": 261.6,
+   "tokens_per_verify": 6.137
+  },
+  {
+   "family": "math",
+   "repeat": 1,
+   "tok_s": 419.1,
+   "tokens_per_verify": 10.132
+  },
+  {
+   "family": "chat",
+   "repeat": 1,
+   "tok_s": 191.4,
+   "tokens_per_verify": 4.426
+  }
+ ],
+ "output_tokens_equal_to_the_staged_lane": 200,
+ "requests": 200
+}

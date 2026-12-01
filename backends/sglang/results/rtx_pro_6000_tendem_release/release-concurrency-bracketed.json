@@ -1,0 +1,125 @@
+{
+ "scope": "Development host: a rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120), the second of three used this evening. One session on GPU 1 with GPU 0 idle or serving one speed lane: the public drafter, B16L42, the public drafter again, each on the lattice tree (`tree32`) and the batched tree (`btree8`) at 1, 4 and 8 concurrent requests, on the first holdout's prompts in the upstream study's order, ax-engine-sglang 0.6.4, public NVFP4 pack, one pass per cell. The two public launches bracket the candidate and show the launch-to-launch variation of a cell. Not an M5 or MLX result; says nothing about sampling or long contexts.",
+ "concurrency": {
+  "B16L42/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 268.2,
+    "tokens_per_verify": 6.111,
+    "p95_request_s": 1.689
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 817.2,
+    "tokens_per_verify": 6.169,
+    "p95_request_s": 2.173
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1318.0,
+    "tokens_per_verify": 6.17,
+    "p95_request_s": 2.61
+   }
+  ],
+  "B16L42/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 289.0,
+    "tokens_per_verify": 6.879,
+    "p95_request_s": 1.618
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 631.5,
+    "tokens_per_verify": 5.22,
+    "p95_request_s": 3.082
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 918.0,
+    "tokens_per_verify": 5.25,
+    "p95_request_s": 4.077
+   }
+  ],
+  "public-a/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 257.5,
+    "tokens_per_verify": 5.843,
+    "p95_request_s": 1.703
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 802.1,
+    "tokens_per_verify": 5.908,
+    "p95_request_s": 2.163
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1303.2,
+    "tokens_per_verify": 5.922,
+    "p95_request_s": 2.514
+   }
+  ],
+  "public-a/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 273.0,
+    "tokens_per_verify": 6.458,
+    "p95_request_s": 1.617
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 599.6,
+    "tokens_per_verify": 4.919,
+    "p95_request_s": 3.045
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 870.1,
+    "tokens_per_verify": 4.921,
+    "p95_request_s": 4.16
+   }
+  ],
+  "public-b/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 255.4,
+    "tokens_per_verify": 5.843,
+    "p95_request_s": 1.697
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 795.4,
+    "tokens_per_verify": 5.858,
+    "p95_request_s": 2.13
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1293.9,
+    "tokens_per_verify": 5.922,
+    "p95_request_s": 2.56
+   }
+  ],
+  "public-b/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 271.8,
+    "tokens_per_verify": 6.458,
+    "p95_request_s": 1.619
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 594.6,
+    "tokens_per_verify": 4.919,
+    "p95_request_s": 3.106
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 859.7,
+    "tokens_per_verify": 4.943,
+    "p95_request_s": 4.165
+   }
+  ]
+ }
+}

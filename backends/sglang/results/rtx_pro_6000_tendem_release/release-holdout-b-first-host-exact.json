@@ -1,0 +1,60 @@
+{
+ "scope": "Development host: a rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120), the first of three used this evening. 200 prompts of the second holdout (release-prompts.ids.json), which no drafter was selected on: 60 MBPP train, 60 GSM8K test from index 500, 80 UltraChat test_sft. Requests whose 256 output tokens equal direct decoding of the same pack on the same host and GPU the same evening, a diagnostic: the tree route on this pack is not token-identical to direct decoding with any drafter. `direct` is the direct lane's speed, one pass. ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, public NVFP4 Qwen 3.8 27B pack (RadixArk/Qwen3.8-27B-NVFP4), 16-block 32-node lattice tree, one request, greedy, thinking off, 256 tokens per prompt, two passes per lane. Baseline: the public DFlash2 drafter measured before and after the arms in the same session. B16L42 and B16L43 are seeds 42 and 43 of the release recipe (training text without CodeAlpaca); B16P42 is the earlier fine-tune whose text includes it. Intervals resample prompts within families and do not cover hosts, days or training seeds. Not an M5 or MLX result; says nothing about sampling, long contexts or other GPUs.",
+ "direct": {
+  "output_tokens": 51200,
+  "wall_s": 896.8,
+  "tok_s": 57.09
+ },
+ "lanes": {
+  "lane-public-a-16x32": {
+   "equal_to_direct": 4,
+   "requests": 200,
+   "by_family": {
+    "code": 0,
+    "math": 4,
+    "chat": 0
+   },
+   "mean_equal_prefix_tokens": 39.8
+  },
+  "lane-public-b-16x32": {
+   "equal_to_direct": 4,
+   "requests": 200,
+   "by_family": {
+    "code": 0,
+    "math": 4,
+    "chat": 0
+   },
+   "mean_equal_prefix_tokens": 39.8
+  },
+  "lane-B16L42-16x32": {
+   "equal_to_direct": 1,
+   "requests": 200,
+   "by_family": {
+    "code": 0,
+    "math": 1,
+    "chat": 0
+   },
+   "mean_equal_prefix_tokens": 39.2
+  },
+  "lane-B16L43-16x32": {
+   "equal_to_direct": 5,
+   "requests": 200,
+   "by_family": {
+    "code": 1,
+    "math": 4,
+    "chat": 0
+   },
+   "mean_equal_prefix_tokens": 41.9
+  },
+  "lane-B16P42-16x32": {
+   "equal_to_direct": 4,
+   "requests": 200,
+   "by_family": {
+    "code": 0,
+    "math": 4,
+    "chat": 0
+   },
+   "mean_equal_prefix_tokens": 39.6
+  }
+ }
+}

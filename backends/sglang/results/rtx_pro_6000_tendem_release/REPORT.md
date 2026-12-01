@@ -1,11 +1,12 @@
 # Tendem status: tree term, an AX Quant target pack and engine lanes on RTX PRO 6000
 
-Status record, 2026-11-30, last updated at 03:30 UTC on 2026-12-01 while the run was still going. It covers three questions asked
+Record of 2026-11-30, closed at 04:30 UTC on 2026-12-01. It covers three questions asked
 on the same rented hosts in one evening: whether a tree-aware loss term improves the drafter, how
 a target pack made by AX Quant serves on the tree route, and how the route behaves under
 concurrency and where a round's time goes in AX Engine for SGLang. It also
-records how the drafter that will be published is prepared. Sections marked *in progress* have no
-result yet.
+records how the published drafter,
+[AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2),
+was prepared and measured.
 
 Every number is from rented RTX PRO 6000 Blackwell Server Edition pods (SM120, 96 GB per GPU,
 three pods of two GPUs), a development host. The engine is ax-engine-sglang 0.6.4 at `b7812df` on
@@ -25,10 +26,10 @@ Nothing here is an M5 or MLX result.
 | AX Quant pack, task quality | Direct decoding passes 849 of 921 (HumanEval 154, MBPP 217, GSM8K 478); the public pack passes 845. The 16-node tree with `B16P42` passes 845 on it, four fewer than direct on the same pack: the gate is not met there. |
 | Quantized output head in the weight-only format | Does not load in this engine: the head's tensors are not found and a round accepts 2.00 tokens. |
 | BF16 output head, task quality (direct) | 846 of 921, the same as the quantized head (845): the BF16 head costs speed and buys no task quality. |
-| Concurrency 4 and 8, v0.6.4 | `B16P42` stays ahead of the public drafter: +4.6% and +3.5% on the tree, +4.5% and +1.8% on the batched tree. |
+| Concurrency 4 and 8, v0.6.4 | With the public drafter measured before and after, `B16L42` is 5.8% and 6.1% faster on the lattice tree and 2.3% and 1.5% on the batched tree, where two launches of the public drafter differ by about 1%. |
 | Engine 0.7.0 against 0.6.4 | The same speed: 0.5% slower with the public drafter, 0.9% faster with `B16P42`, and within 2% at four and eight requests. |
 | Where a round's time goes | Target verify 17.1 ms, drafter 4.3 ms, of a 24 ms synchronized round. |
-| Release candidate `B16L42` | Trained without the CodeAlpaca prompts. On a second holdout that no drafter was selected on it is 3.5% and 5.9% faster than the public drafter on two hosts (a third is running); on the first holdout 5.5% and 5.9%. It passes 845 and 850 of 921 task problems on two hosts against 845 for direct decoding. The other seed of the recipe, `B16L43`, gains 0.4% and 2.6% on the second holdout. Not public yet. |
+| Published drafter `B16L42` | Trained without the CodeAlpaca prompts. On a second holdout that no drafter was selected on it is 3.5%, 5.9% and 3.8% faster than the public drafter on three hosts; on the first holdout 5.5% and 5.9%. It passes 845 and 850 of 921 task problems on two hosts against 845 for direct decoding. The other seed of the recipe, `B16L43`, gains 0.4%, 2.6% and 0.7% on the second holdout. |
 
 ## Tree term (FR-002)
 
@@ -208,9 +209,9 @@ One thing in these lanes is not explained. With the public drafter this session 
 GPU 0 of this host and of another accept 9.46, 8.84 and 4.40 and read 269.5 and 269.1, from launch
 records that differ only in the port. Ratios here are taken inside one session for that reason.
 
-## The drafter that will be published
+## The published drafter
 
-No weights are published yet. Three things were changed before any are:
+Three things were changed before any weights were published:
 
 - **Training text without CodeAlpaca.** `regen-pilot.jsonl`, the text behind `B16P42`, takes
   4,006 of its 18,000 prompts from CodeAlpaca-20k. Its source repository carries a CC BY-NC 4.0
@@ -266,13 +267,14 @@ First holdout, the set earlier recipes were compared on
 
 Second holdout, which no drafter was selected on
 ([release-holdout-b-first-host.json](release-holdout-b-first-host.json),
-[release-holdout-b-second-host.json](release-holdout-b-second-host.json)):
+[release-holdout-b-second-host.json](release-holdout-b-second-host.json),
+[release-holdout-b-third-host.json](release-holdout-b-third-host.json)):
 
 | Host | Public tok/s | `B16L42` | `B16L43` | `B16P42` |
 | --- | ---: | --- | --- | --- |
 | first | 234.8 | 243.0, 1.035 (0.999 to 1.071) | 235.6, 1.004 (0.974 to 1.034) | 243.0, 1.035 (1.001 to 1.070) |
 | second | 238.7 | 252.7, 1.059 (1.025 to 1.093) | 244.9, 1.026 (0.995 to 1.058) | 251.0, 1.052 (1.014 to 1.091) |
-| third | *in progress* | | | |
+| third | 242.9 | 252.1, 1.038 (1.003 to 1.072) | 244.6, 1.007 (0.978 to 1.036) | 252.9, 1.041 (1.006 to 1.078) |
 
 What the two holdouts say together:
 
@@ -280,12 +282,12 @@ What the two holdouts say together:
   of `B16P42` in every session: behind it on the first holdout, level with it or ahead on the
   second.
 - **The gain is smaller on prompts nobody selected on, and the hosts disagree about it.** `B16L42`
-  gains 5.5% and 5.9% on the first holdout and 3.5% and 5.9% on the second. On the first host the
-  interval over prompts reaches down to no gain (0.999). The three hosts are the same GPU model
-  and accept different numbers of tokens per verify from the same public drafter (code 6.04 on
-  one, 5.49 on another, on the second holdout), so a host is part of the measurement.
-- **The seed matters as much as the recipe.** On the second holdout `B16L43` gains 0.4% and 2.6%,
-  about three points less than `B16L42` on each host, while on the first holdout the two seeds are
+  gains 5.5% and 5.9% on the first holdout and 3.5%, 5.9% and 3.8% on the second. On the first
+  host the interval over prompts reaches down to no gain (0.999). The three hosts are the same GPU model
+  and accept different numbers of tokens per verify from the same public drafter (code 6.04, 5.49 and 6.06 on
+  the second holdout), so a host is part of the measurement.
+- **The seed matters as much as the recipe.** On the second holdout `B16L43` gains 0.4%, 2.6% and
+  0.7%, about three points less than `B16L42` on each host, while on the first holdout the two seeds are
   level (1.059 and 1.062). The published checkpoint's margin is partly its seed.
 - **Code moves most.** The second holdout's code prompts are MBPP tasks with a test attached;
   every drafter accepts about six tokens per verify there against ten on the first holdout's
@@ -295,8 +297,7 @@ Task quality, answers of natural length, 921 problems ([release-quality.json](re
 
 | Lane | Host | HumanEval | MBPP | GSM8K | Of 921 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| direct decoding ([earlier record](../rtx_pro_6000_tendem_clean/REPORT.md), another host) | | 155 | 215 | 475 | 845 |
-| direct decoding | first | 155 | 215 | *in progress* | |
+| direct decoding | first | 155 | 215 | 475 | 845 |
 | tree, `B16L42` | first | 154 | 216 | 475 | 845 |
 | tree, `B16L42` | second | 154 | 218 | 478 | 850 |
 | tree, `B16L43` | third | 155 | 216 | 473 | 844 |
@@ -308,30 +309,45 @@ hosts is larger than the difference to direct decoding in either direction, whic
 record also found for the public drafter.
 
 Equal to direct decoding token for token, a diagnostic
-([release-holdout-b-second-host-exact.json](release-holdout-b-second-host-exact.json)): on the
-second holdout 2 of 200 requests with the public drafter, 3 with `B16L42`, 3 with `B16L43` and 7
-with `B16P42`, all of them math prompts. On the first holdout the same count is 14 to 20. The tree
+([first host](release-holdout-b-first-host-exact.json),
+[second](release-holdout-b-second-host-exact.json),
+[third](release-holdout-b-third-host-exact.json)): on the second holdout, of 200 requests, 4, 2
+and 4 with the public drafter on the three hosts, 1, 3 and 2 with `B16L42`, 5, 3 and 5 with
+`B16L43` and 4, 7 and 5 with `B16P42`, all but two of them math prompts. On the first holdout the
+same count is 14 to 20. Direct decoding itself runs at 57.1 to 57.3 tok/s on these prompts. The tree
 route on this pack is not token-identical to direct decoding with any drafter.
 
-More than one request, first holdout prompts, one pass per cell, second host
-([release-concurrency.json](release-concurrency.json)):
+More than one request, first holdout prompts, second host, one session in the order public
+drafter, `B16L42`, public drafter, one pass per cell
+([release-concurrency-bracketed.json](release-concurrency-bracketed.json)):
 
-| Route | Requests | Public drafter tok/s | `B16L42` tok/s | Change |
+| Route | Requests | Public drafter tok/s, before and after | `B16L42` tok/s | Change against their mean |
 | --- | ---: | ---: | ---: | ---: |
-| lattice tree, 32 nodes | 1 | 274.0 | 290.4 | +6.0% |
-| | 4 | 601.6 | 635.0 | +5.6% |
-| | 8 | 873.4 | 921.2 | +5.5% |
-| batched tree, 8 nodes | 1 | 258.2 | 269.6 | +4.4% |
-| | 4 | 784.1 | 834.9 | +6.5% |
-| | 8 | 1301.0 | 1354.6 | +4.1% |
+| lattice tree, 32 nodes | 1 | 273.0, 271.8 | 289.0 | +6.1% |
+| | 4 | 599.6, 594.6 | 631.5 | +5.8% |
+| | 8 | 870.1, 859.7 | 918.0 | +6.1% |
+| batched tree, 8 nodes | 1 | 257.5, 255.4 | 268.2 | +4.6% |
+| | 4 | 802.1, 795.4 | 817.2 | +2.3% |
+| | 8 | 1303.2, 1293.9 | 1318.0 | +1.5% |
 
-The public drafter's cells ran about two hours before `B16L42`'s, one launch each.
+The public drafter's two launches differ by up to 1.2% in a cell. The lattice tree's gain is
+resolved at every request count. The batched tree's gain at four and eight requests is not far
+from that variation. An earlier, unbracketed reading of the same cells, with the public drafter
+measured two hours before `B16L42`, gave +6.5% and +4.1% for the batched tree at four and eight
+requests ([release-concurrency.json](release-concurrency.json)); the bracketed session replaces it.
 
 `model.safetensors` of `B16L42` has SHA-256
 `d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef`
-([release-packages.json](release-packages.json)). It is staged for publication on Hugging Face and
-is not public yet; the third host's session on the second holdout and direct decoding's GSM8K
-score on the first host are still running.
+([release-packages.json](release-packages.json)). It is published with the public drafter's
+`config.json`, a model card generated from these receipts, and the receipts themselves. The
+repository was downloaded without credentials on one of the hosts, its checksums verified, and a
+speed lane served from that copy: all 200 requests of the second holdout returned the tokens of the
+measured weights ([release-hub-smoke.json](release-hub-smoke.json)).
+
+The receipts of this section are written by [release_receipts.py](release_receipts.py) and
+[release_overlap.py](release_overlap.py) from the lanes' per-request records, and the model card by
+[make_card.py](make_card.py) from the receipts; a receipt that is missing leaves its part of the
+card out.
 
 ## What this record does not show
 
