@@ -114,7 +114,7 @@ comparison of that family is not a result.
 **A larger set, afterwards.** Sixty code prompts do not settle that, so the question was put to 700
 prompts disjoint from both holdouts (300 MBPP train problems, 200 GSM8K test problems, 200
 UltraChat test first turns) on a fifth host with one GPU and cute-dsl, one pass a lane: BF16,
-4-bit, BF16 again. The two BF16 launches wrote identical outputs.
+4-bit, BF16 again. The two BF16 launches wrote identical outputs on the 500 code and math prompts whose rows were kept.
 
 | Family | Prompts | BF16 tok/s | 4-bit tok/s | Speed | Verify rounds, 4-bit over BF16 | Prompts where 4-bit needs fewer, more |
 | --- | ---: | ---: | ---: | --- | --- | --- |
