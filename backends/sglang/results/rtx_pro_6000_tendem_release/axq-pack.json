@@ -1,0 +1,36 @@
+{
+ "scope": "Identity of the AX Quant pack used in this study: plan and conversion on a rented RTX PRO 6000 development host. `evidence_kind` is `unmeasured` in AX Quant's own terms: this is a development pack, not an AX Quant release.",
+ "ax_quant": "3.1.0 at 11ee6d838d2dc4fdbd351ddfb307a9649444ded2",
+ "model_id": "Qwen/Qwen3.8-27B",
+ "revision": "e13a4f0e35203116364e3b3f3f0c82f6ef1afd3c",
+ "algorithm": "rtn",
+ "activation_precision": 16,
+ "block_size": 16,
+ "methods": {
+  "preserve": 703,
+  "nvfp4": 496
+ },
+ "kept_at_source_precision": [
+  "lm_head.weight",
+  "model.language_model.embed_tokens.weight"
+ ],
+ "estimated_weight_bytes": 20558933408,
+ "plan_sha256": "71d8925cb8bd6747a8f8c6fe5da14bb1133641b5642bcb97446e277f3dddf679",
+ "manifest_keys": [
+  "activation_dtype",
+  "activation_precision",
+  "algorithm",
+  "backend",
+  "block_size",
+  "created_at",
+  "files",
+  "format",
+  "plan_sha256",
+  "quality_certified",
+  "quantized_tensors",
+  "runtime_verified",
+  "schema_version",
+  "status"
+ ],
+ "convert_seconds": 147
+}

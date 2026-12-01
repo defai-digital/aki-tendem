@@ -18,9 +18,10 @@ the public DFlash2 drafter (Apache-2.0) is a modified copy of those weights.
 "Tendem" and "AX Tendem" are names used by DEFAI Private Limited for this project.
 The licence grants no right to use them (Apache-2.0, section 6).
 
-backends/sglang/training/tendem/specforge-realized-anchors.patch is a change to
-SpecForge (https://github.com/sgl-project/SpecForge, commit 01ee4bd). The SpecForge
-lines it quotes remain under the MIT License:
+backends/sglang/training/tendem/specforge-realized-anchors.patch and
+specforge-tree-loss.patch are changes to SpecForge
+(https://github.com/sgl-project/SpecForge, commit 01ee4bd). The SpecForge
+lines they quote remain under the MIT License:
 
   MIT License
 

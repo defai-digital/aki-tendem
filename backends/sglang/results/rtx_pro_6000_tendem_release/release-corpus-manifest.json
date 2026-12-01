@@ -1,0 +1,45 @@
+{
+ "scope": "Row selection only: which recorded rows a published drafter is trained on. Says nothing about the text of the rows, which the target wrote on the serving route named in the base file's record.",
+ "base": {
+  "path": "regen-pilot.jsonl",
+  "sha256": "48d925171f5d8730ee14b4a18148eff98f591bf9a6974a04715733c848adecb5",
+  "rows": 18000,
+  "sources": {
+   "ultrachat": 7987,
+   "codealpaca-20k": 4006,
+   "gsm8k": 4002,
+   "magicoder-evol-instruct": 2005
+  }
+ },
+ "more": {
+  "path": "regen2-dedup.jsonl",
+  "sha256": "9c83cf8ec1829763120947e3a3c896c10ea91a0d3929cd68eea3f3023ebb91a2",
+  "rows": 10267,
+  "sources": {
+   "ultrachat": 4507,
+   "magicoder-evol-instruct": 2776,
+   "codealpaca-20k": 2479,
+   "gsm8k": 505
+  }
+ },
+ "dropped_sources": [
+  "codealpaca-20k"
+ ],
+ "fill_order": [
+  "magicoder-evol-instruct",
+  "gsm8k",
+  "ultrachat"
+ ],
+ "out": {
+  "path": "regen-release.jsonl",
+  "sha256": "11b75e7adbf2244a423e19b4dfa521897e3288de267050515a9ecf6d4af2fd96",
+  "rows": 18000,
+  "sources": {
+   "ultrachat": 8712,
+   "magicoder-evol-instruct": 4781,
+   "gsm8k": 4507
+  },
+  "rows_from_base": 13994,
+  "distinct_ids": 17992
+ }
+}

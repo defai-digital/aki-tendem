@@ -1,0 +1,97 @@
+{
+ "scope": "Training-batch metrics, teacher forced, logged every 10 steps while training on rented RTX PRO 6000 development hosts (SpecForge 01ee4bd with specforge-tree-loss.patch). A tree-term run is compared with the cross-entropy run of the same seed on the steps where both saw the same batch (equal top-16 oracle length). These are not served speeds: the tree here is rebuilt from teacher-forced states, and acceptance on training batches does not show what the server accepts.",
+ "recipe": "P recipe (regen-pilot.jsonl, block 16, constant learning rate 5e-5, one epoch, 1125 steps) plus tree_coefficient=8.0, tree_surrogate=count, tree_rivals=shared, tree_nodes=32, tree_temperature=1.55, tree_tau=1.0",
+ "pilot_120_steps": {
+  "metrics_only_vs_coefficient_8": {
+   "logged_steps": 12,
+   "steps_with_the_same_batch": 8,
+   "base_mean": {
+    "greedy_accepted_drafts": 5.6871,
+    "walk_accepted_length": 4.4699,
+    "ce_loss": 2.0397,
+    "top16_oracle_accepted_length": 10.1439,
+    "selector_loss": 0.5655
+   },
+   "difference": {
+    "greedy_accepted_drafts": 0.0236,
+    "walk_accepted_length": -0.0128,
+    "ce_loss": 0.0125,
+    "top16_oracle_accepted_length": -0.0091,
+    "selector_loss": 0.0099
+   },
+   "new_tree_metrics_mean": {
+    "tree_accepted_drafts": 7.0166,
+    "tree_reached_share": 0.6187,
+    "tree_contested_share": 0.1405
+   },
+   "difference_second_half": {
+    "greedy_accepted_drafts": 0.0437,
+    "walk_accepted_length": -0.0293,
+    "ce_loss": 0.0124,
+    "top16_oracle_accepted_length": -0.0025,
+    "selector_loss": 0.0094
+   }
+  }
+ },
+ "seed_42": {
+  "logged_steps": 112,
+  "steps_with_the_same_batch": 98,
+  "base_mean": {
+   "greedy_accepted_drafts": 6.0118,
+   "walk_accepted_length": 4.6688,
+   "ce_loss": 1.9309,
+   "top16_oracle_accepted_length": 10.4355,
+   "selector_loss": 0.5276
+  },
+  "difference": {
+   "greedy_accepted_drafts": 0.0318,
+   "walk_accepted_length": 0.002,
+   "ce_loss": 0.0112,
+   "top16_oracle_accepted_length": 0.0044,
+   "selector_loss": 0.0126
+  },
+  "new_tree_metrics_mean": {
+   "tree_accepted_drafts": 7.3648,
+   "tree_reached_share": 0.6406,
+   "tree_contested_share": 0.1375
+  },
+  "difference_second_half": {
+   "greedy_accepted_drafts": 0.0285,
+   "walk_accepted_length": -0.0084,
+   "ce_loss": 0.0136,
+   "top16_oracle_accepted_length": -0.0043,
+   "selector_loss": 0.0135
+  }
+ },
+ "seed_43": {
+  "logged_steps": 112,
+  "steps_with_the_same_batch": 89,
+  "base_mean": {
+   "greedy_accepted_drafts": 6.068,
+   "walk_accepted_length": 4.6697,
+   "ce_loss": 1.909,
+   "top16_oracle_accepted_length": 10.5096,
+   "selector_loss": 0.5233
+  },
+  "difference": {
+   "greedy_accepted_drafts": 0.0238,
+   "walk_accepted_length": -0.0067,
+   "ce_loss": 0.0118,
+   "top16_oracle_accepted_length": 0.0047,
+   "selector_loss": 0.0111
+  },
+  "new_tree_metrics_mean": {
+   "tree_accepted_drafts": 7.4038,
+   "tree_reached_share": 0.6442,
+   "tree_contested_share": 0.1371
+  },
+  "difference_second_half": {
+   "greedy_accepted_drafts": 0.0238,
+   "walk_accepted_length": -0.0122,
+   "ce_loss": 0.0134,
+   "top16_oracle_accepted_length": -0.0002,
+   "selector_loss": 0.0119
+  }
+ },
+ "step_time": "the tree term lengthened a 1125-step run from about 72 to about 88 minutes on two GPUs"
+}

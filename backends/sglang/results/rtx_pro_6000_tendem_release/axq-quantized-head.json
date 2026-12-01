@@ -1,0 +1,39 @@
+{
+ "scope": "One load attempt on a rented RTX PRO 6000 development host: the AX Quant W4A16 pack with its output head quantized by AX Quant's NVFP4 quantizer outside the CLI (axqh_graft.py). Shows that ax-engine-sglang 0.6.4 on SGLang 0.5.23 does not load a quantized output head from the weight-only (compressed-tensors) format; shows nothing about the quality of such a head.",
+ "graft": {
+  "scope": "Study pack on a rented RTX PRO 6000 development host: an AX Quant 3.1.0 W4A16 RTN pack of Qwen 3.8 27B whose output head is quantized by AX Quant's NVFP4 quantizer outside the CLI. Not an AX Quant release; shows the weight error of the head only, nothing about serving, speed or quality.",
+  "source_pack": "/dev/shm/axm-axq/27b-nvfp4",
+  "shard": "model-00018-of-00018.safetensors",
+  "shape": [
+   248320,
+   5120
+  ],
+  "global_scale": 7864.31982421875,
+  "backend": "torch-cuda",
+  "relative_frobenius_error": 0.09483427554368973,
+  "ignore_entries_dropped": [
+   "lm_head"
+  ],
+  "shard_sha256": "399df11e326f8eed8042ccd5da76edc1901e2fdaef88961d1a202f81a47357cf"
+ },
+ "server_log": [
+  "[2026-11-30 23:52:36] server_args={'model_path': '/dev/shm/axm-axqh/27b-nvfp4', 'tokenizer_path': '/dev/shm/axm-axqh/27b-nvfp4', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenize",
+  "Multi-thread loading shards:  89% Completed | 16/18 [00:02<00:00,  9.01it/s][2026-11-30 23:52:46] Parameter lm_head.weight_global_scale not found in params_dict",
+  "[2026-11-30 23:52:46] Parameter lm_head.weight_packed not found in params_dict",
+  "[2026-11-30 23:52:46] Parameter lm_head.weight_scale not found in params_dict",
+  "[2026-11-30 23:52:46] --fp4-gemm-backend flashinfer_cutlass has no bf16 x fp4 GEMM; serving NVFP4 weight-only linears with FP4 Marlin.",
+  "[2026-11-30 23:52:46] Load weight end. elapsed=2.64 s, type=Qwen3_5ForConditionalGeneration, quant=compressed-tensors, avail mem=75.33 GB, mem usage=18.90 GB."
+ ],
+ "smoke": [
+  {
+   "family": "code",
+   "tokens_per_verify": 2.0,
+   "tok_s": 80.9
+  },
+  {
+   "family": "math",
+   "tokens_per_verify": 2.0,
+   "tok_s": 82.8
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens unless stated. Direct (autoregressive) decoding at one request, GPU 0, the two packs one after the other in one session: `nvfp4` is the public ModelOpt W4A4 pack, `axq` the AX Quant 3.1.0 W4A16 RTN pack with a BF16 output head, which the server loads as compressed-tensors and serves with the FP4 Marlin weight-only kernel. One pass each. Not an M5, MLX or production result; one launch per lane; says nothing about sampling, long contexts or other GPUs.",
+ "direct": {
+  "axq": {
+   "output_tokens": 51200,
+   "wall_s": 678.4,
+   "tok_s": 75.47,
+   "median_request_s": 3.392
+  },
+  "nvfp4": {
+   "output_tokens": 51200,
+   "wall_s": 893.8,
+   "tok_s": 57.28,
+   "median_request_s": 4.463
+  }
+ },
+ "ratio_axq_over_nvfp4": 1.3176
+}

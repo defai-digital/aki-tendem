@@ -1,0 +1,726 @@
+diff --git a/specforge/algorithms/objectives/inputs.py b/specforge/algorithms/objectives/inputs.py
+index 4199daa6..dfd4e41c 100644
+--- a/specforge/algorithms/objectives/inputs.py
++++ b/specforge/algorithms/objectives/inputs.py
+@@ -6,7 +6,6 @@ from dataclasses import dataclass
+ import torch
+ from torch import Tensor
+ 
+-from specforge.algorithms.common import batch_shapes
+ from specforge.modeling.draft.layers.attention.masks import (
+     AttentionLayout,
+     ContextBlocks,
+@@ -80,12 +79,36 @@ class Blocks:
+     layer_inputs: tuple[LayerInputs, ...]
+ 
+ 
++ANCHOR_MARKS = ("any", "required", "forbidden")
++
++
++def anchor_candidates(batch, supervised, marks="any"):
++    """Positions a block may start at: adjacent supervised pairs, or a row's realized anchors.
++
++    A pre-tokenized record may mark supervised tokens with loss mask 2: the
++    positions a draft block started at when the text was served, the last token
++    each verify round committed. A row with a mark draws its anchors from its
++    marks only, and has no anchor when none of them has a supervised successor;
++    it never falls back to the unmarked rule. A row without any mark keeps every
++    adjacent supervised pair, so a batch without marks is sampled as before.
++    ``marks`` states what the data must be: ``required`` refuses a row without
++    a mark, ``forbidden`` refuses a row with one.
++    """
++    valid = supervised[:, :-1] & supervised[:, 1:]
++    marked = batch["loss_mask"] > 1.5
++    rows = marked.any(-1, keepdim=True)
++    if marks == "required" and not bool(rows.all()):
++        raise ValueError("anchor_marks is 'required' but a row carries no realized-anchor mark")
++    if marks == "forbidden" and bool(rows.any()):
++        raise ValueError("anchor_marks is 'forbidden' but a row carries a realized-anchor mark")
++    return torch.where(rows, marked[:, :-1] & valid, valid)
++
++
+ def prepare_anchor_capacity(batch, config):
+     """Encode the host-side valid-anchor count in a tensor shape before H2D."""
+     if batch["loss_mask"].device.type != "cpu":
+         return {}
+-    valid = valid_tokens(batch)
+-    count = batch_shapes.anchor_capacity(valid)
++    count = int(anchor_candidates(batch, valid_tokens(batch)).sum(-1).max())
+     return {"anchor_capacity": torch.empty(count, dtype=torch.bool)}
+ 
+ 
+@@ -155,7 +178,7 @@ def host_anchor_inputs(
+         if name in batch:
+             batch[name] = batch[name].cpu()
+     supervised = valid_tokens(batch)
+-    valid = supervised[:, :-1] & supervised[:, 1:]
++    valid = anchor_candidates(batch, supervised)
+     if len(sample_ids) != valid.shape[0]:
+         raise ValueError(
+             f"{len(sample_ids)} sample ids for a batch of {valid.shape[0]} rows"
+@@ -190,6 +213,7 @@ def prepare_blocks(
+     input_offset=0,
+     context_offset=0,
+     prefix=False,
++    anchor_marks="any",
+ ):
+     """Sample adjacent supervised anchors and isolate each independent draft block.
+ 
+@@ -204,7 +228,7 @@ def prepare_blocks(
+     supervised = valid_tokens(batch)
+     if "lengths" in batch and batch["lengths"].numel() > ids.shape[0]:
+         raise ValueError("block objectives require unpacked sequences")
+-    valid = supervised[:, :-1] & supervised[:, 1:]
++    valid = anchor_candidates(batch, supervised, anchor_marks)
+     if "anchors" in batch:
+         anchors, keep = batch["anchors"], batch["anchor_keep"]
+         if anchors.shape != keep.shape or anchors.shape[0] != ids.shape[0]:
+diff --git a/specforge/algorithms/objectives/protocols/dflash2.py b/specforge/algorithms/objectives/protocols/dflash2.py
+index 4b9a8327..83f3171c 100644
+--- a/specforge/algorithms/objectives/protocols/dflash2.py
++++ b/specforge/algorithms/objectives/protocols/dflash2.py
+@@ -10,12 +10,13 @@ from ..base import check_options
+ from ..configuration import LossDefinition
+ from ..diagnostics import block_diagnostics, diagnostic_requirements, report_token_loss
+ from ..execution import accepted_draft_tokens
+-from ..inputs import prepare_anchor_capacity, prepare_blocks
++from ..inputs import ANCHOR_MARKS, prepare_anchor_capacity, prepare_blocks
+ from ..losses import TokenLoss, decay_weighting
+ from ..plan import LossPlan, LossTerm
+ from ..predictions import PredictionBatch, block_chunk_size
+ from ..registry import TrainingRequirements, register_protocol
+ from .dflash import COMMON_MODULES
++from .dflash2_tree import RIVALS, SURROGATES, candidate_tail, tree_term
+ 
+ 
+ @register_protocol(
+@@ -52,6 +53,19 @@ class DFlash2Objective:
+     selector_warmup_ratio: float = 0.0
+     selector_ramp_ratio: float = 0.0
+     selector_stop_gradient: bool = False
++    # what the data must carry: see inputs.anchor_candidates
++    anchor_marks: str = "any"
++    # Tree term (dflash2_tree): added to the selector term at this coefficient. tree_nodes and
++    # tree_temperature are the served tree's; tree_metrics reports its accepted drafts without the term.
++    tree_coefficient: float = 0.0
++    tree_nodes: int = 32
++    tree_temperature: float = 1.55
++    tree_tau: float = 1.0
++    tree_margin: float = 0.0
++    tree_surrogate: str = "count"
++    tree_rivals: str = "shared"
++    tree_metrics: bool = False
++    tree_partition_units: int = 32
+ 
+     @property
+     def loss_terms(self):
+@@ -90,6 +104,26 @@ class DFlash2Objective:
+                 raise ValueError(f"selector {name} must use steps or ratio, not both")
+         if type(self.selector_stop_gradient) is not bool:
+             raise ValueError("selector_stop_gradient must be boolean")
++        if self.anchor_marks not in ANCHOR_MARKS:
++            raise ValueError(f"anchor_marks must be one of {ANCHOR_MARKS}")
++        check_options(
++            counts={
++                "tree_nodes": self.tree_nodes,
++                "tree_partition_units": self.tree_partition_units,
++            },
++            positive={
++                "tree_temperature": self.tree_temperature,
++                "tree_tau": self.tree_tau,
++            },
++        )
++        if self.tree_coefficient < 0 or self.tree_margin < 0:
++            raise ValueError("tree_coefficient and tree_margin must not be negative")
++        if self.tree_surrogate not in SURROGATES:
++            raise ValueError(f"tree_surrogate must be one of {SURROGATES}")
++        if self.tree_rivals not in RIVALS:
++            raise ValueError(f"tree_rivals must be one of {RIVALS}")
++        if type(self.tree_metrics) is not bool:
++            raise ValueError("tree_metrics must be boolean")
+ 
+     def selector_scale(self, step, total_steps):
+         if (self.selector_warmup_ratio or self.selector_ramp_ratio) and not total_steps:
+@@ -110,6 +144,7 @@ class DFlash2Objective:
+             model.config.draft,
+             batch,
+             num_anchors=self.num_anchors,
++            anchor_marks=self.anchor_marks,
+         )
+         output = model(
+             blocks.input_ids,
+@@ -157,6 +192,46 @@ class DFlash2Objective:
+                     calc.teacher.gather(-1, ids) if calc.teacher is not None else None
+                 ),
+             ).values * covered.any(-1)
++            if self.tree_coefficient > 0 or self.tree_metrics:
++                # The served rows are normalized with the mass outside the candidates. Project a
++                # few blocks at a time without a graph and take both sums from the same logits.
++                with torch.no_grad():
++                    tail = torch.cat(
++                        [
++                            candidate_tail(
++                                predictions.select(
++                                    slice(start, start + self.tree_partition_units)
++                                ).project()["logits"],
++                                ids[start : start + self.tree_partition_units],
++                            )
++                            for start in range(
++                                0, labels.shape[0], self.tree_partition_units
++                            )
++                        ]
++                    )
++                # metrics alone need no graph
++                with torch.set_grad_enabled(self.tree_coefficient > 0):
++                    tree, tree_ratios = tree_term(
++                        model.candidate_selector,
++                        candidate_ids=ids,
++                        unary_logits=unary,
++                        hidden_states=hidden,
++                        labels=labels,
++                        predecessors=predictions.context_inputs["predecessors"],
++                        # the mask of the term the values are added to
++                        supervised=calc.request.terms[1].mask > 0,
++                        tail=tail,
++                        nodes=self.tree_nodes,
++                        temperature=self.tree_temperature,
++                        tau=self.tree_tau,
++                        margin=self.tree_margin,
++                        surrogate=self.tree_surrogate,
++                        rivals=self.tree_rivals,
++                    )
++                for name, ratio in tree_ratios.items():
++                    calc.ratios[f"tree_{name}_draft_tokens"] = ratio
++                if self.tree_coefficient > 0:
++                    selector = selector + self.tree_coefficient * tree.to(selector.dtype)
+             calc.add(1, selector)
+             if predictions.acceptance_slots is not None:
+                 # Up to the first miss, autoregressive greedy predecessors equal
+diff --git a/specforge/algorithms/objectives/protocols/dflash2_tree.py b/specforge/algorithms/objectives/protocols/dflash2_tree.py
+new file mode 100644
+index 00000000..07b9c59f
+--- /dev/null
++++ b/specforge/algorithms/objectives/protocols/dflash2_tree.py
+@@ -0,0 +1,215 @@
++"""Tree term for the DFlash2 selector: train the target's path into the tree that is served.
++
++The lattice tree route scores a draft node by the sum of its rows' log-scores, each row a log-softmax
++over its 16 candidates and the mass outside them at the launch temperature
++(`ax_engine_sglang.ax_lattice.tree_scores`), and verifies the `nodes - 1` best drafts. SpecForge's
++selector loss is a cross-entropy over the candidates of the row the target followed, at temperature
++one and without the outside mass; rows after a wrong candidate are never trained and still compete
++for the nodes.
++
++This module rebuilds that tree from the training batch. The target's node at a draft position is in
++the tree when its path score beats the rivals that would take its place: with `d` drafts on the
++target's path, the node is kept when fewer than `nodes - d` nodes off that path score higher. The
++number of the target's nodes that clear their threshold is the number of drafts the round accepts,
++and the term is a smooth count of the ones that do not: `1 - sigmoid(margin / tau)` per position the
++target's path reaches. Its gradient goes to the positions near their threshold and vanishes both
++where the path is safely in the tree and where it is far out of it, which the cross-entropy still
++trains. `surrogate="logistic"` keeps a full gradient on every losing position instead.
++
++The rival at the threshold shares the target's path up to the row where it leaves it, and raising a
++shared row moves both scores alike. `rivals` says how the threshold is differentiated. "shared" (the
++default) lets its gradient reach the target's own rows only, so the shared rows cancel and the term
++raises the target from the row where the rival leaves: the gradient of the margin with respect to the
++rows the target followed. "fixed" holds the threshold constant and raises every row of the target's
++path, as a cross-entropy would. "free" also lowers the rival's rows after it leaves, the full gradient
++of the margin; that rival is one node and changes from step to step.
++
++What the term does not do. A position after the target left the candidates has no value: nothing the
++selector does can accept it. Only "free" reaches a row that follows a wrong candidate. The mass
++outside the candidates is a constant here, so the unary head gets the exact gradient on its candidate
++logits and none on the others.
++
++`specforge-tree-loss.patch` copies this file to `specforge/algorithms/objectives/protocols/` and
++calls `tree_term` from the DFlash2 objective. `test_dflash2_tree.py` checks the selection against
++`tendem_scorer.tree_accept`, the offline replay of the served tree.
++"""
++import torch
++
++NEG = float("-inf")
++
++
++def candidate_tail(logits, candidate_ids):
++    """Log mass of the unary head outside the candidates, as `ax_lattice` computes it when serving.
++
++    Both sums are taken from the same logits, so rounding cannot put the candidates above the whole.
++
++    Args:
++        logits: [..., vocab] unary logits.
++        candidate_ids: [..., K] the candidates.
++    """
++    logits = logits.float()
++    partition = torch.logsumexp(logits, -1)
++    inside = torch.logsumexp(logits.gather(-1, candidate_ids), -1)
++    return partition + torch.log1p(-torch.exp(inside - partition).clamp(max=1.0 - 1e-6))
++
++
++def served_rows(lattice, tail, temperature):
++    """Child log-scores of the served tree: `ax_lattice.tree_scores` with the tail, no branch penalty.
++
++    Args:
++        lattice: [units, positions, K, K]; row `p` of a position scores the candidates that follow
++            candidate `p` of the position before (every row of position 0 follows the anchor).
++        tail: [units, positions] from `candidate_tail`.
++    """
++    scaled = lattice.float() / temperature
++    outside = (tail.float() / temperature)[..., None, None].expand(*scaled.shape[:-1], 1)
++    return scaled - torch.logsumexp(torch.cat((scaled, outside), -1), -1, keepdim=True)
++
++
++def target_index(candidate_ids, labels, supervised):
++    """Index of the target among each position's candidates, -1 when it is not one or unsupervised."""
++    hit = candidate_ids == labels[..., None]
++    index = torch.where(hit.any(-1), hit.long().argmax(-1), torch.full_like(labels, -1))
++    return index.masked_fill(~supervised, -1)
++
++
++def target_path(rows, tidx):
++    """Path score of the target's node at every position, and the positions its path reaches.
++
++    Returns:
++        score: [units, positions], the sum of the target's row scores up to the position.
++        reached: bool [units, positions], the target is a candidate at this and every earlier position.
++    """
++    reached = (tidx >= 0).long().cumprod(1).bool()
++    step = rows[path_entries(tidx)]
++    return step.masked_fill(~reached, 0.0).cumsum(1), reached
++
++
++def path_entries(tidx):
++    """Index of the target's entry in every position's rows: (unit, position, parent, child)."""
++    units, positions = tidx.shape
++    parent = torch.cat((torch.zeros_like(tidx[:, :1]), tidx[:, :-1]), 1).clamp(min=0)
++    unit = torch.arange(units, device=tidx.device)[:, None].expand(-1, positions)
++    position = torch.arange(positions, device=tidx.device)[None].expand(units, -1)
++    return unit, position, parent, tidx.clamp(min=0)
++
++
++RIVALS = ("shared", "fixed", "free")
++
++
++def rival_rows(rows, tidx, reached, rivals):
++    """The rows the thresholds are computed from, with the gradient `rivals` allows."""
++    if rivals not in RIVALS:
++        raise ValueError(f"rivals must be one of {RIVALS}")
++    if rivals == "free":
++        return rows
++    if rivals == "fixed":
++        return rows.detach()
++    on_path = torch.zeros_like(rows, dtype=torch.bool)
++    on_path[path_entries(tidx)] = reached
++    return torch.where(on_path, rows, rows.detach())
++
++
++def rival_thresholds(rows, tidx, nodes):
++    """Score the target's node of each position must beat to be one of the tree's `nodes - 1` drafts.
++
++    Position `p` (0-based) puts `p + 1` nodes on the target's path, so its node is kept when fewer
++    than `nodes - 1 - p` nodes off the path score higher; the threshold is the score of the
++    `(nodes - 1 - p)`-th best such rival, -inf when there are fewer rivals and +inf when the tree
++    has no room at that depth. Rivals are searched with a beam of `max(nodes, K)` per position, which
++    holds every rival that can rank among the first `nodes - 1`: path scores only fall with depth.
++    Gradients follow the rows of the threshold rival; `rival_rows` chooses which of them carry one.
++    A node that ties its threshold counts as dropped; the server's order among equal scores is not
++    defined.
++    """
++    units, positions, k, _ = rows.shape
++    width = max(nodes, k)
++    device = rows.device
++    arange = torch.arange(k, device=device)
++    pad = width - k
++    score = torch.cat((rows[:, 0, 0], rows.new_full((units, pad), NEG)), 1)
++    cand = torch.cat((arange.expand(units, k), torch.zeros((units, pad), dtype=torch.long, device=device)), 1)
++    true = torch.cat((arange[None] == tidx[:, :1], torch.zeros((units, pad), dtype=torch.bool, device=device)), 1)
++    keys, trues = [score], [true]
++    for position in range(1, positions):
++        child = rows[:, position].gather(1, cand[:, :, None].expand(-1, -1, k))
++        # a padded parent has no children: keep -inf out of the sum so no gradient is NaN
++        child = torch.where(torch.isinf(score)[:, :, None], rows.new_full((), NEG), score[:, :, None] + child)
++        child_true = true[:, :, None] & (arange[None, None] == tidx[:, position, None, None])
++        score, index = child.reshape(units, -1).topk(width)
++        cand = index % k
++        true = child_true.reshape(units, -1).gather(1, index)
++        keys.append(score)
++        trues.append(true)
++    keys, trues = torch.cat(keys, 1), torch.cat(trues, 1)
++    drafts = nodes - 1
++    best = keys.masked_fill(trues, NEG).topk(min(drafts, keys.shape[1])).values
++    if best.shape[1] < drafts:
++        best = torch.cat((best, best.new_full((units, drafts - best.shape[1]), NEG)), 1)
++    rank = drafts - 1 - torch.arange(positions, device=device)
++    theta = best[:, rank.clamp(min=0)]
++    return theta.masked_fill((rank < 0)[None], float("inf"))
++
++
++def kept_drafts(score, reached, theta):
++    """Drafts of the target's path the tree keeps: its leading positions that clear their threshold."""
++    return (reached & (score > theta)).long().cumprod(1).sum(1)
++
++
++SURROGATES = ("count", "logistic")
++
++
++def tree_term(selector, *, candidate_ids, unary_logits, hidden_states, labels, predecessors, supervised,
++              tail, nodes, temperature, tau=1.0, margin=0.0, surrogate="count", rivals="shared"):
++    """Per-position tree loss and what the rebuilt tree accepts, for a chunk of blocks.
++
++    Every tensor is [units, slots, ...] in the block layout of the DFlash2 objective: slot 0 holds
++    the anchor and is not predicted, slots 1.. are the draft positions the server reads.
++
++    Args:
++        selector: the draft model's `CandidateSelector`.
++        candidate_ids, unary_logits: [units, slots, K] top-k of the unary head.
++        hidden_states: [units, slots, hidden] draft states.
++        labels, predecessors: [units, slots] target token and the token before it.
++        supervised: bool [units, slots].
++        tail: [units, slots] from `candidate_tail`, no gradient.
++        nodes: nodes of the served tree, its root included.
++        temperature: the route's score temperature.
++        tau: width of the surrogate, in score units.
++        margin: score by which the target's node should clear its threshold.
++        surrogate: "count" for `1 - sigmoid`, bounded by one per position; "logistic" for
++            `tau * softplus`, which grows with the distance below the threshold.
++        rivals: which rows the threshold's gradient reaches, one of `RIVALS` (see the module text).
++
++    Returns:
++        values: [units, slots], zero where the target's path does not reach.
++        ratios: (numerator, denominator) pairs. `accepted`: drafts the rebuilt tree accepts per block
++            whose first draft is supervised. `reached`: supervised draft positions the target's path
++            reaches. `contested`: reached positions within `tau` of their threshold.
++    """
++    if surrogate not in SURROGATES:
++        raise ValueError(f"surrogate must be one of {SURROGATES}")
++    if supervised[:, 0].any():
++        raise ValueError("the tree term expects slot 0 to hold the anchor")
++    cand, unary, hidden = candidate_ids[:, 1:], unary_logits[:, 1:], hidden_states[:, 1:]
++    lattice = selector.build_lattice(candidate_ids=cand, unary_logits=unary, hidden_states=hidden,
++                                     anchor_token_ids=predecessors[:, 1])
++    rows = served_rows(lattice, tail[:, 1:].detach(), temperature)
++    tidx = target_index(cand, labels[:, 1:], supervised[:, 1:])
++    score, reached = target_path(rows, tidx)
++    theta = rival_thresholds(rival_rows(rows, tidx, reached, rivals), tidx, nodes)
++    # no rival contests the node where theta is -inf, no node fits where it is +inf: neither has a value
++    live = reached & torch.isfinite(theta)
++    gap = torch.where(live, score - theta - margin, torch.zeros_like(score)) / tau
++    loss = torch.sigmoid(-gap) if surrogate == "count" else tau * torch.nn.functional.softplus(-gap)
++    loss = torch.where(live, loss, torch.zeros_like(loss))
++    with torch.no_grad():
++        blocks, drafts = supervised[:, 1], supervised[:, 1:]
++        count = lambda mask: mask.sum().float()  # noqa: E731
++        ratios = {
++            "accepted": (count(kept_drafts(score, reached, theta) * blocks), count(blocks)),
++            "reached": (count(reached), count(drafts)),
++            "contested": (count(live & (gap.abs() < 1)), count(reached)),
++        }
++    values = torch.cat((loss.new_zeros(loss.shape[0], 1), loss), 1)
++    return values, ratios
+diff --git a/specforge/data/prompt_builder.py b/specforge/data/prompt_builder.py
+index 30a7c5c9..b115576d 100644
+--- a/specforge/data/prompt_builder.py
++++ b/specforge/data/prompt_builder.py
+@@ -230,6 +230,7 @@ def _prompt_from_record(
+     loss_mask = _normalize_integer_sequence(
+         record["loss_mask"], field="loss_mask", source=source, binary=True
+     )
++    # 2 is a supervised token that is also a realized anchor (see anchor_candidates).
+     if len(input_ids) != len(loss_mask):
+         raise ValueError(
+             f"{source} has mismatched input_ids/loss_mask lengths: "
+@@ -240,7 +241,7 @@ def _prompt_from_record(
+ 
+     input_ids = input_ids[:max_length]
+     loss_mask = loss_mask[:max_length]
+-    if sum(loss_mask) < min_loss_tokens:
++    if sum(value > 0 for value in loss_mask) < min_loss_tokens:
+         return None
+     return {
+         "payload": {
+@@ -277,9 +278,9 @@ def _normalize_integer_sequence(
+                 f"{type(item).__name__}"
+             )
+         integer = int(item)
+-        if binary and integer not in (0, 1):
++        if binary and integer not in (0, 1, 2):
+             raise ValueError(
+-                f"{source} field {field}[{index}] must be 0 or 1, got {integer}"
++                f"{source} field {field}[{index}] must be 0, 1 or 2, got {integer}"
+             )
+         normalized.append(integer)
+     return normalized
+diff --git a/tests/test_algorithms/test_dflash2_tree_term.py b/tests/test_algorithms/test_dflash2_tree_term.py
+new file mode 100644
+index 00000000..a20fac7b
+--- /dev/null
++++ b/tests/test_algorithms/test_dflash2_tree_term.py
+@@ -0,0 +1,73 @@
++"""The tree term of the DFlash2 objective, run through the objective on the CPU."""
++
++import unittest
++
++import torch
++
++from specforge.algorithms.objectives.protocols.dflash2 import DFlash2Objective
++from test_objective_contracts import build_runtime
++from test_objectives import training_batch
++
++
++def run(runtime, batch, **options):
++    torch.manual_seed(1)
++    runtime.objective = DFlash2Objective(num_anchors=4, tree_nodes=4, **options)
++    runtime.draft_model.zero_grad()
++    result = runtime(batch, step=0, total_steps=1)
++    result.loss.backward()
++    return result
++
++
++class TreeTermTest(unittest.TestCase):
++    def reached_case(self):
++        """A model and batch in which the target's path enters the tree at some block."""
++        for seed in range(200):
++            torch.manual_seed(seed)
++            config, runtime = build_runtime("DFlash2DraftModel")
++            with torch.no_grad():
++                runtime.draft_model.candidate_selector.successor_codebook.normal_(std=0.5)
++            batch = training_batch(config)
++            batch["hidden_states"] = torch.randn_like(batch["hidden_states"])
++            term = run(runtime, batch, tree_coefficient=1.0)
++            base = run(runtime, batch)
++            if float(term.loss.detach()) > float(base.loss.detach()) + 1e-6:
++                return runtime, batch, base
++        self.fail("no seed puts the target's path in the candidates")
++
++    def test_options_are_validated(self):
++        for options in ({"tree_nodes": 0}, {"tree_temperature": 0.0}, {"tree_tau": 0.0},
++                        {"tree_coefficient": -1.0}, {"tree_margin": -0.1}, {"tree_metrics": 1},
++                        {"tree_surrogate": "hinge"}, {"tree_rivals": "detached"}):
++            with self.subTest(options=options), self.assertRaises(ValueError):
++                DFlash2Objective(**options)
++
++    def test_metrics_report_without_changing_the_loss(self):
++        runtime, batch, base = self.reached_case()
++        self.assertNotIn("tree_accepted_draft_tokens", base.ratios)
++        measured = run(runtime, batch, tree_metrics=True)
++        self.assertEqual(float(measured.loss.detach()), float(base.loss.detach()))
++        kept, blocks = measured.ratios["tree_accepted_draft_tokens"]
++        self.assertEqual(float(blocks), float(base.ratios["accepted_draft_tokens"][1]))
++        self.assertLessEqual(float(kept), float(blocks) * 3)   # tree_nodes - 1 drafts per block
++        for name in ("tree_reached_draft_tokens", "tree_contested_draft_tokens"):
++            self.assertLessEqual(float(measured.ratios[name][0]), float(measured.ratios[name][1]))
++        self.assertGreater(float(measured.ratios["tree_reached_draft_tokens"][0]), 0.0)
++
++    def test_the_term_adds_to_the_selector_loss_with_finite_gradients(self):
++        runtime, batch, base = self.reached_case()
++        for options in ({}, {"tree_rivals": "fixed"}, {"tree_rivals": "free"}, {"tree_margin": 1.0}, {"tree_tau": 0.25},
++                        {"tree_surrogate": "logistic"}):
++            with self.subTest(options=options):
++                result = run(runtime, batch, tree_coefficient=1.0, **options)
++                self.assertGreater(float(result.loss.detach()), float(base.loss.detach()))
++                gradients = [p.grad for p in runtime.draft_model.parameters() if p.grad is not None]
++                self.assertTrue(gradients)
++                self.assertTrue(all(bool(torch.isfinite(g).all()) for g in gradients))
++        doubled = run(runtime, batch, tree_coefficient=2.0)
++        single = run(runtime, batch, tree_coefficient=1.0)
++        self.assertAlmostEqual(float(doubled.loss.detach()) - float(base.loss.detach()),
++                               2 * (float(single.loss.detach()) - float(base.loss.detach())), places=5)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_algorithms/test_host_anchors.py b/tests/test_algorithms/test_host_anchors.py
+index ed49d343..1f347db5 100644
+--- a/tests/test_algorithms/test_host_anchors.py
++++ b/tests/test_algorithms/test_host_anchors.py
+@@ -10,6 +10,9 @@ from torch import nn
+ 
+ from specforge.algorithms.objectives.base import ObjectiveResult
+ from specforge.algorithms.objectives.inputs import (
++    anchor_candidates,
++    prepare_anchor_capacity,
++    valid_tokens,
+     anchor_count,
+     host_anchor_inputs,
+     prepare_blocks,
+@@ -234,6 +237,141 @@ class BlocksTest(unittest.TestCase):
+             self.assertTrue(torch.equal(getattr(actual, name), getattr(expected, name)))
+ 
+ 
++def _marked(lengths, marks):
++    """A batch whose rows carry realized-anchor marks (loss mask 2) at the given positions."""
++    batch = _batch(lengths)
++    for row, positions in enumerate(marks):
++        batch["loss_mask"][row, positions] = 2
++    return batch
++
++
++class RealizedAnchorTest(unittest.TestCase):
++    def test_a_marked_row_draws_only_its_marks_and_others_stay_unrestricted(self):
++        batch = _marked([12, 9], [[2, 5, 7], []])
++        candidates = anchor_candidates(batch, valid_tokens(batch))
++        self.assertEqual(candidates[0].nonzero().flatten().tolist(), [2, 5, 7])
++        self.assertTrue(torch.equal(candidates[1], _valid(batch)[1]))
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(2, 12, 8)
++        blocks = prepare_blocks(config, batch, num_anchors=8)
++        self.assertEqual(blocks.anchors[0][blocks.keep[0]].tolist(), [2, 5, 7])
++        self.assertEqual(blocks.keep[1].sum().item(), 8)
++
++    def test_more_marks_than_anchors_gives_a_sorted_subset_of_the_marks(self):
++        marks = [1, 3, 4, 6, 8, 9]
++        batch = _marked([12], [marks])
++        batch["hidden_states"] = torch.randn(1, 12, 8)
++        config, _ = build_runtime("DFlashDraftModel")
++        seen = set()
++        torch.manual_seed(0)
++        for _ in range(40):
++            blocks = prepare_blocks(config, batch, num_anchors=3)
++            anchors = blocks.anchors[0].tolist()
++            self.assertTrue(blocks.keep.all())
++            self.assertEqual(anchors, sorted(anchors))
++            self.assertTrue(set(anchors) <= set(marks))
++            seen |= set(anchors)
++        self.assertEqual(seen, set(marks))
++        # the lowest three scores among the marks, whatever the unmarked positions scored
++        scores = torch.linspace(0, 1, 11)[None]
++        with patch("torch.rand", return_value=scores):
++            blocks = prepare_blocks(config, batch, num_anchors=3)
++        self.assertEqual(blocks.anchors[0].tolist(), [1, 3, 4])
++        drawn = host_anchor_inputs(batch, num_anchors=3, seed=0, sample_ids=["a"], epoch=0)
++        self.assertEqual(drawn["anchor_keep"].sum().item(), 3)
++        self.assertTrue(set(drawn["anchors"][0].tolist()) <= set(marks))
++
++    def test_a_mark_without_a_supervised_successor_is_dropped(self):
++        batch = _marked([9, 9, 6], [[3, 8], [8], [5]])
++        candidates = anchor_candidates(batch, valid_tokens(batch))
++        self.assertEqual(candidates[0].nonzero().flatten().tolist(), [3])
++        # a row whose marks all lack a supervised successor has no anchor; it is not sampled uniformly
++        self.assertFalse(candidates[1].any())
++        self.assertFalse(candidates[2].any())
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(3, 9, 8)
++        blocks = prepare_blocks(config, batch, num_anchors=4)
++        self.assertEqual(blocks.keep.sum(-1).tolist(), [1, 0, 0])
++        self.assertEqual(blocks.weights[1:].sum().item(), 0)
++
++    def test_a_batch_whose_marks_all_die_has_no_anchor_and_no_weight(self):
++        batch = _marked([9], [[8]])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 0)
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(1, 9, 8)
++        blocks = prepare_blocks(config, {**batch, **prepare_anchor_capacity(batch, None)}, num_anchors=4)
++        self.assertFalse(blocks.keep.any())
++        self.assertEqual(blocks.weights.sum().item(), 0)
++
++    def test_the_marks_policy_refuses_data_of_the_other_kind(self):
++        config, _ = build_runtime("DFlashDraftModel")
++        mixed, plain = _marked([12, 9], [[2, 5], []]), _batch([12, 9])
++        for batch in (mixed, plain):
++            batch["hidden_states"] = torch.randn(2, 12, 8)
++        with self.assertRaisesRegex(ValueError, "'required' but a row carries no"):
++            prepare_blocks(config, mixed, num_anchors=4, anchor_marks="required")
++        with self.assertRaisesRegex(ValueError, "'forbidden' but a row carries a"):
++            prepare_blocks(config, mixed, num_anchors=4, anchor_marks="forbidden")
++        prepare_blocks(config, plain, num_anchors=4, anchor_marks="forbidden")
++        marked = _marked([12, 9], [[2, 5], [1]])
++        marked["hidden_states"] = mixed["hidden_states"]
++        blocks = prepare_blocks(config, marked, num_anchors=4, anchor_marks="required")
++        self.assertEqual(blocks.keep.sum(-1).tolist(), [2, 1])
++
++    def test_the_objective_option_reaches_the_sampler(self):
++        from specforge.algorithms.objectives.protocols.dflash2 import DFlash2Objective
++
++        self.assertEqual(DFlash2Objective().anchor_marks, "any")
++        with self.assertRaisesRegex(ValueError, "anchor_marks must be one of"):
++            DFlash2Objective(anchor_marks="sometimes")
++        config, runtime = build_runtime("DFlash2DraftModel")
++        batch = training_batch(config)
++        objective = DFlash2Objective(num_anchors=2, anchor_marks="required")
++        with self.assertRaisesRegex(ValueError, "'required' but a row carries no"):
++            objective(runtime, batch, step=0, total_steps=1)
++
++    def test_marks_are_supervised_labels_like_any_other_token(self):
++        marked, plain = _marked([12], [[2, 5]]), _batch([12])
++        plain["input_ids"] = marked["input_ids"]
++        self.assertTrue(torch.equal(valid_tokens(marked), valid_tokens(plain)))
++        config, _ = build_runtime("DFlashDraftModel")
++        for batch in (marked, plain):
++            batch["hidden_states"] = torch.randn(1, 12, 8)
++        anchors = {"anchors": torch.tensor([[2, 5]]), "anchor_keep": torch.ones(1, 2, dtype=torch.bool)}
++        a = prepare_blocks(config, {**marked, **anchors}, num_anchors=2)
++        b = prepare_blocks(config, {**plain, **anchors}, num_anchors=2)
++        for name in ("labels", "weights", "label_positions"):
++            self.assertTrue(torch.equal(getattr(a, name), getattr(b, name)))
++
++    def test_the_capacity_is_the_largest_restricted_row(self):
++        batch = _marked([12, 9], [[2, 5, 7], [1, 4]])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 3)
++        batch = _marked([12, 9], [[2, 5, 7], []])
++        self.assertEqual(prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), 8)
++
++    def test_host_anchors_take_the_same_restriction(self):
++        batch = _marked([12, 9], [[2, 5, 7], [1, 4]])
++        drawn = host_anchor_inputs(batch, num_anchors=8, seed=0, sample_ids=["a", "b"], epoch=0)
++        self.assertEqual(drawn["anchors"][0][drawn["anchor_keep"][0]].tolist(), [2, 5, 7])
++        self.assertEqual(drawn["anchors"][1][drawn["anchor_keep"][1]].tolist(), [1, 4])
++
++    def test_a_batch_without_marks_is_sampled_as_before(self):
++        batch = _batch([12, 9])
++        valid = _valid(batch)
++        self.assertTrue(torch.equal(anchor_candidates(batch, valid_tokens(batch)), valid))
++        self.assertEqual(
++            prepare_anchor_capacity(batch, None)["anchor_capacity"].numel(), int(valid.sum(-1).max())
++        )
++        config, _ = build_runtime("DFlashDraftModel")
++        batch["hidden_states"] = torch.randn(2, 12, 8)
++        scores = torch.rand(valid.shape)
++        with patch("torch.rand", return_value=scores):
++            blocks = prepare_blocks(config, batch, num_anchors=4)
++        anchors, keep = select_anchors(valid, scores, anchor_count(valid, 4))
++        self.assertTrue(torch.equal(blocks.anchors, anchors))
++        self.assertTrue(torch.equal(blocks.keep, keep))
++
++
+ class ObjectiveModelTest(unittest.TestCase):
+     def test_host_sampling_is_for_block_objectives_only(self):
+         with self.assertRaisesRegex(ValueError, "block objectives only"):
+diff --git a/tests/test_data/test_prompt_builder.py b/tests/test_data/test_prompt_builder.py
+index a6dc540b..8846a363 100644
+--- a/tests/test_data/test_prompt_builder.py
++++ b/tests/test_data/test_prompt_builder.py
+@@ -363,6 +363,34 @@ class TestPreparePromptTasks(unittest.TestCase):
+             )
+         self.assertEqual(prompts, [])
+ 
++    def test_realized_anchor_marks_pass_through_and_count_as_supervised(self):
++        with tempfile.TemporaryDirectory() as tmp_dir:
++            path = os.path.join(tmp_dir, "prompts.jsonl")
++            _write_jsonl(
++                path,
++                [
++                    {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 2, 1, 2]},
++                    {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 0, 0, 2]},
++                    {"input_ids": [5, 6], "loss_mask": [1, 3]},
++                ],
++            )
++            arguments = dict(
++                tokenizer=None,
++                chat_template=None,
++                max_length=8,
++                is_preformatted=False,
++                train_only_last_turn=False,
++                cache_dir=None,
++                cache_key=None,
++                num_proc=1,
++            )
++            prompts = prepare_prompt_tasks(path, max_prompts=2, min_loss_tokens=2, **arguments)
++            self.assertEqual(
++                prompts, [{"payload": {"input_ids": [5, 6, 7, 8], "loss_mask": [0, 2, 1, 2]}}]
++            )
++            with self.assertRaisesRegex(ValueError, "must be 0, 1 or 2"):
++                prepare_prompt_tasks(path, **arguments)
++
+     def test_rejects_incomplete_or_mismatched_token_records(self):
+         cases = [
+             ({"input_ids": [1, 2]}, "missing loss_mask"),

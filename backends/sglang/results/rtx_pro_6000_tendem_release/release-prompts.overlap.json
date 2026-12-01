@@ -1,0 +1,108 @@
+{
+ "scope": "Prompt selection for a speed measurement: exact and 5-word-shingle overlap of the prompts' user text with the user turns of every training and candidate-input file on the volume. Does not compare answers, paraphrases without shared 5-word runs, or the public drafter's own training data, which is not published.",
+ "pool": {
+  "prompts": 245,
+  "counts": {
+   "code": 75,
+   "math": 70,
+   "chat": 100
+  },
+  "sha256": "8ed759436708d203055cdc3ac7577bd1a97cf1dc9d5c6df315480a6be6bdbc08",
+  "in_a_training_file": 0,
+  "near_duplicates": 5,
+  "near_duplicates_by_family": {
+   "chat": 4,
+   "code": 1
+  },
+  "examples": [
+   [
+    0.795,
+    "chat",
+    "regen-all.jsonl",
+    "Given the text: Although we are not there yet in either the USA or Australia, th"
+   ],
+   [
+    0.764,
+    "chat",
+    "regen-pilot.jsonl",
+    "Given the text: The original Alice was equivalent to the TRS-80 MC-10.\nThe Alice"
+   ],
+   [
+    0.595,
+    "code",
+    "regen2-input.jsonl",
+    "Complete the following Python function. Reply with the full function in a ```pyt"
+   ],
+   [
+    0.5,
+    "chat",
+    "regen-pilot.jsonl",
+    "Write a story about a person who travels to the past and meets a personal hero."
+   ],
+   [
+    0.5,
+    "chat",
+    "regen-pilot.jsonl",
+    "How did the fall of the Soviet Union impact the economies of Eastern Europe?"
+   ]
+  ]
+ },
+ "prompts": 200,
+ "counts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "splits": {
+  "code": "mbpp full train",
+  "math": "gsm8k test from 500",
+  "chat": "ultrachat_200k test_sft"
+ },
+ "sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+ "training_files_user_turns": {
+  "/root/tendem/data/regen-pilot.jsonl": 35176,
+  "/workspace/tendem-v2/clean/data/clean-matched.jsonl": 0,
+  "/workspace/tendem-v2/clean/data/clean-realized.jsonl": 0,
+  "/workspace/tendem-v2/clean/data/clean-uniform.jsonl": 0,
+  "/workspace/tendem-v2/clean/data/onpolicy.a.jsonl": 5006,
+  "/workspace/tendem-v2/clean/data/onpolicy.b.jsonl": 20007,
+  "/workspace/tendem-v2/clean/data/onpolicy.jsonl": 25013,
+  "/workspace/tendem-v2/clean/data/prompts-18k.a.jsonl": 7032,
+  "/workspace/tendem-v2/clean/data/prompts-18k.b.jsonl": 28182,
+  "/workspace/tendem-v2/clean/data/prompts-18k.jsonl": 35214,
+  "/workspace/tendem-v2/data/regen-all.jsonl": 55052,
+  "/workspace/tendem-v2/data/regen-input.jsonl": 35214,
+  "/workspace/tendem-v2/data/regen-pilot.jsonl": 35176,
+  "/workspace/tendem-v2/data/regen-pilot_error.jsonl": 0,
+  "/workspace/tendem-v2/data/regen-pilot_skipped.jsonl": 0,
+  "/workspace/tendem-v2/data/regen-release.jsonl": 36754,
+  "/workspace/tendem-v2/data/regen2-dedup.jsonl": 19876,
+  "/workspace/tendem-v2/data/regen2-input.jsonl": 138450,
+  "/workspace/tendem-v2/data/regen2-rest-input.jsonl": 121925,
+  "/workspace/tendem-v2/data/regen2-rest.jsonl": 3355,
+  "/workspace/tendem-v2/data/regen2-rest_error.jsonl": 0,
+  "/workspace/tendem-v2/data/regen2-rest_skipped.jsonl": 0,
+  "/workspace/tendem-v2/data/regen2.jsonl": 16578,
+  "/workspace/tendem-v2/data/regen2_error.jsonl": 0,
+  "/workspace/tendem-v2/data/regen2_skipped.jsonl": 4
+ },
+ "prompts_in_a_training_file": 0,
+ "hits": [],
+ "prompts_in_the_scorer_fitting_set": 0,
+ "near_duplicates": {
+  "rule": "half or more of a prompt's 5-word shingles occur in one training user turn",
+  "count": 0,
+  "by_family": {},
+  "examples": [],
+  "max_share_by_family": {
+   "code": 0.333,
+   "math": 0.143,
+   "chat": 0.412
+  }
+ },
+ "mean_prompt_tokens": {
+  "code": 88.7,
+  "math": 92.8,
+  "chat": 80.1
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens unless stated. 16-block 32-node lattice tree, one request, on the AX Quant 3.1.0 W4A16 RTN pack (BF16 output head): the fine-tuned drafter B16P42, trained on the public pack's route, against the public drafter on that pack. One launch each, no bracket. Not an M5, MLX or production result; one launch per lane; says nothing about sampling, long contexts or other GPUs.",
+ "base": [
+  "lane-axq-public-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 250.86,
+  "code": 355.71,
+  "math": 332.44,
+  "chat": 178.54
+ },
+ "base_tokens_per_verify": {
+  "code": 9.38,
+  "math": 8.51,
+  "chat": 4.411
+ },
+ "lanes": {
+  "lane-axq-B16P42-16x32": {
+   "tok_s": 264.6,
+   "ratio": 1.0548,
+   "ratio_95": [
+    1.0449,
+    1.0651
+   ],
+   "families": {
+    "code": {
+     "tok_s": 378.16,
+     "ratio": 1.0631,
+     "ratio_95": [
+      1.043,
+      1.0854
+     ],
+     "tokens_per_verify": 9.974
+    },
+    "math": {
+     "tok_s": 371.85,
+     "ratio": 1.1185,
+     "ratio_95": [
+      1.0928,
+      1.1462
+     ],
+     "tokens_per_verify": 9.591
+    },
+    "chat": {
+     "tok_s": 183.56,
+     "ratio": 1.0281,
+     "ratio_95": [
+      1.0166,
+      1.0412
+     ],
+     "tokens_per_verify": 4.529
+    }
+   }
+  }
+ }
+}

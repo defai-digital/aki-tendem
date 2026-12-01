@@ -1,0 +1,115 @@
+{
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens unless stated. Engine lanes on GPU 1 with the public NVFP4 pack while GPU 0 ran other lanes: the lattice tree (`tree32`) and the batched tree (`btree8`) at 1, 4 and 8 concurrent requests, with the public drafter and with B16P42, one pass per cell. `profile` is the engine's axprof plugin with synchronized timing on 40 prompts: it slows the server (236 against 269 tok/s) and is a breakdown, not a speed result. Not an M5, MLX or production result; one launch per lane; says nothing about sampling, long contexts or other GPUs.",
+ "concurrency": {
+  "v064-B16P42/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 268.3,
+    "tokens_per_verify": 6.166,
+    "p95_request_s": 1.647
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 819.3,
+    "tokens_per_verify": 6.159,
+    "p95_request_s": 2.233
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1324.6,
+    "tokens_per_verify": 6.144,
+    "p95_request_s": 2.596
+   }
+  ],
+  "v064-B16P42/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 289.6,
+    "tokens_per_verify": 6.889,
+    "p95_request_s": 1.576
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 629.4,
+    "tokens_per_verify": 5.208,
+    "p95_request_s": 3.1
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 903.7,
+    "tokens_per_verify": 5.197,
+    "p95_request_s": 3.966
+   }
+  ],
+  "v064-public/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 258.2,
+    "tokens_per_verify": 5.843,
+    "p95_request_s": 1.688
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 784.1,
+    "tokens_per_verify": 5.858,
+    "p95_request_s": 2.177
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1301.0,
+    "tokens_per_verify": 5.922,
+    "p95_request_s": 2.52
+   }
+  ],
+  "v064-public/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 274.0,
+    "tokens_per_verify": 6.458,
+    "p95_request_s": 1.616
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 601.6,
+    "tokens_per_verify": 4.919,
+    "p95_request_s": 3.039
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 873.4,
+    "tokens_per_verify": 4.921,
+    "p95_request_s": 4.142
+   }
+  ]
+ },
+ "profile_mean_ms": {
+  "B16P42": {
+   "draft_kv_append": 0.371,
+   "eagle_verify": 18.272,
+   "fwd.draft.TARGET_VERIFY": 4.243,
+   "fwd.target.EXTEND": 23.58,
+   "fwd.target.TARGET_VERIFY": 17.1,
+   "interval": 24.633,
+   "round": 24.052,
+   "target_commit": 0.575,
+   "verify_accept": 0.207,
+   "verify_branch": 19.281,
+   "verify_prepare": 0.509,
+   "rounds": 4412
+  },
+  "public": {
+   "draft_kv_append": 0.4,
+   "eagle_verify": 18.44,
+   "fwd.draft.TARGET_VERIFY": 4.296,
+   "fwd.target.EXTEND": 37.117,
+   "fwd.target.TARGET_VERIFY": 17.155,
+   "interval": 24.994,
+   "round": 24.694,
+   "target_commit": 0.556,
+   "verify_accept": 0.188,
+   "verify_branch": 19.488,
+   "verify_prepare": 0.495,
+   "rounds": 4707
+  }
+ }
+}
