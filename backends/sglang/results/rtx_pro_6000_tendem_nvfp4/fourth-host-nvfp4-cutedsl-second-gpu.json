@@ -1,0 +1,64 @@
+{
+ "scope": "A rented host of four RTX PRO 6000 (SM120), a development host, the fourth host of this record (2026-12-01); all four GPUs were serving lanes of this study at the same time. Qwen3.8-27B NVFP4 target, 16-block 32-node lattice tree, one request, 200 prompts of the second holdout, 256 tokens, two passes per lane, ax-engine-sglang 0.6.4. GPU 3, FP4 GEMM backend cute-dsl for target and drafter: the comparison of fourth-host-nvfp4-cutedsl.json repeated on another GPU of the host. w4a4 against B16L42 in BF16 served before and after it. w4a4 is B16L42 with NVFP4 MLP matrices (AX Quant round to nearest, no training) and 4-bit activations, served with draft_quant/sitecustomize.py, which lets SGLang's DFlash2 drafter class load a quantized checkpoint. Not shown: other hosts, other seeds of the drafter, sampling, long contexts. Not an M5 or MLX result.",
+ "base": [
+  "lane-L42-a-16x32",
+  "lane-L42-b-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 257.28,
+  "code": 275.17,
+  "math": 425.08,
+  "chat": 191.31
+ },
+ "base_tokens_per_verify": {
+  "code": 6.403,
+  "math": 10.206,
+  "chat": 4.384
+ },
+ "lanes": {
+  "lane-w4a4-16x32": {
+   "tok_s": 267.83,
+   "ratio": 1.041,
+   "ratio_95": [
+    1.0113,
+    1.0699
+   ],
+   "families": {
+    "code": {
+     "tok_s": 276.6,
+     "ratio": 1.0052,
+     "ratio_95": [
+      0.9203,
+      1.0969
+     ],
+     "tokens_per_verify": 6.083
+    },
+    "math": {
+     "tok_s": 450.88,
+     "ratio": 1.0607,
+     "ratio_95": [
+      1.0281,
+      1.0922
+     ],
+     "tokens_per_verify": 10.233
+    },
+    "chat": {
+     "tok_s": 201.63,
+     "ratio": 1.054,
+     "ratio_95": [
+      1.0329,
+      1.0808
+     ],
+     "tokens_per_verify": 4.365
+    }
+   }
+  }
+ }
+}

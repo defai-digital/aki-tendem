@@ -1,0 +1,624 @@
+{
+ "scope": "Microbenchmark on one rented RTX PRO 6000, a development host: matrix products of the DFlash2 drafter's shapes with random values, per forward pass. An upper bound on the round time a 4-bit drafter could save; not a served measurement, and it counts one activation quantization per product.",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "flashinfer": "0.7.2",
+ "torch": "2.14.1+cu130",
+ "reps": 50,
+ "trials": 15,
+ "summary_ms_per_forward": {
+  "8": {
+   "bf16_ms": 2.639292801618576,
+   "cutlass": {
+    "gemm_ms": 1.5548032009601593,
+    "activation_quantize_ms": 0.0622937598079443,
+    "saved_ms_all": 1.0221958408504725,
+    "saved_ms_mlp_only": 1.054921593517065
+   },
+   "cute-dsl": {
+    "gemm_ms": 0.7941299188137054,
+    "activation_quantize_ms": 0.0622937598079443,
+    "saved_ms_all": 1.7828691229969265,
+    "saved_ms_mlp_only": 1.3678879998624325
+   }
+  },
+  "16": {
+   "bf16_ms": 2.6681376230716705,
+   "cutlass": {
+    "gemm_ms": 1.5435878396034242,
+    "activation_quantize_ms": 0.06389439903199673,
+    "saved_ms_all": 1.0606553844362496,
+    "saved_ms_mlp_only": 1.081008018553257
+   },
+   "cute-dsl": {
+    "gemm_ms": 0.8147807902097702,
+    "activation_quantize_ms": 0.06389439903199673,
+    "saved_ms_all": 1.7894624338299034,
+    "saved_ms_mlp_only": 1.3789536133408546
+   }
+  },
+  "32": {
+   "bf16_ms": 2.7343090987205505,
+   "cutlass": {
+    "gemm_ms": 1.5027942562103271,
+    "activation_quantize_ms": 0.0650079995393753,
+    "saved_ms_all": 1.166506842970848,
+    "saved_ms_mlp_only": 1.1562047742307187
+   },
+   "cute-dsl": {
+    "gemm_ms": 0.9116953772306442,
+    "activation_quantize_ms": 0.0650079995393753,
+    "saved_ms_all": 1.757605721950531,
+    "saved_ms_mlp_only": 1.3834623597562312
+   }
+  }
+ },
+ "results": [
+  {
+   "name": "mlp.gate_proj",
+   "rows": 8,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 129.09567832946777
+   },
+   "activation_quantize": {
+    "us": 1.2556800246238708
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 49.98528003692627
+    },
+    "cute-dsl": {
+     "us": 34.639999866485596
+    }
+   }
+  },
+  {
+   "name": "mlp.gate_proj",
+   "rows": 16,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 130.04223823547363
+   },
+   "activation_quantize": {
+    "us": 1.263359934091568
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 49.93216037750244
+    },
+    "cute-dsl": {
+     "us": 34.89919900894165
+    }
+   }
+  },
+  {
+   "name": "mlp.gate_proj",
+   "rows": 32,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 132.15423583984375
+   },
+   "activation_quantize": {
+    "us": 1.2921600043773651
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 45.099520683288574
+    },
+    "cute-dsl": {
+     "us": 35.496320724487305
+    }
+   }
+  },
+  {
+   "name": "mlp.up_proj",
+   "rows": 8,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 129.42848205566406
+   },
+   "activation_quantize": {
+    "us": 1.263359934091568
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 50.607361793518066
+    },
+    "cute-dsl": {
+     "us": 34.63551998138428
+    }
+   }
+  },
+  {
+   "name": "mlp.up_proj",
+   "rows": 16,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 130.0710391998291
+   },
+   "activation_quantize": {
+    "us": 1.260800063610077
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 48.48383903503418
+    },
+    "cute-dsl": {
+     "us": 34.92288112640381
+    }
+   }
+  },
+  {
+   "name": "mlp.up_proj",
+   "rows": 32,
+   "n": 17408,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 132.41663932800293
+   },
+   "activation_quantize": {
+    "us": 1.2863999605178833
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 45.408639907836914
+    },
+    "cute-dsl": {
+     "us": 35.496320724487305
+    }
+   }
+  },
+  {
+   "name": "mlp.down_proj",
+   "rows": 8,
+   "n": 5120,
+   "k": 17408,
+   "per_forward": 5,
+   "bf16": {
+    "us": 123.72735977172852
+   },
+   "activation_quantize": {
+    "us": 2.0441600680351257
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 66.11135959625244
+    },
+    "cute-dsl": {
+     "us": 34.83520030975342
+    }
+   }
+  },
+  {
+   "name": "mlp.down_proj",
+   "rows": 16,
+   "n": 5120,
+   "k": 17408,
+   "per_forward": 5,
+   "bf16": {
+    "us": 125.22944450378418
+   },
+   "activation_quantize": {
+    "us": 2.1273599565029144
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 66.07359886169434
+    },
+    "cute-dsl": {
+     "us": 35.07839918136597
+    }
+   }
+  },
+  {
+   "name": "mlp.down_proj",
+   "rows": 32,
+   "n": 5120,
+   "k": 17408,
+   "per_forward": 5,
+   "bf16": {
+    "us": 127.95392036437988
+   },
+   "activation_quantize": {
+    "us": 2.197760045528412
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 65.99936008453369
+    },
+    "cute-dsl": {
+     "us": 40.06336212158203
+    }
+   }
+  },
+  {
+   "name": "attn.q_proj",
+   "rows": 8,
+   "n": 4096,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 31.191680431365967
+   },
+   "activation_quantize": {
+    "us": 1.255040019750595
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.804800033569336
+    },
+    "cute-dsl": {
+     "us": 9.301120042800903
+    }
+   }
+  },
+  {
+   "name": "attn.q_proj",
+   "rows": 16,
+   "n": 4096,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 31.296000480651855
+   },
+   "activation_quantize": {
+    "us": 1.263359934091568
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.741440296173096
+    },
+    "cute-dsl": {
+     "us": 9.986559748649597
+    }
+   }
+  },
+  {
+   "name": "attn.q_proj",
+   "rows": 32,
+   "n": 4096,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 35.82207918167114
+   },
+   "activation_quantize": {
+    "us": 1.2652799487113953
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.71328067779541
+    },
+    "cute-dsl": {
+     "us": 11.356159448623657
+    }
+   }
+  },
+  {
+   "name": "attn.k_proj",
+   "rows": 8,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.137280464172363
+   },
+   "activation_quantize": {
+    "us": 1.2511999905109406
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.25119924545288
+    },
+    "cute-dsl": {
+     "us": 6.3264000415802
+    }
+   }
+  },
+  {
+   "name": "attn.k_proj",
+   "rows": 16,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.526399850845337
+   },
+   "activation_quantize": {
+    "us": 1.2639999389648438
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.264638900756836
+    },
+    "cute-dsl": {
+     "us": 7.160959839820862
+    }
+   }
+  },
+  {
+   "name": "attn.k_proj",
+   "rows": 32,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.407999992370605
+   },
+   "activation_quantize": {
+    "us": 1.2915199995040894
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.26336097717285
+    },
+    "cute-dsl": {
+     "us": 9.514880180358887
+    }
+   }
+  },
+  {
+   "name": "attn.v_proj",
+   "rows": 8,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.138559579849243
+   },
+   "activation_quantize": {
+    "us": 1.2556800246238708
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.252479553222656
+    },
+    "cute-dsl": {
+     "us": 6.388480067253113
+    }
+   }
+  },
+  {
+   "name": "attn.v_proj",
+   "rows": 16,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.544320583343506
+   },
+   "activation_quantize": {
+    "us": 1.268479973077774
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.276800632476807
+    },
+    "cute-dsl": {
+     "us": 7.201279997825623
+    }
+   }
+  },
+  {
+   "name": "attn.v_proj",
+   "rows": 32,
+   "n": 1024,
+   "k": 5120,
+   "per_forward": 5,
+   "bf16": {
+    "us": 11.415040493011475
+   },
+   "activation_quantize": {
+    "us": 1.2940800189971924
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.25312089920044
+    },
+    "cute-dsl": {
+     "us": 9.544960260391235
+    }
+   }
+  },
+  {
+   "name": "attn.o_proj",
+   "rows": 8,
+   "n": 5120,
+   "k": 4096,
+   "per_forward": 5,
+   "bf16": {
+    "us": 31.358718872070312
+   },
+   "activation_quantize": {
+    "us": 1.106560006737709
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 18.335360288619995
+    },
+    "cute-dsl": {
+     "us": 9.154559969902039
+    }
+   }
+  },
+  {
+   "name": "attn.o_proj",
+   "rows": 16,
+   "n": 5120,
+   "k": 4096,
+   "per_forward": 5,
+   "bf16": {
+    "us": 31.882879734039307
+   },
+   "activation_quantize": {
+    "us": 1.2275200337171555
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 18.331520557403564
+    },
+    "cute-dsl": {
+     "us": 9.326080083847046
+    }
+   }
+  },
+  {
+   "name": "attn.o_proj",
+   "rows": 32,
+   "n": 5120,
+   "k": 4096,
+   "per_forward": 5,
+   "bf16": {
+    "us": 33.564159870147705
+   },
+   "activation_quantize": {
+    "us": 1.263359934091568
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 18.23807954788208
+    },
+    "cute-dsl": {
+     "us": 9.893119931221008
+    }
+   }
+  },
+  {
+   "name": "conv.kernel_projection",
+   "rows": 8,
+   "n": 1280,
+   "k": 5120,
+   "per_forward": 10,
+   "bf16": {
+    "us": 12.311680316925049
+   },
+   "activation_quantize": {
+    "us": 1.2646399438381195
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.29215955734253
+    },
+    "cute-dsl": {
+     "us": 6.593279838562012
+    }
+   }
+  },
+  {
+   "name": "conv.kernel_projection",
+   "rows": 16,
+   "n": 1280,
+   "k": 5120,
+   "per_forward": 10,
+   "bf16": {
+    "us": 12.762880325317383
+   },
+   "activation_quantize": {
+    "us": 1.2915199995040894
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.298561096191406
+    },
+    "cute-dsl": {
+     "us": 6.9868797063827515
+    }
+   }
+  },
+  {
+   "name": "conv.kernel_projection",
+   "rows": 32,
+   "n": 1280,
+   "k": 5120,
+   "per_forward": 10,
+   "bf16": {
+    "us": 12.0249605178833
+   },
+   "activation_quantize": {
+    "us": 1.289599984884262
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 21.29024028778076
+    },
+    "cute-dsl": {
+     "us": 9.635199904441833
+    }
+   }
+  },
+  {
+   "name": "fc",
+   "rows": 8,
+   "n": 5120,
+   "k": 25600,
+   "per_forward": 1,
+   "bf16": {
+    "us": 180.78720092773438
+   },
+   "activation_quantize": {
+    "us": 2.488960027694702
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 95.14240264892578
+    },
+    "cute-dsl": {
+     "us": 51.7907190322876
+    }
+   }
+  },
+  {
+   "name": "fc",
+   "rows": 16,
+   "n": 5120,
+   "k": 25600,
+   "per_forward": 1,
+   "bf16": {
+    "us": 182.5472068786621
+   },
+   "activation_quantize": {
+    "us": 2.6047998666763306
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 95.08223533630371
+    },
+    "cute-dsl": {
+     "us": 52.03519821166992
+    }
+   }
+  },
+  {
+   "name": "fc",
+   "rows": 32,
+   "n": 5120,
+   "k": 25600,
+   "per_forward": 1,
+   "bf16": {
+    "us": 190.38911819458008
+   },
+   "activation_quantize": {
+    "us": 2.659200131893158
+   },
+   "fp4": {
+    "cutlass": {
+     "us": 95.01503944396973
+    },
+    "cute-dsl": {
+     "us": 58.51776123046875
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "scope": "A rented host of four RTX PRO 6000 (SM120), a development host, the fourth host of this record (2026-12-01); all four GPUs were serving lanes of this study at the same time. GPU 0, FP4 GEMM backend CUTLASS. One session: B16L42 (BF16), w4a4, B16L42 again, each on the lattice tree (tree32) and the batched tree (btree8) at 1, 4 and 8 concurrent requests, on the second holdout's prompts in the upstream study's order, 256 tokens, ax-engine-sglang 0.6.4, public NVFP4 pack, one pass per cell. The two B16L42 launches bracket w4a4 and show the launch-to-launch variation of a cell. w4a4 is B16L42 with NVFP4 MLP matrices (AX Quant round to nearest, no training) and 4-bit activations, served with draft_quant/sitecustomize.py, which lets SGLang's DFlash2 drafter class load a quantized checkpoint. Not shown: other hosts, other seeds of the drafter, sampling, long contexts. Not an M5 or MLX result.",
+ "ratios": {
+  "tree32 c1": {
+   "w4a4_over_mean_B16L42": 1.058,
+   "B16L42_second_over_first": 1.0
+  },
+  "tree32 c4": {
+   "w4a4_over_mean_B16L42": 1.0448,
+   "B16L42_second_over_first": 1.0007
+  },
+  "tree32 c8": {
+   "w4a4_over_mean_B16L42": 1.0165,
+   "B16L42_second_over_first": 1.0026
+  },
+  "btree8 c1": {
+   "w4a4_over_mean_B16L42": 1.0706,
+   "B16L42_second_over_first": 1.0
+  },
+  "btree8 c4": {
+   "w4a4_over_mean_B16L42": 1.062,
+   "B16L42_second_over_first": 1.0172
+  },
+  "btree8 c8": {
+   "w4a4_over_mean_B16L42": 1.0627,
+   "B16L42_second_over_first": 1.0003
+  }
+ },
+ "concurrency": {
+  "L42-a/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 237.9,
+    "tokens_per_verify": 5.361,
+    "p95_request_s": 1.73
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 719.3,
+    "tokens_per_verify": 5.253,
+    "p95_request_s": 2.218
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1192.0,
+    "tokens_per_verify": 5.229,
+    "p95_request_s": 2.638
+   }
+  ],
+  "L42-a/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 251.9,
+    "tokens_per_verify": 5.92,
+    "p95_request_s": 1.714
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 553.6,
+    "tokens_per_verify": 4.527,
+    "p95_request_s": 3.141
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 810.3,
+    "tokens_per_verify": 4.517,
+    "p95_request_s": 4.212
+   }
+  ],
+  "L42-b/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 237.9,
+    "tokens_per_verify": 5.361,
+    "p95_request_s": 1.73
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 731.7,
+    "tokens_per_verify": 5.359,
+    "p95_request_s": 2.24
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1192.4,
+    "tokens_per_verify": 5.229,
+    "p95_request_s": 2.638
+   }
+  ],
+  "L42-b/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 251.9,
+    "tokens_per_verify": 5.92,
+    "p95_request_s": 1.714
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 554.0,
+    "tokens_per_verify": 4.527,
+    "p95_request_s": 3.138
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 812.4,
+    "tokens_per_verify": 4.517,
+    "p95_request_s": 4.169
+   }
+  ],
+  "w4a4/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 254.7,
+    "tokens_per_verify": 5.403,
+    "p95_request_s": 1.618
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 770.5,
+    "tokens_per_verify": 5.371,
+    "p95_request_s": 2.073
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1266.9,
+    "tokens_per_verify": 5.361,
+    "p95_request_s": 2.448
+   }
+  ],
+  "w4a4/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 266.5,
+    "tokens_per_verify": 5.91,
+    "p95_request_s": 1.615
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 578.6,
+    "tokens_per_verify": 4.521,
+    "p95_request_s": 3.069
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 824.7,
+    "tokens_per_verify": 4.427,
+    "p95_request_s": 4.121
+   }
+  ]
+ }
+}

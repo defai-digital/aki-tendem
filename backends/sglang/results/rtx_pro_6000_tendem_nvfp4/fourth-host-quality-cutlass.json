@@ -1,0 +1,352 @@
+{
+ "scope": "Task quality at natural answer length (stop token or 1,024 tokens) on a rented host of four RTX PRO 6000 (SM120), a development host, the fourth host of this record (2026-12-01): ax-engine-sglang 0.6.4, public NVFP4 Qwen 3.8 27B pack, greedy, thinking off, one request, FP4 GEMM backend CUTLASS for target and drafter (GPU 0, direct decoding on GPU 1). 164 HumanEval, 257 MBPP (sanitized test), first 500 GSM8K test problems. lane-ar is direct decoding; the others are the 16-block 32-node tree with the public drafter, B16L42 in BF16 (L42), and B16L42 with NVFP4 MLP matrices and 4-bit activations (w4a4: AX Quant round to nearest, no training, served with draft_quant/sitecustomize.py). One run per lane. No chat quality check; other hosts and seeds are not shown. Not an M5 or MLX result.",
+ "reference": "lane-ar (direct decoding)",
+ "note": "tok_s_per_request is output tokens over summed request times at one request; comparable between lanes only on the same GPU. difference_lower_bound_95_one_sided is a normal approximation for paired pass rates (lane minus reference)",
+ "lanes": {
+  "lane-L42-16x32": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 154,
+     "cut_at_token_limit": 5,
+     "output_tokens": 42081,
+     "draft": "/dev/shm/axm/B16L42",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 501.12,
+     "tokens_per_verify": 12.52,
+     "against_direct": {
+      "direct_passed": 155,
+      "n": 164,
+      "only_reference_passed": 3,
+      "only_lane_passed": 2,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": -0.0061,
+      "difference_lower_bound_95_one_sided": -0.02851,
+      "identical_answers": 82
+     }
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 216,
+     "cut_at_token_limit": 6,
+     "output_tokens": 39173,
+     "draft": "/dev/shm/axm/B16L42",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 393.52,
+     "tokens_per_verify": 10.065,
+     "against_direct": {
+      "direct_passed": 215,
+      "n": 257,
+      "only_reference_passed": 6,
+      "only_lane_passed": 7,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.00389,
+      "difference_lower_bound_95_one_sided": -0.01918,
+      "identical_answers": 77
+     }
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 475,
+     "cut_at_token_limit": 13,
+     "output_tokens": 204133,
+     "draft": "/dev/shm/axm/B16L42",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 451.47,
+     "tokens_per_verify": 10.749,
+     "against_direct": {
+      "direct_passed": 475,
+      "n": 500,
+      "only_reference_passed": 9,
+      "only_lane_passed": 9,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.0,
+      "difference_lower_bound_95_one_sided": -0.01396,
+      "identical_answers": 13
+     }
+    }
+   },
+   "all_tasks_against_direct": {
+    "passed": 845,
+    "direct_passed": 845,
+    "n": 921,
+    "only_reference_passed": 18,
+    "only_lane_passed": 18,
+    "sign_test_p": 1.0,
+    "pass_rate_difference": 0.0,
+    "difference_lower_bound_95_one_sided": -0.01072,
+    "identical_answers": 172
+   }
+  },
+  "lane-ar": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 155,
+     "cut_at_token_limit": 5,
+     "output_tokens": 41846,
+     "draft": null,
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 57.04,
+     "tokens_per_verify": null
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 215,
+     "cut_at_token_limit": 5,
+     "output_tokens": 38570,
+     "draft": null,
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 56.9,
+     "tokens_per_verify": null
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 475,
+     "cut_at_token_limit": 15,
+     "output_tokens": 203407,
+     "draft": null,
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 57.21,
+     "tokens_per_verify": null
+    }
+   }
+  },
+  "lane-public-16x32": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 156,
+     "cut_at_token_limit": 4,
+     "output_tokens": 41281,
+     "draft": "/dev/shm/axm/27b-dflash2",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 490.91,
+     "tokens_per_verify": 12.26,
+     "against_direct": {
+      "direct_passed": 155,
+      "n": 164,
+      "only_reference_passed": 1,
+      "only_lane_passed": 2,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.0061,
+      "difference_lower_bound_95_one_sided": -0.01126,
+      "identical_answers": 73
+     }
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 217,
+     "cut_at_token_limit": 6,
+     "output_tokens": 39752,
+     "draft": "/dev/shm/axm/27b-dflash2",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 378.75,
+     "tokens_per_verify": 9.616,
+     "against_direct": {
+      "direct_passed": 215,
+      "n": 257,
+      "only_reference_passed": 5,
+      "only_lane_passed": 7,
+      "sign_test_p": 0.7744,
+      "pass_rate_difference": 0.00778,
+      "difference_lower_bound_95_one_sided": -0.01438,
+      "identical_answers": 79
+     }
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 478,
+     "cut_at_token_limit": 13,
+     "output_tokens": 202247,
+     "draft": "/dev/shm/axm/27b-dflash2",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 422.7,
+     "tokens_per_verify": 10.027,
+     "against_direct": {
+      "direct_passed": 475,
+      "n": 500,
+      "only_reference_passed": 6,
+      "only_lane_passed": 9,
+      "sign_test_p": 0.6072,
+      "pass_rate_difference": 0.006,
+      "difference_lower_bound_95_one_sided": -0.00673,
+      "identical_answers": 15
+     }
+    }
+   },
+   "all_tasks_against_direct": {
+    "passed": 851,
+    "direct_passed": 845,
+    "n": 921,
+    "only_reference_passed": 12,
+    "only_lane_passed": 18,
+    "sign_test_p": 0.3616,
+    "pass_rate_difference": 0.00651,
+    "difference_lower_bound_95_one_sided": -0.00326,
+    "identical_answers": 167
+   }
+  },
+  "lane-w4a4-16x32": {
+   "tasks": {
+    "humaneval": {
+     "n": 164,
+     "passed": 155,
+     "cut_at_token_limit": 4,
+     "output_tokens": 41913,
+     "draft": "/dev/shm/axm/L42-w4a4",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 522.99,
+     "tokens_per_verify": 12.382,
+     "against_direct": {
+      "direct_passed": 155,
+      "n": 164,
+      "only_reference_passed": 1,
+      "only_lane_passed": 1,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.0,
+      "difference_lower_bound_95_one_sided": -0.01418,
+      "identical_answers": 76
+     }
+    },
+    "mbpp": {
+     "n": 257,
+     "passed": 214,
+     "cut_at_token_limit": 7,
+     "output_tokens": 39214,
+     "draft": "/dev/shm/axm/L42-w4a4",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 414.46,
+     "tokens_per_verify": 10.047,
+     "against_direct": {
+      "direct_passed": 215,
+      "n": 257,
+      "only_reference_passed": 8,
+      "only_lane_passed": 7,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": -0.00389,
+      "difference_lower_bound_95_one_sided": -0.02868,
+      "identical_answers": 74
+     }
+    },
+    "gsm8k": {
+     "n": 500,
+     "passed": 475,
+     "cut_at_token_limit": 14,
+     "output_tokens": 203914,
+     "draft": "/dev/shm/axm/L42-w4a4",
+     "concurrency": 1,
+     "max_tokens": 1024,
+     "tok_s_per_request": 472.73,
+     "tokens_per_verify": 10.649,
+     "against_direct": {
+      "direct_passed": 475,
+      "n": 500,
+      "only_reference_passed": 8,
+      "only_lane_passed": 8,
+      "sign_test_p": 1.0,
+      "pass_rate_difference": 0.0,
+      "difference_lower_bound_95_one_sided": -0.01316,
+      "identical_answers": 20
+     }
+    }
+   },
+   "all_tasks_against_direct": {
+    "passed": 844,
+    "direct_passed": 845,
+    "n": 921,
+    "only_reference_passed": 17,
+    "only_lane_passed": 16,
+    "sign_test_p": 1.0,
+    "pass_rate_difference": -0.00109,
+    "difference_lower_bound_95_one_sided": -0.01135,
+    "identical_answers": 170
+   }
+  }
+ },
+ "between_lanes": [
+  {
+   "reference": "lane-L42-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "humaneval",
+   "n": 164,
+   "only_reference_passed": 3,
+   "only_lane_passed": 4,
+   "sign_test_p": 1.0,
+   "pass_rate_difference": 0.0061,
+   "difference_lower_bound_95_one_sided": -0.02043,
+   "identical_answers": 89
+  },
+  {
+   "reference": "lane-L42-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "mbpp",
+   "n": 257,
+   "only_reference_passed": 5,
+   "only_lane_passed": 3,
+   "sign_test_p": 0.7266,
+   "pass_rate_difference": -0.00778,
+   "difference_lower_bound_95_one_sided": -0.02587,
+   "identical_answers": 108
+  },
+  {
+   "reference": "lane-L42-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "gsm8k",
+   "n": 500,
+   "only_reference_passed": 4,
+   "only_lane_passed": 4,
+   "sign_test_p": 1.0,
+   "pass_rate_difference": 0.0,
+   "difference_lower_bound_95_one_sided": -0.0093,
+   "identical_answers": 17
+  },
+  {
+   "reference": "lane-public-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "humaneval",
+   "n": 164,
+   "only_reference_passed": 3,
+   "only_lane_passed": 2,
+   "sign_test_p": 1.0,
+   "pass_rate_difference": -0.0061,
+   "difference_lower_bound_95_one_sided": -0.02851,
+   "identical_answers": 80
+  },
+  {
+   "reference": "lane-public-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "mbpp",
+   "n": 257,
+   "only_reference_passed": 7,
+   "only_lane_passed": 4,
+   "sign_test_p": 0.5488,
+   "pass_rate_difference": -0.01167,
+   "difference_lower_bound_95_one_sided": -0.03287,
+   "identical_answers": 106
+  },
+  {
+   "reference": "lane-public-16x32",
+   "lane": "lane-w4a4-16x32",
+   "task": "gsm8k",
+   "n": 500,
+   "only_reference_passed": 7,
+   "only_lane_passed": 4,
+   "sign_test_p": 0.5488,
+   "pass_rate_difference": -0.006,
+   "difference_lower_bound_95_one_sided": -0.0169,
+   "identical_answers": 25
+  }
+ ]
+}

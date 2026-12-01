@@ -1,0 +1,25 @@
+{
+ "scope": "Largest magnitude at each drafter MLP's input and at its down_proj input, recorded on one GPU of a rented RTX PRO 6000 host (a development host) while B16L42 served 90 prompts of the first holdout on the 16-block 32-node tree. It sets the activation scales of the 4-bit-activation drafter; other prompts can exceed it, which the conversion's headroom of 1.25 only partly covers.",
+ "layers": [
+  {
+   "mlp_input": 5.875,
+   "down_input": 258.0
+  },
+  {
+   "mlp_input": 3.359375,
+   "down_input": 230.0
+  },
+  {
+   "mlp_input": 3.328125,
+   "down_input": 332.0
+  },
+  {
+   "mlp_input": 4.0625,
+   "down_input": 486.0
+  },
+  {
+   "mlp_input": 17.75,
+   "down_input": 984.0
+  }
+ ]
+}

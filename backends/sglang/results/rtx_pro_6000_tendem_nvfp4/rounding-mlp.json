@@ -1,0 +1,201 @@
+{
+ "scope": "Weight rounding only, computed on a CPU (development host). Relative Frobenius error of AX Quant's NVFP4 RTN codec on a DFlash2 drafter's matrices; it says nothing about acceptance, task quality or speed.",
+ "source_sha256": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef",
+ "output_sha256": "77f9457fa325b726c4ddd656e7d0c4b6906ea7c6237e8ac67a321281ab28e692",
+ "axquant_commit": "11ee6d838d2dc4fdbd351ddfb307a9649444ded2",
+ "codec": "axquant.nvfp4._quantize_nvfp4_torch (CPU) and dequantize_nvfp4; block 16, scales from the block maximum",
+ "groups": [
+  "mlp"
+ ],
+ "quantized_tensors": 15,
+ "quantized_parameters": 1336934400,
+ "mean_relative_error": {
+  "mlp": 0.09505858489300459
+ },
+ "max_relative_error": {
+  "mlp": 0.09518995131033142
+ },
+ "max_storage_rounding": 0.001879102462343538,
+ "tensors": [
+  {
+   "name": "layers.0.mlp.down_proj.weight",
+   "group": "mlp",
+   "shape": [
+    5120,
+    17408
+   ],
+   "relative_error": 0.09504943960340097,
+   "relative_error_stored": 0.0950098774712848,
+   "storage_rounding": 0.0016363886518530892,
+   "global_scale": 345.4457702636719
+  },
+  {
+   "name": "layers.0.mlp.gate_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09518995131033142,
+   "relative_error_stored": 0.09516433571731216,
+   "storage_rounding": 0.001879102462343538,
+   "global_scale": 1773.5257568359375
+  },
+  {
+   "name": "layers.0.mlp.up_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09511435281961317,
+   "relative_error_stored": 0.09511512526240695,
+   "storage_rounding": 0.0011403840597074082,
+   "global_scale": 2035.8817138671875
+  },
+  {
+   "name": "layers.1.mlp.down_proj.weight",
+   "group": "mlp",
+   "shape": [
+    5120,
+    17408
+   ],
+   "relative_error": 0.09490819550058352,
+   "relative_error_stored": 0.09497150315363939,
+   "storage_rounding": 0.0014822632220387367,
+   "global_scale": 457.53192138671875
+  },
+  {
+   "name": "layers.1.mlp.gate_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09513106296520452,
+   "relative_error_stored": 0.09510987591829843,
+   "storage_rounding": 0.0008603455217789486,
+   "global_scale": 1890.4615478515625
+  },
+  {
+   "name": "layers.1.mlp.up_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09504709724530269,
+   "relative_error_stored": 0.09514926536240285,
+   "storage_rounding": 0.0013915288662876611,
+   "global_scale": 1880.131103515625
+  },
+  {
+   "name": "layers.2.mlp.down_proj.weight",
+   "group": "mlp",
+   "shape": [
+    5120,
+    17408
+   ],
+   "relative_error": 0.0948893815300058,
+   "relative_error_stored": 0.09485283284623248,
+   "storage_rounding": 0.0016979823585824617,
+   "global_scale": 540.9811401367188
+  },
+  {
+   "name": "layers.2.mlp.gate_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09516490335492639,
+   "relative_error_stored": 0.09511235626919784,
+   "storage_rounding": 0.0014631592954548116,
+   "global_scale": 1810.8631591796875
+  },
+  {
+   "name": "layers.2.mlp.up_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09514830170788763,
+   "relative_error_stored": 0.09506057279074975,
+   "storage_rounding": 0.0015611729469538211,
+   "global_scale": 1427.6514892578125
+  },
+  {
+   "name": "layers.3.mlp.down_proj.weight",
+   "group": "mlp",
+   "shape": [
+    5120,
+    17408
+   ],
+   "relative_error": 0.0949211542515404,
+   "relative_error_stored": 0.09484528707495328,
+   "storage_rounding": 0.0014792699989234477,
+   "global_scale": 455.1111145019531
+  },
+  {
+   "name": "layers.3.mlp.gate_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09514165332820346,
+   "relative_error_stored": 0.09503296356891125,
+   "storage_rounding": 0.0017761338704723486,
+   "global_scale": 1670.213623046875
+  },
+  {
+   "name": "layers.3.mlp.up_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09510071556694304,
+   "relative_error_stored": 0.09507288090458509,
+   "storage_rounding": 0.0008507402903703787,
+   "global_scale": 1117.0909423828125
+  },
+  {
+   "name": "layers.4.mlp.down_proj.weight",
+   "group": "mlp",
+   "shape": [
+    5120,
+    17408
+   ],
+   "relative_error": 0.09490262761030342,
+   "relative_error_stored": 0.09492587098784487,
+   "storage_rounding": 0.0017360146959228399,
+   "global_scale": 294.5753479003906
+  },
+  {
+   "name": "layers.4.mlp.gate_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09510351714727909,
+   "relative_error_stored": 0.0950504056591183,
+   "storage_rounding": 0.0013429806270057066,
+   "global_scale": 1764.4307861328125
+  },
+  {
+   "name": "layers.4.mlp.up_proj.weight",
+   "group": "mlp",
+   "shape": [
+    17408,
+    5120
+   ],
+   "relative_error": 0.09506641945354329,
+   "relative_error_stored": 0.09491293291423493,
+   "storage_rounding": 0.001586126840464523,
+   "global_scale": 1954.9090576171875
+  }
+ ]
+}

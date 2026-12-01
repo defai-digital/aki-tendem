@@ -1,0 +1,138 @@
+{
+ "scope": "A rented host of four RTX PRO 6000 (SM120), a development host, the fourth host of this record (2026-12-01); all four GPUs were serving lanes of this study at the same time. Qwen3.8-27B NVFP4 target, 16-block 32-node lattice tree, one request, 200 prompts of the second holdout, 256 tokens, two passes per lane, ax-engine-sglang 0.6.4. GPU 0, FP4 GEMM backend CUTLASS for target and drafter. One session: public drafter, B16L42 (BF16), w4a4, B16L42 again, public drafter again; the baseline is the two public lanes. w4a4 is B16L42 with NVFP4 MLP matrices (AX Quant round to nearest, no training) and 4-bit activations, served with draft_quant/sitecustomize.py, which lets SGLang's DFlash2 drafter class load a quantized checkpoint. Not shown: other hosts, other seeds of the drafter, sampling, long contexts. Not an M5 or MLX result.",
+ "base": [
+  "lane-public-a-16x32",
+  "lane-public-b-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 244.17,
+  "code": 256.31,
+  "math": 390.24,
+  "chat": 185.51
+ },
+ "base_tokens_per_verify": {
+  "code": 6.038,
+  "math": 9.412,
+  "chat": 4.305
+ },
+ "lanes": {
+  "lane-L42-a-16x32": {
+   "tok_s": 253.21,
+   "ratio": 1.037,
+   "ratio_95": [
+    1.0009,
+    1.0735
+   ],
+   "families": {
+    "code": {
+     "tok_s": 274.86,
+     "ratio": 1.0724,
+     "ratio_95": [
+      0.9664,
+      1.1912
+     ],
+     "tokens_per_verify": 6.497
+    },
+    "math": {
+     "tok_s": 408.24,
+     "ratio": 1.0461,
+     "ratio_95": [
+      0.9998,
+      1.0881
+     ],
+     "tokens_per_verify": 9.916
+    },
+    "chat": {
+     "tok_s": 188.42,
+     "ratio": 1.0157,
+     "ratio_95": [
+      0.9816,
+      1.0491
+     ],
+     "tokens_per_verify": 4.374
+    }
+   }
+  },
+  "lane-L42-b-16x32": {
+   "tok_s": 253.27,
+   "ratio": 1.0373,
+   "ratio_95": [
+    1.0012,
+    1.0738
+   ],
+   "families": {
+    "code": {
+     "tok_s": 274.93,
+     "ratio": 1.0726,
+     "ratio_95": [
+      0.9665,
+      1.1915
+     ],
+     "tokens_per_verify": 6.497
+    },
+    "math": {
+     "tok_s": 408.31,
+     "ratio": 1.0463,
+     "ratio_95": [
+      1.0,
+      1.0883
+     ],
+     "tokens_per_verify": 9.916
+    },
+    "chat": {
+     "tok_s": 188.47,
+     "ratio": 1.016,
+     "ratio_95": [
+      0.9819,
+      1.0494
+     ],
+     "tokens_per_verify": 4.374
+    }
+   }
+  },
+  "lane-w4a4-16x32": {
+   "tok_s": 262.34,
+   "ratio": 1.0744,
+   "ratio_95": [
+    1.0394,
+    1.1102
+   ],
+   "families": {
+    "code": {
+     "tok_s": 265.45,
+     "ratio": 1.0356,
+     "ratio_95": [
+      0.9317,
+      1.149
+     ],
+     "tokens_per_verify": 5.89
+    },
+    "math": {
+     "tok_s": 444.68,
+     "ratio": 1.1395,
+     "ratio_95": [
+      1.107,
+      1.1729
+     ],
+     "tokens_per_verify": 10.213
+    },
+    "chat": {
+     "tok_s": 199.3,
+     "ratio": 1.0744,
+     "ratio_95": [
+      1.0515,
+      1.0994
+     ],
+     "tokens_per_verify": 4.373
+    }
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Status, 2026-11-30:** the first public Tendem drafter for Qwen 3.8 27B is on Hugging Face: [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2). See [Project status](#project-status).
+**Status, 2026-11-30:** the first public Tendem drafter for Qwen 3.8 27B is on Hugging Face: [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2). A 4-bit copy of it, measured on 2026-12-01, is 3.5% to 5.7% faster again and is not published. See [Project status](#project-status).
 
 AX Tendem develops Tendem, a speculative drafter. The drafter proposes tokens. The target language model verifies every proposal and decides the output. A change is accepted on task quality: on the same prompts the draft route must pass the task checks as often as direct decoding of the target. Speed is compared with the public DFlash2 drafter on the same route, host and prompts. A token stream identical to direct decoding is a diagnostic. A result that depends on that match says so.
 
@@ -10,7 +10,7 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 ## Project status
 
-Updated 2026-11-30. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
+Updated 2026-12-01. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
 
 **Released**
 
@@ -22,7 +22,14 @@ Updated 2026-11-30. Everything on CUDA is a development result from rented RTX P
 - [v0.2.1](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.1) is the source release that goes with it: the tools and the record of this round. [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) was the first tagged release.
 - The source and the training tools are public under [Apache-2.0](LICENSE).
 
-**Measured this round**
+**Measured 2026-12-01: a 4-bit drafter**
+
+- The published drafter with its MLP matrices in NVFP4, rounded to nearest by [AX Quant](https://github.com/defai-digital/ax-quant) without any training, serves 3.5% to 5.7% faster than the published BF16 drafter at one request (six comparisons on two hosts and two FP4 backends), and 7.4% and 9.1% faster than the public drafter.
+- Task quality: 852 of 921 problems with the cute-dsl FP4 backend and 844 with CUTLASS; direct decoding passes 845 with both. The gate is met with one backend and one problem short with the other.
+- Math and chat prompts gain 4% to 9%. Code prompts do not gain reliably (−3.4% to +8.0%).
+- It is not published and stock SGLang does not load it: the lanes ran with a measurement switch. The numbers are in [CUDA: a 4-bit drafter](#cuda-a-4-bit-drafter).
+
+**Measured 2026-11-30**
 
 - A tree-aware loss term for the drafter is not adopted: two seeds disagree in sign.
 - An [AX Quant](https://github.com/defai-digital/ax-quant) W4A16 pack of the target is 32% faster than the public pack in direct decoding and slower on the tree, where it does not meet the task-quality gate as measured.
@@ -35,7 +42,7 @@ Updated 2026-11-30. Everything on CUDA is a development result from rented RTX P
 
 **Not measured**
 
-A chat quality check, sampling, long contexts, other targets or GPUs, an upstream SGLang wheel, vLLM, and any MLX result for the CUDA drafters. The tree route on the NVFP4 pack is not token-identical to direct decoding with any drafter (1 to 7 of 200 requests on the new prompts); the project's measure is task quality.
+A chat quality check, sampling, long contexts, other targets or GPUs, an upstream SGLang wheel, vLLM, a 4-bit drafter served without the measurement switch or converted from another checkpoint, and any MLX result for the CUDA drafters. The tree route on the NVFP4 pack is not token-identical to direct decoding with any drafter (1 to 7 of 200 requests on the new prompts); the project's measure is task quality.
 
 ## Related projects
 
@@ -154,7 +161,7 @@ The study scripts are in `backends/sglang/benchmarks/sglang/`. Pass the 0.6.4 ch
 - `tendem_summary.py` writes a receipt of the lanes, including exact-output counts against a reference lane. The upstream study sends prompts as code, then math, then chat, and the summary accounts for that order.
 - `tendem_round_ends.py` counts, from lattice traces, where a round ends: the target token is outside the candidates, a candidate the tree did not select, or the block is exhausted. `--requests` refuses a trace that holds another number of requests.
 - `tendem_paired.py` pairs each prompt's request time under two drafters and reports the ratio of tokens per second with an interval that resamples prompts within families.
-- `tendem_quality.py` scores HumanEval, MBPP and GSM8K answers of a served lane against direct decoding, and reports the rate on answers of natural length. It executes model-written Python. Run it on a disposable host.
+- `tendem_quality.py` scores HumanEval, MBPP and GSM8K answers of a served lane against direct decoding, and reports the rate on answers of natural length. Its direct-decoding lane follows the `--fp4-gemm-backend` given in `--server-args`. It executes model-written Python. Run it on a disposable host.
 - `tendem_exact.py` counts the requests whose token stream equals direct decoding on the verified profile, and the verify rounds each drafter needs.
 - `tendem_onpolicy.py` writes training text on the verified chain-8 route with the block starts that route realized, audits a sample against direct decoding, and builds the pre-tokenized rows SpecForge trains on.
 
@@ -170,6 +177,38 @@ Training uses [SpecForge](https://github.com/sgl-project/SpecForge) at `01ee4bd`
 - `specforge-realized-anchors.patch` adds training at marked anchor positions. The RTX arms were trained with it applied. The SpecForge lines it quotes remain under the MIT License.
 
 The public checkpoint is converted once with SpecForge's `scripts/convert_legacy_checkpoint.py` and loaded through `initialization.weights_from`. The recorded arms capture features from the BF16 target, except `B16PQ42h`, which captures them from an NVFP4 pack that keeps a BF16 output head. The plain NVFP4 pack does not load as a capture target, because SpecForge refuses a quantized output head. The reports record the settings and the input and checkpoint checksums ([first](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md#conditions), [later](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md#conditions)).
+
+## CUDA: a 4-bit drafter
+
+The [record](backends/sglang/results/rtx_pro_6000_tendem_nvfp4/REPORT.md) of 2026-12-01 has the receipts for this section: the first host of [the published drafter's record](#cuda-the-published-drafter) and a fourth rented RTX PRO 6000 host of four GPUs, the same engine, pack, route and prompts.
+
+**What it is.** `B16L42` with the 15 MLP matrices of its five layers (1.34 of 1.92 billion parameters) stored and multiplied in NVFP4, the 4-bit format of the target pack's MLP, with 4-bit activations. AX Quant's codec rounds the weights to nearest; nothing is trained. Attention and the other projections stay in BF16. The drafter takes 1.95 GB against 3.72 GB.
+
+**What it needs.** SGLang 0.5.23 refuses a quantized checkpoint for its DFlash2 drafter class. The lanes run with [`draft_quant/sitecustomize.py`](backends/sglang/results/rtx_pro_6000_tendem_nvfp4/draft_quant/sitecustomize.py), which turns that one attribute on in the server process; the engine then loads and serves the checkpoint unchanged. It is a measurement switch. The 4-bit drafter is not published.
+
+Speed against `B16L42` in BF16, served before and after on the same GPU, lattice tree, one request, 200 prompts × 256 tokens. `--fp4-gemm-backend` is a server flag: the study scripts pin CUTLASS and the engine's default on this GPU is cute-dsl.
+
+| Host, GPU | FP4 backend | 4-bit against BF16 | Code | Math | Chat |
+| --- | --- | --- | --- | --- | --- |
+| first, GPU 1 | CUTLASS | +3.5% (0.2 to 6.8) | −2.6% | +6.5% | +5.9% |
+| first, GPU 1 | cute-dsl | +4.6% (1.4 to 7.8) | +1.5% | +7.2% | +5.4% |
+| fourth, GPU 0 | CUTLASS | +3.6% (0.1 to 7.1) | −3.4% | +8.9% | +5.8% |
+| fourth, GPU 1 | CUTLASS | +5.7% (1.8 to 9.7) | +8.0% | +7.5% | +4.0% |
+| fourth, GPU 2 | cute-dsl | +4.7% (1.4 to 7.9) | +1.7% | +7.4% | +5.4% |
+| fourth, GPU 3 | cute-dsl | +4.1% (1.1 to 7.0) | +0.5% | +6.1% | +5.4% |
+
+Against the public drafter on the fourth host it is 7.4% (CUTLASS) and 9.1% (cute-dsl) faster, where `B16L42` in BF16 is 3.7% and 4.3%. At four and eight requests it is 4.5% and 1.7% faster than `B16L42` on the lattice tree with CUTLASS, 4.3% and 4.1% with cute-dsl, and 3.9% to 6.3% on the batched tree.
+
+Task quality on the fourth host, 921 problems, one run per lane:
+
+| FP4 backend | Direct decoding | Public drafter | `B16L42` BF16 | 4-bit |
+| --- | --- | --- | --- | --- |
+| CUTLASS | 845 | 851 | 845 | 844 |
+| cute-dsl | 845 | 850 | 845 | 852 |
+
+With CUTLASS the 4-bit drafter loses 17 problems that direct decoding passes and gains 16; with cute-dsl it loses 13 and gains 20. The gate is met with cute-dsl and one problem short with CUTLASS, and a checkpoint's count moves by more than that between backends and hosts.
+
+The gain is the cheaper matrix products, not acceptance: the same rounded weights served in BF16 read +0.6% (−2.8 to +4.3). On code prompts the 4-bit drafter accepts fewer tokens a verify pass in five of six comparisons, which cancels the cheaper forward pass there. Only this checkpoint was converted, and its activation scales come from 90 prompts.
 
 ## MLX
 

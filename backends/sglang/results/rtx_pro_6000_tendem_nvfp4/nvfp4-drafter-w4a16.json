@@ -1,0 +1,86 @@
+{
+ "scope": "Conversion receipt, computed on a CPU: B16L42's MLP matrices packed as NVFP4 by AX Quant's codec (round to nearest, scales from the block maximum) in the ModelOpt layout. Not a measurement; it shows neither speed nor quality.",
+ "source_sha256": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef",
+ "output_sha256": "27362246337d18f1efcca7a9181c1fd226cd7ed0d57da526b524b7deaf362eb5",
+ "algo": "W4A16_NVFP4",
+ "headroom": null,
+ "axquant_commit": "11ee6d838d2dc4fdbd351ddfb307a9649444ded2",
+ "input_ranges": null,
+ "tensors": [
+  {
+   "name": "layers.0.mlp.down_proj.weight",
+   "inverse_global_scale": 345.4457702636719,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.0.mlp.gate_proj.weight",
+   "inverse_global_scale": 1773.5257568359375,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.0.mlp.up_proj.weight",
+   "inverse_global_scale": 1773.5257568359375,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.1.mlp.down_proj.weight",
+   "inverse_global_scale": 457.53192138671875,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.1.mlp.gate_proj.weight",
+   "inverse_global_scale": 1880.131103515625,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.1.mlp.up_proj.weight",
+   "inverse_global_scale": 1880.131103515625,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.2.mlp.down_proj.weight",
+   "inverse_global_scale": 540.9811401367188,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.2.mlp.gate_proj.weight",
+   "inverse_global_scale": 1427.6514892578125,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.2.mlp.up_proj.weight",
+   "inverse_global_scale": 1427.6514892578125,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.3.mlp.down_proj.weight",
+   "inverse_global_scale": 455.1111145019531,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.3.mlp.gate_proj.weight",
+   "inverse_global_scale": 1117.0909423828125,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.3.mlp.up_proj.weight",
+   "inverse_global_scale": 1117.0909423828125,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.4.mlp.down_proj.weight",
+   "inverse_global_scale": 294.5753479003906,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.4.mlp.gate_proj.weight",
+   "inverse_global_scale": 1764.4307861328125,
+   "input_scale": 1.0
+  },
+  {
+   "name": "layers.4.mlp.up_proj.weight",
+   "inverse_global_scale": 1764.4307861328125,
+   "input_scale": 1.0
+  }
+ ]
+}

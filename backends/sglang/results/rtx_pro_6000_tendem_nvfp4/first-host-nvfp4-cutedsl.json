@@ -1,0 +1,64 @@
+{
+ "scope": "One GPU of a rented RTX PRO 6000 host (SM120), a development host, the first host of the earlier records: Qwen3.8-27B NVFP4 target, 16-block 32-node lattice tree, one request, 200 prompts of the second holdout, 256 tokens, two passes per lane, ax-engine-sglang 0.6.4. B16L42 with NVFP4 MLP matrices (AX Quant round to nearest, no training) and 4-bit activations, against B16L42 in BF16 served before and after. FP4 GEMM backend cute-dsl for target and drafter. The quantized lane runs with draft_quant/sitecustomize.py, which lets SGLang's DFlash2 drafter class load a quantized checkpoint. Not shown: task quality, more than one request, other hosts, other seeds of the drafter.",
+ "base": [
+  "lane-cute-L42-a-16x32",
+  "lane-cute-L42-b-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 246.65,
+  "code": 261.92,
+  "math": 402.94,
+  "chat": 184.81
+ },
+ "base_tokens_per_verify": {
+  "code": 6.347,
+  "math": 10.099,
+  "chat": 4.385
+ },
+ "lanes": {
+  "lane-cute-w4a4-16x32": {
+   "tok_s": 258.02,
+   "ratio": 1.0461,
+   "ratio_95": [
+    1.0141,
+    1.0784
+   ],
+   "families": {
+    "code": {
+     "tok_s": 265.9,
+     "ratio": 1.0152,
+     "ratio_95": [
+      0.9248,
+      1.1157
+     ],
+     "tokens_per_verify": 6.083
+    },
+    "math": {
+     "tok_s": 431.76,
+     "ratio": 1.0715,
+     "ratio_95": [
+      1.0322,
+      1.1158
+     ],
+     "tokens_per_verify": 10.233
+    },
+    "chat": {
+     "tok_s": 194.87,
+     "ratio": 1.0544,
+     "ratio_95": [
+      1.0304,
+      1.0829
+     ],
+     "tokens_per_verify": 4.369
+    }
+   }
+  }
+ }
+}

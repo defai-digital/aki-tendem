@@ -1,0 +1,101 @@
+{
+ "scope": "One GPU of a rented RTX PRO 6000 host (SM120), a development host, the first host of the earlier records: Qwen3.8-27B NVFP4 target, 16-block 32-node lattice tree, one request, 200 prompts of the second holdout, 256 tokens, two passes per lane, ax-engine-sglang 0.6.4. B16L42 with NVFP4 MLP matrices (AX Quant round to nearest, no training), 16-bit (w4a16) and 4-bit (w4a4) activations, against B16L42 in BF16 served before and after. FP4 GEMM backend CUTLASS. The quantized lanes run with draft_quant/sitecustomize.py, which lets SGLang's DFlash2 drafter class load a quantized checkpoint. Not shown: task quality, more than one request, other hosts, other seeds of the drafter.",
+ "base": [
+  "lane-L42-a-16x32",
+  "lane-L42-b-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 243.47,
+  "code": 260.69,
+  "math": 392.4,
+  "chat": 182.49
+ },
+ "base_tokens_per_verify": {
+  "code": 6.405,
+  "math": 9.922,
+  "chat": 4.379
+ },
+ "lanes": {
+  "lane-w4a16-16x32": {
+   "tok_s": 251.78,
+   "ratio": 1.0341,
+   "ratio_95": [
+    0.996,
+    1.0735
+   ],
+   "families": {
+    "code": {
+     "tok_s": 251.29,
+     "ratio": 0.9639,
+     "ratio_95": [
+      0.8644,
+      1.0754
+     ],
+     "tokens_per_verify": 5.774
+    },
+    "math": {
+     "tok_s": 421.18,
+     "ratio": 1.0733,
+     "ratio_95": [
+      1.0282,
+      1.1223
+     ],
+     "tokens_per_verify": 10.099
+    },
+    "chat": {
+     "tok_s": 193.65,
+     "ratio": 1.0612,
+     "ratio_95": [
+      1.0268,
+      1.0986
+     ],
+     "tokens_per_verify": 4.385
+    }
+   }
+  },
+  "lane-w4a4-16x32": {
+   "tok_s": 251.97,
+   "ratio": 1.0349,
+   "ratio_95": [
+    1.002,
+    1.0677
+   ],
+   "families": {
+    "code": {
+     "tok_s": 253.84,
+     "ratio": 0.9737,
+     "ratio_95": [
+      0.8886,
+      1.0626
+     ],
+     "tokens_per_verify": 5.863
+    },
+    "math": {
+     "tok_s": 417.98,
+     "ratio": 1.0652,
+     "ratio_95": [
+      1.0289,
+      1.103
+     ],
+     "tokens_per_verify": 10.026
+    },
+    "chat": {
+     "tok_s": 193.31,
+     "ratio": 1.0593,
+     "ratio_95": [
+      1.0256,
+      1.0959
+     ],
+     "tokens_per_verify": 4.395
+    }
+   }
+  }
+ }
+}

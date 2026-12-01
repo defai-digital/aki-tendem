@@ -53,6 +53,9 @@ def run(args):
             target=args.models / "27b-nvfp4", draft=None, port=args.port, slots=args.slots, context_length=8192,
             kv_tokens=args.kv_tokens, verified_profile=False, verify_parity=False, mem_fraction_static=0.90)
         command, flags, algorithm = bench.launch_config(options, "ar")
+        extra = args.server_args.split()   # direct decoding on the FP4 backend the tree lanes are given
+        if "--fp4-gemm-backend" in extra and "--fp4-gemm-backend" in command:
+            command[command.index("--fp4-gemm-backend") + 1] = extra[extra.index("--fp4-gemm-backend") + 1]
     else:
         block, nodes = (int(part) for part in args.lane.split("x"))
         args.server_env = {}
