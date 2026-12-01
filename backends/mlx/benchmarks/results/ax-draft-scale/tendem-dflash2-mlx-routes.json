@@ -1,0 +1,345 @@
+{
+ "scope": "Development check on an Apple M2 Ultra with 192 GB (not M5 or later, so not a qualifying result). One pass a lane, 20 prompts (4,352 output tokens), greedy, one request at a time, one target pack. It compares the public DFlash2 drafter and the published Tendem BF16 drafter on six round shapes of AX Engine on MLX, by tokens committed per verify round. It does not show speed on M5: this host has no NAX verify kernel, so rounds wider than the adaptive window are slow here, and the rates are given only for completeness. With 20 prompts and one pass a difference of a few percent in rounds is not resolved. It does not show task quality, a 16-row tree (the engine verified a chain when a 16-row tree was asked with a 16-token block), other target packs or other MLX runtimes.",
+ "date": "2026-12-01",
+ "host": {
+  "chip": "Apple M2 Ultra",
+  "memory_gb": 192,
+  "macos": "27.2.1",
+  "mlx": "0.32.4",
+  "qualifying_hardware": false
+ },
+ "engine": {
+  "base": "ax-engine 1f98f16 with the AX Tendem overlay",
+  "server_sha256": "de2b1db8f623b0173154ec84b95b64c55d666fef557e2428e1140ddaccce7874"
+ },
+ "target": {
+  "pack": "AX-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP, a local copy identified by the digests below (its config.json is not the one of the cached Hub snapshot 280ec064)",
+  "config_sha256": "87e5e3e22d93f3994162d8cd2fa7f395ccaae57fd193bdd328bf15b1bd42624e",
+  "index_sha256": "18328cc1a285531589cebe19e09fb1c3df17a91a17d620d6ce5c0a7f033fdc42"
+ },
+ "drafters": {
+  "public": {
+   "repo": "z-lab/Qwen3.8-27B-DFlash2",
+   "revision": "50307d4c4cde6860d4eee73e2547cd786fe8e8a4",
+   "sha256": "67fc76d68dc5a9415511a4f394ef744d67510cd20e93b37cc2cc7d28e4bab65c"
+  },
+  "tendem": {
+   "repo": "AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2",
+   "sha256": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef"
+  }
+ },
+ "harness": "compare_dflash2.py adaptive, with AX_MLX_DFLASH2_HANDOFF=0. The harness strips ambient AX_* variables and has no flag for the switches in env, so each lane started the server through a wrapper script that exported them. A traced prompt confirmed the round shape: with the window pinned to 8 and 8 tree rows every round verified a tree (105 of 105); with the adaptive window 1 of 137 did.",
+ "direct_lane": "the direct lane of tendem-dflash2-mlx.json",
+ "conditions": {
+  "adaptive-chain-8": {
+   "env": {},
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 46.22,
+     "steps": 1138,
+     "tokens_per_step": 3.149,
+     "proposed": 3936,
+     "accepted": 2450
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 37.31,
+     "steps": 315,
+     "tokens_per_step": 2.438,
+     "proposed": 975,
+     "accepted": 455
+    },
+    "steps": 1453,
+    "equal_to_direct": 18
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 46.07,
+     "steps": 1134,
+     "tokens_per_step": 3.16,
+     "proposed": 4008,
+     "accepted": 2457
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 37.51,
+     "steps": 316,
+     "tokens_per_step": 2.43,
+     "proposed": 967,
+     "accepted": 456
+    },
+    "steps": 1450,
+    "equal_to_direct": 18
+   },
+   "tendem_steps_over_public": 0.9979,
+   "prompts_tendem_fewer_more_same_steps": [
+    7,
+    9,
+    4
+   ]
+  },
+  "adaptive-chain-16": {
+   "env": {
+    "AX_MLX_DFLASH2_BLOCK": "16",
+    "AX_MLX_DFLASH2_TREE_ROWS": "0"
+   },
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 43.53,
+     "steps": 1154,
+     "tokens_per_step": 3.106,
+     "proposed": 3951,
+     "accepted": 2436
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 34.99,
+     "steps": 320,
+     "tokens_per_step": 2.4,
+     "proposed": 975,
+     "accepted": 450
+    },
+    "steps": 1474,
+    "equal_to_direct": 18
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 43.15,
+     "steps": 1133,
+     "tokens_per_step": 3.163,
+     "proposed": 4056,
+     "accepted": 2457
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 35.27,
+     "steps": 313,
+     "tokens_per_step": 2.454,
+     "proposed": 982,
+     "accepted": 459
+    },
+    "steps": 1446,
+    "equal_to_direct": 15
+   },
+   "tendem_steps_over_public": 0.981,
+   "prompts_tendem_fewer_more_same_steps": [
+    13,
+    4,
+    3
+   ]
+  },
+  "adaptive-chain-8-bf16-drafter": {
+   "env": {
+    "AX_MLX_DFLASH2_BF16": "1",
+    "AX_MLX_DFLASH2_TREE_ROWS": "0"
+   },
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 36.39,
+     "steps": 1128,
+     "tokens_per_step": 3.177,
+     "proposed": 3941,
+     "accepted": 2463
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 29.14,
+     "steps": 315,
+     "tokens_per_step": 2.438,
+     "proposed": 957,
+     "accepted": 455
+    },
+    "steps": 1443,
+    "equal_to_direct": 17
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 36.25,
+     "steps": 1131,
+     "tokens_per_step": 3.169,
+     "proposed": 3960,
+     "accepted": 2458
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 29.51,
+     "steps": 313,
+     "tokens_per_step": 2.454,
+     "proposed": 936,
+     "accepted": 457
+    },
+    "steps": 1444,
+    "equal_to_direct": 18
+   },
+   "tendem_steps_over_public": 1.0007,
+   "prompts_tendem_fewer_more_same_steps": [
+    10,
+    8,
+    2
+   ]
+  },
+  "full-chain-8": {
+   "env": {
+    "AX_MLX_DFLASH2_WINDOW": "8",
+    "AX_MLX_DFLASH2_TREE_ROWS": "0"
+   },
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 37.71,
+     "steps": 932,
+     "tokens_per_step": 3.845,
+     "proposed": 6412,
+     "accepted": 2661
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 27.76,
+     "steps": 273,
+     "tokens_per_step": 2.813,
+     "proposed": 1855,
+     "accepted": 497
+    },
+    "steps": 1205,
+    "equal_to_direct": 19
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 38.19,
+     "steps": 922,
+     "tokens_per_step": 3.887,
+     "proposed": 6328,
+     "accepted": 2669
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 27.67,
+     "steps": 274,
+     "tokens_per_step": 2.803,
+     "proposed": 1862,
+     "accepted": 497
+    },
+    "steps": 1196,
+    "equal_to_direct": 18
+   },
+   "tendem_steps_over_public": 0.9925,
+   "prompts_tendem_fewer_more_same_steps": [
+    12,
+    4,
+    4
+   ]
+  },
+  "full-tree-8": {
+   "env": {
+    "AX_MLX_DFLASH2_WINDOW": "8",
+    "AX_MLX_DFLASH2_TREE_ROWS": "8"
+   },
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 39.26,
+     "steps": 865,
+     "tokens_per_step": 4.143,
+     "proposed": 5929,
+     "accepted": 2728
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 28.24,
+     "steps": 260,
+     "tokens_per_step": 2.954,
+     "proposed": 1757,
+     "accepted": 509
+    },
+    "steps": 1125,
+    "equal_to_direct": 14
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 38.97,
+     "steps": 871,
+     "tokens_per_step": 4.115,
+     "proposed": 5971,
+     "accepted": 2721
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 29.4,
+     "steps": 250,
+     "tokens_per_step": 3.072,
+     "proposed": 1687,
+     "accepted": 519
+    },
+    "steps": 1121,
+    "equal_to_direct": 16
+   },
+   "tendem_steps_over_public": 0.9964,
+   "prompts_tendem_fewer_more_same_steps": [
+    9,
+    8,
+    3
+   ]
+  },
+  "full-chain-16": {
+   "env": {
+    "AX_MLX_DFLASH2_BLOCK": "16",
+    "AX_MLX_DFLASH2_WINDOW": "16",
+    "AX_MLX_DFLASH2_TREE_ROWS": "16"
+   },
+   "public": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 23.8,
+     "steps": 869,
+     "tokens_per_step": 4.124,
+     "proposed": 12795,
+     "accepted": 2725
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 16.32,
+     "steps": 272,
+     "tokens_per_step": 2.824,
+     "proposed": 3975,
+     "accepted": 499
+    },
+    "steps": 1141,
+    "equal_to_direct": 18
+   },
+   "tendem": {
+    "code": {
+     "tokens": 3584,
+     "tok_s": 24.38,
+     "steps": 851,
+     "tokens_per_step": 4.212,
+     "proposed": 12480,
+     "accepted": 2741
+    },
+    "chat": {
+     "tokens": 768,
+     "tok_s": 16.61,
+     "steps": 267,
+     "tokens_per_step": 2.876,
+     "proposed": 3915,
+     "accepted": 506
+    },
+    "steps": 1118,
+    "equal_to_direct": 19
+   },
+   "tendem_steps_over_public": 0.9798,
+   "prompts_tendem_fewer_more_same_steps": [
+    10,
+    6,
+    4
+   ]
+  }
+ }
+}
