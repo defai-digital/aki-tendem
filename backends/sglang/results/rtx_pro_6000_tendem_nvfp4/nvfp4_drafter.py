@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import torch
@@ -85,7 +86,11 @@ def main():
     config["quantization_config"] = {"quant_algo": args.algo, "group_size": 16, "exclude_modules": EXCLUDE,
                                      "producer": {"name": "ax-tendem nvfp4_drafter.py, axquant.nvfp4 RTN"}}
     (args.out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-    commit = (args.axquant / "SOURCE_COMMIT").read_text().strip() if (args.axquant / "SOURCE_COMMIT").exists() else None
+    if (args.axquant / "SOURCE_COMMIT").exists():   # an export records the commit it was copied from
+        commit = (args.axquant / "SOURCE_COMMIT").read_text().strip()
+    else:
+        commit = subprocess.run(["git", "-C", str(args.axquant), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                check=True).stdout.strip()
     (args.out / "conversion.json").write_text(json.dumps({
         "source_sha256": sha256(args.source / "model.safetensors"), "output_sha256": sha256(args.out / "model.safetensors"),
         "algo": args.algo, "headroom": args.headroom if ranges else None, "axquant_commit": commit,

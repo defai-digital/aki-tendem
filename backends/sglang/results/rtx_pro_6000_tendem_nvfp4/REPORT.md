@@ -15,9 +15,11 @@ development hosts: the first host of the [earlier record](../rtx_pro_6000_tendem
 request, two passes per lane, with the baseline served before and after. Nothing here is an M5 or
 MLX result.
 
-**The 4-bit drafter is not published, and SGLang 0.5.23 does not load it as shipped.** The lanes
-below run with a measurement switch, `draft_quant/sitecustomize.py`, described under
-[What was served](#what-was-served).
+**SGLang 0.5.23 does not load the 4-bit drafter as shipped.** The lanes below run with an opt-in
+switch in the server process, `draft_quant/sitecustomize.py`, described under
+[What was served](#what-was-served). The measured checkpoint is published as an experimental
+model, [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4), with that
+switch; the BF16 drafter stays the default.
 
 ## Summary
 
@@ -29,13 +31,14 @@ below run with a measurement switch, `draft_quant/sitecustomize.py`, described u
 | Task quality, CUTLASS | 844 of 921; direct decoding 845, `B16L42` in BF16 845, the public drafter 851. One problem fewer than direct decoding: 17 problems lost and 16 gained. |
 | Four and eight requests | +4.5% and +1.7% on the lattice tree with CUTLASS, +4.3% and +4.1% with cute-dsl; +3.9% to +6.3% on the batched tree. |
 | Code prompts | The family that does not gain reliably: −3.4%, −2.6%, +0.5%, +1.5%, +1.7% and +8.0% over six comparisons, each with an interval about ±10% wide. Math gains 6% to 9% and chat 4% to 6% in all six. |
-| Drafter memory | 1.95 GB against 3.72 GB. |
-| 16-bit activations instead of 4-bit | The same speed on the first host (+3.4% against +3.5%). |
-| Cost of the rounding alone | None measurable: the rounded weights served in BF16 read +0.6% (−2.8 to +4.3). |
+| Drafter weights on the GPU, as the server reports at load | 1.95 GB against 3.72 GB. |
+| 16-bit activations instead of 4-bit | A similar point estimate in the one comparison made, on the first host: +3.4% (−0.4 to +7.4) against +3.5%. Its task quality was not measured. |
+| Cost of the rounding alone | Not resolved. The rounded weights served in BF16 read +0.6% (−2.8 to +4.3) over all prompts, which cannot exclude a loss of two points; on code prompts they read +0.9% with the MLP rounded and −4.4% with every matrix rounded. |
 
-The gate of this project is task quality no lower than direct decoding. As measured, the 4-bit
-drafter meets it with cute-dsl and is one problem short with CUTLASS. One run per lane; the earlier
-record shows a few problems of difference between hosts for one checkpoint.
+The gate of this project is task quality no lower than direct decoding. On the counts, the 4-bit
+drafter meets it with cute-dsl and is one problem short with CUTLASS. Neither count differs
+significantly from direct decoding (sign test p = 0.30 and 1.0): one run per lane, and one
+checkpoint's count moves by up to eight problems between backends and hosts.
 
 ## What was served
 
@@ -54,15 +57,20 @@ convolution projections and the selector stay in BF16. The served output head is
   largest magnitude seen at that input while `B16L42` served 90 prompts of the first holdout
   (`draft-mlp-input-ranges.json`), times 1.25, over 2688. The 16-bit-activation drafter (`w4a16`)
   needs none.
-- **Loading.** SGLang's `DFlash2DraftModel` leaves `supports_quantization` off, so a quantized
-  drafter checkpoint is refused. `draft_quant/sitecustomize.py`, put on the server's `PYTHONPATH`
-  with `TENDEM_DRAFT_QUANT=1`, turns the attribute on when the module is imported. Nothing else in
-  SGLang or the engine is changed: the server then reports
-  `type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=NVFP4`. This is a measurement switch, not
-  a supported way to serve.
+- **Loading.** SGLang's `DFlash2DraftModel` leaves `supports_quantization` off, so its layers are
+  built in BF16 and a quantized checkpoint does not fit them. `draft_quant/sitecustomize.py`, put on the server's `PYTHONPATH`
+  with `TENDEM_DRAFT_QUANT=1`, installs an import hook in every server process that sets the
+  attribute when SGLang's drafter module is first imported. Nothing else in SGLang or the engine
+  is changed: the server then reports
+  `type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=NVFP4`. It patches a class of another
+  project at import time, so it holds for the versions named above and is an opt-in for
+  experiments, not a supported way to serve. The request to load the checkpoint natively is
+  [ax-engine-sglang issue 3](https://github.com/defai-digital/ax-engine-sglang/issues/3).
 
 Receipts: `nvfp4-drafter-w4a4.json` (output SHA-256 `0eb5bd07…152d19`) and `nvfp4-drafter-w4a16.json`
-(`27362246…362eb5`), both from `B16L42` at `d6d670c8…cf5bb6ef`.
+(`27362246…362eb5`), both from `B16L42` at `d6d670c8…cf5bb6ef`. Rerunning the conversion on another
+machine's CPU reproduced both digests. The published model is the `w4a4` file: it was downloaded
+again and matches its `SHA256SUMS`, and the downloaded copy was not served again.
 
 The FP4 GEMM backend is a server flag (`--fp4-gemm-backend`). The study scripts of this repository
 pin `flashinfer_cutlass`, as the earlier records did; the engine's default on this GPU is
@@ -82,8 +90,9 @@ same GPU. The interval resamples prompts within families; it does not cover host
 | fourth, GPU 2 | cute-dsl | 256.3 | 268.3 | 1.047 (1.014 to 1.079) | 1.017 | 1.074 | 1.054 |
 | fourth, GPU 3 | cute-dsl | 257.3 | 267.8 | 1.041 (1.011 to 1.070) | 1.005 | 1.061 | 1.054 |
 
-On the first host the 16-bit-activation drafter reads 1.034 (0.996 to 1.074) with CUTLASS, so the
-4-bit activations add nothing measurable to the speed and cost nothing measurable either.
+On the first host the 16-bit-activation drafter reads 1.034 (0.996 to 1.074) with CUTLASS: a
+similar point estimate from one comparison, whose interval includes no gain. It does not show
+whether the 4-bit activations add speed or cost acceptance.
 
 Against the public drafter, on the fourth host in one session (public, `B16L42`, 4-bit, `B16L42`,
 public):
@@ -124,7 +133,8 @@ cute-dsl and missed by one problem with CUTLASS.
 
 Direct decoding passes the same number of problems and writes the same number of tokens a task on
 both backends, the numbers of the first host in the earlier record. It ran at 57.2 tok/s with CUTLASS and
-72.1 tok/s with cute-dsl, on different GPUs of the host, one run each.
+72.1 tok/s with cute-dsl, on different GPUs of the host, one run each, so the difference cannot be
+assigned to the backend.
 
 ## Four and eight requests
 
@@ -141,7 +151,7 @@ drafter over the mean of the two BF16 launches.
 
 The two BF16 launches of a cell agree within 0.3% in eight of twelve cells and differ by 0.6%, 0.7%,
 1.7% and 1.9% in the others (the last two on the batched tree), so a cell is good to about two
-points. At eight requests the batched tree serves 1,267 tok/s with the 4-bit drafter against
+points. No interval is computed for these cells. At eight requests the batched tree serves 1,267 tok/s with the 4-bit drafter against
 1,192 with CUTLASS.
 
 ## Where the gain comes from
@@ -153,7 +163,9 @@ points. At eight requests the batched tree serves 1,267 tok/s with the 4-bit dra
 - **Not acceptance.** `round_drafter.py` rounds the same matrices and stores the decoded values in
   BF16, so the rounded weights are served with BF16 products. That drafter reads 1.006 (0.972 to
   1.043) against `B16L42`, and with attention, `fc` and the convolution projections rounded too,
-  1.003 (0.972 to 1.037). Rounding to nearest neither helps nor hurts the acceptance enough to see.
+  1.003 (0.972 to 1.037). Over all prompts the rounding neither helps nor hurts the acceptance
+  enough to see, within an interval of ±3.5 points. On code prompts the two read 1.009 and 0.956,
+  so a cost on that family is not excluded.
 - **What is left.** With every matrix in NVFP4 the microbenchmark saves 1.79 ms with cute-dsl
   against 1.38 ms for the MLP alone, and nothing more with CUTLASS. Attention was not served
   quantized: the engine's fused context key-value path refuses a quantized `qkv_proj`.
@@ -190,11 +202,13 @@ given there.
 | `nvfp4-drafter-w4a4.json`, `nvfp4-drafter-w4a16.json` | conversion receipts |
 | `draft-mlp-input-ranges.json`, `draft-gemm.json` | activation ranges; product timings |
 | `nvfp4_drafter.py`, `round_drafter.py`, `draft_gemm.py`, `draft_quant/sitecustomize.py` | the tools |
+| `MODEL_CARD.md` | the card of the published model |
 
 ## What this record does not show
 
-- A drafter a user can serve: stock SGLang refuses the checkpoint, and the 4-bit drafter is not
-  published.
+- A drafter that stock SGLang serves: it refuses the checkpoint without the opt-in switch.
+- Whether the gain holds on another host model, engine version or prompt mix. It is a few percent
+  and each interval's lower end is within two points of no gain.
 - A second seed or a second checkpoint. Only `B16L42` was converted.
 - Hosts beyond two of one GPU model, sampling, long contexts, a chat quality check, another
   target pack.
