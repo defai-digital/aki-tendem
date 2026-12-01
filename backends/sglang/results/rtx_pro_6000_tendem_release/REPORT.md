@@ -17,8 +17,8 @@ Nothing here is an M5 or MLX result.
 
 | Question | Result |
 | --- | --- |
-| Tree term in the drafter loss | No gain. Seed 42 is 1.8% slower than its cross-entropy seed on the tree; seed 43 is still being measured. Not adopted. |
-| `B16P42` on other hosts | +6.5% and +6.7% over the public drafter on two more hosts of this GPU model (first record: +7.3%); the second is before its closing baseline lane. |
+| Tree term in the drafter loss | Not adopted. Against the cross-entropy run of its seed it is 1.8% slower on seed 42 and 2.6% faster on seed 43, inside the spread between seeds. |
+| `B16P42` on other hosts | +6.5% and +6.7% over the public drafter on two more hosts of this GPU model (first record: +7.3%). `B16P43` reads +3.6% (first record: +4.3%). |
 | AX Quant W4A16 pack, direct decoding | 75.5 tok/s against 57.3 tok/s for the public W4A4 pack: 32% faster. |
 | AX Quant W4A16 pack, tree route | 250.9 tok/s against 269.5 tok/s: 6.9% slower. `B16P42` is 5.5% faster than the public drafter on this pack without retraining. |
 | AX Quant pack, task quality (direct) | 849 of 921 (HumanEval 154, MBPP 217, GSM8K 478); the public pack passes 845. |
@@ -59,18 +59,27 @@ Served speed, one host, one session, in the order public, `B16P42`, `B16PT42`, `
 
 | Drafter | tok/s | Over the public drafter | Code, math, chat tok/s | Tokens per verify |
 | --- | ---: | ---: | --- | --- |
-| public DFlash2 (before the arms) | 269.1 | | 387.5, 365.0, 188.7 | 9.46, 8.84, 4.40 |
+| public DFlash2 (before and after: 269.07, 269.05) | 269.1 | | 387.6, 364.9, 188.7 | 9.46, 8.84, 4.40 |
 | `B16P42` (seed 42, cross-entropy) | 287.2 | 1.067 (1.046 to 1.090) | 426.9, 400.0, 197.1 | 10.50, 9.74, 4.60 |
 | `B16PT42` (seed 42, with the term) | 282.1 | 1.049 (1.027 to 1.071) | 395.2, 404.9, 195.7 | 9.64, 9.87, 4.57 |
-| `B16PT43`, `B16P43`, public again | *in progress* | | | |
+| `B16P43` (seed 43, cross-entropy) | 278.7 | 1.036 (1.015 to 1.057) | 396.0, 394.1, 193.2 | 9.66, 9.56, 4.51 |
+| `B16PT43` (seed 43, with the term) | 286.0 | 1.063 (1.041 to 1.085) | 409.2, 410.4, 196.8 | 10.03, 9.98, 4.60 |
 
-`B16PT42` is 1.8% slower than `B16P42` (ratio 0.982, 0.963 to 1.001 over prompts): code falls
-7.4%, math gains 1.2%, chat is within 1%. The rule needed +2 points on both seeds, so the term is
-not adopted whatever seed 43 reads. Intervals resample prompts within families and do not cover
-hosts or seeds.
+| Pair | Ratio, term over cross-entropy | Code | Math | Chat |
+| --- | ---: | ---: | ---: | ---: |
+| seed 42 | 0.982 (0.963 to 1.001) | 0.926 | 1.012 | 0.993 |
+| seed 43 | 1.026 (1.005 to 1.048) | 1.033 | 1.041 | 1.018 |
 
-Half a percent more accepted drafts on teacher-forced training batches did not become served
-speed. The term trains rows near the tree's threshold; the rounds that end a chat answer mostly
+The two pairs disagree in sign: 1.8% slower on seed 42 and 2.6% faster on seed 43, 0.4% on
+average. The rule needed +2 points on both seeds, so the term is not adopted. The four arms span
+278.7 to 287.2 tok/s, and the term moves a seed by about as much as a seed moves the recipe; most
+of that movement is in code (0.926 and 1.033). Math is faster with the term on both seeds (1.2%
+and 4.1%), which two seeds do not establish. Intervals resample prompts within families and do not
+cover hosts or seeds ([tree-term-pair-42.json](tree-term-pair-42.json),
+[tree-term-pair-43.json](tree-term-pair-43.json)).
+
+Half a percent more accepted drafts on teacher-forced training batches did not become a served
+gain that two seeds agree on. The term trains rows near the tree's threshold; the rounds that end a chat answer mostly
 end on a token outside the 16 candidates, which no path score can accept.
 
 ## AX Quant target pack

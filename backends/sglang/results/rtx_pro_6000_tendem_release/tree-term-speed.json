@@ -1,7 +1,8 @@
 {
- "scope": "Interim, written before the session ended: rented RTX PRO 6000 development host (pod H, two GPUs, SM120), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, public NVFP4 Qwen 3.8 27B pack, 16-block 32-node lattice tree, one request, greedy, thinking off, 200 holdout prompts x 256 tokens, two passes per lane, GPU 0 while GPU 1 was idle for the first two lanes and ran direct decoding during the third. Baseline: the public DFlash2 drafter measured before the arms only; the closing public lane and the seed-43 pair had not run. Intervals resample prompts within families and do not cover hosts or seeds. Not an M5 or MLX result.",
+ "scope": "Baseline: the public DFlash2 drafter, measured before and after the arms (269.07 and 269.05 tok/s). Rented RTX PRO 6000 development host (two GPUs, SM120), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, public NVFP4 Qwen 3.8 27B pack, 16-block 32-node lattice tree, one request, greedy, thinking off, 200 holdout prompts x 256 tokens, two passes per lane, one session in the order public, B16P42, B16PT42, B16PT43, B16P43, public; GPU 0, while GPU 1 was idle for the first two lanes and ran direct decoding for the next two. Intervals resample prompts within families and do not cover hosts, days or training seeds. Not an M5 or MLX result.",
  "base": [
-  "lane-public-a-16x32"
+  "lane-public-a-16x32",
+  "lane-public-b-16x32"
  ],
  "draws": 10000,
  "seed": 0,
@@ -11,9 +12,9 @@
   "chat": 80
  },
  "base_tok_s": {
-  "all": 269.07,
-  "code": 387.45,
-  "math": 364.99,
+  "all": 269.06,
+  "code": 387.55,
+  "math": 364.87,
   "chat": 188.65
  },
  "base_tokens_per_verify": {
@@ -24,27 +25,27 @@
  "lanes": {
   "lane-B16P42-16x32": {
    "tok_s": 287.19,
-   "ratio": 1.0673,
+   "ratio": 1.0674,
    "ratio_95": [
-    1.0463,
-    1.0895
+    1.0462,
+    1.0896
    ],
    "families": {
     "code": {
      "tok_s": 426.9,
-     "ratio": 1.1018,
+     "ratio": 1.1016,
      "ratio_95": [
-      1.0233,
-      1.1839
+      1.0231,
+      1.1837
      ],
      "tokens_per_verify": 10.499
     },
     "math": {
      "tok_s": 400.01,
-     "ratio": 1.0959,
+     "ratio": 1.0963,
      "ratio_95": [
-      1.0635,
-      1.129
+      1.0639,
+      1.1294
      ],
      "tokens_per_verify": 9.74
     },
@@ -63,25 +64,25 @@
    "tok_s": 282.13,
    "ratio": 1.0486,
    "ratio_95": [
-    1.0267,
-    1.071
+    1.0268,
+    1.0711
    ],
    "families": {
     "code": {
      "tok_s": 395.21,
-     "ratio": 1.02,
+     "ratio": 1.0198,
      "ratio_95": [
       0.9498,
-      1.0952
+      1.0948
      ],
      "tokens_per_verify": 9.642
     },
     "math": {
      "tok_s": 404.91,
-     "ratio": 1.1094,
+     "ratio": 1.1098,
      "ratio_95": [
-      1.0683,
-      1.1499
+      1.0687,
+      1.1503
      ],
      "tokens_per_verify": 9.865
     },
@@ -90,9 +91,83 @@
      "ratio": 1.0371,
      "ratio_95": [
       1.0165,
-      1.0597
+      1.0598
      ],
      "tokens_per_verify": 4.571
+    }
+   }
+  },
+  "lane-B16P43-16x32": {
+   "tok_s": 278.66,
+   "ratio": 1.0357,
+   "ratio_95": [
+    1.0147,
+    1.0568
+   ],
+   "families": {
+    "code": {
+     "tok_s": 396.03,
+     "ratio": 1.0219,
+     "ratio_95": [
+      0.9531,
+      1.095
+     ],
+     "tokens_per_verify": 9.66
+    },
+    "math": {
+     "tok_s": 394.12,
+     "ratio": 1.0802,
+     "ratio_95": [
+      1.0357,
+      1.1206
+     ],
+     "tokens_per_verify": 9.564
+    },
+    "chat": {
+     "tok_s": 193.24,
+     "ratio": 1.0243,
+     "ratio_95": [
+      1.0054,
+      1.0449
+     ],
+     "tokens_per_verify": 4.508
+    }
+   }
+  },
+  "lane-B16PT43-16x32": {
+   "tok_s": 285.97,
+   "ratio": 1.0628,
+   "ratio_95": [
+    1.0411,
+    1.0845
+   ],
+   "families": {
+    "code": {
+     "tok_s": 409.24,
+     "ratio": 1.056,
+     "ratio_95": [
+      0.9854,
+      1.1282
+     ],
+     "tokens_per_verify": 10.033
+    },
+    "math": {
+     "tok_s": 410.41,
+     "ratio": 1.1248,
+     "ratio_95": [
+      1.0833,
+      1.1686
+     ],
+     "tokens_per_verify": 9.981
+    },
+    "chat": {
+     "tok_s": 196.77,
+     "ratio": 1.043,
+     "ratio_95": [
+      1.0215,
+      1.0653
+     ],
+     "tokens_per_verify": 4.597
     }
    }
   }

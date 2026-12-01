@@ -1,0 +1,63 @@
+{
+ "scope": "Seed 43: the tree-term arm against the cross-entropy arm of the same seed. Rented RTX PRO 6000 development host (two GPUs, SM120), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, public NVFP4 Qwen 3.8 27B pack, 16-block 32-node lattice tree, one request, greedy, thinking off, 200 holdout prompts x 256 tokens, two passes per lane, one session in the order public, B16P42, B16PT42, B16PT43, B16P43, public; GPU 0, while GPU 1 was idle for the first two lanes and ran direct decoding for the next two. Intervals resample prompts within families and do not cover hosts, days or training seeds. Not an M5 or MLX result.",
+ "base": [
+  "lane-B16P43-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 278.66,
+  "code": 396.03,
+  "math": 394.12,
+  "chat": 193.24
+ },
+ "base_tokens_per_verify": {
+  "code": 9.66,
+  "math": 9.564,
+  "chat": 4.508
+ },
+ "lanes": {
+  "lane-B16PT43-16x32": {
+   "tok_s": 285.97,
+   "ratio": 1.0262,
+   "ratio_95": [
+    1.0054,
+    1.048
+   ],
+   "families": {
+    "code": {
+     "tok_s": 409.24,
+     "ratio": 1.0334,
+     "ratio_95": [
+      0.9658,
+      1.1071
+     ],
+     "tokens_per_verify": 10.033
+    },
+    "math": {
+     "tok_s": 410.41,
+     "ratio": 1.0414,
+     "ratio_95": [
+      1.0005,
+      1.0865
+     ],
+     "tokens_per_verify": 9.981
+    },
+    "chat": {
+     "tok_s": 196.77,
+     "ratio": 1.0182,
+     "ratio_95": [
+      0.9975,
+      1.0402
+     ],
+     "tokens_per_verify": 4.597
+    }
+   }
+  }
+ }
+}
