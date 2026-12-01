@@ -291,9 +291,11 @@ The file keeps the public drafter's layout, and one development check exists: AX
 Apple M2 Ultra loads it unchanged from a local directory in the public drafter's place. On that
 route, which drafts one block of 8 tokens, it serves at the public drafter's speed: 46.1 tok/s on
 code against 46.2 and 46.4 for the public drafter's two launches, and 37.5 on chat against 37.3
-and 37.4. **Do not expect the gain above on MLX**; it is measured on the CUDA tree, which this
-drafter was fine-tuned for. Task quality was not checked there, M5 was not run, and oMLX,
-dflash-mlx and mlx-lm were not tried.
+and 37.4. Over six round shapes on that host it needs as many verify rounds as the public drafter
+at the block of 8, on the chain and on the engine's 8-row tree (within 1%), and about 2% fewer at
+a block of 16, which one pass over 20 prompts does not resolve. **Do not expect the gain above on
+MLX**; it is measured on the CUDA tree, which this drafter was fine-tuned for. Task quality was
+not checked there, M5 was not run, and oMLX, dflash-mlx and mlx-lm were not tried.
 [Record](https://github.com/defai-digital/ax-tendem/blob/main/backends/mlx/benchmarks/results/ax-draft-scale/TENDEM-DFLASH2-MLX.md)
 
 ## Training
