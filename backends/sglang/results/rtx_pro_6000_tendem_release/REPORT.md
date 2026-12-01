@@ -1,6 +1,6 @@
 # Tendem status: tree term, an AX Quant target pack and engine lanes on RTX PRO 6000
 
-Status record, 2026-11-30, written while the run was still going. It covers three questions asked
+Status record, 2026-11-30, last updated at 03:30 UTC on 2026-12-01 while the run was still going. It covers three questions asked
 on the same rented hosts in one evening: whether a tree-aware loss term improves the drafter, how
 a target pack made by AX Quant serves on the tree route, and how the route behaves under
 concurrency and where a round's time goes in AX Engine for SGLang. It also
@@ -28,7 +28,7 @@ Nothing here is an M5 or MLX result.
 | Concurrency 4 and 8, v0.6.4 | `B16P42` stays ahead of the public drafter: +4.6% and +3.5% on the tree, +4.5% and +1.8% on the batched tree. |
 | Engine 0.7.0 against 0.6.4 | The same speed: 0.5% slower with the public drafter, 0.9% faster with `B16P42`, and within 2% at four and eight requests. |
 | Where a round's time goes | Target verify 17.1 ms, drafter 4.3 ms, of a 24 ms synchronized round. |
-| Published drafter | Not published yet. Retrained without the CodeAlpaca prompts; measurement on a second holdout is in progress. |
+| Release candidate `B16L42` | Trained without the CodeAlpaca prompts. On a second holdout that no drafter was selected on it is 3.5% and 5.9% faster than the public drafter on two hosts (a third is running); on the first holdout 5.5% and 5.9%. It passes 845 and 850 of 921 task problems on two hosts against 845 for direct decoding. The other seed of the recipe, `B16L43`, gains 0.4% and 2.6% on the second holdout. Not public yet. |
 
 ## Tree term (FR-002)
 
@@ -230,10 +230,108 @@ No weights are published yet. Three things were changed before any are:
   ([release-prompts.overlap.json](release-prompts.overlap.json),
   [release-prompts.ids.json](release-prompts.ids.json)). The set was fixed before any lane was run
   on it.
+- **What the training text shares with the evaluation prompts.** No prompt of either holdout and
+  no problem statement of the quality sets is in the release training text. Counting prompts that
+  share at least half of their 5-word shingles with one training prompt: none of the second
+  holdout (largest share 0.33), 2 of the first holdout's 200, 14 of 164 HumanEval statements, 5 of
+  257 MBPP statements and none of the 500 GSM8K questions
+  ([release-training-overlap.json](release-training-overlap.json)). The closest training prompts
+  are all from Magicoder Evol-Instruct, which the earlier fine-tunes also trained on. The answers
+  in the training text are the target's own and the target decides every served token, so this
+  can raise a drafter's speed on those problems and not its answers. It is one more reason the
+  headline speed is taken on the second holdout.
 - **A paired interval.** `tendem_paired.py` pairs each prompt's request time under two drafters
   and resamples prompts within families.
 
-Speed on both holdouts, task quality of the candidate, and the upload: *in progress*.
+### Candidates
+
+`B16L42` and `B16L43` are seeds 42 and 43 of the `B16P42` recipe on the release text, trained with
+`specforge-tree-loss.patch` applied and its tree term off. The candidate is the one that passes
+the task-quality gate on its own host's run and, if both do, the faster one on the first holdout.
+`B16L42` passed with 845 against 845; `B16L43` passed 844, one problem short, so `B16L42` is the
+candidate. The second holdout had no part in that choice.
+
+Speed on the 16-block, 32-node tree at one request, 256 tokens per prompt, two passes per lane,
+the public drafter before and after the fine-tunes in each session. Intervals resample prompts
+within families and do not cover hosts or seeds.
+
+First holdout, the set earlier recipes were compared on
+([release-holdout-a-third-host.json](release-holdout-a-third-host.json),
+[release-holdout-a-first-host.json](release-holdout-a-first-host.json)):
+
+| Host | Public tok/s | `B16L42` | `B16L43` | `B16P42` |
+| --- | ---: | --- | --- | --- |
+| third | 268.8 | 284.6, 1.059 (1.039 to 1.080) | 285.3, 1.062 (1.038 to 1.085) | 286.9, 1.068 (1.046 to 1.090) |
+| first | 259.9 | 274.3, 1.055 (1.033 to 1.078) | not run | 275.8, 1.061 (1.035 to 1.087) |
+
+Second holdout, which no drafter was selected on
+([release-holdout-b-first-host.json](release-holdout-b-first-host.json),
+[release-holdout-b-second-host.json](release-holdout-b-second-host.json)):
+
+| Host | Public tok/s | `B16L42` | `B16L43` | `B16P42` |
+| --- | ---: | --- | --- | --- |
+| first | 234.8 | 243.0, 1.035 (0.999 to 1.071) | 235.6, 1.004 (0.974 to 1.034) | 243.0, 1.035 (1.001 to 1.070) |
+| second | 238.7 | 252.7, 1.059 (1.025 to 1.093) | 244.9, 1.026 (0.995 to 1.058) | 251.0, 1.052 (1.014 to 1.091) |
+| third | *in progress* | | | |
+
+What the two holdouts say together:
+
+- **The release text keeps the gain.** Without the CodeAlpaca prompts `B16L42` is within one point
+  of `B16P42` in every session: behind it on the first holdout, level with it or ahead on the
+  second.
+- **The gain is smaller on prompts nobody selected on, and the hosts disagree about it.** `B16L42`
+  gains 5.5% and 5.9% on the first holdout and 3.5% and 5.9% on the second. On the first host the
+  interval over prompts reaches down to no gain (0.999). The three hosts are the same GPU model
+  and accept different numbers of tokens per verify from the same public drafter (code 6.04 on
+  one, 5.49 on another, on the second holdout), so a host is part of the measurement.
+- **The seed matters as much as the recipe.** On the second holdout `B16L43` gains 0.4% and 2.6%,
+  about three points less than `B16L42` on each host, while on the first holdout the two seeds are
+  level (1.059 and 1.062). The published checkpoint's margin is partly its seed.
+- **Code moves most.** The second holdout's code prompts are MBPP tasks with a test attached;
+  every drafter accepts about six tokens per verify there against ten on the first holdout's
+  HumanEval prompts.
+
+Task quality, answers of natural length, 921 problems ([release-quality.json](release-quality.json)):
+
+| Lane | Host | HumanEval | MBPP | GSM8K | Of 921 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| direct decoding ([earlier record](../rtx_pro_6000_tendem_clean/REPORT.md), another host) | | 155 | 215 | 475 | 845 |
+| direct decoding | first | 155 | 215 | *in progress* | |
+| tree, `B16L42` | first | 154 | 216 | 475 | 845 |
+| tree, `B16L42` | second | 154 | 218 | 478 | 850 |
+| tree, `B16L43` | third | 155 | 216 | 473 | 844 |
+| tree, `B16L43` | second | 157 | 217 | 478 | 852 |
+
+The second-host runs repeat both fine-tunes after the choice was made. One drafter passes 845 on
+one host and 850 on another, and the other 844 and 852: a difference of a few problems between
+hosts is larger than the difference to direct decoding in either direction, which the earlier
+record also found for the public drafter.
+
+Equal to direct decoding token for token, a diagnostic
+([release-holdout-b-second-host-exact.json](release-holdout-b-second-host-exact.json)): on the
+second holdout 2 of 200 requests with the public drafter, 3 with `B16L42`, 3 with `B16L43` and 7
+with `B16P42`, all of them math prompts. On the first holdout the same count is 14 to 20. The tree
+route on this pack is not token-identical to direct decoding with any drafter.
+
+More than one request, first holdout prompts, one pass per cell, second host
+([release-concurrency.json](release-concurrency.json)):
+
+| Route | Requests | Public drafter tok/s | `B16L42` tok/s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| lattice tree, 32 nodes | 1 | 274.0 | 290.4 | +6.0% |
+| | 4 | 601.6 | 635.0 | +5.6% |
+| | 8 | 873.4 | 921.2 | +5.5% |
+| batched tree, 8 nodes | 1 | 258.2 | 269.6 | +4.4% |
+| | 4 | 784.1 | 834.9 | +6.5% |
+| | 8 | 1301.0 | 1354.6 | +4.1% |
+
+The public drafter's cells ran about two hours before `B16L42`'s, one launch each.
+
+`model.safetensors` of `B16L42` has SHA-256
+`d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef`
+([release-packages.json](release-packages.json)). It is staged for publication on Hugging Face and
+is not public yet; the third host's session on the second holdout and direct decoding's GSM8K
+score on the first host are still running.
 
 ## What this record does not show
 

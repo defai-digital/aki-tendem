@@ -2,18 +2,42 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
+**Status, 2026-11-30:** the first public Tendem drafter for Qwen 3.8 27B is staged for release and not public yet. See [Project status](#project-status).
+
 AX Tendem develops Tendem, a speculative drafter. The drafter proposes tokens. The target language model verifies every proposal and decides the output. A change is accepted on task quality: on the same prompts the draft route must pass the task checks as often as direct decoding of the target. Speed is compared with the public DFlash2 drafter on the same route, host and prompts. A token stream identical to direct decoding is a diagnostic. A result that depends on that match says so.
 
 The primary deployment target is MLX on Apple M5 and later. M2 and M4 measurements are development results. The SGLang side is a PyTorch reference and CUDA kernels on [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang).
 
 ## Project status
 
+Updated 2026-11-30. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
+
+**Released**
+
 - [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) is the first tagged release. It is a source release: the MLX and SGLang overlays, the training and study tools, and the Tendem v2 CUDA record. It contains no model weights.
-- Tendem v2 on CUDA: eight block-16 fine-tunes of the public DFlash2 drafter are 3.4% to 7.3% faster than it on the lattice tree, 5.5% on average, and over HumanEval, MBPP and GSM8K together each passes at least as many problems as direct decoding. Two seeds of one recipe are 3.0 points apart, so the recipes are not ranked. Details are in [CUDA: Tendem v2](#cuda-tendem-v2).
-- In progress (2026-11-30): measurements on rented RTX PRO 6000 hosts with an AX Quant target pack and AX Engine for SGLang, and the first public drafter. So far: a tree-aware loss term did not make the drafter faster and is not adopted; an AX Quant W4A16 pack of the target is 32% faster than the public pack in direct decoding and 6.9% slower on the 32-node tree, and its tree route passes four task problems fewer than its direct decoding; AX Engine for SGLang 0.7.0 serves the tree at the speed of 0.6.4; `B16P42` stays 3.5% to 4.6% ahead of the public drafter on the tree at four and eight requests. The drafter that will be published is being retrained without the CodeAlpaca prompts, whose source repository carries a non-commercial data licence, and measured on a second holdout that no drafter was selected on. No weights are published yet. The [status record](backends/sglang/results/rtx_pro_6000_tendem_release/REPORT.md) has the numbers and what is still running.
-- The source and the training tools are public under [Apache-2.0](LICENSE). Fine-tuned Tendem v2 checkpoints are identified by SHA-256 in the CUDA reports and are not in this repository.
-- CUDA development results cover greedy decoding of an NVFP4 Qwen 3.8 27B pack on one RTX PRO 6000. The [first measurements](backends/sglang/results/rtx_pro_6000_tendem_v2/REPORT.md) and the [task-quality record](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md) are the source for the numbers below. Over HumanEval, MBPP and GSM8K together, no fine-tuned drafter passes fewer problems than direct decoding; two pass one or two fewer on HumanEval alone. Chat has no task score. Sampling, and a fine-tuned drafter under concurrent load on the lattice tree, have not been measured. An upstream SGLang wheel and vLLM have not been measured.
+- The source and the training tools are public under [Apache-2.0](LICENSE).
+
+**In progress: the first public drafter**
+
+- `B16L42` is a fine-tune of the public DFlash2 drafter for Qwen 3.8 27B, trained without the CodeAlpaca prompts, whose source repository carries a non-commercial data licence. It is staged for publication on Hugging Face under Apache-2.0 and is **not public yet**: the last measurements are still running.
+- On 200 prompts that no drafter was selected on it is 3.5% and 5.9% faster than the public drafter on two hosts, on the lattice tree at one request. On the holdout the earlier fine-tunes were compared on it is 5.5% and 5.9% faster.
+- It passes 845 and 850 of 921 task problems on two hosts; direct decoding of the target passes 845.
+- The same recipe with another training seed gains 0.4% and 2.6% on the new prompts, so part of the checkpoint's margin is its seed. The numbers and what is still running are in [CUDA: the release candidate](#cuda-the-release-candidate).
+
+**Measured this round**
+
+- A tree-aware loss term for the drafter is not adopted: two seeds disagree in sign.
+- An [AX Quant](https://github.com/defai-digital/ax-quant) W4A16 pack of the target is 32% faster than the public pack in direct decoding and slower on the tree, where it does not meet the task-quality gate as measured.
+- AX Engine for SGLang 0.7.0 serves the tree at the speed of 0.6.4, and the fine-tuned drafter keeps its lead at four and eight concurrent requests.
+
+**Earlier records**
+
+- Tendem v2 on CUDA: eight block-16 fine-tunes of the public DFlash2 drafter are 3.4% to 7.3% faster than it on the lattice tree, 5.5% on average, and over HumanEval, MBPP and GSM8K together each passes at least as many problems as direct decoding. Two seeds of one recipe are 3.0 points apart, so the recipes are not ranked. Details are in [CUDA: Tendem v2](#cuda-tendem-v2). Those checkpoints are identified by SHA-256 in the reports and are not published.
 - [MLX development results](backends/mlx/benchmarks/results/ax-draft-scale/README.md) include M2 and M4 runs. Speed qualification on M5 or later is still pending.
+
+**Not measured**
+
+A chat quality check, sampling, long contexts, other targets or GPUs, an upstream SGLang wheel, vLLM, and any MLX result for the CUDA drafters. The tree route on the NVFP4 pack is not token-identical to direct decoding with any drafter; the project's measure is task quality.
 
 ## Related projects
 
@@ -91,7 +115,36 @@ Chat limits the tree. It takes 57% of the public drafter's time on this holdout.
 
 These did not pay on this host: a learned path scorer over the drafter's own scores, longer or shorter draft blocks, 64 tree nodes, where the block-8 training anchors were placed, more text from the same generator, and a target pack that keeps the output head in BF16 (8.7% slower on the tree with the public drafter; `B16P42` is 4.8% faster than the public drafter on that pack too).
 
-The measurements do not show a chat quality check, more than two seeds of one block-16 recipe or a second seed of any other, concurrency above one on the tree with a fine-tuned drafter, sampling, long contexts, other targets, an upstream SGLang wheel, vLLM, or any MLX or M5 result.
+The measurements of this record do not show a chat quality check, more than two seeds of one block-16 recipe or a second seed of any other, sampling, long contexts, other targets, an upstream SGLang wheel, vLLM, or any MLX or M5 result. Concurrency on the tree with a fine-tuned drafter was measured later and is in the next section.
+
+## CUDA: the release candidate
+
+The [status record](backends/sglang/results/rtx_pro_6000_tendem_release/REPORT.md) of 2026-11-30 has the receipts for this section. Three rented RTX PRO 6000 hosts of two GPUs, the same engine, pack and route as above. It was written while the last lanes were running; what is missing is marked there.
+
+**The candidate.** `B16L42` and `B16L43` are seeds 42 and 43 of the `B16P42` recipe on 18,000 conversations without CodeAlpaca prompts (UltraChat, Magicoder Evol-Instruct and GSM8K train prompts, answered by the target). `B16L42` is the candidate. It was chosen on task quality on the first holdout's hosts; the second holdout had no part in the choice.
+
+Speed against the public drafter, lattice tree, one request, 200 prompts × 256 tokens. The interval resamples prompts and does not cover hosts or seeds:
+
+| Prompts | Host | `B16L42` | `B16L43` | `B16P42` |
+| --- | --- | --- | --- | --- |
+| first holdout | third | +5.9% (3.9 to 8.0) | +6.2% (3.8 to 8.5) | +6.8% |
+| first holdout | first | +5.5% (3.3 to 7.8) | not run | +6.1% |
+| second holdout | first | +3.5% (−0.1 to 7.1) | +0.4% (−2.6 to 3.4) | +3.5% |
+| second holdout | second | +5.9% (2.5 to 9.3) | +2.6% (−0.5 to 5.8) | +5.2% |
+
+The second holdout is 60 MBPP train problems, 60 GSM8K test problems and 80 UltraChat test first turns, fixed before any drafter was run on it. The gain there is smaller than on the first holdout, it differs between hosts of the same GPU model, and the second seed gains about three points less than the first. A drafter's published number should be read with all three.
+
+Task quality over 164 HumanEval, 257 MBPP and 500 GSM8K problems: `B16L42` passes 845 on one host and 850 on another, `B16L43` 844 and 852, and direct decoding 845. A difference of a few problems between hosts is larger than the difference to direct decoding.
+
+At four and eight concurrent requests `B16L42` is 5.6% and 5.5% faster than the public drafter on the 32-node tree, and 6.5% and 4.1% on the batched tree, one pass per cell.
+
+The release text shares no prompt with either holdout or with the quality sets. 14 of 164 HumanEval statements and 5 of 257 MBPP statements share at least half of their 5-word shingles with a Magicoder Evol-Instruct prompt in it; none of the second holdout's prompts does. The target decides every served token, so this can raise speed on those problems and not the answers.
+
+**Also measured.**
+
+- *Tree term.* `dflash2_tree.py` adds to the selector loss a smooth count of the target's nodes that fall out of the served 32-node tree. Against the cross-entropy run of its seed it serves 1.8% slower on seed 42 and 2.6% faster on seed 43. The rule fixed beforehand needed two points on both seeds; it is not adopted.
+- *AX Quant target pack.* A W4A16 RTN pack of the target made by AX Quant 3.1.0 decodes directly at 75.5 tok/s against 57.3 for the public W4A4 pack, and serves the 32-node tree 6.9% slower. A 16-node tree suits it better (3% faster than 32 nodes), and with `B16P42` it is then level with the public pack and public drafter. Its tree route passes 845 task problems against 849 for its own direct decoding, so the gate is not met on that pack as measured. A quantized output head in that format does not load in the engine.
+- *Engine.* ax-engine-sglang 0.7.0 is within 1% of 0.6.4 at one request and within 2% at four and eight. A synchronized profile puts the target's verify pass at 17.1 ms and the drafter at 4.3 ms of a 24 ms round.
 
 ### Scripts
 

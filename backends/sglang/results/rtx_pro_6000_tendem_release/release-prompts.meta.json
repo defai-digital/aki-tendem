@@ -1,4 +1,5 @@
 {
+ "scope": "Description of a prompt set, not a measurement: the 200 prompts of the second holdout (release-prompts.ids.json), built with tendem_prompts.py from splits that no drafter was trained or selected on and that no scorer was fitted on. Token ids are of the Qwen 3.8 27B chat template with thinking off. Says nothing about how a drafter performs on them.",
  "families": [
   "code",
   "code",

@@ -1,0 +1,48 @@
+{
+ "scope": "Overlap of the user turns of the release training text (regen-release.jsonl, 18,000 rows) with the prompts of the two speed holdouts and with the problem statements of the task-quality sets: exact equality of the stripped text, and the share of a prompt's 5-word shingles found in one training prompt (instruction prefixes removed). Does not compare answers or paraphrases, and does not cover the public drafter's or the target's own training data.",
+ "training_user_turns": 36754,
+ "distinct": 36744,
+ "sets": {
+  "first_holdout": {
+   "prompts": 200,
+   "in_the_training_text": 0,
+   "sharing_half_of_their_5_word_shingles_with_one_training_prompt": 2,
+   "source_of_the_closest_training_prompt": {
+    "magicoder-evol-instruct": 2
+   },
+   "largest_shared_share": 0.727
+  },
+  "second_holdout": {
+   "prompts": 200,
+   "in_the_training_text": 0,
+   "sharing_half_of_their_5_word_shingles_with_one_training_prompt": 0,
+   "source_of_the_closest_training_prompt": {},
+   "largest_shared_share": 0.333
+  },
+  "humaneval_164": {
+   "prompts": 164,
+   "in_the_training_text": 0,
+   "sharing_half_of_their_5_word_shingles_with_one_training_prompt": 14,
+   "source_of_the_closest_training_prompt": {
+    "magicoder-evol-instruct": 14
+   },
+   "largest_shared_share": 1.0
+  },
+  "mbpp_sanitized_test_257": {
+   "prompts": 257,
+   "in_the_training_text": 0,
+   "sharing_half_of_their_5_word_shingles_with_one_training_prompt": 5,
+   "source_of_the_closest_training_prompt": {
+    "magicoder-evol-instruct": 5
+   },
+   "largest_shared_share": 0.857
+  },
+  "gsm8k_test_first_500": {
+   "prompts": 500,
+   "in_the_training_text": 0,
+   "sharing_half_of_their_5_word_shingles_with_one_training_prompt": 0,
+   "source_of_the_closest_training_prompt": {},
+   "largest_shared_share": 0.277
+  }
+ }
+}

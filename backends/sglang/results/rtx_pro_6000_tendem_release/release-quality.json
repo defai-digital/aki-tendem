@@ -1,0 +1,95 @@
+{
+ "scope": "Task quality at natural answer length (stop token or 1,024 tokens) on rented RTX PRO 6000 development hosts, ax-engine-sglang 0.6.4, public NVFP4 Qwen 3.8 27B pack, greedy, thinking off: 164 HumanEval, 257 MBPP (sanitized test), first 500 GSM8K test problems. `lane-ar` is direct decoding; the others are the 16-block 32-node tree with the named drafter. One run per lane and host: the candidate was chosen on the first-host and third-host runs, and the second-host runs repeat both fine-tunes on another host afterwards. No chat quality check. Not an M5 or MLX result.",
+ "lanes": {
+  "first-host/lane-B16L42-16x32": {
+   "gsm8k": {
+    "passed": 475,
+    "problems": 500,
+    "output_tokens": 204133
+   },
+   "humaneval": {
+    "passed": 154,
+    "problems": 164,
+    "output_tokens": 42081
+   },
+   "mbpp": {
+    "passed": 216,
+    "problems": 257,
+    "output_tokens": 39173
+   },
+   "passed": 845,
+   "problems": 921
+  },
+  "first-host/lane-ar": {
+   "humaneval": {
+    "passed": 155,
+    "problems": 164,
+    "output_tokens": 41846
+   },
+   "mbpp": {
+    "passed": 215,
+    "problems": 257,
+    "output_tokens": 38570
+   },
+   "passed": 370,
+   "problems": 421
+  },
+  "third-host/lane-B16L43-16x32": {
+   "gsm8k": {
+    "passed": 473,
+    "problems": 500,
+    "output_tokens": 205027
+   },
+   "humaneval": {
+    "passed": 155,
+    "problems": 164,
+    "output_tokens": 42193
+   },
+   "mbpp": {
+    "passed": 216,
+    "problems": 257,
+    "output_tokens": 37213
+   },
+   "passed": 844,
+   "problems": 921
+  },
+  "second-host/lane-B16L42-16x32": {
+   "gsm8k": {
+    "passed": 478,
+    "problems": 500,
+    "output_tokens": 202819
+   },
+   "humaneval": {
+    "passed": 154,
+    "problems": 164,
+    "output_tokens": 41031
+   },
+   "mbpp": {
+    "passed": 218,
+    "problems": 257,
+    "output_tokens": 40514
+   },
+   "passed": 850,
+   "problems": 921
+  },
+  "second-host/lane-B16L43-16x32": {
+   "gsm8k": {
+    "passed": 478,
+    "problems": 500,
+    "output_tokens": 203568
+   },
+   "humaneval": {
+    "passed": 157,
+    "problems": 164,
+    "output_tokens": 42373
+   },
+   "mbpp": {
+    "passed": 217,
+    "problems": 257,
+    "output_tokens": 36381
+   },
+   "passed": 852,
+   "problems": 921
+  }
+ }
+}

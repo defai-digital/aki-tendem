@@ -1,0 +1,32 @@
+{
+ "scope": "SHA-256 of the files of each fine-tune's training package on the shared volume. `model.safetensors` is the served and published file; `config.json` here is the trainer's and is not served: every fine-tune is served with the public drafter's config.json (sha256 873e3556...).",
+ "packages": {
+  "B16L42": {
+   "config.json": "6c7dc36bb0f1ed0d4394e65d7334d974c81e71885b43b083da7123aac20c1639",
+   "draft-config.yaml": "415f6baa5872e4a4ea5680c5c0e73c7e8a58efeda18c3b7d321d8e3e7176f6f0",
+   "model.safetensors": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef",
+   "provenance.json": "272e154c88e254985c68339d676a7327426f5bc314e48e6797eb9c35f95248bf",
+   "train-config.yaml": "18466476a452d4a16b4c1404db809072d0867aaa3e9f5c79914b453054cb6cc8",
+   "train-metrics.txt": "72f0a51787af734295dc9dfa211fbdea1bcc40f24251ecf5f7c1ba6cf95be83b",
+   "train-overrides.txt": "3e5cc1edf30638835b748a3991028963ee28883a7a128b884bf967dcb31ffb8a"
+  },
+  "B16L43": {
+   "config.json": "6c7dc36bb0f1ed0d4394e65d7334d974c81e71885b43b083da7123aac20c1639",
+   "draft-config.yaml": "415f6baa5872e4a4ea5680c5c0e73c7e8a58efeda18c3b7d321d8e3e7176f6f0",
+   "model.safetensors": "49c5f25462a606ffd9ac0beaf6c703b28fb3fa704a6c1f34ea077fdb7497cfde",
+   "provenance.json": "7613a7b3eabf6daa0ca58bb38d66e8274684f727f2a43d9be4ff1143658c4702",
+   "train-config.yaml": "18466476a452d4a16b4c1404db809072d0867aaa3e9f5c79914b453054cb6cc8",
+   "train-metrics.txt": "11315bec792b57cd8e0d821b8ee6df17e69c1f351c68c5e15d7b178ea5c16326",
+   "train-overrides.txt": "6821267bdd27f8aa6dcb01c2d2d173cca79531305a4ed5fb4c6567970f9bbeaa"
+  },
+  "B16P42": {
+   "config.json": "6c7dc36bb0f1ed0d4394e65d7334d974c81e71885b43b083da7123aac20c1639",
+   "draft-config.yaml": "a4dc8ad8b90bcfe6a2c94160605b1d07beec6de9165a9505d696a29d2b5996a3",
+   "model.safetensors": "9951de0446fc90f418041c11641df477933cc834acbf924ced026898fe9ac067",
+   "provenance.json": "7fb52d82d32cccf8c08c58d76141dc6df74237414567587eca10505e677924ec",
+   "train-config.yaml": "306e4e12eba8525dc4bc05b1f6446eeef795f34dd5cbcc9a8dade0debb53c55c",
+   "train-metrics.txt": "f548a3c937db00819e892add433942eabfbd36e4fc5e9bb13792274245fefb7e",
+   "train-overrides.txt": "569c213e0ec6c1236ea6f231500542e2bffb9f7d72be30bec25f50eb4091384f"
+  }
+ }
+}
