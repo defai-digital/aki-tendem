@@ -34,10 +34,9 @@ is trained. Attention, the other projections and the selector are the BF16 tenso
 | Launch | one line with the engine's launcher | the explicit launch below |
 | Drafter weights on the GPU | 3.72 GB | 1.95 GB |
 | Speed, one request | the reference | ×1.035 to ×1.057 in six comparisons |
-| Code prompts | | no reliable gain |
+| Code prompts | | ×1.04 on 300 prompts; the interval reaches no gain |
 
-Use the BF16 drafter unless you can run a patched server process and your load is mostly math
-and chat. Everything here is a development result on rented RTX PRO 6000 hosts with one engine
+Use the BF16 drafter unless you can run a patched server process. Everything here is a development result on rented RTX PRO 6000 hosts with one engine
 version, one target pack and greedy decoding. Nothing is measured on other GPUs or on Apple
 silicon, and this file is a CUDA format that MLX runtimes do not read.
 
@@ -112,7 +111,7 @@ Keep 16 draft tokens, as with the parent: the drafter was trained on 16-token bl
 | --- | --- |
 | Speed against the BF16 parent, one request | ×1.035 to ×1.057 on two hosts, four GPUs and two FP4 backends |
 | Speed against the public DFlash 2 drafter | ×1.074 with CUTLASS, ×1.091 with cute-dsl (the BF16 parent: ×1.037, ×1.043) |
-| Where the gain is | math and chat prompts; code prompts do not gain reliably |
+| Where the gain is | math ×1.06, chat ×1.05 and code ×1.04 on 700 further prompts; the code interval reaches no gain |
 | Four and eight requests, lattice tree | +4.5% and +1.7% with CUTLASS, +4.3% and +4.1% with cute-dsl |
 | Task problems passed, of 921 | 852 with cute-dsl and 844 with CUTLASS; direct decoding 845 |
 | Drafter weights on the GPU | 1.95 GB against 3.72 GB |
@@ -144,9 +143,14 @@ families; it does not cover hosts or seeds.
 | fourth, GPU 3 | `flashinfer_cutedsl` | 257.3 | 267.8 | ×1.041 (1.011 to 1.070) | ×1.005 | ×1.061 | ×1.054 |
 
 Rates are tokens per second. The gain is a few percent, and the lower end of every interval is
-within two points of no gain. It comes from math and chat prompts. **Code prompts do not gain
-reliably**: this drafter accepts fewer tokens a verify pass on code than its parent in five of
-the six comparisons, which cancels the cheaper forward pass there.
+within two points of no gain. In these 60-prompt comparisons it comes from math and chat prompts,
+and code reads between ×0.97 and ×1.08.
+
+**A larger set** (700 prompts outside both holdouts, a fifth host with one GPU, cute-dsl, one pass
+a lane) settles more of it: ×1.048 (1.027 to 1.070) over all prompts, code ×1.042 (0.996 to
+1.089) on 300 MBPP problems, math ×1.061 (1.043 to 1.079), chat ×1.051 (1.030 to 1.070). The
+verify rounds this drafter needs on code are within the interval of its parent's (+1.9%, −2.8 to
++6.7), so a loss of acceptance on code is not shown; the code interval still reaches no gain.
 
 Against the public DFlash 2 drafter on the fourth host, one session: ×1.074 (1.039 to 1.110) with
 CUTLASS and ×1.091 (1.056 to 1.125) with cute-dsl, where the BF16 parent reads ×1.037 and ×1.043.

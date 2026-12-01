@@ -1,0 +1,108 @@
+{
+ "scope": "A rented host with one RTX PRO 6000 Blackwell Server Edition (SM120), a development host, the fifth host of this record (2026-12-01). Qwen3.8-27B NVFP4 target, 16-block 32-node lattice tree, one request, greedy, thinking off, 256 tokens, ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23 with flashinfer-python 0.7.2, FP4 GEMM backend cute-dsl. One pass a lane in the order B16L42 (BF16), w4a4, B16L42 again; the two BF16 launches gave identical outputs and verify counts on the 500 code and math prompts. 700 prompts disjoint from both holdouts: 300 MBPP train problems, 200 GSM8K test problems and 200 UltraChat test first turns. It asks whether the 4-bit drafter needs more verify rounds than its BF16 parent on code. Ratios are w4a4 over the first BF16 launch; intervals resample prompts (within families for all), 10,000 draws, and do not cover hosts, backends, days or checkpoints. The lanes write different text after about 60 tokens, so a round count compares different continuations of the same prompts. The per-request rows of the second BF16 launch's chat family were not saved (the file on the shared volume kept its previous content); its rate is from the run log. Not shown: CUTLASS, task quality on these prompts, other checkpoints.",
+ "date": "2026-12-01",
+ "prompts": {
+  "counts": {
+   "code": 300,
+   "math": 200,
+   "chat": 200
+  },
+  "sha256": "eeb276c6a5cb2c1638f48c133746ff350c172b07466debcd537833ebfcf7ed72",
+  "splits": {
+   "code": "mbpp full train",
+   "math": "gsm8k test from 560",
+   "chat": "ultrachat_200k test_sft"
+  }
+ },
+ "drafters": {
+  "bf16": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef",
+  "w4a4": "0eb5bd07aa965537f3f84c8818fd267f01239e8b54086f6bfce8acfc56152d19"
+ },
+ "families": {
+  "code": {
+   "prompts": 300,
+   "rounds_bf16": 12738,
+   "rounds_w4a4": 12981,
+   "rounds_ratio": 1.0191,
+   "rounds_ratio_95": [
+    0.9724,
+    1.0674
+   ],
+   "tok_s_bf16": 258.3,
+   "tok_s_w4a4": 269.1,
+   "speed_ratio": 1.0418,
+   "speed_ratio_95": [
+    0.996,
+    1.0887
+   ],
+   "prompts_w4a4_fewer_rounds": 133,
+   "prompts_w4a4_more_rounds": 140
+  },
+  "math": {
+   "prompts": 200,
+   "rounds_bf16": 4938,
+   "rounds_w4a4": 4929,
+   "rounds_ratio": 0.9982,
+   "rounds_ratio_95": [
+    0.9797,
+    1.0168
+   ],
+   "tok_s_bf16": 430.1,
+   "tok_s_w4a4": 456.2,
+   "speed_ratio": 1.0608,
+   "speed_ratio_95": [
+    1.043,
+    1.0792
+   ],
+   "prompts_w4a4_fewer_rounds": 67,
+   "prompts_w4a4_more_rounds": 74
+  },
+  "chat": {
+   "prompts": 200,
+   "rounds_bf16": 11524,
+   "rounds_w4a4": 11641,
+   "rounds_ratio": 1.0102,
+   "rounds_ratio_95": [
+    0.9913,
+    1.0311
+   ],
+   "tok_s_bf16": 193.3,
+   "tok_s_w4a4": 203.0,
+   "speed_ratio": 1.0505,
+   "speed_ratio_95": [
+    1.0296,
+    1.0697
+   ],
+   "prompts_w4a4_fewer_rounds": 88,
+   "prompts_w4a4_more_rounds": 94
+  },
+  "all": {
+   "prompts": 700,
+   "rounds_bf16": 29200,
+   "rounds_w4a4": 29551,
+   "rounds_ratio": 1.012,
+   "rounds_ratio_95": [
+    0.9899,
+    1.0346
+   ],
+   "tok_s_bf16": 263.0,
+   "tok_s_w4a4": 275.8,
+   "speed_ratio": 1.0484,
+   "speed_ratio_95": [
+    1.0271,
+    1.0702
+   ],
+   "prompts_w4a4_fewer_rounds": 288,
+   "prompts_w4a4_more_rounds": 308
+  }
+ },
+ "bf16_second_launch_tok_s": {
+  "code": 259.0,
+  "math": 430.4,
+  "chat": 193.7,
+  "all": 263.6,
+  "source": "run log"
+ },
+ "code_rounds_sign_test_p": 0.717,
+ "archive_sha256": "6e547eea0e4b8ef03b96cc748e04962101fffd054fcb847ebc5dedc92a8501e5"
+}

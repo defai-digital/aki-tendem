@@ -28,7 +28,7 @@ Updated 2026-12-01. Everything on CUDA is a development result from rented RTX P
 
 - The published drafter with its MLP matrices in NVFP4, rounded to nearest by [AX Quant](https://github.com/defai-digital/ax-quant) without any training, serves 3.5% to 5.7% faster than the published BF16 drafter at one request (six comparisons on two hosts and two FP4 backends), and 7.4% and 9.1% faster than the public drafter.
 - Task quality: 852 of 921 problems with the cute-dsl FP4 backend and 844 with CUTLASS; direct decoding passes 845 with both. On the counts the gate is met with one backend and one problem short with the other; neither differs significantly from direct decoding.
-- Math and chat prompts gain 4% to 9%. Code prompts do not gain reliably (−3.4% to +8.0%).
+- Math and chat prompts gain 4% to 9%. Code prompts read −3.4% to +8.0% on the 60 code prompts of the holdout. On 700 further prompts (a fifth host, one GPU, cute-dsl) the 4-bit drafter is 4.8% faster over all (2.7 to 7.0) and 4.2% on 300 code prompts (−0.4 to +8.9), and its verify rounds on code are within the interval of the BF16 drafter's, so a loss of acceptance on code is not shown. A search over quantization settings was therefore not run: there is under one point of speed to recover.
 - Stock SGLang does not load it: the lanes ran with an opt-in switch in the server process, and a request to load it natively is open as [ax-engine-sglang issue 3](https://github.com/defai-digital/ax-engine-sglang/issues/3). The numbers are in [CUDA: a 4-bit drafter](#cuda-a-4-bit-drafter).
 
 **Measured 2026-11-30**
@@ -211,7 +211,7 @@ Task quality on the fourth host, 921 problems, one run per lane:
 
 With CUTLASS the 4-bit drafter loses 17 problems that direct decoding passes and gains 16; with cute-dsl it loses 13 and gains 20. On the counts the gate is met with cute-dsl and one problem short with CUTLASS. Neither differs significantly from direct decoding (sign test p = 0.30 and 1.0), and a checkpoint's count moves by more than that between backends and hosts.
 
-The gain is the cheaper matrix products, not acceptance: the same rounded weights served in BF16 read +0.6% (−2.8 to +4.3) over all prompts, which does not exclude a small cost. On code prompts the 4-bit drafter accepts fewer tokens a verify pass in five of six comparisons, which cancels the cheaper forward pass there. Only this checkpoint was converted, and its activation scales come from 90 prompts.
+The gain is the cheaper matrix products, not acceptance: the same rounded weights served in BF16 read +0.6% (−2.8 to +4.3) over all prompts, which does not exclude a small cost. On the holdout's 60 code prompts the 4-bit drafter accepts fewer tokens a verify pass in five of six comparisons; on 300 code prompts afterwards its verify rounds are within the interval of the BF16 drafter's (+1.9%, −2.8 to +6.7) and it is 4.2% faster, so that reading is what 60 prompts give and not a shown loss. Only this checkpoint was converted, and its activation scales come from 90 prompts.
 
 ## MLX
 

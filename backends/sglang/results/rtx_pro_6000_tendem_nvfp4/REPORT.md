@@ -8,7 +8,8 @@ format of the target pack's MLP, instead of BF16. The matrices are rounded by
 
 Every number is from rented RTX PRO 6000 Blackwell Server Edition hosts (SM120, 96 GB per GPU),
 development hosts: the first host of the [earlier record](../rtx_pro_6000_tendem_release/REPORT.md)
-(two GPUs) and a fourth host (four GPUs) rented for this record. The engine is ax-engine-sglang
+(two GPUs) and a fourth host (four GPUs) rented for this record; one later check ran on a fifth host
+with one GPU. The engine is ax-engine-sglang
 0.6.4 at `b7812df` on SGLang 0.5.23 with flashinfer-python 0.7.2; the target is the public
 `RadixArk/Qwen3.8-27B-NVFP4` pack; decoding is greedy with thinking off. Unless stated, a speed is
 200 prompts of the second holdout × 256 tokens on the 16-block, 32-node lattice tree at one
@@ -27,6 +28,7 @@ switch; the BF16 drafter stays the default.
 | --- | --- |
 | Speed against `B16L42` in BF16, one request | +3.5% and +3.6% on two hosts with the CUTLASS FP4 backend, +4.6% and +4.7% with cute-dsl. A second GPU of the fourth host reads +5.7% and +4.1%. Every interval lies above no gain. |
 | Speed against the public drafter, one request | +7.4% (CUTLASS) and +9.1% (cute-dsl) on the fourth host, where `B16L42` in BF16 is +3.7% and +4.3%. |
+| Code prompts | In the 60-prompt comparisons the gain is in math and chat. On 300 code prompts afterwards the 4-bit drafter is 4.2% faster (−0.4 to +8.9) and its verify rounds are within the interval of the BF16 drafter's (+1.9%, −2.8 to +6.7): a loss of acceptance on code is not shown. |
 | Task quality, cute-dsl | 852 of 921 problems; direct decoding 845, `B16L42` in BF16 845, the public drafter 850. |
 | Task quality, CUTLASS | 844 of 921; direct decoding 845, `B16L42` in BF16 845, the public drafter 851. One problem fewer than direct decoding: 17 problems lost and 16 gained. |
 | Four and eight requests | +4.5% and +1.7% on the lattice tree with CUTLASS, +4.3% and +4.1% with cute-dsl; +3.9% to +6.3% on the batched tree. |
@@ -108,6 +110,26 @@ sixth reads 6.41 against 6.28), which cancels its cheaper forward pass there. To
 one BF16 checkpoint also differ between two GPUs of the fourth host with CUTLASS (6.50 and 6.28 on
 code), so the route's acceptance on code is sensitive to small numeric differences and a single
 comparison of that family is not a result.
+
+**A larger set, afterwards.** Sixty code prompts do not settle that, so the question was put to 700
+prompts disjoint from both holdouts (300 MBPP train problems, 200 GSM8K test problems, 200
+UltraChat test first turns) on a fifth host with one GPU and cute-dsl, one pass a lane: BF16,
+4-bit, BF16 again. The two BF16 launches wrote identical outputs.
+
+| Family | Prompts | BF16 tok/s | 4-bit tok/s | Speed | Verify rounds, 4-bit over BF16 | Prompts where 4-bit needs fewer, more |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| code | 300 | 258.3 | 269.1 | ×1.042 (0.996 to 1.089) | +1.9% (−2.8 to +6.7) | 133, 140 |
+| math | 200 | 430.1 | 456.2 | ×1.061 (1.043 to 1.079) | −0.2% (−2.0 to +1.7) | 67, 74 |
+| chat | 200 | 193.3 | 203.0 | ×1.051 (1.030 to 1.070) | +1.0% (−0.9 to +3.1) | 88, 94 |
+| all | 700 | 263.0 | 275.8 | ×1.048 (1.027 to 1.070) | +1.2% (−1.0 to +3.5) | 288, 308 |
+
+On 300 code prompts the 4-bit drafter is 4.2% faster, as on the other families, and the verify
+rounds it needs differ from the BF16 drafter's by less than the interval (sign test over prompts
+p = 0.72). **A loss of acceptance on code is not shown.** The earlier readings are what 60
+prompts give on a route whose text departs from the other lane's after about 60 tokens. What a
+quantization setting could recover is at most the 1.9% of code rounds, under one point of speed
+over all prompts, which this method does not resolve; a search over settings was not run for that
+reason. [Report](fifth-host-large-set-cutedsl.json).
 
 ## Task quality
 
@@ -192,6 +214,7 @@ given there.
 
 | File | Content |
 | --- | --- |
+| `fifth-host-large-set-cutedsl.json` | 700 prompts outside both holdouts on a fifth host: speed and verify rounds of the 4-bit drafter against BF16, by family |
 | `fourth-host-nvfp4-{cutlass,cutedsl}.json`, `…-second-gpu.json` | 4-bit against BF16 `B16L42`, one request, fourth host |
 | `fourth-host-vs-public-{cutlass,cutedsl}.json` | both against the public drafter |
 | `fourth-host-quality-{cutlass,cutedsl}.json` | task quality with paired counts |
