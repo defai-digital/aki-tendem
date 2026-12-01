@@ -1,5 +1,5 @@
 {
- "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens unless stated. Task quality at natural answer length (stop token or 1,024 tokens): 164 HumanEval, 257 MBPP, first 500 GSM8K test problems. `head` is the public-body pack with a BF16 output head (RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead), `axq` the AX Quant 3.1.0 W4A16 RTN pack. A task missing from a lane had not finished when this file was written. The public NVFP4 pack's direct lane, measured on another host of this GPU model, passes 155, 215 and 475 (results/rtx_pro_6000_tendem_clean). Not an M5, MLX or production result; one launch per lane; says nothing about sampling, long contexts or other GPUs.",
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), ax-engine-sglang 0.6.4 at b7812df on SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens unless stated. Task quality at natural answer length (stop token or 1,024 tokens): 164 HumanEval, 257 MBPP, first 500 GSM8K test problems. `head` is the public-body pack with a BF16 output head (RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead), `axq` the AX Quant 3.1.0 W4A16 RTN pack. `axq/lane-B16P42-16x16` is the tree route with B16P42 at 16 nodes on the AX Quant pack; the other lanes are direct decoding. The public NVFP4 pack's direct lane, measured on another host of this GPU model, passes 155, 215 and 475 (results/rtx_pro_6000_tendem_clean). Not an M5, MLX or production result; one launch per lane; says nothing about sampling, long contexts or other GPUs.",
  "lanes": {
   "head/lane-ar": {
    "gsm8k": {
@@ -18,7 +18,23 @@
     "output_tokens": 41159
    }
   },
-  "axq/lane-B16P42-16x32": {},
+  "axq/lane-B16P42-16x16": {
+   "gsm8k": {
+    "passed": 477,
+    "problems": 500,
+    "output_tokens": 196544
+   },
+   "humaneval": {
+    "passed": 154,
+    "problems": 164,
+    "output_tokens": 43805
+   },
+   "mbpp": {
+    "passed": 214,
+    "problems": 257,
+    "output_tokens": 40669
+   }
+  },
   "axq/lane-ar": {
    "gsm8k": {
     "passed": 478,

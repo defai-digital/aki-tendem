@@ -80,6 +80,86 @@
     "tokens_per_verify": 4.921,
     "p95_request_s": 4.142
    }
+  ],
+  "v070-B16P42/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 272.0,
+    "tokens_per_verify": 6.166,
+    "p95_request_s": 1.622
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 827.1,
+    "tokens_per_verify": 6.102,
+    "p95_request_s": 2.091
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1331.7,
+    "tokens_per_verify": 6.127,
+    "p95_request_s": 2.605
+   }
+  ],
+  "v070-B16P42/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 290.7,
+    "tokens_per_verify": 6.889,
+    "p95_request_s": 1.573
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 630.7,
+    "tokens_per_verify": 5.17,
+    "p95_request_s": 3.009
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 914.0,
+    "tokens_per_verify": 5.197,
+    "p95_request_s": 3.934
+   }
+  ],
+  "v070-public/lane-btree8": [
+   {
+    "concurrency": 1,
+    "tok_s": 258.8,
+    "tokens_per_verify": 5.843,
+    "p95_request_s": 1.684
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 799.9,
+    "tokens_per_verify": 5.858,
+    "p95_request_s": 2.128
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 1308.7,
+    "tokens_per_verify": 5.922,
+    "p95_request_s": 2.507
+   }
+  ],
+  "v070-public/lane-tree32": [
+   {
+    "concurrency": 1,
+    "tok_s": 273.0,
+    "tokens_per_verify": 6.458,
+    "p95_request_s": 1.621
+   },
+   {
+    "concurrency": 4,
+    "tok_s": 602.2,
+    "tokens_per_verify": 4.938,
+    "p95_request_s": 3.055
+   },
+   {
+    "concurrency": 8,
+    "tok_s": 870.5,
+    "tokens_per_verify": 4.921,
+    "p95_request_s": 4.151
+   }
   ]
  },
  "profile_mean_ms": {

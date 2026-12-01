@@ -1,0 +1,63 @@
+{
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens, one request. ax-engine-sglang 0.6.4 at b7812df, GPU 0 while GPU 1 ran engine lanes. The AX Quant 3.1.0 W4A16 RTN pack (BF16 output head) with a 16-block tree of 16 nodes; the fused tree kernels take 16, 32 or 64 nodes, so 8 and 24 could not be served. B16P42 at 16 nodes against B16P42 at 32 nodes on the same pack; the two lanes are about 80 minutes apart in one evening on one GPU. Not an M5, MLX or production result; says nothing about sampling, long contexts or other GPUs.",
+ "base": [
+  "lane-axq-B16P42-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 264.6,
+  "code": 378.16,
+  "math": 371.85,
+  "chat": 183.56
+ },
+ "base_tokens_per_verify": {
+  "code": 9.974,
+  "math": 9.591,
+  "chat": 4.529
+ },
+ "lanes": {
+  "lane-axq-B16P42-16x16": {
+   "tok_s": 272.24,
+   "ratio": 1.0289,
+   "ratio_95": [
+    1.0211,
+    1.0364
+   ],
+   "families": {
+    "code": {
+     "tok_s": 400.07,
+     "ratio": 1.0579,
+     "ratio_95": [
+      1.0358,
+      1.0769
+     ],
+     "tokens_per_verify": 9.47
+    },
+    "math": {
+     "tok_s": 376.16,
+     "ratio": 1.0116,
+     "ratio_95": [
+      0.9969,
+      1.0281
+     ],
+     "tokens_per_verify": 8.639
+    },
+    "chat": {
+     "tok_s": 188.16,
+     "ratio": 1.0251,
+     "ratio_95": [
+      1.0158,
+      1.0342
+     ],
+     "tokens_per_verify": 4.116
+    }
+   }
+  }
+ }
+}

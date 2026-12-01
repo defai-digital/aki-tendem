@@ -1,0 +1,138 @@
+{
+ "scope": "Development host: one rented RTX PRO 6000 Blackwell Server Edition pod (two GPUs, SM120, 96 GB each), SGLang 0.5.23, Qwen 3.8 27B, greedy, thinking off, 200 holdout prompts x 256 tokens, one request. GPU 1 while GPU 0 ran other lanes, public NVFP4 pack, 16-block 32-node lattice tree, two passes per lane, in the order 0.6.4 public, 0.7.0 public, 0.6.4 B16P42, 0.7.0 B16P42, 0.6.4 public. ax-engine-sglang 0.6.4 at b7812df and 0.7.0 at 65aba6e, each in its own environment with flashinfer-python 0.7.2. Baseline: 0.6.4 with the public drafter, before and after. Not an M5, MLX or production result; says nothing about sampling, long contexts or other GPUs.",
+ "base": [
+  "lane-v064-public-a-16x32",
+  "lane-v064-public-b-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 273.4,
+  "code": 395.33,
+  "math": 382.19,
+  "chat": 189.23
+ },
+ "base_tokens_per_verify": {
+  "code": 9.582,
+  "math": 9.231,
+  "chat": 4.394
+ },
+ "lanes": {
+  "lane-v070-public-16x32": {
+   "tok_s": 271.95,
+   "ratio": 0.9947,
+   "ratio_95": [
+    0.9934,
+    0.9959
+   ],
+   "families": {
+    "code": {
+     "tok_s": 389.91,
+     "ratio": 0.9863,
+     "ratio_95": [
+      0.9823,
+      0.9895
+     ],
+     "tokens_per_verify": 9.582
+    },
+    "math": {
+     "tok_s": 383.62,
+     "ratio": 1.0037,
+     "ratio_95": [
+      1.0023,
+      1.0051
+     ],
+     "tokens_per_verify": 9.231
+    },
+    "chat": {
+     "tok_s": 188.17,
+     "ratio": 0.9944,
+     "ratio_95": [
+      0.9928,
+      0.996
+     ],
+     "tokens_per_verify": 4.394
+    }
+   }
+  },
+  "lane-v064-B16P42-16x32": {
+   "tok_s": 288.5,
+   "ratio": 1.0552,
+   "ratio_95": [
+    1.0356,
+    1.0756
+   ],
+   "families": {
+    "code": {
+     "tok_s": 428.68,
+     "ratio": 1.0844,
+     "ratio_95": [
+      1.0193,
+      1.1545
+     ],
+     "tokens_per_verify": 10.615
+    },
+    "math": {
+     "tok_s": 411.16,
+     "ratio": 1.0758,
+     "ratio_95": [
+      1.0359,
+      1.1174
+     ],
+     "tokens_per_verify": 10.02
+    },
+    "chat": {
+     "tok_s": 196.39,
+     "ratio": 1.0379,
+     "ratio_95": [
+      1.0183,
+      1.0592
+     ],
+     "tokens_per_verify": 4.6
+    }
+   }
+  },
+  "lane-v070-B16P42-16x32": {
+   "tok_s": 291.01,
+   "ratio": 1.0644,
+   "ratio_95": [
+    1.0446,
+    1.0852
+   ],
+   "families": {
+    "code": {
+     "tok_s": 432.1,
+     "ratio": 1.093,
+     "ratio_95": [
+      1.0274,
+      1.1639
+     ],
+     "tokens_per_verify": 10.615
+    },
+    "math": {
+     "tok_s": 414.31,
+     "ratio": 1.084,
+     "ratio_95": [
+      1.0439,
+      1.1263
+     ],
+     "tokens_per_verify": 10.02
+    },
+    "chat": {
+     "tok_s": 198.23,
+     "ratio": 1.0475,
+     "ratio_95": [
+      1.0277,
+      1.0693
+     ],
+     "tokens_per_verify": 4.6
+    }
+   }
+  }
+ }
+}

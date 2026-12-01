@@ -21,10 +21,12 @@ Nothing here is an M5 or MLX result.
 | `B16P42` on other hosts | +6.5% and +6.7% over the public drafter on two more hosts of this GPU model (first record: +7.3%). `B16P43` reads +3.6% (first record: +4.3%). |
 | AX Quant W4A16 pack, direct decoding | 75.5 tok/s against 57.3 tok/s for the public W4A4 pack: 32% faster. |
 | AX Quant W4A16 pack, tree route | 250.9 tok/s against 269.5 tok/s: 6.9% slower. `B16P42` is 5.5% faster than the public drafter on this pack without retraining. |
-| AX Quant pack, task quality (direct) | 849 of 921 (HumanEval 154, MBPP 217, GSM8K 478); the public pack passes 845. |
+| AX Quant W4A16 pack, 16-node tree | 3% faster than its 32-node tree with either drafter. With `B16P42` it reads 272.2 tok/s, level with the public pack and public drafter at 32 nodes (ratio 1.010, 0.990 to 1.030). |
+| AX Quant pack, task quality | Direct decoding passes 849 of 921 (HumanEval 154, MBPP 217, GSM8K 478); the public pack passes 845. The 16-node tree with `B16P42` passes 845 on it, four fewer than direct on the same pack: the gate is not met there. |
 | Quantized output head in the weight-only format | Does not load in this engine: the head's tensors are not found and a round accepts 2.00 tokens. |
 | BF16 output head, task quality (direct) | 846 of 921, the same as the quantized head (845): the BF16 head costs speed and buys no task quality. |
 | Concurrency 4 and 8, v0.6.4 | `B16P42` stays ahead of the public drafter: +4.6% and +3.5% on the tree, +4.5% and +1.8% on the batched tree. |
+| Engine 0.7.0 against 0.6.4 | The same speed: 0.5% slower with the public drafter, 0.9% faster with `B16P42`, and within 2% at four and eight requests. |
 | Where a round's time goes | Target verify 17.1 ms, drafter 4.3 ms, of a 24 ms synchronized round. |
 | Published drafter | Not published yet. Retrained without the CodeAlpaca prompts; measurement on a second holdout is in progress. |
 
@@ -123,8 +125,31 @@ work in the engine's loader first.
 **A BF16 head buys no task quality.** Direct decoding on the public body with a BF16 head passes
 156, 213 and 477 (846); with the quantized head it passes 155, 215 and 475 (845).
 
-Tree sizes 8, 16 and 24 on the AX Quant pack, and task quality of the tree route on it: *in
-progress*.
+**A smaller tree suits the pack.** The fused tree kernels take 16, 32 or 64 nodes, so the sizes 8
+and 24 that were planned could not be served. At 16 nodes
+([axq-tree16-vs-32.json](axq-tree16-vs-32.json),
+[axq-tree16-vs-32-public.json](axq-tree16-vs-32-public.json),
+[axq-tree16-drafters.json](axq-tree16-drafters.json),
+[tree16-vs-public-pack.json](tree16-vs-public-pack.json)):
+
+| Lane | 32 nodes tok/s | 16 nodes tok/s | Ratio, 16 over 32 | Tokens per verify at 16 nodes (code, math, chat) |
+| --- | ---: | ---: | ---: | --- |
+| AX Quant pack, public drafter | 250.9 | 258.6 | 1.031 (1.023 to 1.039) | 8.82, 7.71, 3.99 |
+| AX Quant pack, `B16P42` | 264.6 | 272.2 | 1.029 (1.021 to 1.036) | 9.47, 8.64, 4.12 |
+| Public pack, `B16P42` (one pass at 16 nodes) | 286.9 | 269.2 | 0.938 | 9.45, 8.65, 4.18 |
+
+On the AX Quant pack the 16-node tree accepts fewer tokens per round and is still 3% faster; on
+the public pack the same change costs 6%. That is what a verify pass that costs more per node
+predicts. `B16P42` keeps its lead over the public drafter at 16 nodes (1.053, 1.042 to 1.064), and
+with it the AX Quant pack reaches the public pack's speed with the public drafter (1.010, 0.990 to
+1.030). The 16-node lanes ran 60 to 90 minutes after the 32-node lanes they are divided by, on the
+same GPU, without a bracket of their own.
+
+**The tree route on the AX Quant pack is four problems short of direct decoding.** At natural
+answer length the 16-node tree with `B16P42` passes 154, 214 and 477 (845) and direct decoding of
+the same pack passes 154, 217 and 478 (849). The gate asks for no fewer than direct, so this
+route does not meet it on this pack as measured. It is one run of each; on the public pack the
+same drafter on the 32-node tree passed 850 against 845 ([earlier record](../rtx_pro_6000_tendem_clean/REPORT.md)).
 
 ## Engine: concurrency and round time
 
@@ -156,7 +181,32 @@ one-request tree. It slows the server (236 against 269 tok/s) and is a breakdown
 The drafter is about 17% of a round and the target's verify pass about 70%. A faster drafter can
 return at most the first share.
 
-Engine 0.7.0 against 0.6.4 on the same GPU: *in progress*.
+Engine 0.7.0 (`65aba6e`) against 0.6.4, each in its own environment with the same SGLang, PyTorch
+and FlashInfer versions, one session on the same GPU in the order 0.6.4 public, 0.7.0 public,
+0.6.4 `B16P42`, 0.7.0 `B16P42`, 0.6.4 public ([engine-versions.json](engine-versions.json),
+[engine-versions-B16P42.json](engine-versions-B16P42.json)):
+
+| Drafter | 0.6.4 tok/s | 0.7.0 tok/s | Ratio |
+| --- | ---: | ---: | ---: |
+| public DFlash2 (0.6.4 before and after: 273.0, 273.8) | 273.4 | 272.0 | 0.995 (0.993 to 0.996) |
+| `B16P42` | 288.5 | 291.0 | 1.009 (1.007 to 1.010) |
+
+| Route, 0.7.0 | Requests | Public drafter tok/s | `B16P42` tok/s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| lattice tree, 32 nodes | 1 | 273.0 | 290.7 | +6.5% |
+| | 4 | 602.2 | 630.7 | +4.7% |
+| | 8 | 870.5 | 914.0 | +5.0% |
+| batched tree, 8 nodes | 1 | 258.8 | 272.0 | +5.1% |
+| | 4 | 799.9 | 827.1 | +3.4% |
+| | 8 | 1308.7 | 1331.7 | +1.8% |
+
+The two versions accept the same tokens per verify and differ by less than 1% in speed at one
+request and less than 2% at four and eight. The drafter's lead carries over.
+
+One thing in these lanes is not explained. With the public drafter this session on GPU 1 accepts
+9.58, 9.23 and 4.39 tokens per verify (code, math, chat) and reads 273.4 tok/s; the sessions on
+GPU 0 of this host and of another accept 9.46, 8.84 and 4.40 and read 269.5 and 269.1, from launch
+records that differ only in the port. Ratios here are taken inside one session for that reason.
 
 ## The drafter that will be published
 
