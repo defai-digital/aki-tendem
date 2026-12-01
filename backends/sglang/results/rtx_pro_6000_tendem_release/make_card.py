@@ -70,6 +70,21 @@ def span(entries):
     return f"{values[0]}%" if len(values) == 1 else f"{values[0]}% to {values[-1]}%"
 if not headline:
     raise SystemExit("no measurement of the candidate on the second holdout")
+ENGINE = "https://github.com/defai-digital/ax-engine-sglang"
+glance = [f"| Speed against the public DFlash 2 drafter, one request | +{span(headline)} on {COUNT[len(headline)]} |",
+          f"| The same recipe with another training seed | +{span(sibling)} |"]
+if conc:
+    def change(route, index):
+        cells = [conc["concurrency"][f"{name}/{route}"][index]["tok_s"] for name in ("public-a", ARM, "public-b")]
+        return f"{(2 * cells[1] / (cells[0] + cells[2]) - 1) * 100:+.1f}%"
+    glance.append(f"| Four and eight requests, lattice tree | {change('lane-tree32', 1)} and {change('lane-tree32', 2)} |")
+if quality:
+    mine = [v["passed"] for k, v in quality["lanes"].items() if ARM in k and v["problems"] == 921]
+    direct = [v["passed"] for k, v in quality["lanes"].items() if k.endswith("/lane-ar") and v["problems"] == 921]
+    if mine and direct:
+        glance.append(f"| Task problems passed, of 921 | {' and '.join(map(str, mine))} on {COUNT[len(mine)]}; direct decoding "
+                      f"{' and '.join(map(str, direct))} |")
+glance.append("| Size | 3.85 GB file, 3.7 GB on the GPU beside 20.1 GB for the target pack |")
 
 card = f"""---
 license: apache-2.0
@@ -89,18 +104,73 @@ tags:
 
 # AX Qwen3.8 27B Tendem DFlash2
 
-A speculative drafter for Qwen 3.8 27B: the public
-[DFlash 2 drafter](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) fine-tuned by
-[AX Tendem](https://github.com/defai-digital/ax-tendem) for the route it is served on. It proposes
-blocks of 16 tokens; the target model verifies every proposal and decides the output. It replaces
-the public drafter's `model.safetensors`; the architecture and `config.json` are unchanged.
+A speculative drafter for Qwen 3.8 27B. It proposes blocks of 16 tokens; the target model verifies
+every proposal and decides the output, so a better drafter makes the same model answer faster.
 
-On the lattice tree route of [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang)
-with the [NVFP4 pack of the target](https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4), at one
-request, greedy, it serves {span(headline)} faster than the public drafter across
-{COUNT[len(headline)]}, on 200 prompts that no drafter was selected on, and it passes the task
-checks as often as direct decoding of the target (below). The same recipe with another training
-seed gains {span(sibling)} on those prompts, so part of this checkpoint's margin is its seed.
+This one is the public [DFlash 2 drafter](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2)
+fine-tuned by [AX Tendem](https://github.com/defai-digital/ax-tendem) for the tree route of
+[AX Engine for SGLang]({ENGINE}). It is served in the public drafter's place: the architecture
+and `config.json` are unchanged, only `model.safetensors` differs.
+
+## Quick start
+
+You need Linux, Python 3.11 or 3.12, and an NVIDIA GPU the
+[engine supports]({ENGINE}#supported-platforms) with a CUDA 13 driver. The GPU holds two models:
+20.1 GB of weights for the target pack and 3.7 GB for this drafter, plus the server's caches (the
+engine's [GPU memory]({ENGINE}#gpu-memory) table has the totals). The measurements here ran on
+RTX PRO 6000.
+
+**1. Install the engine.** The wheel brings SGLang 0.5.23 with it.
+
+```sh
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install \\
+  {ENGINE}/releases/download/v0.6.4/ax_engine_sglang-0.6.4-py3-none-any.whl
+```
+
+**2. Serve.** The launcher takes Hugging Face repository names, downloads what is missing and
+fills the tree settings itself.
+
+```sh
+ax-engine-sglang serve RadixArk/Qwen3.8-27B-NVFP4 \\
+  --speculative-algorithm FC1_DFLASH_TREE \\
+  --speculative-draft-model-path AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2 \\
+  --speculative-num-draft-tokens 16
+```
+
+**3. Ask it something.** The server speaks the OpenAI API, on port 30000 unless `--port` says
+otherwise.
+
+```sh
+curl -s http://127.0.0.1:30000/v1/chat/completions -H 'Content-Type: application/json' -d '{{
+  "model": "RadixArk/Qwen3.8-27B-NVFP4", "temperature": 0, "max_tokens": 256,
+  "chat_template_kwargs": {{"enable_thinking": false}},
+  "messages": [{{"role": "user", "content": "Write a Python function that merges two sorted lists."}}]
+}}'
+```
+
+Three things to keep:
+
+- **16 draft tokens.** The drafter was trained on 16-token blocks, and the `config.json` it shares
+  with the public drafter says 8.
+- **Greedy requests.** The numbers are for temperature 0 with thinking off. Sampling was not
+  measured.
+- **Versions.** 0.6.4 is the engine release the numbers here were taken on; newer releases are on
+  the engine's [release page]({ENGINE}/releases). The launcher line is the one the engine
+  documents for the public drafter with this drafter's name in its place. The timings were not
+  taken with it but with the explicit launch under [The measured launch](#the-measured-launch).
+
+## At a glance
+
+Development results on rented RTX PRO 6000 hosts, 16-block 32-node lattice tree, with the
+[NVFP4 pack of the target](https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4):
+
+| | |
+| --- | --- |
+{chr(10).join(glance)}
+
+The speed is measured on 200 prompts that no drafter was selected on. Part of this checkpoint's
+margin is its seed: the second line is the same recipe trained with another one.
 
 **Read before use**
 
@@ -110,6 +180,9 @@ seed gains {span(sibling)} on those prompts, so part of this checkpoint's margin
   with the public one. The measure used here is task quality, not an identical token stream.
 - The gain is a few percent and differs between hosts of the same GPU model. It comes from more
   accepted tokens per verify round, and it is larger on code and math than on chat.
+- An experimental 4-bit copy is
+  [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4).
+  It does not load in stock SGLang; this one is the default.
 
 ## Speed
 
@@ -184,12 +257,16 @@ pass a few problems more or fewer on another host, which is larger than either d
 difference to direct decoding. There is no chat quality check.
 """
 card += f"""
-## Use
+## The measured launch
 
-Serve it wherever the public DFlash2 drafter for Qwen 3.8 27B is served, in its place. The numbers
-above are from this launch (ax-engine-sglang 0.6.4 installed as an SGLang plugin):
+The numbers above are from this launch, with ax-engine-sglang 0.6.4 installed as an SGLang plugin
+and both models in local directories:
 
 ```sh
+hf download RadixArk/Qwen3.8-27B-NVFP4 --revision 319f741cce68d7914884900c138a1fbb70a42f30 \\
+  --local-dir ./Qwen3.8-27B-NVFP4
+hf download AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2 --local-dir ./AX-Qwen3.8-27B-Tendem-DFlash2
+
 SGLANG_PLUGINS=ax-engine AX_TREE=1 AX_LATTICE=1 AX_FAST=1 AX_TIME=1 \\
 AX_CHAIN_WIDTH=16 AX_CHAIN_GRAPH_WIDTHS="16 8" AX_GDN_LAYERS=48 AX_GDN_HEADS=48 \\
 FC1_TREE64=1 FC1_BRANCH_PILOT=1 FC1_OURS=1 FC1_FUSED=1 FC1_COMPILE_BUILD=1 \\
@@ -204,9 +281,20 @@ python -m sglang.launch_server \\
   --disable-radix-cache --attention-backend flashinfer --fp4-gemm-backend flashinfer_cutlass
 ```
 
-Both paths are local directories (`hf download RadixArk/Qwen3.8-27B-NVFP4 --local-dir
-./Qwen3.8-27B-NVFP4`, and the same for this repository). Use 16 draft tokens: the drafter was
-trained on 16-token blocks, where the public drafter's `config.json` says 8.
+It differs from the quick start in what it pins: the target pack's revision, two request slots,
+the context length and the CUTLASS FP4 backend. `tendem.json` records the pairing for tools: the
+target pack with its revision and file digests, the 16 draft tokens and the versions measured.
+
+## Apple silicon (MLX)
+
+The file keeps the public drafter's layout, and one development check exists: AX Engine on an
+Apple M2 Ultra loads it unchanged from a local directory in the public drafter's place. On that
+route, which drafts one block of 8 tokens, it serves at the public drafter's speed: 46.1 tok/s on
+code against 46.2 and 46.4 for the public drafter's two launches, and 37.5 on chat against 37.3
+and 37.4. **Do not expect the gain above on MLX**; it is measured on the CUDA tree, which this
+drafter was fine-tuned for. Task quality was not checked there, M5 was not run, and oMLX,
+dflash-mlx and mlx-lm were not tried.
+[Record](https://github.com/defai-digital/ax-tendem/blob/main/backends/mlx/benchmarks/results/ax-draft-scale/TENDEM-DFLASH2-MLX.md)
 
 ## Training
 
@@ -241,7 +329,8 @@ trained on 16-token blocks, where the public drafter's `config.json` says 8.
 Sampling, long contexts, tool calls, thinking mode, other target packs or quantizations, other
 GPUs, vLLM or an unmodified SGLang, and chat quality. Two training seeds of the recipe were run;
 the difference between them is reported above and is of the same order as the gain's interval.
-The primary target of AX Tendem is MLX on Apple M5; nothing here is an MLX result.
+The primary target of AX Tendem is MLX on Apple M5; the only MLX result is the development check
+under [Apple silicon](#apple-silicon-mlx).
 
 ## Files
 

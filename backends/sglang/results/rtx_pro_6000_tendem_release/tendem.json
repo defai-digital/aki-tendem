@@ -1,0 +1,32 @@
+{
+ "schema": "tendem-pairing-v1",
+ "scope": "What this drafter was measured with and how it is served. A record for people and tools; no engine reads this file yet. The pairing is the one measured on rented RTX PRO 6000 development hosts, not a statement about other target packs, engines or GPUs.",
+ "drafter": {
+  "repo": "AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2",
+  "format": "bf16",
+  "sha256": {
+   "model.safetensors": "d6d670c849e63e2fc95391fe6051df55e0a6ff61af2163aff6f910adcf5bb6ef"
+  }
+ },
+ "target": {
+  "repo": "RadixArk/Qwen3.8-27B-NVFP4",
+  "revision": "319f741cce68d7914884900c138a1fbb70a42f30",
+  "sha256": {
+   "model-00001-of-00003.safetensors": "fbcdb5ba1cdda462b5f38592d071e772c4d398afea61a0aa9188b32d1a239a79",
+   "model-00002-of-00003.safetensors": "db6146a5464fb0a891181b93c81593f0ca65c602eb14120a1c2b1b09bca11f85",
+   "model-00003-of-00003.safetensors": "d3cfb92742e30c8b46564665791dbe0a86ed64cfc02b1275081530793c0c9581"
+  }
+ },
+ "serve": {
+  "speculative_algorithm": "FC1_DFLASH_TREE",
+  "speculative_num_draft_tokens": 16,
+  "tree_nodes": 32
+ },
+ "requires": [],
+ "measured_with": {
+  "ax_engine_sglang": "0.6.4 (b7812df)",
+  "sglang": "0.5.23",
+  "flashinfer_python": "0.7.2",
+  "gpu": "RTX PRO 6000 (SM120)"
+ }
+}

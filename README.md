@@ -21,6 +21,7 @@ Updated 2026-12-01. Everything on CUDA is a development result from rented RTX P
   - It was trained without the CodeAlpaca prompts, whose source repository carries a non-commercial data licence. The numbers are in [CUDA: the published drafter](#cuda-the-published-drafter), and the model card carries its receipts.
 - [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4) is an experimental 4-bit copy of that drafter (2026-12-01). Stock SGLang 0.5.23 does not load it: it is served with an opt-in switch in the server process that ships with it. Use the BF16 drafter unless you want to test this one.
 - [v0.2.2](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.2) is the source release that goes with the 4-bit drafter, and [v0.2.1](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.1) the one that goes with the BF16 drafter. [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) was the first tagged release.
+- Both model cards open with a quick start (install [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang), serve, send a request), and both repositories carry a `tendem.json` that records the pairing for tools: the target pack with its revision and file digests, the 16 draft tokens and the versions measured. The [collection](https://huggingface.co/collections/AutomatosX/ax-tendem-drafters-for-qwen-38-27b-6b0ebb30eaafba227b16632d) lists the target pack with the two drafters.
 - The source and the training tools are public under [Apache-2.0](LICENSE).
 
 **Measured 2026-12-01: a 4-bit drafter**
@@ -40,10 +41,11 @@ Updated 2026-12-01. Everything on CUDA is a development result from rented RTX P
 
 - Tendem v2 on CUDA: eight block-16 fine-tunes of the public DFlash2 drafter are 3.4% to 7.3% faster than it on the lattice tree, 5.5% on average, and over HumanEval, MBPP and GSM8K together each passes at least as many problems as direct decoding. Two seeds of one recipe are 3.0 points apart, so the recipes are not ranked. Details are in [CUDA: Tendem v2](#cuda-tendem-v2). Those checkpoints are identified by SHA-256 in the reports and are not published: their training text includes the CodeAlpaca prompts.
 - [MLX development results](backends/mlx/benchmarks/results/ax-draft-scale/README.md) include M2 and M4 runs. Speed qualification on M5 or later is still pending.
+- The published BF16 drafter on MLX (development check on M2 Ultra, 2026-12-01): AX Engine loads the file in the public DFlash2 drafter's place without conversion, and on that 8-token route it serves at the public drafter's speed (within 0.5%, where the public drafter's two launches differ by 0.4%). The fine-tune's gain is measured on the CUDA tree only. [Record](backends/mlx/benchmarks/results/ax-draft-scale/TENDEM-DFLASH2-MLX.md).
 
 **Not measured**
 
-A chat quality check, sampling, long contexts, other targets or GPUs, an upstream SGLang wheel, vLLM, a 4-bit drafter served without the opt-in switch or converted from another checkpoint, the task quality of 16-bit activations, and any MLX result for the CUDA drafters. The tree route on the NVFP4 pack is not token-identical to direct decoding with any drafter (1 to 7 of 200 requests on the new prompts); the project's measure is task quality.
+A chat quality check, sampling, long contexts, other targets or GPUs, an upstream SGLang wheel, vLLM, a 4-bit drafter served without the opt-in switch or converted from another checkpoint, the task quality of 16-bit activations, the launcher's one-line launch with a Tendem drafter (the timings use the explicit launch), and the CUDA drafters on MLX beyond one development check of the BF16 drafter in AX Engine (no M5 run, no task quality there, no other MLX runtime, and the 4-bit copy is a CUDA format). The tree route on the NVFP4 pack is not token-identical to direct decoding with any drafter (1 to 7 of 200 requests on the new prompts); the project's measure is task quality.
 
 ## Related projects
 

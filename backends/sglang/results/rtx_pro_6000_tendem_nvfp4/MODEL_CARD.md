@@ -17,28 +17,108 @@ tags:
 
 # AX Qwen3.8 27B Tendem DFlash2 NVFP4 (experimental)
 
-**Read this first.**
+A 4-bit copy of the [AX Tendem](https://github.com/defai-digital/ax-tendem) drafter for Qwen 3.8
+27B. A drafter proposes blocks of tokens; the target model verifies every proposal and decides
+the output. A cheaper drafter forward pass shortens each round.
 
-- **Stock SGLang 0.5.23 does not load this checkpoint.** It loads with an opt-in switch in the
-  server process that is in this repository (`draft_quant/sitecustomize.py`, see [Use](#use)).
-  The switch patches one class attribute of SGLang at import time. It was run on the versions
-  named below and nowhere else.
-- **It is not a drop-in replacement.** If you want a drafter that works wherever the public
-  DFlash 2 drafter works, use the BF16 one:
-  [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2).
-- **Everything here is a development result** on rented RTX PRO 6000 hosts with one engine
-  version, one target pack and greedy decoding. Nothing is measured on other GPUs or on Apple
-  silicon.
+The 15 MLP matrices of the drafter's five layers (1.34 of 1.92 billion parameters) are stored and
+multiplied in NVFP4, the 4-bit format of the target pack's MLP, with 4-bit activations. The
+weights are rounded to nearest by [AX Quant](https://github.com/defai-digital/ax-quant); nothing
+is trained. Attention, the other projections and the selector are the BF16 tensors of the parent.
 
-This is the [AX Tendem](https://github.com/defai-digital/ax-tendem) drafter for Qwen 3.8 27B with
-the 15 MLP matrices of its five layers (1.34 of 1.92 billion parameters) stored and multiplied in
-NVFP4, the 4-bit format of the target pack's MLP, with 4-bit activations. The weights are rounded
-to nearest by [AX Quant](https://github.com/defai-digital/ax-quant); nothing is trained.
-Attention, the other projections and the selector are the BF16 tensors of the parent. The
-drafter's weights take 1.95 GB on the GPU against 3.72 GB.
+## Which drafter to use
 
-A drafter proposes blocks of tokens; the target model verifies every proposal and decides the
-output. A cheaper drafter forward pass shortens each round.
+| | [BF16 drafter](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2) | This one |
+| --- | --- | --- |
+| Loads in stock SGLang 0.5.23 | yes | **no**, it needs the switch in this repository |
+| Launch | one line with the engine's launcher | the explicit launch below |
+| Drafter weights on the GPU | 3.72 GB | 1.95 GB |
+| Speed, one request | the reference | ×1.035 to ×1.057 in six comparisons |
+| Code prompts | | no reliable gain |
+
+Use the BF16 drafter unless you can run a patched server process and your load is mostly math
+and chat. Everything here is a development result on rented RTX PRO 6000 hosts with one engine
+version, one target pack and greedy decoding. Nothing is measured on other GPUs or on Apple
+silicon, and this file is a CUDA format that MLX runtimes do not read.
+
+## Quick start
+
+You need what the BF16 drafter needs: Linux, Python 3.11 or 3.12, and an NVIDIA GPU the
+[engine supports](https://github.com/defai-digital/ax-engine-sglang#supported-platforms) with a CUDA 13 driver. The switch was run on SGLang
+0.5.23 with ax-engine-sglang 0.6.4 on RTX PRO 6000 and nowhere else.
+
+**1. Install the engine.** The wheel brings SGLang 0.5.23 with it.
+
+```sh
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install \
+  https://github.com/defai-digital/ax-engine-sglang/releases/download/v0.6.4/ax_engine_sglang-0.6.4-py3-none-any.whl
+```
+
+**2. Download the target pack and this repository** into local directories. The switch has to be
+a local file before the server starts, so repository names are not enough here.
+
+```sh
+hf download RadixArk/Qwen3.8-27B-NVFP4 --revision 319f741cce68d7914884900c138a1fbb70a42f30 \
+  --local-dir ./Qwen3.8-27B-NVFP4
+hf download AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4 --local-dir ./Tendem-NVFP4
+```
+
+**3. Serve.** This is the launch that was measured: the BF16 drafter's launch with the switch on
+`PYTHONPATH`, its variable, and the cute-dsl backend, which is the engine's default on this GPU
+and the backend the quality gate was met on.
+
+```sh
+PYTHONPATH=./Tendem-NVFP4/draft_quant TENDEM_DRAFT_QUANT=1 \
+SGLANG_PLUGINS=ax-engine AX_TREE=1 AX_LATTICE=1 AX_FAST=1 AX_TIME=1 \
+AX_CHAIN_WIDTH=16 AX_CHAIN_GRAPH_WIDTHS="16 8" AX_GDN_LAYERS=48 AX_GDN_HEADS=48 \
+FC1_TREE64=1 FC1_BRANCH_PILOT=1 FC1_OURS=1 FC1_FUSED=1 FC1_COMPILE_BUILD=1 \
+FC1_DRAFT_BLOCK=16 FC1_TREE_N=32 \
+python -m sglang.launch_server \
+  --model-path ./Qwen3.8-27B-NVFP4 \
+  --speculative-algorithm FC1_DFLASH_TREE \
+  --speculative-draft-model-path ./Tendem-NVFP4 \
+  --speculative-num-draft-tokens 16 \
+  --max-running-requests 2 --cuda-graph-max-bs-decode 2 \
+  --context-length 8192 --max-total-tokens 32768 --mem-fraction-static 0.82 \
+  --disable-radix-cache --attention-backend flashinfer --fp4-gemm-backend flashinfer_cutedsl
+```
+
+**4. Check the server log.** Both lines must be there; without them the drafter is not running
+in 4 bits.
+
+```
+TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True
+Load weight end. ... type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=NVFP4 ...
+```
+
+**5. Ask it something.** The server speaks the OpenAI API, on port 30000 unless `--port` says
+otherwise.
+
+```sh
+curl -s http://127.0.0.1:30000/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "./Qwen3.8-27B-NVFP4", "temperature": 0, "max_tokens": 256,
+  "chat_template_kwargs": {"enable_thinking": false},
+  "messages": [{"role": "user", "content": "Write a Python function that merges two sorted lists."}]
+}'
+```
+
+Keep 16 draft tokens, as with the parent: the drafter was trained on 16-token blocks and the
+`config.json` says 8. The numbers are for greedy requests with thinking off.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Speed against the BF16 parent, one request | ×1.035 to ×1.057 on two hosts, four GPUs and two FP4 backends |
+| Speed against the public DFlash 2 drafter | ×1.074 with CUTLASS, ×1.091 with cute-dsl (the BF16 parent: ×1.037, ×1.043) |
+| Where the gain is | math and chat prompts; code prompts do not gain reliably |
+| Four and eight requests, lattice tree | +4.5% and +1.7% with CUTLASS, +4.3% and +4.1% with cute-dsl |
+| Task problems passed, of 921 | 852 with cute-dsl and 844 with CUTLASS; direct decoding 845 |
+| Drafter weights on the GPU | 1.95 GB against 3.72 GB |
+
+The lower end of every speed interval is within two points of no gain, and the CUTLASS quality
+count is one problem under the project's gate. The sections below give the tables.
 
 ## What was measured
 
@@ -106,46 +186,20 @@ and one checkpoint's count moves by up to eight problems between backends and ho
 route on this pack is not token-identical to direct decoding with any drafter, which is why the
 task checks are the measure. There is no chat quality check.
 
-## Use
+## The switch
 
-Tested launch. It is the launch of the BF16 parent with the switch on `PYTHONPATH`, its variable,
-and the cute-dsl backend, which is the engine's default on this GPU and the backend the quality
-gate was met on:
+Without it SGLang builds its DFlash 2 drafter in BF16 whatever the checkpoint's quantization
+config says, and these tensors do not fit it. `draft_quant/sitecustomize.py` runs in every Python
+process that has it on `PYTHONPATH`; it does nothing unless `TENDEM_DRAFT_QUANT=1` is set, and
+then it installs an import hook that sets `supports_quantization` on
+`sglang.srt.models.dflash.DFlash2DraftModel`. Keep it off the path of anything else.
 
-```sh
-hf download RadixArk/Qwen3.8-27B-NVFP4 --local-dir ./Qwen3.8-27B-NVFP4
-hf download AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4 --local-dir ./Tendem-NVFP4
+A request for the engine to load the checkpoint without it is open:
+[ax-engine-sglang issue 3](https://github.com/defai-digital/ax-engine-sglang/issues/3). When it does, the launch becomes the BF16 drafter's
+one line (`ax-engine-sglang serve` with repository names) with this repository's name.
 
-PYTHONPATH=./Tendem-NVFP4/draft_quant TENDEM_DRAFT_QUANT=1 \
-SGLANG_PLUGINS=ax-engine AX_TREE=1 AX_LATTICE=1 AX_FAST=1 AX_TIME=1 \
-AX_CHAIN_WIDTH=16 AX_CHAIN_GRAPH_WIDTHS="16 8" AX_GDN_LAYERS=48 AX_GDN_HEADS=48 \
-FC1_TREE64=1 FC1_BRANCH_PILOT=1 FC1_OURS=1 FC1_FUSED=1 FC1_COMPILE_BUILD=1 \
-FC1_DRAFT_BLOCK=16 FC1_TREE_N=32 \
-python -m sglang.launch_server \
-  --model-path ./Qwen3.8-27B-NVFP4 \
-  --speculative-algorithm FC1_DFLASH_TREE \
-  --speculative-draft-model-path ./Tendem-NVFP4 \
-  --speculative-num-draft-tokens 16 \
-  --max-running-requests 2 --cuda-graph-max-bs-decode 2 \
-  --context-length 8192 --max-total-tokens 32768 --mem-fraction-static 0.82 \
-  --disable-radix-cache --attention-backend flashinfer --fp4-gemm-backend flashinfer_cutedsl
-```
-
-Check the server log for both lines before trusting a number:
-
-```
-TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True
-Load weight end. ... type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=NVFP4 ...
-```
-
-Without the switch SGLang builds its DFlash 2 drafter in BF16 whatever the checkpoint's
-quantization config says, and these tensors do not fit it. `draft_quant/sitecustomize.py` runs in every Python process that has it on
-`PYTHONPATH`; it does nothing unless `TENDEM_DRAFT_QUANT=1` is set, and then it installs an import
-hook that sets `supports_quantization` on `sglang.srt.models.dflash.DFlash2DraftModel`. Keep it
-off the path of anything else. A request to load the checkpoint without it is open:
-[ax-engine-sglang issue 3](https://github.com/defai-digital/ax-engine-sglang/issues/3).
-
-Use 16 draft tokens, as with the parent.
+`tendem.json` records the pairing for tools: the target pack with its revision and file digests,
+the 16 draft tokens, the backend, the versions measured, and the loader requirement.
 
 ## How it was made
 
