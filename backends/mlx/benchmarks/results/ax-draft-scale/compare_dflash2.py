@@ -26,6 +26,11 @@ parser.add_argument("--output-tokens", type=int, help="output budget for the alt
 parser.add_argument("--skip-warmup", action="store_true", help="send the first measured request immediately after server readiness")
 parser.add_argument("--activation-dtype", choices=("float16", "bfloat16"), help="override the Qwen target activation dtype for this process")
 parser.add_argument("--respect-eos", action="store_true", help="end a request at a target EOS")
+parser.add_argument("--dflash2-block", type=int, choices=range(4, 33), metavar="4..32", help="adaptive lane: tokens the drafter drafts a round (the anchor and block - 1 drafts)")
+parser.add_argument("--dflash2-window", type=int, help="adaptive lane: pin the verify window to this many rows; a tree is verified only when the window is the block")
+parser.add_argument("--dflash2-tree-rows", type=int, choices=(0, *range(4, 17)), metavar="0|4..16", help="adaptive lane: rows of the draft tree, 0 for the chain")
+parser.add_argument("--dflash2-candidate-trace", type=Path, help="adaptive lane: write each draft's candidate table to this JSONL (input of scripts/simulate_dflash2_tree.py)")
+parser.add_argument("--dflash2-trace-every-position", action="store_true", help="with the candidate trace: accept no draft, so a draft is recorded at every output position; the rates of such a run mean nothing")
 parser.add_argument(
     "--direct-default-memory-prefix-budget", action="store_true",
     help="use the runner's default memory prefix-cache budget for a direct-reference control",
@@ -316,6 +321,20 @@ if args.ax_draft_pipeline is not None:
         parser.error("--ax-draft-pipeline must be off, layer, or block:N with N >= 1")
 if lane in ("adaptive", "ax-draft") and args.drafter is None:
     parser.error("--drafter is required for speculative lanes")
+dflash2_shape = {
+    "AX_MLX_DFLASH2_BLOCK": args.dflash2_block,
+    "AX_MLX_DFLASH2_WINDOW": args.dflash2_window,
+    "AX_MLX_DFLASH2_TREE_ROWS": args.dflash2_tree_rows,
+    "AX_MLX_DFLASH2_CANDIDATE_TRACE": args.dflash2_candidate_trace and args.dflash2_candidate_trace.resolve(),
+    "AX_MLX_DFLASH2_TRACE_ACCEPT_CAP": 0 if args.dflash2_trace_every_position else None,
+}
+dflash2_shape = {key: str(value) for key, value in dflash2_shape.items() if value is not None}
+if dflash2_shape and lane != "adaptive":
+    parser.error("the --dflash2-* options require the adaptive lane")
+if args.dflash2_window is not None and args.dflash2_window < 3:
+    parser.error("--dflash2-window must be at least 3")
+if args.dflash2_trace_every_position and args.dflash2_candidate_trace is None:
+    parser.error("--dflash2-trace-every-position requires --dflash2-candidate-trace")
 if (args.prompts is None) != (args.output_tokens is None):
     parser.error("--prompts and --output-tokens must be supplied together")
 if args.output_tokens is not None and args.output_tokens < 3:
@@ -530,6 +549,7 @@ else:
         AX_MLX_DFLASH2="1",
         AX_MLX_DFLASH2_DIR=str(args.drafter.resolve()),
         AX_MLX_DFLASH2_HANDOFF="0",
+        **dflash2_shape,
     )
 with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
@@ -708,6 +728,9 @@ def run(prompt, budget):
     decisions = result["route"].get("crossover_decisions", {})
     route["dflash2_proposed_tokens"] = decisions.get("ax_mtp_draft_source_dflash2_tokens", 0)
     route["dflash2_accepted_tokens"] = decisions.get("ax_mtp_accepted_source_dflash2_tokens", 0)
+    if dflash2_shape:
+        route["dflash2_shape"] = {key.removeprefix("AX_MLX_DFLASH2_").lower(): value for key, value in dflash2_shape.items() if "TRACE" not in key}
+        route["dflash2_dense_trace"] = args.dflash2_trace_every_position
     if args.ax_draft_resident_copy or args.ax_fitted_history_tail:
         route["history_copy_proposed_tokens"] = decisions.get("ax_mtp_draft_source_ngram_tokens", 0)
         route["history_copy_accepted_tokens"] = decisions.get(
