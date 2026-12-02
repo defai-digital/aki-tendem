@@ -1,0 +1,182 @@
+{
+ "scope": "Offline replay on CPU of the lattice traces behind round-ends.json (200 holdout prompts, 32-node tree, RTX PRO 6000 development host, Qwen3.8-27B NVFP4 target); no drafter was run. Tokens per round as served, and bounds on what one more candidate or one better selection is worth: 'inject_floor' accepts the first target token that is missing from the candidates and ends the round there, 'select_floor' does the same for the first candidate the tree did not select, 'oracle_selector' always selects the true candidate, 'inject_then_oracle' adds one missing token and then selects perfectly up to the second miss. The floors assume the added token is accepted and nothing after it; the ceilings assume a perfect selector. They are tokens per round, not speed, and no method that reaches them is shown.",
+ "nodes": 32,
+ "temperature": 1.55,
+ "drafters": {
+  "public": {
+   "code": {
+    "rounds": 1613,
+    "tokens_per_round": 9.648,
+    "oracle_selector": 11.076,
+    "inject_floor": 9.914,
+    "select_floor": 10.042,
+    "inject_then_oracle": 12.276,
+    "all_positions": 16,
+    "share_outside": 0.267,
+    "share_not_selected": 0.394,
+    "share_block": 0.339,
+    "mean_end_position_outside": 4.67,
+    "mean_end_position_not_selected": 5.87
+   },
+   "math": {
+    "rounds": 1650,
+    "tokens_per_round": 9.502,
+    "oracle_selector": 12.041,
+    "inject_floor": 9.716,
+    "select_floor": 10.096,
+    "inject_then_oracle": 13.424,
+    "all_positions": 16,
+    "share_outside": 0.215,
+    "share_not_selected": 0.595,
+    "share_block": 0.191,
+    "mean_end_position_outside": 6.52,
+    "mean_end_position_not_selected": 7.13
+   },
+   "chat": {
+    "rounds": 4517,
+    "tokens_per_round": 4.412,
+    "oracle_selector": 6.163,
+    "inject_floor": 4.866,
+    "select_floor": 4.956,
+    "inject_then_oracle": 8.199,
+    "all_positions": 16,
+    "share_outside": 0.453,
+    "share_not_selected": 0.543,
+    "share_block": 0.004,
+    "mean_end_position_outside": 3.19,
+    "mean_end_position_not_selected": 3.52
+   },
+   "all": {
+    "rounds": 7780,
+    "tokens_per_round": 6.577,
+    "oracle_selector": 8.428,
+    "inject_floor": 6.941,
+    "select_floor": 7.1,
+    "inject_then_oracle": 10.152,
+    "all_positions": 16,
+    "share_outside": 0.364,
+    "share_not_selected": 0.523,
+    "share_block": 0.113,
+    "mean_end_position_outside": 3.83,
+    "mean_end_position_not_selected": 4.76
+   }
+  },
+  "B16P42": {
+   "code": {
+    "rounds": 1456,
+    "tokens_per_round": 10.793,
+    "oracle_selector": 12.016,
+    "inject_floor": 11.029,
+    "select_floor": 11.111,
+    "inject_then_oracle": 12.883,
+    "all_positions": 16,
+    "share_outside": 0.236,
+    "share_not_selected": 0.318,
+    "share_block": 0.446,
+    "mean_end_position_outside": 3.22,
+    "mean_end_position_not_selected": 7.35
+   },
+   "math": {
+    "rounds": 1535,
+    "tokens_per_round": 10.296,
+    "oracle_selector": 13.01,
+    "inject_floor": 10.442,
+    "select_floor": 10.874,
+    "inject_then_oracle": 14.079,
+    "all_positions": 16,
+    "share_outside": 0.147,
+    "share_not_selected": 0.579,
+    "share_block": 0.275,
+    "mean_end_position_outside": 5.02,
+    "mean_end_position_not_selected": 7.67
+   },
+   "chat": {
+    "rounds": 4259,
+    "tokens_per_round": 4.692,
+    "oracle_selector": 6.484,
+    "inject_floor": 5.143,
+    "select_floor": 5.235,
+    "inject_then_oracle": 8.614,
+    "all_positions": 16,
+    "share_outside": 0.451,
+    "share_not_selected": 0.543,
+    "share_block": 0.007,
+    "mean_end_position_outside": 3.19,
+    "mean_end_position_not_selected": 3.97
+   },
+   "all": {
+    "rounds": 7250,
+    "tokens_per_round": 7.104,
+    "oracle_selector": 8.977,
+    "inject_floor": 7.447,
+    "select_floor": 7.609,
+    "inject_then_oracle": 10.629,
+    "all_positions": 16,
+    "share_outside": 0.343,
+    "share_not_selected": 0.505,
+    "share_block": 0.152,
+    "mean_end_position_outside": 3.36,
+    "mean_end_position_not_selected": 5.3
+   }
+  },
+  "B16U42": {
+   "code": {
+    "rounds": 1528,
+    "tokens_per_round": 10.249,
+    "oracle_selector": 11.441,
+    "inject_floor": 10.483,
+    "select_floor": 10.592,
+    "inject_then_oracle": 12.469,
+    "all_positions": 16,
+    "share_outside": 0.234,
+    "share_not_selected": 0.344,
+    "share_block": 0.422,
+    "mean_end_position_outside": 2.55,
+    "mean_end_position_not_selected": 6.75
+   },
+   "math": {
+    "rounds": 1529,
+    "tokens_per_round": 10.311,
+    "oracle_selector": 13.041,
+    "inject_floor": 10.454,
+    "select_floor": 10.891,
+    "inject_then_oracle": 14.073,
+    "all_positions": 16,
+    "share_outside": 0.143,
+    "share_not_selected": 0.58,
+    "share_block": 0.277,
+    "mean_end_position_outside": 4.68,
+    "mean_end_position_not_selected": 7.74
+   },
+   "chat": {
+    "rounds": 4403,
+    "tokens_per_round": 4.527,
+    "oracle_selector": 6.256,
+    "inject_floor": 4.992,
+    "select_floor": 5.058,
+    "inject_then_oracle": 8.438,
+    "all_positions": 16,
+    "share_outside": 0.465,
+    "share_not_selected": 0.531,
+    "share_block": 0.004,
+    "mean_end_position_outside": 2.96,
+    "mean_end_position_not_selected": 3.93
+   },
+   "all": {
+    "rounds": 7460,
+    "tokens_per_round": 6.884,
+    "oracle_selector": 8.709,
+    "inject_floor": 7.236,
+    "select_floor": 7.387,
+    "inject_then_oracle": 10.419,
+    "all_positions": 16,
+    "share_outside": 0.352,
+    "share_not_selected": 0.503,
+    "share_block": 0.146,
+    "mean_end_position_outside": 3.05,
+    "mean_end_position_not_selected": 5.23
+   }
+  }
+ },
+ "written_by": "candidate_bounds.py"
+}

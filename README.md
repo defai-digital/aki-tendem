@@ -10,7 +10,7 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 ## Project status
 
-Updated 2026-12-01. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
+Updated 2026-12-02. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
 
 **Released**
 
@@ -23,6 +23,13 @@ Updated 2026-12-01. Everything on CUDA is a development result from rented RTX P
 - [v0.2.5](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.5) adds the 4-bit drafter on 700 further prompts. [v0.2.4](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.4) adds the published drafter on six MLX round shapes. [v0.2.3](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.3) goes with the reworked model cards, the pairing records and the MLX development check. [v0.2.2](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.2) is the source release that goes with the 4-bit drafter, and [v0.2.1](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.1) the one that goes with the BF16 drafter. [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) was the first tagged release.
 - Both model cards open with a quick start (install [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang), serve, send a request), and both repositories carry a `tendem.json` that records the pairing for tools: the target pack with its revision and file digests, the 16 draft tokens and the versions measured. The [collection](https://huggingface.co/collections/AutomatosX/ax-tendem-drafters-for-qwen-38-27b-6b0ebb30eaafba227b16632d) lists the target pack with the two drafters.
 - The source and the training tools are public under [Apache-2.0](LICENSE).
+
+**Measured 2026-12-02: a loss on the target's distribution**
+
+- Training the drafter's token head on the target's full distribution (SpecForge's LK-λ loss with D-PACE position weights) instead of the token the target chose does not help. Three seeds of each recipe on the release corpus, 700 prompts, a sixth host: the new recipe over the release recipe accepts 1.008 times the tokens per verify (0.994 to 1.021) and serves 1.012 times as fast (1.000 to 1.025), under the 2 points set beforehand. Against the published drafter the three new drafters read 1.009, 1.001 and 0.998. The published drafter is not replaced.
+- Three seeds of the release recipe gain 5.2% to 7.4% in tokens per verify over the public drafter on these prompts: the spread between seeds is wider than the difference between the two recipes.
+- Draft blocks of 24 and 32 tokens do not pay with the published drafter: 250.8, 244.7 and 240.1 tok/s at 16, 24 and 32.
+- A replay of recorded rounds bounds what better candidates are worth. If the first target token missing from the 16 candidates were a candidate and accepted, a chat round would commit at least 9.6% more tokens, a code round 2.2% and a math round 1.4%. These are tokens per round from recorded traces, not speed, and no method that reaches them is shown. Receipts: [the gate](backends/sglang/results/rtx_pro_6000_tendem_release/REPORT.md#after-the-release-a-loss-on-the-targets-distribution-and-longer-blocks) and [the bounds](backends/sglang/results/rtx_pro_6000_tendem_clean/REPORT.md#where-a-round-ends).
 
 **Measured 2026-12-01: a 4-bit drafter**
 

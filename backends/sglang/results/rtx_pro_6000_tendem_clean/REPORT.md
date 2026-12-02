@@ -217,6 +217,24 @@ column is what a selector that always took the true candidate would accept from 
   recovered about 1% of an oracle's 27%, so the information has to come from the drafter's states,
   not from a second pass over its scores.
 
+**What one more candidate or one better selection is worth** (added 2026-12-02,
+[`candidate-bounds.json`](candidate-bounds.json), [`candidate_bounds.py`](candidate_bounds.py), a
+CPU replay of the same traces with no drafter run). Tokens per round of `B16P42` against what it
+serves:
+
+| Counterfactual | code | math | chat | all |
+| --- | ---: | ---: | ---: | ---: |
+| served | 10.79 | 10.30 | 4.69 | 7.10 |
+| the first missing token is a candidate and is accepted, the round ends there | +2.2% | +1.4% | +9.6% | +4.8% |
+| the first unselected candidate is selected, the round ends there | +2.9% | +5.6% | +11.6% | +7.1% |
+| an oracle selector over the same candidates | +11.3% | +26.4% | +38.2% | +26.4% |
+| one missing token added, then an oracle selector up to the second miss | +19.4% | +36.7% | +83.6% | +49.6% |
+
+The first two rows are floors that assume the repaired token is accepted and nothing after it; the
+last two are ceilings that assume a perfect selector. Chat is the family with room on both counts:
+its rounds end at the third or fourth draft, half of them on a token outside the candidates. These
+are tokens per round, not speed, and no method that reaches them is shown.
+
 ## SGLang's own DFlash route
 
 The fine-tunes are not tied to the lattice tree. With `SGLANG_PLUGINS=none` the same server runs

@@ -349,8 +349,54 @@ The receipts of this section are written by [release_receipts.py](release_receip
 [make_card.py](make_card.py) from the receipts; a receipt that is missing leaves its part of the
 card out.
 
+## After the release: a loss on the target's distribution, and longer blocks
+
+**The question.** The release recipe trains the drafter's token head on the token the target chose.
+SpecForge can instead train it on the target's full distribution with an acceptance loss
+(`lk_lambda`, `target: teacher`) and weight positions by the credit they carry to the end of the
+block (D-PACE). The recipe that used the same loss on the chosen token was within noise of the
+plain one in the first record. This asks whether the full distribution changes that, with three
+seeds an arm so that the spread between seeds is known.
+
+**The measurement.** Sixth host, four RTX PRO 6000, cute-dsl, 16-block 32-node lattice tree, one
+request, one pass a lane on the 700 prompts of the fifth host's check
+([teacher-loss-gate.json](teacher-loss-gate.json), written by [seed_gate.py](seed_gate.py)). The
+base arm is the release recipe with seeds 42, 43 and 44 (`B16L42` is the published drafter); the
+other arm, `B16LS`, differs only in the loss and the position weights. The rule was set before the
+evaluation: the mean of the three `B16LS` seeds must beat the base arm's by 2 points or more.
+
+| Drafter | Tokens per verify: code | math | chat | all | Against the public drafter, all (95%) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| public DFlash2 | 5.50 | 9.41 | 4.31 | 5.73 | |
+| `B16L42` (published) | 6.03 | 10.37 | 4.44 | 6.14 | 1.071 (1.047 to 1.097) |
+| `B16L43` | 5.84 | 10.40 | 4.39 | 6.03 | 1.052 (1.028 to 1.077) |
+| `B16L44` | 6.07 | 10.35 | 4.45 | 6.16 | 1.074 (1.049 to 1.103) |
+| `B16LS42` | 6.20 | 10.30 | 4.41 | 6.19 | 1.080 (1.053 to 1.107) |
+| `B16LS43` | 6.07 | 10.29 | 4.44 | 6.15 | 1.072 (1.045 to 1.099) |
+| `B16LS44` | 5.95 | 10.45 | 4.47 | 6.12 | 1.068 (1.041 to 1.095) |
+
+| `B16LS` mean over `B16L` mean | code | math | chat | all |
+| --- | --- | --- | --- | --- |
+| Tokens per verify | 1.016 (0.986 to 1.045) | 0.997 (0.987 to 1.007) | 1.003 (0.995 to 1.012) | 1.008 (0.994 to 1.021) |
+| Speed | 1.022 (0.996 to 1.051) | 1.001 (0.991 to 1.011) | 1.007 (0.999 to 1.015) | 1.012 (1.000 to 1.025) |
+
+**No effect.** The arms differ by 0.8% in tokens per verify and 1.2% in speed, under the 2 points
+of the rule, and every interval of the first row holds one. Against the published `B16L42` the
+three `B16LS` drafters accept 1.009, 1.001 and 0.998 times the tokens per verify, each interval
+holding one; the published drafter is not replaced. The spread between seeds of one recipe (1.052
+to 1.074 for the base arm) is wider than the difference between the recipes, and a `B16LS` run
+takes 130 minutes against 60. Speed was measured while two other GPUs of the host trained for the
+first eight lanes; a second launch of `B16L42` and of `B16L44` on another GPU gave the same verify
+counts (and for `B16L42` the same outputs on all 700 prompts) at 248.7 against 250.8 and 252.1
+against 250.5 tok/s. The new drafters' task quality was not scored.
+
+**Longer blocks do not pay with the published drafter either.** `B16L42` on the same prompts and
+tree with draft blocks of 16, 24 and 32: 250.8, 244.7 and 240.1 tok/s. At 24 the math prompts
+accept 10.73 tokens per verify against 10.37 and run 2% faster; code (5.88 against 6.03) and chat
+(4.34 against 4.44) lose more. The drafter was trained on 16-token blocks.
+
 ## What this record does not show
 
 A chat quality check, sampling, long contexts, other targets or GPUs, vLLM or an upstream SGLang
-wheel, more than two seeds of a recipe, the tree term with another coefficient or with gradients
+wheel, more than two seeds of a recipe on the holdouts, the tree term with another coefficient or with gradients
 to the rival paths, an AX Quant pack with quantized activations, and any MLX or M5 result.
