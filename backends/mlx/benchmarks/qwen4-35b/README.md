@@ -293,6 +293,8 @@ At the 128-token limit the direct outputs passed 0/12 HumanEval cases and 2/12 G
 
 A further 30 requests were frozen before the 36-prompt timing report, with different coding and math tasks, new chat instructions, and planned output caps of 96 and 192 tokens. The direct-runner preflight rejected 192 because this pinned engine permits 128. Before measuring either drafter we reduced those caps to 128 on both lanes, kept every prompt, and discarded the partial direct run. The predeclared rule repeats width 4,608 if the first paired lower confidence bound exceeds zero and all outputs match direct. Otherwise it evaluates width 5,376 on these untouched requests. [Follow-up inputs](mlp-width-followup.json)
 
+On those 30 new requests, width 5,376 measured **42.23 output tokens/s** against **42.32 for stock** (−0.22%, paired 95% interval −0.52% to +0.07%). All 2,782 output tokens matched direct in both passes of both lanes. Verification rounds increased from 789 to 827, with 30 of the 38 extra rounds on the five multilingual requests. The direct responses passed 4/10 HumanEval tests and 2/10 GSM8K checks. Chat was checked for token agreement. The validation advantage in rounds did not transfer to this independent panel. [Per-prompt timing and task checks](mlp-width-followup-results.json)
+
 ### Reproduce the narrower students
 
 Start from the pinned Qwen4 engine with the compact-head patch and benchmark runners described above. Apply the capture patch, build the public runner, and collect both frozen splits. The collector checks the pinned public weights, tokenizer and target index, and verifies stream length against every run's draft-round count. The five MLP streams together require about 0.47 GB at these panel sizes.
