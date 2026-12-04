@@ -1,0 +1,97 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -45,13 +45,18 @@
+
+ pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>, Option<RankedHead>);
+
++enum CoarseTable {
++    Dense(MlxArray),
++    Affine8 { weights: MlxArray, scales: MlxArray, biases: MlxArray },
++}
++
+ struct RankedHead {
+     basis: MlxArray,
+-    coarse_t: MlxArray,
++    coarse: CoarseTable,
+ }
+
+ impl RankedHead {
+-    fn new(basis: MlxArray, root: &Path, head: &QuantizedWeight) -> Result<Self, String> {
++    fn new(basis: MlxArray, root: &Path, head: &QuantizedWeight, affine8: bool) -> Result<Self, String> {
+         let index = std::fs::File::open(root.join("model.safetensors.index.json"))
+             .map_err(|e| e.to_string())?;
+         if DrafterArtifact::digest(&index)?
+@@ -66,9 +71,21 @@
+         {
+             return Err("ranked Qwen4 head requires the pinned dense BF16 target".into());
+         }
+-        let coarse_t = transpose(&matmul(&head.weight, &basis, None), &[1, 0], None);
+-        try_eval(&[&coarse_t])?;
+-        Ok(Self { basis, coarse_t })
++        let projected = matmul(&head.weight, &basis, None);
++        let coarse = if affine8 {
++            let parts = mlx_sys::quantize(
++                &projected, Some(64), Some(8), mlx_sys::MlxQuantizationMode::Affine, None, None,
++            );
++            let [weights, scales, biases]: [MlxArray; 3] = parts.try_into()
++                .map_err(|_| "expected packed weights, scales and biases for affine nomination")?;
++            try_eval(&[&weights, &scales, &biases])?;
++            CoarseTable::Affine8 { weights, scales, biases }
++        } else {
++            let t = transpose(&projected, &[1, 0], None);
++            try_eval(&[&t])?;
++            CoarseTable::Dense(t)
++        };
++        Ok(Self { basis, coarse })
+     }
+
+     fn score(&self, hidden: &MlxArray, head: &MlxArray) -> (MlxArray, MlxArray) {
+@@ -76,7 +93,13 @@
+         const POOL: i32 = 1024;
+         const TOTAL: i32 = SLOTS * POOL;
+         let h = reshape(hidden, &[SLOTS, 2048], None);
+-        let approx = matmul(&matmul(&h, &self.basis, None), &self.coarse_t, None);
++        let query = matmul(&h, &self.basis, None);
++        let approx = match &self.coarse {
++            CoarseTable::Dense(t) => matmul(&query, t, None),
++            CoarseTable::Affine8 { weights, scales, biases } => mlx_sys::quantized_matmul(
++                &query, weights, scales, Some(biases), true, Some(64), Some(8), None,
++            ),
++        };
+         let descending = negative(&astype(&approx, MlxDtype::Float32, None), None);
+         let partition = mlx_sys::argpartition_axis(&descending, POOL - 1, 1, None);
+         let pool = slice(&partition, &[0, 0], &[SLOTS, POOL], &[1, 1], None);
+@@ -127,7 +150,7 @@
+         let basis = bf16(&axis, &[2048, 1]);
+         let h = bf16(&axis.repeat(7), &[1, 7, 2048]);
+         let ranked = RankedHead {
+-            coarse_t: transpose(&matmul(&weight, &basis, None), &[1, 0], None),
++            coarse: CoarseTable::Dense(transpose(&matmul(&weight, &basis, None), &[1, 0], None)),
+             basis,
+         };
+         let (partial, ids) = ranked.score(&h, &weight);
+@@ -288,7 +311,7 @@
+         let ranked = if is_ranked_head(&identity) {
+             let basis = tensors.remove("tendem.readout_basis").ok_or("missing Qwen4 readout basis")?;
+             let (root, head) = ranked_target.ok_or("ranked readout requires its dense target")?;
+-            Some(RankedHead::new(basis, root, head)?)
++            Some(RankedHead::new(basis, root, head, is_affine_ranked(&identity))?)
+         } else { None };
+         let mut model_config = pinned_config();
+         model_config.intermediate_size = widths.iter().sum::<i32>() / widths.len() as i32;
+@@ -534,7 +557,15 @@
+     }
+ }
+
++fn is_affine_ranked(id: &DrafterArtifact) -> bool {
++    id.config_sha256 == "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e"
++        && id.weights_sha256 == "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6"
++}
++
+ fn is_ranked_head(id: &DrafterArtifact) -> bool {
++    if is_affine_ranked(id) {
++        return true;
++    }
+     option_env!("AX_TENDEM_QWEN4_RANKED_WEIGHTS").is_some_and(|pins| pins.split_whitespace().any(|pin| pin == id.weights_sha256))
+         && Some(id.config_sha256.as_str()) == option_env!("AX_TENDEM_QWEN4_RANKED_CONFIG")
+ }

@@ -1,5 +1,7 @@
 # AX Tendem
 
+**Qwen4-35B on M2 Ultra.** Tendem's learned rank-512 readout with 8-bit nomination beat public RadixArk DFlash2 by **2.75% on 24 prompts** and **3.76% on 36 prompts**. All 5,756 output tokens per pass matched the direct target. Against the same learned readout in BF16, the differences were +0.18% and +0.42%. CUDA short-context and repeatability experiments are reported separately. [MLX results and reconstruction](backends/mlx/benchmarks/qwen4-35b/README.md#eight-bit-nomination-on-apple-m2-ultra) · [CUDA target crossover](backends/sglang/benchmarks/qwen4_35b/README.md#short-context-qsa-crossover)
+
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **Qwen4-35B-A3B is the current development target.** The trained Tendem readout beat stock RadixArk DFlash2 on an M2 Ultra by **3.22%** on 36 fresh requests (44.31 vs 42.93 output tokens/s) and **3.05%** on 24 different requests (44.46 vs 43.14). Both models matched every direct greedy output. Direct decoding alone measured 46.88 and 46.76 tokens/s. Tendem adds a 2 MiB learned output projection to the public DFlash2 backbone. With the same readout algorithm, it measured 0.72% and 0.82% faster than an untrained equal-rank basis. M5 performance remains open. [Release and learned weights](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.15) · [Experiments and reproduction](backends/mlx/benchmarks/qwen4-35b/README.md#full-vocabulary-draft-readout-with-a-learned-basis)

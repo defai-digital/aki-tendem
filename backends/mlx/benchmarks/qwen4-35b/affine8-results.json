@@ -1,0 +1,399 @@
+{
+  "gpu": "Apple M2 Ultra",
+  "scope": "Two resident drafters, single text request, greedy singleton target verification. Reversed launch order within prompts across two passes. Throughput includes prefill and generation. Outputs checked against direct decoding. Direct throughput measured in a separate process.",
+  "derived_config_sha256": "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e",
+  "derived_weights_sha256": "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6",
+  "study_engine_sha256": "6c94224197dc45fc18e082e6e65b41502c4d3b7c8dc72e6ddbca4ce3a6ff27b0",
+  "packaged_8_token_smoke": {
+    "dflash2": {
+      "accepted": 7,
+      "compared": 7,
+      "rounds": 1
+    },
+    "token_ids": [
+      71093,
+      12305,
+      198,
+      727,
+      2327,
+      1393,
+      1590,
+      198
+    ]
+  },
+  "head_replay": {
+    "ordinary": {
+      "0": [
+        0.9992559539775053,
+        1.0,
+        2.4150415
+      ],
+      "1": [
+        0.9992559539775053,
+        1.0,
+        2.180854
+      ]
+    },
+    "multilingual": {
+      "0": [
+        1.0,
+        1.0,
+        2.4100415
+      ],
+      "1": [
+        1.0,
+        1.0,
+        2.161187
+      ]
+    }
+  },
+  "head_replay_columns": [
+    "prompt_weighted_top16_recall",
+    "prompt_weighted_public_top1_coverage",
+    "median_ms"
+  ],
+  "panels": {
+    "confirmation": {
+      "plan_sha256": "3135a5818b349a620fa619ba3420f726aaf7801d9b9e13846893d622cbc054d4",
+      "direct_tps": 43.14319734186972,
+      "task_counts": {
+        "coding": [
+          1,
+          8
+        ],
+        "math": [
+          3,
+          8
+        ],
+        "english_chat_count": [
+          2,
+          2
+        ]
+      },
+      "against": {
+        "stock": {
+          "tokens": [
+            2171,
+            2171
+          ],
+          "tps": [
+            42.55802189846254,
+            43.72959984752611
+          ],
+          "change_pct": 2.7528956864085297,
+          "ci95_pct": [
+            2.2518002919444284,
+            3.229384575563362
+          ],
+          "passes_pct": [
+            2.5099392968403134,
+            2.9957229370824567
+          ],
+          "rounds": [
+            511,
+            511
+          ],
+          "both_passes_match_direct": [
+            24,
+            24
+          ],
+          "domains": {
+            "coding": {
+              "change_pct": 1.0870357472797743,
+              "rounds": [
+                122,
+                122
+              ],
+              "match_direct": [
+                8,
+                8
+              ]
+            },
+            "math": {
+              "change_pct": 2.5762995285459667,
+              "rounds": [
+                179,
+                179
+              ],
+              "match_direct": [
+                8,
+                8
+              ]
+            },
+            "chat": {
+              "change_pct": 5.783768043104098,
+              "rounds": [
+                124,
+                124
+              ],
+              "match_direct": [
+                4,
+                4
+              ]
+            },
+            "multilingual": {
+              "change_pct": 5.819536191993513,
+              "rounds": [
+                86,
+                86
+              ],
+              "match_direct": [
+                4,
+                4
+              ]
+            }
+          }
+        },
+        "bf16": {
+          "tokens": [
+            2171,
+            2171
+          ],
+          "tps": [
+            43.613302499028194,
+            43.692312867311735
+          ],
+          "change_pct": 0.18116116816722094,
+          "ci95_pct": [
+            -0.3142210048291724,
+            0.6608093815814418
+          ],
+          "passes_pct": [
+            0.5032092286371803,
+            -0.1421471293009402
+          ],
+          "rounds": [
+            511,
+            511
+          ],
+          "both_passes_match_direct": [
+            24,
+            24
+          ],
+          "domains": {
+            "coding": {
+              "change_pct": 0.17524971459073058,
+              "rounds": [
+                122,
+                122
+              ],
+              "match_direct": [
+                8,
+                8
+              ]
+            },
+            "math": {
+              "change_pct": -0.0016200897622775656,
+              "rounds": [
+                179,
+                179
+              ],
+              "match_direct": [
+                8,
+                8
+              ]
+            },
+            "chat": {
+              "change_pct": 0.8250787125391845,
+              "rounds": [
+                124,
+                124
+              ],
+              "match_direct": [
+                4,
+                4
+              ]
+            },
+            "multilingual": {
+              "change_pct": -0.06217604300617907,
+              "rounds": [
+                86,
+                86
+              ],
+              "match_direct": [
+                4,
+                4
+              ]
+            }
+          }
+        }
+      },
+      "raw_sha256": {
+        "stock": "faa2ab0532cb2f2a64389a855c6859760687aab24e6c4c4fcbd56c171138d1fa",
+        "bf16": "783a4dce58595f6795e29c746499ff808a20f0f87476ffde16726820d1fec0df",
+        "direct": "917288ace7ac44d23a99d85194d209aa3be510de6ac1ebb701a0f64e10191875"
+      }
+    },
+    "holdout": {
+      "plan_sha256": "acf9e788230755b2f9461269918b5f589bf18ae556955bf363bc82fd4efdf062",
+      "direct_tps": 46.438116600656265,
+      "task_counts": {
+        "coding": [
+          1,
+          12
+        ],
+        "math": [
+          2,
+          12
+        ],
+        "english_chat_count": [
+          3,
+          3
+        ]
+      },
+      "against": {
+        "stock": {
+          "tokens": [
+            3585,
+            3585
+          ],
+          "tps": [
+            42.576461132837835,
+            44.17868206048242
+          ],
+          "change_pct": 3.7631613455277213,
+          "ci95_pct": [
+            3.2306477926539845,
+            4.263725747390115
+          ],
+          "passes_pct": [
+            3.5388906971767,
+            3.989766219675661
+          ],
+          "rounds": [
+            973,
+            973
+          ],
+          "both_passes_match_direct": [
+            36,
+            36
+          ],
+          "domains": {
+            "coding": {
+              "change_pct": 2.0180648669704926,
+              "rounds": [
+                184,
+                184
+              ],
+              "match_direct": [
+                12,
+                12
+              ]
+            },
+            "math": {
+              "change_pct": 2.754172954472245,
+              "rounds": [
+                275,
+                275
+              ],
+              "match_direct": [
+                12,
+                12
+              ]
+            },
+            "chat": {
+              "change_pct": 5.791046410703737,
+              "rounds": [
+                208,
+                208
+              ],
+              "match_direct": [
+                6,
+                6
+              ]
+            },
+            "multilingual": {
+              "change_pct": 8.142222452894355,
+              "rounds": [
+                306,
+                306
+              ],
+              "match_direct": [
+                6,
+                6
+              ]
+            }
+          }
+        },
+        "bf16": {
+          "tokens": [
+            3585,
+            3585
+          ],
+          "tps": [
+            44.032290276365124,
+            44.21845822321505
+          ],
+          "change_pct": 0.4227986908731385,
+          "ci95_pct": [
+            0.06488763175410639,
+            0.7916757780173557
+          ],
+          "passes_pct": [
+            0.45612058192257,
+            0.38932790766930125
+          ],
+          "rounds": [
+            973,
+            973
+          ],
+          "both_passes_match_direct": [
+            36,
+            36
+          ],
+          "domains": {
+            "coding": {
+              "change_pct": 0.22728921296133464,
+              "rounds": [
+                184,
+                184
+              ],
+              "match_direct": [
+                12,
+                12
+              ]
+            },
+            "math": {
+              "change_pct": 0.12267926137319307,
+              "rounds": [
+                275,
+                275
+              ],
+              "match_direct": [
+                12,
+                12
+              ]
+            },
+            "chat": {
+              "change_pct": 1.2824213716850386,
+              "rounds": [
+                208,
+                208
+              ],
+              "match_direct": [
+                6,
+                6
+              ]
+            },
+            "multilingual": {
+              "change_pct": 0.6969659169794085,
+              "rounds": [
+                306,
+                306
+              ],
+              "match_direct": [
+                6,
+                6
+              ]
+            }
+          }
+        }
+      },
+      "raw_sha256": {
+        "stock": "f0aa422585bbeacc9e078af852b43d81976678d3436042a1883c321259ac531b",
+        "bf16": "feab6fee9d6ae733109ab4ccc2f2f0dd356c8d340a7c1d3e0f620a7a97157b2d",
+        "direct": "294c8d87e9c879b06ba314b3029bba9f8eec2b2915620342ac80f7840873886e"
+      }
+    }
+  }
+}

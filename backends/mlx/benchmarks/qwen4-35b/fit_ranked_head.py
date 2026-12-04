@@ -89,6 +89,7 @@ def learn_basis(states, rounds, rank):
 
 
 RELEASE_BASIS = "f26c6f78c9298e53752416150c42412063186335bcb4b2b21bbe15f79f5c8760"
+AFFINE_CONFIG = "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e"
 RELEASE_ARTIFACT = {
     "weights": "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6",
     "config": "0f61cb6b3c743e8e20fce81a1b8c3ea422c49b52d8ec759f20d3c802a1161ca2",
@@ -111,7 +112,7 @@ def write_model(dest, state, config, basis):
     return {"weights": digest(weights), "config": digest(cfg)}
 
 
-def materialize(parent, basis, output):
+def materialize(parent, basis, output, *, affine8=False):
     if output.exists():
         raise FileExistsError(output)
     if digest(basis) != RELEASE_BASIS:
@@ -128,6 +129,17 @@ def materialize(parent, basis, output):
         )
         if result != RELEASE_ARTIFACT:
             raise ValueError("reconstructed student differs from the measured artifact")
+        if affine8:
+            cfg = bundle / "config.json"
+            config = json.loads(cfg.read_text())
+            config["tendem_readout_quantization"] = {
+                "format": "affine",
+                "bits": 8,
+                "group_size": 64,
+            }
+            cfg.write_text(json.dumps(config, indent=2) + "\n")
+            if digest(cfg) != AFFINE_CONFIG:
+                raise ValueError("unexpected affine readout configuration")
         bundle.rename(output)
 
 
@@ -188,6 +200,11 @@ if __name__ == "__main__":
             p.add_argument("--split", choices=("train", "validation"), default="train")
     m = commands.add_parser(
         "materialize", help="reconstruct the released student from its BF16 basis"
+    )
+    m.add_argument(
+        "--affine8",
+        action="store_true",
+        help="use 8-bit group-affine weights for the MLX nomination table",
     )
     for field in ("parent", "basis", "output"):
         m.add_argument("--" + field, type=Path, required=True)

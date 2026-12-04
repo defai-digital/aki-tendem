@@ -547,3 +547,30 @@ export AX_TENDEM_QWEN4_RANKED_WEIGHTS=5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf43
 (cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx --bin qwen4_35b_infer)
 "$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 ranked-student < request.json
 ```
+
+## Eight-bit nomination on Apple M2 Ultra
+
+The new readout stores the learned 248,320-row nomination table as unsigned 8-bit affine weights in groups of 64, with BF16 scales and biases. It builds the table once at startup from the released BF16 basis and original output head. Each of seven slots still nominates 1,024 candidates. Exact BF16 scores rerank the shared pool and the original target verifies each proposed token. The derived checkpoint uses the existing learned weights with a pinned configuration. [Runtime patch](ranked-head-affine8.patch)
+
+| Mixed-domain panel | Public DFlash2 | Affine Tendem | Change vs public (95% interval) | Change vs same learned readout in BF16 |
+| --- | ---: | ---: | ---: | ---: |
+| 24 prompts | 42.56 | 43.73 | +2.75% (+2.25%, +3.23%) | +0.18% (−0.31%, +0.66%) |
+| 36 prompts | 42.58 | 44.18 | +3.76% (+3.23%, +4.26%) | +0.42% (+0.06%, +0.79%) |
+
+Rates are output tokens/s. Both draft models were resident, and execution order reversed on a second pass. All 2,171 and 3,585 output tokens per pass matched direct decoding in both comparisons. Public DFlash2 and affine Tendem used the same 511 and 973 verification rounds on the respective panels. The equal-basis comparisons isolate the change to the nomination table. Most of the measured advantage over public DFlash2 was already present in the learned BF16 readout. Direct alone measured 43.14 and 46.44 tokens/s in separate processes. One 24-prompt public comparison overlapped part of a local CPU build. The separate 36-prompt comparison ran after that build completed. [Counts, paired intervals, independent direct scores and raw data hashes](affine8-results.json)
+
+The natural answers passed 1/8 HumanEval, 3/8 GSM8K and 2/2 English count checks on the smaller panel. On the larger panel they passed 1/12, 2/12 and 3/3. These are short-output panels with caps of 96 or 128. Exact output agreement establishes parity with the tested direct target on multilingual prompts as well. The study did not grade multilingual answer quality.
+
+After preparing the ranked readout as above, apply the affine patch to the same engine and rebuild the binaries with the same pins. Materialize the candidate from the release basis. The regular inference CLI chooses the affine path from the measured config and weight hashes. To reproduce each paired study use the existing head fit directory for the BF16 control and add `--confirmation` for the 24-prompt panel.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/ranked-head-affine8.patch"
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx \
+  --bin qwen4_35b_infer --bin qwen4_selector_panel --bin qwen4_paired_panel)
+"$SF_PY" "$BENCH/fit_ranked_head.py" materialize --affine8 --parent "$PARENT" \
+  --basis qwen4-35b-tendem-ranked-head-basis.safetensors --output affine8-student
+"$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 affine8-student < request.json
+"$SF_PY" "$BENCH/measure_ranked_head.py" --engine "$RELEASE/qwen4_selector_panel" \
+  --paired "$RELEASE/qwen4_paired_panel" --parent "$PARENT" --target "$TARGET" \
+  --fit head-fit --affine-student affine8-student --output affine8-holdout
+```
