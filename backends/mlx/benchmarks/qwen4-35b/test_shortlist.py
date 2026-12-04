@@ -5,11 +5,30 @@ from tempfile import TemporaryDirectory
 
 from fit_shortlist import fit_rows
 from four_lane_results import compare
+from multilingual_results import topic_sensitivity
 from prepare_tendem import token_ids
 from shortlist_results import summarize
 
 
 class ShortlistTest(unittest.TestCase):
+    def test_topic_check_keeps_language_repeats_together(self):
+        rows = [
+            {
+                "domain": str(lang),
+                "id": f"test-{topic}-{lang}",
+                "tokens": [10, 10],
+                "ns_by_pass_then_lane": [[100, 50 if topic == 0 else 100]] * 2,
+            }
+            for lang in range(12)
+            for topic in range(4)
+        ]
+        result = topic_sensitivity(rows)
+        self.assertEqual(result["change_pct_omitting_topic"]["0"], 0)
+        self.assertAlmostEqual(result["change_pct_per_topic"]["0"], 100)
+        self.assertEqual(result["topic_bootstrap_95_pct"][0], 0)
+        with self.assertRaises(ValueError):
+            topic_sensitivity(rows[:-1])
+
     def test_learned_rows_use_training_frequency_and_keep_the_control_size_matched(
         self,
     ):

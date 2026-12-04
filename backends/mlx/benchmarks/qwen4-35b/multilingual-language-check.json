@@ -1,0 +1,28 @@
+{
+  "scope": "Post-run manual language-form diagnostic on four instructions requesting a response entirely in Taiwan Traditional Chinese. Mark a failure for clearly simplified Chinese or an unrequested English word. This small diagnostic describes the direct outputs and transfers only where exact tokens agree.",
+  "direct_log_sha256": "99d3f1ea5a91702b75f244f412cf3a5fd3a170fd300192ec45ab26a776ea438e",
+  "passed": 0,
+  "total": 4,
+  "cases": [
+    {
+      "id": "test-0-0",
+      "passed": false,
+      "reason": "Switches to simplified Chinese in the second sentence."
+    },
+    {
+      "id": "test-1-0",
+      "passed": false,
+      "reason": "Starts with the English word “neighbor”."
+    },
+    {
+      "id": "test-2-0",
+      "passed": false,
+      "reason": "Inserts the English adverb “individually” in the first step."
+    },
+    {
+      "id": "test-3-0",
+      "passed": false,
+      "reason": "Inserts “FileVersion” in the story and mixes simplified Chinese characters."
+    }
+  ]
+}

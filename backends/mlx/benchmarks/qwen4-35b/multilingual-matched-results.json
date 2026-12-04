@@ -1,0 +1,1435 @@
+{
+  "tokens": [
+    4374,
+    4374
+  ],
+  "tps": [
+    40.62609077739049,
+    40.9406371263914
+  ],
+  "change_pct": 0.774247147539886,
+  "ci95_pct": [
+    0.5664325616580379,
+    0.9683553917441717
+  ],
+  "passes_pct": [
+    0.8621537243316713,
+    0.6860908691077139
+  ],
+  "rounds": [
+    2764,
+    2783
+  ],
+  "both_passes_match_direct": [
+    48,
+    48
+  ],
+  "domains": {
+    "Traditional Chinese as used in Taiwan": {
+      "change_pct": 0.8313999316757359,
+      "rounds": [
+        229,
+        232
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "colloquial written Cantonese as used in Hong Kong": {
+      "change_pct": 3.5772743187833855,
+      "rounds": [
+        255,
+        255
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Japanese": {
+      "change_pct": 0.9918100027030086,
+      "rounds": [
+        201,
+        200
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "German": {
+      "change_pct": 0.038604388887875096,
+      "rounds": [
+        242,
+        243
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Spanish": {
+      "change_pct": 0.34532484597549207,
+      "rounds": [
+        223,
+        221
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "French": {
+      "change_pct": 0.07480745679133705,
+      "rounds": [
+        226,
+        226
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Korean": {
+      "change_pct": 0.123156548080261,
+      "rounds": [
+        239,
+        241
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Arabic": {
+      "change_pct": 0.8605181816967233,
+      "rounds": [
+        282,
+        287
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Hindi": {
+      "change_pct": 2.0036943394792672,
+      "rounds": [
+        220,
+        233
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Portuguese": {
+      "change_pct": -0.16477390514368917,
+      "rounds": [
+        244,
+        244
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "Italian": {
+      "change_pct": 0.2558301345290781,
+      "rounds": [
+        254,
+        252
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    },
+    "English": {
+      "change_pct": 0.4094847888079567,
+      "rounds": [
+        149,
+        149
+      ],
+      "match_direct": [
+        4,
+        4
+      ]
+    }
+  },
+  "observations": [
+    {
+      "domain": "Traditional Chinese as used in Taiwan",
+      "id": "test-0-0",
+      "tokens": [
+        72,
+        72
+      ],
+      "rounds": [
+        43,
+        45
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1901937625,
+          1914402375
+        ],
+        [
+          1918983125,
+          1919325750
+        ]
+      ]
+    },
+    {
+      "domain": "colloquial written Cantonese as used in Hong Kong",
+      "id": "test-0-1",
+      "tokens": [
+        49,
+        49
+      ],
+      "rounds": [
+        40,
+        38
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1474115042,
+          1352233458
+        ],
+        [
+          1420148167,
+          1421002167
+        ]
+      ]
+    },
+    {
+      "domain": "Japanese",
+      "id": "test-0-2",
+      "tokens": [
+        62,
+        62
+      ],
+      "rounds": [
+        32,
+        33
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1556973292,
+          1602380708
+        ],
+        [
+          1615082916,
+          1544133500
+        ]
+      ]
+    },
+    {
+      "domain": "German",
+      "id": "test-0-3",
+      "tokens": [
+        89,
+        89
+      ],
+      "rounds": [
+        56,
+        56
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2208383625,
+          2139027625
+        ],
+        [
+          2142829667,
+          2187867750
+        ]
+      ]
+    },
+    {
+      "domain": "Spanish",
+      "id": "test-0-4",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        48,
+        48
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2186232625,
+          2235560333
+        ],
+        [
+          2240464083,
+          2187064417
+        ]
+      ]
+    },
+    {
+      "domain": "French",
+      "id": "test-0-5",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        54,
+        54
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2275820500,
+          2226255459
+        ],
+        [
+          2237975875,
+          2274461333
+        ]
+      ]
+    },
+    {
+      "domain": "Korean",
+      "id": "test-0-6",
+      "tokens": [
+        93,
+        93
+      ],
+      "rounds": [
+        50,
+        50
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2233880625,
+          2290481417
+        ],
+        [
+          2300657458,
+          2234510667
+        ]
+      ]
+    },
+    {
+      "domain": "Arabic",
+      "id": "test-0-7",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        68,
+        70
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2501069375,
+          2458947750
+        ],
+        [
+          2443611792,
+          2497933500
+        ]
+      ]
+    },
+    {
+      "domain": "Hindi",
+      "id": "test-0-8",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        44,
+        49
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2245546792,
+          2322127625
+        ],
+        [
+          2316208584,
+          2255624917
+        ]
+      ]
+    },
+    {
+      "domain": "Portuguese",
+      "id": "test-0-9",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        53,
+        53
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2284760875,
+          2224725375
+        ],
+        [
+          2223880583,
+          2289558875
+        ]
+      ]
+    },
+    {
+      "domain": "Italian",
+      "id": "test-0-10",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        58,
+        56
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2269888584,
+          2338460709
+        ],
+        [
+          2355510542,
+          2271556792
+        ]
+      ]
+    },
+    {
+      "domain": "English",
+      "id": "test-0-11",
+      "tokens": [
+        75,
+        75
+      ],
+      "rounds": [
+        24,
+        24
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1736688417,
+          1664702625
+        ],
+        [
+          1655465000,
+          1719911333
+        ]
+      ]
+    },
+    {
+      "domain": "Traditional Chinese as used in Taiwan",
+      "id": "test-1-0",
+      "tokens": [
+        68,
+        68
+      ],
+      "rounds": [
+        50,
+        52
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1843848667,
+          1899249292
+        ],
+        [
+          1924524750,
+          1828756709
+        ]
+      ]
+    },
+    {
+      "domain": "colloquial written Cantonese as used in Hong Kong",
+      "id": "test-1-1",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        75,
+        75
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2604029000,
+          2422569250
+        ],
+        [
+          2535457541,
+          2527850084
+        ]
+      ]
+    },
+    {
+      "domain": "Japanese",
+      "id": "test-1-2",
+      "tokens": [
+        61,
+        61
+      ],
+      "rounds": [
+        42,
+        42
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1607564708,
+          1677331750
+        ],
+        [
+          1682157625,
+          1612603083
+        ]
+      ]
+    },
+    {
+      "domain": "German",
+      "id": "test-1-3",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        61,
+        61
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2338024708,
+          2259429000
+        ],
+        [
+          2287732416,
+          2364148000
+        ]
+      ]
+    },
+    {
+      "domain": "Spanish",
+      "id": "test-1-4",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        62,
+        61
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2267055375,
+          2329202375
+        ],
+        [
+          2342456625,
+          2269116292
+        ]
+      ]
+    },
+    {
+      "domain": "French",
+      "id": "test-1-5",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        52,
+        52
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2286420583,
+          2202842208
+        ],
+        [
+          2221507416,
+          2286770000
+        ]
+      ]
+    },
+    {
+      "domain": "Korean",
+      "id": "test-1-6",
+      "tokens": [
+        61,
+        61
+      ],
+      "rounds": [
+        45,
+        45
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          1636345584,
+          1711771750
+        ],
+        [
+          1699323000,
+          1633688416
+        ]
+      ]
+    },
+    {
+      "domain": "Arabic",
+      "id": "test-1-7",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        70,
+        71
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2564612833,
+          2431595750
+        ],
+        [
+          2438035500,
+          2489003042
+        ]
+      ]
+    },
+    {
+      "domain": "Hindi",
+      "id": "test-1-8",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        56,
+        61
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2346102208,
+          2408954583
+        ],
+        [
+          2440269791,
+          2322038584
+        ]
+      ]
+    },
+    {
+      "domain": "Portuguese",
+      "id": "test-1-9",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        62,
+        61
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2363309333,
+          2289820792
+        ],
+        [
+          2288516583,
+          2341184833
+        ]
+      ]
+    },
+    {
+      "domain": "Italian",
+      "id": "test-1-10",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        63,
+        63
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2294992041,
+          2346627583
+        ],
+        [
+          2337899625,
+          2278383292
+        ]
+      ]
+    },
+    {
+      "domain": "English",
+      "id": "test-1-11",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        36,
+        36
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2139198125,
+          2072854583
+        ],
+        [
+          2064794584,
+          2113349625
+        ]
+      ]
+    },
+    {
+      "domain": "Traditional Chinese as used in Taiwan",
+      "id": "test-2-0",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        62,
+        61
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2422643958,
+          2435318500
+        ],
+        [
+          2456964125,
+          2354406125
+        ]
+      ]
+    },
+    {
+      "domain": "colloquial written Cantonese as used in Hong Kong",
+      "id": "test-2-1",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        66,
+        68
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2522427041,
+          2399032500
+        ],
+        [
+          2432266750,
+          2441996542
+        ]
+      ]
+    },
+    {
+      "domain": "Japanese",
+      "id": "test-2-2",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        57,
+        56
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2325318958,
+          2346007125
+        ],
+        [
+          2358896583,
+          2271718917
+        ]
+      ]
+    },
+    {
+      "domain": "German",
+      "id": "test-2-3",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        57,
+        57
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2270306916,
+          2229536167
+        ],
+        [
+          2208756125,
+          2248254292
+        ]
+      ]
+    },
+    {
+      "domain": "Spanish",
+      "id": "test-2-4",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        55,
+        55
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2254324750,
+          2276008583
+        ],
+        [
+          2278021500,
+          2214844833
+        ]
+      ]
+    },
+    {
+      "domain": "French",
+      "id": "test-2-5",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        57,
+        57
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2258291791,
+          2210571084
+        ],
+        [
+          2199593875,
+          2240841709
+        ]
+      ]
+    },
+    {
+      "domain": "Korean",
+      "id": "test-2-6",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        70,
+        72
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2430594417,
+          2494961542
+        ],
+        [
+          2439309375,
+          2375671167
+        ]
+      ]
+    },
+    {
+      "domain": "Arabic",
+      "id": "test-2-7",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        71,
+        73
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2480646250,
+          2422421625
+        ],
+        [
+          2425730792,
+          2451673334
+        ]
+      ]
+    },
+    {
+      "domain": "Hindi",
+      "id": "test-2-8",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        57,
+        59
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2354907834,
+          2340395458
+        ],
+        [
+          2393083833,
+          2256605792
+        ]
+      ]
+    },
+    {
+      "domain": "Portuguese",
+      "id": "test-2-9",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        64,
+        63
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2335241334,
+          2273869125
+        ],
+        [
+          2260109875,
+          2339803375
+        ]
+      ]
+    },
+    {
+      "domain": "Italian",
+      "id": "test-2-10",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        65,
+        65
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2301369666,
+          2332312792
+        ],
+        [
+          2308370958,
+          2256837875
+        ]
+      ]
+    },
+    {
+      "domain": "English",
+      "id": "test-2-11",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        36,
+        36
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2148994792,
+          2072427500
+        ],
+        [
+          2069639458,
+          2110235041
+        ]
+      ]
+    },
+    {
+      "domain": "Traditional Chinese as used in Taiwan",
+      "id": "test-3-0",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        74,
+        74
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2517928625,
+          2561713958
+        ],
+        [
+          2552612000,
+          2481649625
+        ]
+      ]
+    },
+    {
+      "domain": "colloquial written Cantonese as used in Hong Kong",
+      "id": "test-3-1",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        74,
+        74
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2590274750,
+          2418099083
+        ],
+        [
+          2505744291,
+          2477091875
+        ]
+      ]
+    },
+    {
+      "domain": "Japanese",
+      "id": "test-3-2",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        70,
+        69
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2408236208,
+          2429524834
+        ],
+        [
+          2449359792,
+          2362723750
+        ]
+      ]
+    },
+    {
+      "domain": "German",
+      "id": "test-3-3",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        68,
+        69
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2328718167,
+          2281299500
+        ],
+        [
+          2260417416,
+          2328643167
+        ]
+      ]
+    },
+    {
+      "domain": "Spanish",
+      "id": "test-3-4",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        58,
+        57
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2233920167,
+          2280834541
+        ],
+        [
+          2276024750,
+          2223653792
+        ]
+      ]
+    },
+    {
+      "domain": "French",
+      "id": "test-3-5",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        63,
+        63
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2341368125,
+          2289164209
+        ],
+        [
+          2252781292,
+          2329343042
+        ]
+      ]
+    },
+    {
+      "domain": "Korean",
+      "id": "test-3-6",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        74,
+        74
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2461383666,
+          2510779333
+        ],
+        [
+          2521387458,
+          2449217250
+        ]
+      ]
+    },
+    {
+      "domain": "Arabic",
+      "id": "test-3-7",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        73,
+        73
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2478488000,
+          2401534625
+        ],
+        [
+          2425436875,
+          2435954334
+        ]
+      ]
+    },
+    {
+      "domain": "Hindi",
+      "id": "test-3-8",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        63,
+        64
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2390819458,
+          2346124708
+        ],
+        [
+          2442878917,
+          2306100708
+        ]
+      ]
+    },
+    {
+      "domain": "Portuguese",
+      "id": "test-3-9",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        65,
+        67
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2348411458,
+          2285747667
+        ],
+        [
+          2253395792,
+          2343214292
+        ]
+      ]
+    },
+    {
+      "domain": "Italian",
+      "id": "test-3-10",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        68,
+        68
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2302078208,
+          2352556708
+        ],
+        [
+          2347242584,
+          2293364375
+        ]
+      ]
+    },
+    {
+      "domain": "English",
+      "id": "test-3-11",
+      "tokens": [
+        96,
+        96
+      ],
+      "rounds": [
+        53,
+        53
+      ],
+      "passes_matching_direct": [
+        2,
+        2
+      ],
+      "ns_by_pass_then_lane": [
+        [
+          2238052833,
+          2177341542
+        ],
+        [
+          2166537458,
+          2222403416
+        ]
+      ]
+    }
+  ],
+  "topic_sensitivity": {
+    "scope": "Four semantic prompts, each repeated across 12 response languages. Whole-topic resampling keeps all languages and both timing passes together. The interval is descriptive for this small set of topics.",
+    "change_pct_per_topic": {
+      "0": 0.35071776315100944,
+      "1": 0.8346986110822963,
+      "2": 0.9749122328367221,
+      "3": 0.8931526798874767
+    },
+    "change_pct_omitting_topic": {
+      "0": 0.9021869829867191,
+      "1": 0.7547450762314556,
+      "2": 0.7040169871695312,
+      "3": 0.7314133709528381
+    },
+    "topic_bootstrap_95_pct": [
+      0.5002288472146121,
+      0.9414372009107108
+    ]
+  },
+  "raw_sha256": {
+    "plan": "0f21fc241bf27d98d4783f4f306b8074aa79a6ecaf9561fd18259a34ae503f5b",
+    "direct": "99d3f1ea5a91702b75f244f412cf3a5fd3a170fd300192ec45ab26a776ea438e",
+    "paired": "0f70f1bf6688993bd6578a91bc79d2a8ce3498ca6cc23ba0d8d21584a5fb1a84"
+  }
+}
