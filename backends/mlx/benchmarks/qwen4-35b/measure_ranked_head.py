@@ -19,9 +19,7 @@ def measure(engine, paired, target, parent, fit, output, confirmation=False):
     plan_path = bench / (
         "ranked-head-confirmation.json" if confirmation else "ranked-head-holdout.json"
     )
-    references = {"stock": parent}
-    if not confirmation:
-        references["matched"] = fit / "random"
+    references = {"stock": parent, "matched": fit / "random"}
     plan = json.loads(plan_path.read_text())
     meta = json.loads((fit / "fit.json").read_text())
     for k, filename in (
@@ -105,6 +103,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--confirmation",
         action="store_true",
-        help="use the separate 24-prompt stock confirmation panel",
+        help="use the separate 24-prompt confirmation panel",
     )
     measure(**vars(parser.parse_args()))

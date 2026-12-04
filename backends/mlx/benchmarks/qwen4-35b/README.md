@@ -527,7 +527,7 @@ export AX_TENDEM_QWEN4_RANKED_WEIGHTS=$(jq -r '[.artifacts[].weights] | join(" "
 
 For an offline recall check, run the capture binary with `fit_ranked_head.py capture --split validation`, using either calibration plan. Pass that capture directory and the same plan to `check_ranked_recall.py --target "$TARGET" --fit head-fit --capture CAPTURE --plan PLAN` using a Python environment with MLX and PyTorch. The checker compares the shared candidate pool with the live public selector's original IDs and previously accepted prefix.
 
-The optional `--confirmation` flag on `measure_ranked_head.py` runs the separate 24-prompt stock comparison. `quality-input.json` feeds the HumanEval and GSM8K scorer described above.
+The optional `--confirmation` flag on `measure_ranked_head.py` runs both comparisons on the separate 24-prompt panel. `quality-input.json` feeds the HumanEval and GSM8K scorer described above.
 
 To use the learned basis directly, download the release asset and reconstruct the pinned full drafter locally. The reconstruction checks the asset, parent, final weights and config digests before installing the student directory.
 
