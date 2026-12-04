@@ -16,6 +16,7 @@ tree with `--speculative-num-draft-tokens BLOCK` and `FC1_TREE_N NODES` for each
 Greedy outputs can differ between lanes on NVFP4 near-ties, as in the tree-width study.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -52,29 +53,36 @@ def main():
     parser.add_argument("--kv-tokens", type=int, default=32768)
     parser.add_argument("--mem-fraction", type=float, default=0.82)
     parser.add_argument("--output-tokens", type=int, default=256)
-    parser.add_argument("--limit", type=int, default=200, help="prompts per family pass (trace) or in total (speed)")
+    parser.add_argument("--limit", type=int, default=200, help="maximum prompts per family in each pass")
     parser.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE")
     parser.add_argument("--server-args", default="--disable-radix-cache "
                         "--attention-backend flashinfer --fp4-gemm-backend flashinfer_cutlass")
     args = parser.parse_args()
+    if min(args.passes, args.limit, args.output_tokens) < 1:
+        parser.error("passes, limit and output tokens must be positive")
     args.server_env = dict(item.split("=", 1) for item in args.server_env)
     sys.path.insert(0, str(args.source / "benchmarks/sglang"))
     import ab_adaptive_width as ab
     import bench_27b_nvfp4 as bench
     import tree_width_study as study
 
-    groups = study.families(json.loads(args.ids.read_text()), args.models / "27b-nvfp4")
+    prompt_ids = json.loads(args.ids.read_text())
+    prompt_sha = hashlib.sha256(json.dumps(prompt_ids).encode()).hexdigest()
+    groups = study.families(prompt_ids, args.models / "27b-nvfp4")
     args.out.mkdir(parents=True, exist_ok=True)
     url = f"http://127.0.0.1:{args.port}"
     for lane in args.lanes:
         block, nodes = (int(part) for part in lane.split("x"))
         out = args.out / f"{'trace' if args.mode == 'trace' else 'lane'}-{args.tag}{lane}"
-        out.mkdir(parents=True, exist_ok=True)
+        out.mkdir(parents=True, exist_ok=False)
         live = out / "live.jsonl"
         extra = {"AX_LATTICE_TRACE": str(live)} if args.mode == "trace" else {}
         options, command, flags = launch(args, ab, block, nodes, extra)
         bench.write_json(out / "launch.json", {"command": command, "flags": flags, "block": block, "nodes": nodes,
-                                               "draft": str(options.draft)})
+                                               "draft": str(options.draft), "prompt_sha256": prompt_sha,
+                                               "family_counts": {f: len(rows[:args.limit]) for f, rows in groups.items()},
+                                               "passes": args.passes if args.mode == "speed" else 1,
+                                               "output_tokens": args.output_tokens, "mode": args.mode})
         process, _ = study.serve(bench, command, flags, "FC1_DFLASH_TREE", options.target, args.port, out / "server.log")
         try:
             bench.run_pass(url, groups["chat"][-8:], min(8, args.slots), 32, True)

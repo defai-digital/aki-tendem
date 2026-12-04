@@ -1,0 +1,63 @@
+{
+ "scope": "RTX PRO 6000, single N18K42 parent, equal updates, matched chat/math rows, independent 24-prompt screen",
+ "base": [
+  "lane-seen-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 8,
+  "math": 8,
+  "chat": 8
+ },
+ "base_tok_s": {
+  "all": 210.02,
+  "code": 186.92,
+  "math": 350.01,
+  "chat": 164.54
+ },
+ "base_tokens_per_verify": {
+  "code": 4.312,
+  "math": 8.325,
+  "chat": 3.758
+ },
+ "lanes": {
+  "lane-fresh-16x32": {
+   "tok_s": 220.9,
+   "ratio": 1.0518,
+   "ratio_95": [
+    0.9882,
+    1.1229
+   ],
+   "families": {
+    "code": {
+     "tok_s": 202.33,
+     "ratio": 1.0825,
+     "ratio_95": [
+      0.923,
+      1.2925
+     ],
+     "tokens_per_verify": 4.697
+    },
+    "math": {
+     "tok_s": 372.22,
+     "ratio": 1.0634,
+     "ratio_95": [
+      1.0325,
+      1.0984
+     ],
+     "tokens_per_verify": 8.866
+    },
+    "chat": {
+     "tok_s": 168.02,
+     "ratio": 1.0211,
+     "ratio_95": [
+      0.9888,
+      1.0594
+     ],
+     "tokens_per_verify": 3.842
+    }
+   }
+  }
+ }
+}

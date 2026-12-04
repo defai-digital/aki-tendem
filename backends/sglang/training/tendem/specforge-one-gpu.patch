@@ -1,0 +1,13 @@
+diff --git a/specforge/config/schema.py b/specforge/config/schema.py
+index fd5525df..80113690 100644
+--- a/specforge/config/schema.py
++++ b/specforge/config/schema.py
+@@ -838,7 +838,7 @@ class ManagedLocalStackConfig(StrictConfigModel):
+         overlap_devices = set(server_devices).intersection(
+             self.trainer_cuda_visible_devices
+         )
+-        if overlap_devices:
++        if overlap_devices and os.environ.get("TENDEM_ONE_GPU") != "1":
+             raise ValueError(
+                 "managed_local capture and trainer CUDA devices must be disjoint: "
+                 f"{sorted(overlap_devices)}"

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 from pathlib import Path
 
@@ -27,13 +28,38 @@ FAMILIES = ("code", "math", "chat")
 def load(lanes):
     """Per family, per prompt: mean request seconds, mean output tokens and mean verify rounds over passes."""
     cells = {}
+    reference_shape = None
     for lane in lanes:
+        repeats = {}
+        launch_path = lane / "launch.json"
+        launch = json.loads(launch_path.read_text()) if launch_path.is_file() else {}
+        if launch.get("mode", "speed") != "speed":
+            raise ValueError(f"{lane}: expected a speed measurement")
         for part in json.loads((lane / "passes.json").read_text()):
-            if part.get("concurrency", 1) != 1 or "family" not in part:
-                raise SystemExit(f"{lane}: expected one-request passes per family")
-            for index, row in enumerate(part["rows"]):
-                cells.setdefault((part["family"], index), []).append(
-                    (row["wall_s"], len(row["output_ids"]), row.get("spec_verify_ct") or 0))
+            family, repeat = part["family"], part.get("repeat", 0)
+            if part.get("concurrency", 1) != 1 or family not in FAMILIES:
+                raise ValueError(f"{lane}: expected one-request passes per family")
+            sizes = repeats.setdefault(repeat, {})
+            rows = part["rows"]
+            if not rows or family in sizes:
+                raise ValueError(f"{lane}: empty or duplicate pass for {family}, repeat {repeat}")
+            sizes[family] = len(rows)
+            for index, row in enumerate(rows):
+                seconds, ids = row["wall_s"], row["output_ids"]
+                if not math.isfinite(seconds) or seconds <= 0 or not isinstance(ids, list) or not ids:
+                    raise ValueError(f"{lane}: invalid request metrics for {family}, row {index}")
+                if "output_tokens" in launch and len(ids) != launch["output_tokens"]:
+                    raise ValueError(f"{lane}: incomplete generated output for {family}, row {index}")
+                cells.setdefault((family, index), []).append(
+                    (seconds, len(ids), row.get("spec_verify_ct") or 0))
+        if not repeats or set(repeats) != set(range(launch.get("passes", len(repeats)))):
+            raise ValueError(f"{lane}: incomplete repeat sequence")
+        shape = repeats[0]
+        if any(counts != shape for counts in repeats.values()) or launch.get("family_counts", shape) != shape:
+            raise ValueError(f"{lane}: inconsistent family counts across passes")
+        if reference_shape is not None and repeats != reference_shape:
+            raise ValueError(f"{lane}: pooled baselines have different coverage")
+        reference_shape = repeats
     table = {}
     for (family, index), values in cells.items():
         table.setdefault(family, {})[index] = tuple(sum(v[i] for v in values) / len(values) for i in range(3))
@@ -69,6 +95,18 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
+    if args.draws < 1:
+        parser.error("--draws must be positive")
+    paths = args.base + args.lanes
+    if len(set(p.resolve() for p in paths)) != len(paths):
+        parser.error("each lane must be a distinct directory")
+    fingerprints = []
+    for path in paths:
+        record = path / "launch.json"
+        launch = json.loads(record.read_text()) if record.is_file() else {}
+        fingerprints.append(launch.get("prompt_sha256"))
+    if len(set(fingerprints)) != 1:
+        parser.error("lanes use different or missing prompt fingerprints")
     base = load(args.base)
     families = [f for f in FAMILIES if f in base]
     report = {"scope": args.scope, "base": [lane.name for lane in args.base], "draws": args.draws, "seed": args.seed,
@@ -80,7 +118,7 @@ def main():
               "lanes": {}}
     for path in args.lanes:
         lane = load([path])
-        if {f: len(lane.get(f, ())) for f in families} != report["prompts"]:
+        if {f: len(rows) for f, rows in lane.items()} != report["prompts"]:
             raise SystemExit(f"{path}: prompts differ from the baseline's")
         everything = {f: range(len(base[f])) for f in families}
         low, high = interval(base, lane, families, args.draws, args.seed)

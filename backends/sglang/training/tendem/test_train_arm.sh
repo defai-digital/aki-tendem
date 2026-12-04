@@ -34,8 +34,10 @@ PY
 mode=$1; shift
 if [[ $mode == train ]]; then
   for arg in "$@"; do [[ $arg == output_dir=* ]] && out=${arg#output_dir=}; [[ $arg == run_id=* ]] && run=${arg#run_id=}; done
+  if [[ -n ${FAKE_CHANGE_FILE:-} ]]; then echo changed >> "$FAKE_CHANGE_FILE"; fi
   [[ ${FAKE_TRAIN:-0} == 0 ]] || exit "$FAKE_TRAIN"
-  mkdir -p "$out/$run-latest" && echo checkpoint > "$out/$run-latest/state" && echo "step 10: {'loss': 1.0}"
+  mkdir -p "$out/$run-step${FAKE_STEPS:-64}" && ln -s "$run-step${FAKE_STEPS:-64}" "$out/$run-latest" &&
+    echo checkpoint > "$out/$run-latest/state" && echo "step 10: {'loss': 1.0}"
 else
   while [[ $# -gt 0 ]]; do [[ $1 == --output-dir ]] && out=$2; shift; done
   [[ ${FAKE_EXPORT:-0} == 0 ]] || exit "$FAKE_EXPORT"
@@ -47,7 +49,7 @@ TOOL
 arm() { TENDEM_SHARED=$T/shared TENDEM_ROOT=$T/root TENDEM_LOG=$T/shared/logs TENDEM_RUNS=$T/runs \
   bash "$HERE/train-arm.sh" "$@" > "$T/out.txt" 2>&1; }
 
-setup; arm ok "$T/cfg.yaml" training.seed=1; code=$?
+setup; TENDEM_EXPECT_STEPS=64 arm ok "$T/cfg.yaml" training.seed=1; code=$?
 check "a successful arm returns 0" "[[ $code == 0 ]]"
 check "the package verifies in place" "(cd $T/shared/drafts/ok && sha256sum -c --quiet SHA256SUMS)"
 check "SHA256SUMS holds relative paths only" "! grep -Eq '^[[:xdigit:]]+[[:space:]]+[/]' $T/shared/drafts/ok/SHA256SUMS"
@@ -57,6 +59,18 @@ mv "$T/shared/drafts/ok" "$T/moved"
 check "the package verifies after being moved" "(cd $T/moved && sha256sum -c --quiet SHA256SUMS)"
 check "the checkpoint is removed after a verified publish" "[[ ! -e $T/runs/ok ]]"
 check "no staging directory is left" "! ls -A $T/shared/drafts | grep -q staging"
+
+setup; TENDEM_EXPECT_STEPS=64 FAKE_STEPS=63 arm short "$T/cfg.yaml"; code=$?
+check "a short run keeps the checkpoint and publishes nothing" \
+  "[[ $code != 0 && -f $T/runs/short/short-latest/state && ! -e $T/shared/drafts/short ]]"
+
+setup; printf '{"a":1}\n\n{"b":2}' > "$T/data.jsonl"; arm rows "$T/cfg.yaml"; code=$?
+check "JSONL row count includes an unterminated final record and excludes blanks" \
+  "[[ $code == 0 ]] && grep -q '\"rows\": 2' $T/shared/drafts/rows/provenance.json"
+setup; FAKE_CHANGE_FILE=$T/draft.yaml arm drift "$T/cfg.yaml"; code=$?
+check "changed recipe cannot be published" "[[ $code != 0 && ! -e $T/shared/drafts/drift ]]"
+setup; arm moved "$T/cfg.yaml" output_dir="$T/elsewhere"; code=$?
+check "overrides cannot redirect checkpoint output" "[[ $code == 2 && ! -e $T/runs/moved ]]"
 
 setup; FAKE_EXPORT=42 arm bad "$T/cfg.yaml"; code=$?
 check "a failed export returns its status" "[[ $code == 42 ]]"
@@ -80,5 +94,20 @@ check "missing training data fails before training" "[[ $code != 0 && ! -e $T/ru
 setup; echo '{"b": 2}' > "$T/other.jsonl"; arm override "$T/cfg.yaml" data.train_data_path=$T/other.jsonl; code=$?
 check "an override of the data path is the one recorded" \
   "[[ $code == 0 ]] && grep -q \"\$(sha256sum $T/other.jsonl | cut -d' ' -f1)\" $T/shared/drafts/override/provenance.json"
+
+setup; TENDEM_INIT=random arm warm "$T/cfg.yaml"; code=$?
+check "random initialization refuses a config that names a parent" "[[ $code != 0 && ! -e $T/runs/warm && ! -e $T/shared/drafts/warm ]]"
+
+setup; printf '{"draft":"%s","data":{"train_data_path":"%s"}}\n' "$T/draft.yaml" "$T/data.jsonl" > "$T/native.yaml"
+arm cold "$T/native.yaml"; code=$?
+check "a config without a parent is refused unless random initialization is asked for" "[[ $code != 0 && ! -e $T/runs/cold ]]"
+TENDEM_INIT=random arm native "$T/native.yaml" training.seed=1; code=$?
+check "a random-initialization arm publishes a verified package" "[[ $code == 0 ]] && (cd $T/shared/drafts/native && sha256sum -c --quiet SHA256SUMS)"
+check "its provenance records random initialization and no parent" \
+  "grep -q '\"initialization\": \"random\"' $T/shared/drafts/native/provenance.json && grep -q '\"parent\": null' $T/shared/drafts/native/provenance.json && grep -q 'random initialization' $T/shared/logs/train-progress.log"
+setup; arm ok2 "$T/cfg.yaml"; code=$?
+check "a warm-start arm records its parent" "[[ $code == 0 ]] && grep -q '\"initialization\": \"parent\"' $T/shared/drafts/ok2/provenance.json && grep -q \"\$(sha256sum $T/root/parent/model.safetensors | cut -d' ' -f1)\" $T/shared/drafts/ok2/provenance.json"
+TENDEM_INIT=other arm bogus "$T/cfg.yaml"; code=$?
+check "an unknown TENDEM_INIT is a usage error" "[[ $code == 2 ]]"
 
 echo "$failures failure(s)"; exit $((failures > 0))

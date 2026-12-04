@@ -1,0 +1,30 @@
+{
+  "before": {
+    "prompts": 24,
+    "tokens": 6144,
+    "tok_s": 208.5035491267806,
+    "tokens_per_verify": 4.84160756501182,
+    "ms_per_verify": 23.220744132599297
+  },
+  "seen": {
+    "prompts": 24,
+    "tokens": 6144,
+    "tok_s": 210.0166213494733,
+    "tokens_per_verify": 4.8530805687203795,
+    "ms_per_verify": 23.108078482248903
+  },
+  "fresh": {
+    "prompts": 24,
+    "tokens": 6144,
+    "tok_s": 220.9036375450556,
+    "tokens_per_verify": 5.12,
+    "ms_per_verify": 23.17752689317179
+  },
+  "after": {
+    "prompts": 24,
+    "tokens": 6144,
+    "tok_s": 209.8815710957619,
+    "tokens_per_verify": 4.84160756501182,
+    "ms_per_verify": 23.068283412090324
+  }
+}

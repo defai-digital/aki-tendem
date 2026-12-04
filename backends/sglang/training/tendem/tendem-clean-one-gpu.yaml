@@ -1,0 +1,113 @@
+# Tendem clean programme on one RTX PRO 6000 (96 GB): tendem-clean-rtx.yaml with the capture server and the
+# trainer on the same card. The BF16 target (54 GB) does not fit next to the trainer, so the hidden states
+# are captured from the served NVFP4 pack with a BF16 output head (23 GB), and the trainer takes one row a
+# micro-batch (16 rows per optimizer step as before). Both differ from the recipe `B16L42` was trained
+# with, so an arm on this file is compared with a control arm on this file, not with `B16L42` alone.
+# Needs specforge-one-gpu.patch and TENDEM_ONE_GPU=1 (SpecForge refuses a shared card otherwise).
+model:
+  target_model_path: /dev/shm/axm/27b-nvfp4-bf16head
+  target_backend: sglang
+  trust_remote_code: true
+  embedding_key: model.language_model.embed_tokens.weight
+  torch_dtype: bfloat16
+  sglang_attention_backend: triton
+  sglang_fp4_gemm_runner_backend: flashinfer_cutlass
+  sglang_disable_radix_cache: true
+  sglang_context_length: 2055
+
+draft: /root/tendem/configs/draft-b8.yaml
+
+initialization:
+  weights_from:
+    checkpoint: /root/tendem/draft-canonical
+
+data:
+  # Pre-tokenized rows from `tendem_onpolicy.py tokens` (served prompt ids plus generated ids, one
+  # row per answered turn); SpecForge detects them by content, so the chat template is not applied.
+  # uniform.jsonl supervises every answer token; realized.jsonl also marks the served block starts
+  # (loss mask 2) and matched.jsonl as many random positions. Every arm runs on SpecForge 01ee4bd
+  # with specforge-realized-anchors.patch applied.
+  train_data_path: /root/tendem/data/clean-uniform.jsonl
+  max_length: 2048
+  chat_template: qwen3.5
+  build_dataset_num_proc: 16
+  dataloader_num_workers: 8
+  cache_dir: /root/tendem/cache/clean-one-gpu
+
+training:
+  loss:
+    execution:
+      chunk_size: 256
+      checkpoint: false
+    terms:
+      # the protocol's default, spelled out so that an arm can override the kind (lk_lambda, ...)
+      token:
+        kind: ce
+      selector:
+        coefficient: 1.0
+  weighting:
+    kind: exponential
+    gamma: 7.0
+  num_epochs: 1
+  tp_size: 1
+  # 16 rows per optimizer step, one row a micro-batch (two ran out of the card's memory in the native pilot)
+  batch_size: 1
+  accumulation_steps: 16
+  learning_rate: 0.00005
+  lr_scheduler: cosine
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  attention_backend: flex_attention
+  objective_options:
+    num_anchors: 256
+    selector_stop_gradient: false
+    # from specforge-realized-anchors.patch: "forbidden" refuses a row with anchor marks, "required"
+    # a row without. Arms on realized.jsonl or matched.jsonl override this with "required".
+    anchor_marks: forbidden
+  save_interval: 400
+  log_interval: 10
+  dist_timeout: 30
+  seed: 42
+  prompt_seed: 42
+
+tracking:
+  report_to: none
+
+runtime:
+  producer_lease: 4
+  # eight prompts in flight on the capture server, which shares the card
+  producer_concurrency: 2
+  in_flight_high_watermark: 192
+  in_flight_low_watermark: 96
+
+run_id: tendem-clean-one-gpu
+output_dir: /dev/shm/tendem-runs/tendem-clean-one-gpu
+
+deployment:
+  mode: disaggregated
+  trainer:
+    nnodes: 1
+    nproc_per_node: 1
+    master_port: 29500
+  disaggregated:
+    control_dir: /dev/shm/tendem-runs/tendem-clean-one-gpu/control
+    consumer_state_dir: /dev/shm/tendem-runs/tendem-clean-one-gpu/consumer-state
+    backend: mooncake
+    client_buffer_size: 2147483648
+    managed_local:
+      trainer_cuda_visible_devices: ["0"]
+      mooncake:
+        protocol: tcp
+        # below the Linux ephemeral range, so a lingering client socket cannot hold them
+        rpc_port: 25551
+        metadata_port: 25880
+        metrics_port: 25903
+        default_kv_lease_ttl_ms: 10000
+        global_segment_size_bytes: 34359738368
+        local_buffer_size_bytes: 4294967296
+      capture_servers:
+        - port: 30000
+          cuda_visible_devices: ["0"]
+          tp_size: 1
+          # 29 GB of the card: the 23 GB pack and a pool for eight 2055-token requests
+          mem_fraction_static: 0.31

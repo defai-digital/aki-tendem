@@ -1,0 +1,61 @@
+{
+  "parent_data_sha256": "11b75e7adbf2244a423e19b4dfa521897e3288de267050515a9ecf6d4af2fd96",
+  "pool_sha256": "eec2d4d59784e8a17bf48d784033721cc8e7285be81b660b0c677e28c77a0b1b",
+  "seed": 42,
+  "sources_per_arm": {
+    "ultrachat": 1536,
+    "gsm8k": 512
+  },
+  "rows_per_arm": 2048,
+  "matched_bins": {
+    "('ultrachat', 4, 15)": 108,
+    "('ultrachat', 3, 14)": 254,
+    "('gsm8k', 1, 10)": 139,
+    "('gsm8k', 1, 11)": 341,
+    "('ultrachat', 2, 13)": 311,
+    "('ultrachat', 2, 12)": 118,
+    "('ultrachat', 4, 14)": 112,
+    "('ultrachat', 2, 14)": 339,
+    "('ultrachat', 6, 15)": 18,
+    "('gsm8k', 1, 12)": 28,
+    "('ultrachat', 2, 11)": 37,
+    "('ultrachat', 3, 13)": 77,
+    "('ultrachat', 5, 15)": 40,
+    "('ultrachat', 3, 15)": 7,
+    "('ultrachat', 2, 10)": 4,
+    "('ultrachat', 4, 13)": 40,
+    "('ultrachat', 5, 14)": 9,
+    "('ultrachat', 3, 11)": 7,
+    "('ultrachat', 3, 12)": 27,
+    "('ultrachat', 5, 13)": 2,
+    "('ultrachat', 4, 12)": 14,
+    "('ultrachat', 7, 15)": 8,
+    "('ultrachat', 4, 11)": 1,
+    "('gsm8k', 1, 9)": 2,
+    "('gsm8k', 1, 13)": 2,
+    "('ultrachat', 6, 14)": 3
+  },
+  "files": {
+    "seen": "03a189ae8c82465cfbde719cf70fade92390734ccb3cb73374177722ecd21cf0",
+    "fresh": "d4b6ab126635a4ebbfbfd6da334aca9970b89f82599469aa993185e6a396f9da"
+  },
+  "revision": {
+    "reason": "One original row had zero trainable tokens after preprocessing at 2048 tokens.",
+    "row_index": 442,
+    "removed": "ultrachat:079be419166feb5832fcf210aa81e9267a8615a75287e25c896333292a6eca94",
+    "added": "ultrachat:8e5d47432a9d670704510880d9db9e909a4dd652b982d7a872636f419c7084bc",
+    "original_stratum": [
+      "ultrachat",
+      2,
+      15
+    ],
+    "matched_replacement_stratum": [
+      "ultrachat",
+      2,
+      14
+    ],
+    "seen_original": "ultrachat:67dce9aa21e81ac103ac5a844454280d81c71cc4ecbf49c5c58bb2314b9b93fb",
+    "seen_replacement": "ultrachat:1b2b06d4cb8754fa95bbfff8b994d61cb36c73910bd598b3213cfd4b21981d33",
+    "original_fresh_sha256": "724594bab63b677cd18a8ff5b7918d693bff4a8b84336068c6d297493361d108"
+  }
+}

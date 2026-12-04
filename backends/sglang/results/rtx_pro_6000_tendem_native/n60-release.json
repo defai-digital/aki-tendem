@@ -1,0 +1,71 @@
+{
+  "scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
+  "mode": "gate",
+  "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+  "counts": {
+    "code": 60,
+    "math": 60,
+    "chat": 80
+  },
+  "base": [
+    "lane-public-i-16x32",
+    "lane-public-j-16x32"
+  ],
+  "native": "lane-N60K42-16x32",
+  "ratio": 0.634862153712743,
+  "all": {
+    "public": {
+      "tok_s": 272.36220558613223,
+      "tokens_per_verify": 5.700289467824538,
+      "request_ms_per_verify": 20.929076615301053
+    },
+    "native": {
+      "tok_s": 172.9124564283648,
+      "tokens_per_verify": 3.5595105672969964,
+      "request_ms_per_verify": 20.58562257931748
+    }
+  },
+  "ratio_95": [
+    0.6156727923550083,
+    0.654374869677712
+  ],
+  "families": {
+    "code": {
+      "public": {
+        "tok_s": 288.3395865774497,
+        "tokens_per_verify": 6.056782334384858,
+        "request_ms_per_verify": 21.005725943766556
+      },
+      "native": {
+        "tok_s": 176.3616548460199,
+        "tokens_per_verify": 3.6294896030245747,
+        "request_ms_per_verify": 20.579811445937363
+      }
+    },
+    "math": {
+      "public": {
+        "tok_s": 426.8836702057414,
+        "tokens_per_verify": 9.164677804295943,
+        "request_ms_per_verify": 21.468794531022755
+      },
+      "native": {
+        "tok_s": 257.9208461699328,
+        "tokens_per_verify": 5.3819201121233355,
+        "request_ms_per_verify": 20.866557287026822
+      }
+    },
+    "chat": {
+      "public": {
+        "tok_s": 207.42864882166458,
+        "tokens_per_verify": 4.29350104821803,
+        "request_ms_per_verify": 20.698688790618014
+      },
+      "native": {
+        "tok_s": 137.02967432262528,
+        "tokens_per_verify": 2.806248287201973,
+        "request_ms_per_verify": 20.479128342631018
+      }
+    }
+  },
+  "decision": "stop"
+}
