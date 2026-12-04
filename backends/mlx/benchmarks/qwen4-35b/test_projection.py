@@ -1,12 +1,19 @@
 import unittest
 
-import torch
-from calibrate import PARENT
-from fit_projection import evaluate, examples, solve
-from projection_quality import extract, numeric
-from projection_results import compare, counterbalanced
+try:
+    import torch
+    from calibrate import PARENT
+    from fit_projection import evaluate, examples, solve
+    from projection_quality import extract, numeric
+    from projection_results import compare, counterbalanced
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name not in {"numpy", "safetensors", "torch"}:
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class ProjectionTest(unittest.TestCase):
     def test_transition_alignment(self):
         book = torch.eye(2)

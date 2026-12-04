@@ -2,10 +2,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import torch
-from distill_context import EPS, HIDDEN, capture_rows, fused_projection
+try:
+    import torch
+    from distill_context import EPS, HIDDEN, capture_rows, fused_projection
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name not in {"numpy", "safetensors", "torch"}:
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class ContextProjectionTests(unittest.TestCase):
     def test_single_token_prefill_early_eos_and_prompt_weight(self):
         def frame(n):

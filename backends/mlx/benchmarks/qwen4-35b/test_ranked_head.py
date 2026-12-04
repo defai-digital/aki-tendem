@@ -2,10 +2,17 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import torch
-from fit_ranked_head import SLOTS, learn_basis, materialize
+try:
+    import torch
+    from fit_ranked_head import SLOTS, learn_basis, materialize
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name not in {"numpy", "safetensors", "torch"}:
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class RankedHeadTest(unittest.TestCase):
     def test_equal_prompt_weight_overrides_round_frequency(self):
         # Many rounds from the first prompt would dominate an unweighted fit.

@@ -1,4 +1,4 @@
-"""Report held-out first-choice switches by public score margin for the fitted projection."""
+"""Report first-choice switches by public score margin on the fitted projection's development panel."""
 
 import argparse
 import json

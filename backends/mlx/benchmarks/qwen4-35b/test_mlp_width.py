@@ -4,12 +4,19 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-import torch
-from allocate_mlp import choose_widths, residual_curve
-from calibrate import CONFIG, PARENT
-from distill_mlp import allocation_widths, fit, fit_layer, matched_blocks
+try:
+    import torch
+    from allocate_mlp import choose_widths, residual_curve
+    from calibrate import CONFIG, PARENT
+    from distill_mlp import allocation_widths, fit, fit_layer, matched_blocks
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name not in {"numpy", "safetensors", "torch"}:
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class DenseMLPTest(unittest.TestCase):
     def test_match_block_budget_preserves_shared_prompts_and_distinct_slots(self):
         def capture(keys, rounds):

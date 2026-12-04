@@ -3,13 +3,20 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fit_shortlist import fit_rows
-from four_lane_results import compare
-from multilingual_results import topic_sensitivity
-from prepare_tendem import token_ids
-from shortlist_results import summarize
+try:
+    from fit_shortlist import fit_rows
+    from four_lane_results import compare
+    from multilingual_results import topic_sensitivity
+    from prepare_tendem import token_ids
+    from shortlist_results import summarize
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name != "numpy":
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class ShortlistTest(unittest.TestCase):
     def test_topic_check_keeps_language_repeats_together(self):
         rows = [

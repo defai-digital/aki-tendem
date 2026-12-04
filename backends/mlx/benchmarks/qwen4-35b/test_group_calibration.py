@@ -1,12 +1,19 @@
 import unittest
 
-import numpy as np
-from calibrate import PARENT
-from compare import first_slot_error
-from group_calibration import checked_runs, fit
-from group_eval import replay_switches, study
+try:
+    import numpy as np
+    from calibrate import PARENT
+    from compare import first_slot_error
+    from group_calibration import checked_runs, fit
+    from group_eval import replay_switches, study
+    missing = None
+except ModuleNotFoundError as error:
+    if error.name != "numpy":
+        raise
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class GroupCalibrationTest(unittest.TestCase):
     def test_fit_uses_successor_id_and_ignores_uncovered_gold(self):
         groups = np.array([True, False])
