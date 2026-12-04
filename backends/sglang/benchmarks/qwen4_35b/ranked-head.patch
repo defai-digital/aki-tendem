@@ -1,0 +1,39 @@
+--- a/python/sglang/srt/models/dflash.py
++++ b/python/sglang/srt/models/dflash.py
+@@ -5,6 +5,7 @@
+ from __future__ import annotations
+
+ import logging
++import os
+ from functools import cache, partial
+ from typing import Iterable, Optional, Tuple
+
+@@ -1922,6 +1923,8 @@
+         # The draft has no head of its own; the worker points this at the target's
+         # before capture.
+         self.lm_head: Optional[nn.Module] = None
++        self._tendem_basis_path = os.environ.get("AX_TENDEM_CUDA_BASIS")
++        self._tendem_ranked = None
+         # MI355X (SGLANG_ROCM_MUSE_DFLASH_FUSED_CANDIDATES): under TP the ranks' candidates
+         # travel in one all-gather and one kernel merges them and applies the transform.
+         # The head's shard count is checked per call: the head is attached later.
+@@ -1946,6 +1949,19 @@
+         """Top-k base candidates via the target lm_head: hidden [N, H] -> global
+         candidate_ids / unary_logits [N, K]."""
+         assert self.lm_head is not None, "draft_model.lm_head unset before capture"
++        if self._tendem_basis_path:
++            # This experiment expects one seven-position draft block per request.
++            if hidden.shape != (7, 2048) or self.candidate_selector.top_k != 16:
++                raise ValueError("ranked CUDA benchmark requires seven slots and top-16")
++            if self._tendem_ranked is None:
++                from ranked_cuda import RankedReadout
++
++                self._tendem_ranked = RankedReadout.from_checkpoint(
++                    self.lm_head, self._tendem_basis_path
++                )
++                logger.info("TENDEM_RANKED_HEAD_ACTIVE")
++            ids, vals = self._tendem_ranked(hidden)
++            return ids, self._transform_unary_logits(vals)
+         fused = self.merge_candidates_fused and _is_pow2_above_one(self.lm_head.tp_size)
+         if fused:
+             ids, vals, _ = candidate_topk(

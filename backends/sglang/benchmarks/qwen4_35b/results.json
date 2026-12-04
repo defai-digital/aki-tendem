@@ -1,0 +1,1863 @@
+{
+  "verification_by_launch": {
+    "stock-1": {
+      "rounds": 500,
+      "output_tokens_per_verification": 4.046,
+      "accepted_fraction": 0.44285714285714284
+    },
+    "ranked-1": {
+      "rounds": 533,
+      "output_tokens_per_verification": 3.971857410881801,
+      "accepted_fraction": 0.4317877244706513
+    },
+    "ranked-2": {
+      "rounds": 541,
+      "output_tokens_per_verification": 3.8817005545286505,
+      "accepted_fraction": 0.4201214681806179
+    },
+    "stock-2": {
+      "rounds": 552,
+      "output_tokens_per_verification": 3.8496376811594204,
+      "accepted_fraction": 0.4161490683229814
+    }
+  },
+  "plan_sha256": "3135a5818b349a620fa619ba3420f726aaf7801d9b9e13846893d622cbc054d4",
+  "tokens_per_second": {
+    "direct": 154.71090170831766,
+    "stock": 283.00094763781544,
+    "ranked": 271.6729353133872
+  },
+  "tokens_per_second_by_launch": {
+    "direct-1": 154.71090170831766,
+    "stock-1": 277.9117047135083,
+    "ranked-1": 254.44746381249462,
+    "ranked-2": 291.5713955107034,
+    "stock-2": 288.0221671228332
+  },
+  "ranked_gain_percent": -4.002817806435699,
+  "paired_stratified_95_percent_interval": [
+    -7.4159103504918615,
+    -0.20053012977897522
+  ],
+  "tokens_per_second_by_domain": {
+    "coding": {
+      "direct": 157.244423562385,
+      "stock": 428.8990410387553,
+      "ranked": 401.3831860804201
+    },
+    "math": {
+      "direct": 154.7435914389789,
+      "stock": 316.1315757803671,
+      "ranked": 297.5113992540429
+    },
+    "chat": {
+      "direct": 153.18720339243404,
+      "stock": 182.55029512057675,
+      "ranked": 189.9901062608253
+    },
+    "multilingual": {
+      "direct": 146.91745464546477,
+      "stock": 142.3737329473031,
+      "ranked": 133.68690833679125
+    }
+  },
+  "matches_direct": {
+    "direct-1": 24,
+    "stock-1": 5,
+    "ranked-1": 8,
+    "ranked-2": 6,
+    "stock-2": 6
+  },
+  "matches_same_lane_repeat": {
+    "stock": 6,
+    "ranked": 6
+  },
+  "matches_stock_by_pass": {
+    "1": 6,
+    "2": 6
+  },
+  "cases": [
+    {
+      "domain": "coding",
+      "id": "130",
+      "lanes": {
+        "direct-1": {
+          "ns": 624018080,
+          "tokens": 96,
+          "output_sha256": "0bb782e80fc40865bc497b772e601d681ffd45ca8e4def15cb05621a58bb3c41",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 289687104,
+          "tokens": 96,
+          "output_sha256": "64dc54252273ecae993fd60f5966393c69edc5db294d0003807e985633e1f849",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        },
+        "ranked-1": {
+          "ns": 281175294,
+          "tokens": 96,
+          "output_sha256": "0342eee7f466debfa4da707de4dc4701f76d0f26ba382a4309ee917cb71ef629",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        },
+        "ranked-2": {
+          "ns": 277137337,
+          "tokens": 96,
+          "output_sha256": "a5aed945b2466364f803d3cc00a280e6132f0df6ece1a2b8d346f0e2d27a41e8",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        },
+        "stock-2": {
+          "ns": 280111167,
+          "tokens": 96,
+          "output_sha256": "88cbdaa7e68cb40ee39dd7c5a44820c23fcc44841d6fda5fd715ca6c5e5cb0b2",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "74",
+      "lanes": {
+        "direct-1": {
+          "ns": 613781660,
+          "tokens": 96,
+          "output_sha256": "62d08a707953aa73675ba1433a84133ba77176292464c61c071e736dff138f3e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 363200161,
+          "tokens": 96,
+          "output_sha256": "47485fc1eab7c299c00c371848015fbc1c631ee3a93f5b671ad454458310b701",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 28
+        },
+        "ranked-1": {
+          "ns": 327103010,
+          "tokens": 96,
+          "output_sha256": "e1b3c6f4e520e557d019da2c473afe35cdc07c56a3c9a5cd5490fd0134350579",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 25
+        },
+        "ranked-2": {
+          "ns": 314414440,
+          "tokens": 96,
+          "output_sha256": "d13d7391449979ffa10a1d0c294bd811bd6c0824856116b0b06e25b6c1362364",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 23
+        },
+        "stock-2": {
+          "ns": 330561089,
+          "tokens": 96,
+          "output_sha256": "58227be47c90e5b40417b7fc245d21c25de8c63bed270a8f591b695c4da810a6",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 25
+        }
+      }
+    },
+    {
+      "domain": "chat",
+      "id": "0",
+      "lanes": {
+        "direct-1": {
+          "ns": 152066218,
+          "tokens": 17,
+          "output_sha256": "35a4de4bb72f72a8fd18817c8ac54e1946c80f4856b6579fca19932a0b212c69",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 176555047,
+          "tokens": 18,
+          "output_sha256": "cf9f474f954ae3d2e63617d15b6b5bfecfb051ae6f945d0c2b1c2af1e41c6f05",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 7
+        },
+        "ranked-1": {
+          "ns": 253480102,
+          "tokens": 69,
+          "output_sha256": "53c1afc134296f9e66710da02de8cdc929f954a2fb75ca6ca2456039511776c3",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-2": {
+          "ns": 138559470,
+          "tokens": 18,
+          "output_sha256": "cf9f474f954ae3d2e63617d15b6b5bfecfb051ae6f945d0c2b1c2af1e41c6f05",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 7
+        },
+        "stock-2": {
+          "ns": 138766592,
+          "tokens": 18,
+          "output_sha256": "cf9f474f954ae3d2e63617d15b6b5bfecfb051ae6f945d0c2b1c2af1e41c6f05",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 7
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "101",
+      "lanes": {
+        "direct-1": {
+          "ns": 804019423,
+          "tokens": 128,
+          "output_sha256": "decc4fca0648f7bf38f88a8e6e46f49c2e227bd42579a591dd5a57223dec842e",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 330002575,
+          "tokens": 128,
+          "output_sha256": "d0dc58fcdb89d21a25610ea4c524f61ce8ffe3d3f980c6e006c38f8d555fc3d5",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-1": {
+          "ns": 264311977,
+          "tokens": 128,
+          "output_sha256": "1ed5d4b287240845d594a50dac1ae82e1bd954070af0081cd419ae6aa9ab8ece",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 19
+        },
+        "ranked-2": {
+          "ns": 244234454,
+          "tokens": 128,
+          "output_sha256": "e8ec96018764d129497a6697c94d1697c8136218a86cf4af082af851ff0df03c",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 17
+        },
+        "stock-2": {
+          "ns": 246416842,
+          "tokens": 128,
+          "output_sha256": "9c887d09a448b52b868e765007be8e16b8ce57a477ad005fb2aa690300953603",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 17
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "625",
+      "lanes": {
+        "direct-1": {
+          "ns": 349367497,
+          "tokens": 51,
+          "output_sha256": "9c3e7d6aa302ad06b1d8ea3578edaf8c8ffa15b7ad409d46e597d9ee69487f1b",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 220158393,
+          "tokens": 49,
+          "output_sha256": "c6378a9ffc8856331eff21b9a561c9cfd89e85a5fb219c0b955d76b6f362d843",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 8
+        },
+        "ranked-1": {
+          "ns": 133193226,
+          "tokens": 47,
+          "output_sha256": "3efd6e68beaf7615bc2efeb9a4f26bf08b605274e90f22c185547de6fbd58e7d",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 7
+        },
+        "ranked-2": {
+          "ns": 152461871,
+          "tokens": 50,
+          "output_sha256": "48ad851d19f9e2e3970406a752d212429303b2d443ea0323370fbda3b0a84509",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 8
+        },
+        "stock-2": {
+          "ns": 149876926,
+          "tokens": 50,
+          "output_sha256": "48ad851d19f9e2e3970406a752d212429303b2d443ea0323370fbda3b0a84509",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 8
+        }
+      }
+    },
+    {
+      "domain": "chat",
+      "id": "1",
+      "lanes": {
+        "direct-1": {
+          "ns": 798930805,
+          "tokens": 128,
+          "output_sha256": "c3bb9a7b5dc23b52818b7259788716e7fba1f14d8af31fcbfcfbc747c7493fd6",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 662947548,
+          "tokens": 128,
+          "output_sha256": "cbef388efb8519be3b04c54192940355708322f1a79f310e71fdd9497fc0e6a0",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 49
+        },
+        "ranked-1": {
+          "ns": 603625776,
+          "tokens": 128,
+          "output_sha256": "f235ce40b2d554b16cd3bce9e4391343b6fb1900a66e7f1b1a0116d2e17f664a",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 52
+        },
+        "ranked-2": {
+          "ns": 622079716,
+          "tokens": 128,
+          "output_sha256": "868dc7869611a70e401d7cd891589ac74a4540336f0ef46b893bd2dcf80b11ba",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 54
+        },
+        "stock-2": {
+          "ns": 613859192,
+          "tokens": 128,
+          "output_sha256": "f09fe97f28fab016d1135457145b28cfa2f6121470933261865756a599cdde9d",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 52
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "140",
+      "lanes": {
+        "direct-1": {
+          "ns": 616520459,
+          "tokens": 96,
+          "output_sha256": "9e89678c32d8a65d831a444e00150751235aa7b3383eb9fc1faeb0f9141b02c0",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 207673492,
+          "tokens": 96,
+          "output_sha256": "9e89678c32d8a65d831a444e00150751235aa7b3383eb9fc1faeb0f9141b02c0",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        },
+        "ranked-1": {
+          "ns": 209188977,
+          "tokens": 96,
+          "output_sha256": "9e89678c32d8a65d831a444e00150751235aa7b3383eb9fc1faeb0f9141b02c0",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        },
+        "ranked-2": {
+          "ns": 281475985,
+          "tokens": 96,
+          "output_sha256": "c7c669d6112dfce2beb660f663c999666952f6f26d931bd6de7445d9920e31e5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 21
+        },
+        "stock-2": {
+          "ns": 213591974,
+          "tokens": 96,
+          "output_sha256": "9e89678c32d8a65d831a444e00150751235aa7b3383eb9fc1faeb0f9141b02c0",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "648",
+      "lanes": {
+        "direct-1": {
+          "ns": 612531314,
+          "tokens": 96,
+          "output_sha256": "966b9d9b3195b0040ee29f310948a6accdded6f5dc0eab8d8ded2c4b383f6d8e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 185796178,
+          "tokens": 50,
+          "output_sha256": "df5df60407af98f6ad90e6d8ef58ab41b2601023ca809193e608e0cce53972f2",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 11
+        },
+        "ranked-1": {
+          "ns": 316321119,
+          "tokens": 96,
+          "output_sha256": "96990f63d973461ad0c26b50223e9f74d4f629616c830a794bb1bcea3c35fc12",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 24
+        },
+        "ranked-2": {
+          "ns": 369278962,
+          "tokens": 96,
+          "output_sha256": "98bd514671c570d4e40bb8997ef23b5186458c4ebf68a8c3dc379419c79b65f5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 29
+        },
+        "stock-2": {
+          "ns": 280416474,
+          "tokens": 96,
+          "output_sha256": "971bed8a48ea36e9d008bfe7442b3b62fb041690e1baab36b093d08a8481978c",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        }
+      }
+    },
+    {
+      "domain": "chat",
+      "id": "2",
+      "lanes": {
+        "direct-1": {
+          "ns": 608519939,
+          "tokens": 96,
+          "output_sha256": "ae6909ecc2f8d82c2d2dbf5238d193f372a82e9bdd50113c4893ab7cb8cf1fda",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 397688361,
+          "tokens": 90,
+          "output_sha256": "5f3df4583fcbf64a5081d439dd902297ed253ff197c33c578f848c5f66f91412",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 31
+        },
+        "ranked-1": {
+          "ns": 404201369,
+          "tokens": 96,
+          "output_sha256": "1bffd75c48098e178e43637ca7043b16f35e2555ecca4b675842e3fdcf5e8195",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 31
+        },
+        "ranked-2": {
+          "ns": 465430169,
+          "tokens": 96,
+          "output_sha256": "c78ac99162e9b2679c00dc53527e66e461f9fdb34ba07c3c39c8279a0e74b060",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 39
+        },
+        "stock-2": {
+          "ns": 370916007,
+          "tokens": 96,
+          "output_sha256": "1bffd75c48098e178e43637ca7043b16f35e2555ecca4b675842e3fdcf5e8195",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 30
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "67",
+      "lanes": {
+        "direct-1": {
+          "ns": 807036840,
+          "tokens": 128,
+          "output_sha256": "01604fee894e0d6b2e589e87f8323e165909e2f63918b9914b518e33ecfc18ab",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 264516207,
+          "tokens": 128,
+          "output_sha256": "01604fee894e0d6b2e589e87f8323e165909e2f63918b9914b518e33ecfc18ab",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-1": {
+          "ns": 344046555,
+          "tokens": 128,
+          "output_sha256": "01604fee894e0d6b2e589e87f8323e165909e2f63918b9914b518e33ecfc18ab",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-2": {
+          "ns": 257563394,
+          "tokens": 128,
+          "output_sha256": "01604fee894e0d6b2e589e87f8323e165909e2f63918b9914b518e33ecfc18ab",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "stock-2": {
+          "ns": 250644716,
+          "tokens": 128,
+          "output_sha256": "01604fee894e0d6b2e589e87f8323e165909e2f63918b9914b518e33ecfc18ab",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "330",
+      "lanes": {
+        "direct-1": {
+          "ns": 804203722,
+          "tokens": 128,
+          "output_sha256": "83d967d18779a2d4990e7c10cb2a6de5cbb178f90a163d6d26b22d3fc037331b",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 441441347,
+          "tokens": 128,
+          "output_sha256": "cd2c2308e523690253c8d4fa5a0ff315058e5734484c62b5d46fdabbddc43abd",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 35
+        },
+        "ranked-1": {
+          "ns": 480854505,
+          "tokens": 128,
+          "output_sha256": "448188a618722e5f4cde63c94cc16477e021645aad65d359bd6e03c254852112",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 30
+        },
+        "ranked-2": {
+          "ns": 410343171,
+          "tokens": 128,
+          "output_sha256": "fd303fb511b93bad70f8660d3c095da0105d0bc0fcf91a31253ec770621dd6aa",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 33
+        },
+        "stock-2": {
+          "ns": 389706672,
+          "tokens": 128,
+          "output_sha256": "825d79752963d89e654146b8b2ffa100ac2465237967b9a76e978832a433fd1f",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 31
+        }
+      }
+    },
+    {
+      "domain": "chat",
+      "id": "3",
+      "lanes": {
+        "direct-1": {
+          "ns": 385815242,
+          "tokens": 57,
+          "output_sha256": "71aa5ad0852d990799bd9fd24b2442834ca45eb046ca74bfaa3e4c8a798b91b3",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 417158643,
+          "tokens": 49,
+          "output_sha256": "9c2bddb622118838ade80ef38039f4d44afc0482758ccabc57b1306275436cbb",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 33
+        },
+        "ranked-1": {
+          "ns": 473195215,
+          "tokens": 53,
+          "output_sha256": "1287fac2b77044fded41ff534682e6107b293074bfc58b8b5d6f41a9c08392ca",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 32
+        },
+        "ranked-2": {
+          "ns": 455395534,
+          "tokens": 61,
+          "output_sha256": "31acbfedd68b93f381180f6ed05fcee325d73a51b2036b3bb4bb2e3002eabb4d",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 38
+        },
+        "stock-2": {
+          "ns": 492440217,
+          "tokens": 70,
+          "output_sha256": "64065472a3ce4fbdb21de54eb94e8113900a48bf1526e5653912ca133a6970bf",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 41
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "128",
+      "lanes": {
+        "direct-1": {
+          "ns": 623272035,
+          "tokens": 96,
+          "output_sha256": "9f5990a04252614bffcb1c29daeb8745c6a178b6e7ce0ce60f8a444160d7e532",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 301314507,
+          "tokens": 96,
+          "output_sha256": "5c78f5e20e94d8b858a2b9049a9d79203eb6787f929f4e2e40728b5fa1d68add",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 21
+        },
+        "ranked-1": {
+          "ns": 269529894,
+          "tokens": 96,
+          "output_sha256": "9f5990a04252614bffcb1c29daeb8745c6a178b6e7ce0ce60f8a444160d7e532",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        },
+        "ranked-2": {
+          "ns": 209933879,
+          "tokens": 96,
+          "output_sha256": "9f5990a04252614bffcb1c29daeb8745c6a178b6e7ce0ce60f8a444160d7e532",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        },
+        "stock-2": {
+          "ns": 207502418,
+          "tokens": 96,
+          "output_sha256": "9f5990a04252614bffcb1c29daeb8745c6a178b6e7ce0ce60f8a444160d7e532",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 13
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "564",
+      "lanes": {
+        "direct-1": {
+          "ns": 613046030,
+          "tokens": 96,
+          "output_sha256": "70cef7d1fb4bea3b753a47b0c5bcc69b1210ad2aaa6301350532c4b83d5ada5e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 265547920,
+          "tokens": 96,
+          "output_sha256": "35d6c0d9d9beb5b22508a792d1b038e474dedcd2c38a9b131d8019ae7f0b204e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 17
+        },
+        "ranked-1": {
+          "ns": 326774498,
+          "tokens": 96,
+          "output_sha256": "35d6c0d9d9beb5b22508a792d1b038e474dedcd2c38a9b131d8019ae7f0b204e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-2": {
+          "ns": 264968221,
+          "tokens": 96,
+          "output_sha256": "bf6da7576d97b711a2da3ec5aebf2a8085548f69e4ae45ba262207199b4c9490",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 19
+        },
+        "stock-2": {
+          "ns": 266994709,
+          "tokens": 96,
+          "output_sha256": "35d6c0d9d9beb5b22508a792d1b038e474dedcd2c38a9b131d8019ae7f0b204e",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 19
+        }
+      }
+    },
+    {
+      "domain": "multilingual",
+      "id": "4",
+      "lanes": {
+        "direct-1": {
+          "ns": 250324877,
+          "tokens": 34,
+          "output_sha256": "8dc4abd43b7ae882b3f73a2b27d1b05e5ce6a0c550ba1505cfe06e31548faeae",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 261497046,
+          "tokens": 33,
+          "output_sha256": "c1e0f92cc7df0dc07bde897f32b832368150a7196a6bce94fbeb7680c4cf801f",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-1": {
+          "ns": 325311352,
+          "tokens": 34,
+          "output_sha256": "8dc4abd43b7ae882b3f73a2b27d1b05e5ce6a0c550ba1505cfe06e31548faeae",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-2": {
+          "ns": 260578408,
+          "tokens": 34,
+          "output_sha256": "8dc4abd43b7ae882b3f73a2b27d1b05e5ce6a0c550ba1505cfe06e31548faeae",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 19
+        },
+        "stock-2": {
+          "ns": 385984990,
+          "tokens": 51,
+          "output_sha256": "6cc358eb9f531d003cf0b4bd88cf3f4c378e685185cd96c321838f47efe40268",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 31
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "84",
+      "lanes": {
+        "direct-1": {
+          "ns": 805984016,
+          "tokens": 128,
+          "output_sha256": "37f641f9cc392df2161a06b683ff1a4b89db09f60b71ccb46419c9603e830f3b",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 289875270,
+          "tokens": 128,
+          "output_sha256": "a836759c2f8198bb80779bd1ca04f370eff42e9035932c06ce7bee63ababe141",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        },
+        "ranked-1": {
+          "ns": 444550579,
+          "tokens": 128,
+          "output_sha256": "70853cdec3edb4c8aefc6fb6605f7f7c9a58c8f3de52d813eab8148256fa16bf",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 29
+        },
+        "ranked-2": {
+          "ns": 271427498,
+          "tokens": 128,
+          "output_sha256": "ef6994b9da275e4b87a01d8a49c3df42780dcf0b2a833abfa1b0a3da28f79edb",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 19
+        },
+        "stock-2": {
+          "ns": 298793582,
+          "tokens": 128,
+          "output_sha256": "bbf542b11030b9d620aa3f7df07e989a16610ba0781b805810cf6ac30cf4b49e",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 22
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "536",
+      "lanes": {
+        "direct-1": {
+          "ns": 374529781,
+          "tokens": 55,
+          "output_sha256": "77c2d71200bf53287fec71b21873a021fcc41ca96b9e872c9abd1574e42342dc",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 200403274,
+          "tokens": 72,
+          "output_sha256": "04a7d756dac9541677c04094025e884ca9a8ba7a1bad13852f89232bebf11d19",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 12
+        },
+        "ranked-1": {
+          "ns": 223686000,
+          "tokens": 58,
+          "output_sha256": "b49f334291b6f7c4f1305b23e63af5bcbcca21053229781a0da004766c44c0bc",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 9
+        },
+        "ranked-2": {
+          "ns": 157443782,
+          "tokens": 55,
+          "output_sha256": "f93f19e09ff52b97e75bad600c769da0c9b52ef8f34738503b8d14cdcb0d9294",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 9
+        },
+        "stock-2": {
+          "ns": 155155562,
+          "tokens": 55,
+          "output_sha256": "77c2d71200bf53287fec71b21873a021fcc41ca96b9e872c9abd1574e42342dc",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 9
+        }
+      }
+    },
+    {
+      "domain": "multilingual",
+      "id": "5",
+      "lanes": {
+        "direct-1": {
+          "ns": 229291251,
+          "tokens": 30,
+          "output_sha256": "b154317529dd4f71bbc41a48dde361949c9aa83c4cc4759dd7d1f40d454792f4",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 224132215,
+          "tokens": 35,
+          "output_sha256": "1cc201ac601a76686d8685627d8f3010d783b055e306559d24b0ca9aecd0acb3",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 15
+        },
+        "ranked-1": {
+          "ns": 245778480,
+          "tokens": 30,
+          "output_sha256": "b154317529dd4f71bbc41a48dde361949c9aa83c4cc4759dd7d1f40d454792f4",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 11
+        },
+        "ranked-2": {
+          "ns": 198167193,
+          "tokens": 35,
+          "output_sha256": "18a599d159aaf1cf15b98b172a9737e0f321f04c1c31f9dbfd05d6ea4e5ef213",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 13
+        },
+        "stock-2": {
+          "ns": 251299848,
+          "tokens": 40,
+          "output_sha256": "bb3429a0fe75c5063efa9d02a6031af93c98a452667eebf7afd5d4ee9936e29c",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 18
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "138",
+      "lanes": {
+        "direct-1": {
+          "ns": 616995435,
+          "tokens": 96,
+          "output_sha256": "e11722b0ad2d17722c712013c27618e05e572218eff0e3f68c9278f8db5f5cf5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 221362550,
+          "tokens": 96,
+          "output_sha256": "e11722b0ad2d17722c712013c27618e05e572218eff0e3f68c9278f8db5f5cf5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 14
+        },
+        "ranked-1": {
+          "ns": 287591729,
+          "tokens": 96,
+          "output_sha256": "e11722b0ad2d17722c712013c27618e05e572218eff0e3f68c9278f8db5f5cf5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 14
+        },
+        "ranked-2": {
+          "ns": 224415160,
+          "tokens": 96,
+          "output_sha256": "e11722b0ad2d17722c712013c27618e05e572218eff0e3f68c9278f8db5f5cf5",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 15
+        },
+        "stock-2": {
+          "ns": 254993988,
+          "tokens": 96,
+          "output_sha256": "b909cbb96f73fd45065588b140952c9f88fc0aa7712fb9a677a9c2b8d3a8850c",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "294",
+      "lanes": {
+        "direct-1": {
+          "ns": 615637563,
+          "tokens": 96,
+          "output_sha256": "2364e897f16fde00ff57f6d7215d8aa8924fd3b042c430b266eda6fedd6b3adf",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 220280322,
+          "tokens": 89,
+          "output_sha256": "3afeaa793b14262b9bc392d1ee3b414c20ddd6a1b6b8bf1a333a16865c1b2ce8",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 14
+        },
+        "ranked-1": {
+          "ns": 352099001,
+          "tokens": 96,
+          "output_sha256": "5317918665ec38ba5b46fcfe0fc6ecdcd5d18ae8d74607c4ab248ff513cfa964",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 20
+        },
+        "ranked-2": {
+          "ns": 279357105,
+          "tokens": 96,
+          "output_sha256": "e53a59f9bc034a7c4e4b306178ea79ccf403e3cc0cb5b1783b14deef61890cc9",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 21
+        },
+        "stock-2": {
+          "ns": 308941624,
+          "tokens": 96,
+          "output_sha256": "4d18309b2fdb3377ce72624ac4bab4277eff44a349baec2a97fbac379c7ac648",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 23
+        }
+      }
+    },
+    {
+      "domain": "multilingual",
+      "id": "6",
+      "lanes": {
+        "direct-1": {
+          "ns": 609488410,
+          "tokens": 96,
+          "output_sha256": "f5afe7fa9a1b6966433a9622b0837fd32e23dc4bff6ec0bdfa30a01c8ef4f7c4",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 544174864,
+          "tokens": 96,
+          "output_sha256": "edfcc4347a2a10f28b459ff2ee4a7d4263ee39415072fc030b59255301e8eb84",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 45
+        },
+        "ranked-1": {
+          "ns": 777009359,
+          "tokens": 96,
+          "output_sha256": "f14e007abdf0c1f1c92144ce9fb28fc1e3dca69cf3472c1c87e698ac82306eca",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 60
+        },
+        "ranked-2": {
+          "ns": 468353650,
+          "tokens": 96,
+          "output_sha256": "d7da38becc947911b109a157edf1eec71ecdad64a8381a278da558931f8cb5cc",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 40
+        },
+        "stock-2": {
+          "ns": 578860934,
+          "tokens": 96,
+          "output_sha256": "31235758ba44b11e849c93cadf1fe971e2a3cbb24f68902ad2d880b273b1d7b8",
+          "finish_reason": {
+            "type": "length",
+            "length": 96,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 50
+        }
+      }
+    },
+    {
+      "domain": "coding",
+      "id": "155",
+      "lanes": {
+        "direct-1": {
+          "ns": 800289008,
+          "tokens": 128,
+          "output_sha256": "9da4267d09278effede224586bdfd6a949ac4b83078fbcbbd2d695fdb2d311a7",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          }
+        },
+        "stock-1": {
+          "ns": 262836782,
+          "tokens": 128,
+          "output_sha256": "9da4267d09278effede224586bdfd6a949ac4b83078fbcbbd2d695fdb2d311a7",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "ranked-1": {
+          "ns": 346669052,
+          "tokens": 128,
+          "output_sha256": "9da4267d09278effede224586bdfd6a949ac4b83078fbcbbd2d695fdb2d311a7",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 19
+        },
+        "ranked-2": {
+          "ns": 251309937,
+          "tokens": 128,
+          "output_sha256": "9da4267d09278effede224586bdfd6a949ac4b83078fbcbbd2d695fdb2d311a7",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        },
+        "stock-2": {
+          "ns": 258816268,
+          "tokens": 128,
+          "output_sha256": "9da4267d09278effede224586bdfd6a949ac4b83078fbcbbd2d695fdb2d311a7",
+          "finish_reason": {
+            "type": "length",
+            "length": 128,
+            "ignored_stop": null
+          },
+          "spec_verify_ct": 18
+        }
+      }
+    },
+    {
+      "domain": "math",
+      "id": "84",
+      "lanes": {
+        "direct-1": {
+          "ns": 450042401,
+          "tokens": 68,
+          "output_sha256": "3480a7d9549bdb454cb8087077cb8e1a9ad2e48ded08d9375ad62889531a41a6",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 222563472,
+          "tokens": 68,
+          "output_sha256": "3480a7d9549bdb454cb8087077cb8e1a9ad2e48ded08d9375ad62889531a41a6",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 13
+        },
+        "ranked-1": {
+          "ns": 291601033,
+          "tokens": 68,
+          "output_sha256": "3480a7d9549bdb454cb8087077cb8e1a9ad2e48ded08d9375ad62889531a41a6",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 13
+        },
+        "ranked-2": {
+          "ns": 204965629,
+          "tokens": 68,
+          "output_sha256": "3480a7d9549bdb454cb8087077cb8e1a9ad2e48ded08d9375ad62889531a41a6",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 13
+        },
+        "stock-2": {
+          "ns": 215554604,
+          "tokens": 68,
+          "output_sha256": "3480a7d9549bdb454cb8087077cb8e1a9ad2e48ded08d9375ad62889531a41a6",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 13
+        }
+      }
+    },
+    {
+      "domain": "multilingual",
+      "id": "7",
+      "lanes": {
+        "direct-1": {
+          "ns": 401528420,
+          "tokens": 59,
+          "output_sha256": "672bdd5b89615e419024d9a35eb18b87d138c57d220dfeb2fecd24668d8a2792",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          }
+        },
+        "stock-1": {
+          "ns": 308477107,
+          "tokens": 30,
+          "output_sha256": "c857ba29f5bdcd36352e56c4085c26f76086e8f3deb16301fc5100e9dc2d6d67",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 22
+        },
+        "ranked-1": {
+          "ns": 338690505,
+          "tokens": 30,
+          "output_sha256": "6676d4e63025d27afb4ffa23ddad781a1de13dcdd86193e143199b9caf6a5ac2",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 20
+        },
+        "ranked-2": {
+          "ns": 423057640,
+          "tokens": 51,
+          "output_sha256": "b008cac64264a0663a733520d5f88994559f35eaed4d4e3ca52186c5076c1a3b",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 35
+        },
+        "stock-2": {
+          "ns": 437697956,
+          "tokens": 45,
+          "output_sha256": "4c0d218aa26885ce0a3a802412a311ef2c924da65a0bc31cef00c3590abc6bd2",
+          "finish_reason": {
+            "type": "stop",
+            "matched": 248046
+          },
+          "spec_verify_ct": 36
+        }
+      }
+    }
+  ],
+  "runtime": {
+    "gpu": "RTX PRO 6000 Blackwell Server Edition",
+    "driver": "595.112.07",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "nvcc": "13.2.86",
+    "sglang": "0.5.23",
+    "source_revision": "cd1dc2840977f9a39c731442f09fcee9cabd2225",
+    "target_manifest_sha256": "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
+    "target_weight_shards_checked": 33
+  },
+  "quality": {
+    "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "direct-1": {
+      "coding": [
+        {
+          "id": "130",
+          "passed": false
+        },
+        {
+          "id": "101",
+          "passed": false
+        },
+        {
+          "id": "140",
+          "passed": false
+        },
+        {
+          "id": "67",
+          "passed": false
+        },
+        {
+          "id": "128",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": false
+        },
+        {
+          "id": "138",
+          "passed": true
+        },
+        {
+          "id": "155",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "74",
+          "passed": false
+        },
+        {
+          "id": "625",
+          "passed": true
+        },
+        {
+          "id": "648",
+          "passed": false
+        },
+        {
+          "id": "330",
+          "passed": false
+        },
+        {
+          "id": "564",
+          "passed": false
+        },
+        {
+          "id": "536",
+          "passed": true
+        },
+        {
+          "id": "294",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": true
+        }
+      ],
+      "english_chat_count_check": {
+        "2_three_listed_actions": true,
+        "3_two_sentences": true
+      }
+    },
+    "stock-1": {
+      "coding": [
+        {
+          "id": "130",
+          "passed": false
+        },
+        {
+          "id": "101",
+          "passed": false
+        },
+        {
+          "id": "140",
+          "passed": false
+        },
+        {
+          "id": "67",
+          "passed": false
+        },
+        {
+          "id": "128",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": false
+        },
+        {
+          "id": "138",
+          "passed": true
+        },
+        {
+          "id": "155",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "74",
+          "passed": false
+        },
+        {
+          "id": "625",
+          "passed": true
+        },
+        {
+          "id": "648",
+          "passed": true
+        },
+        {
+          "id": "330",
+          "passed": false
+        },
+        {
+          "id": "564",
+          "passed": false
+        },
+        {
+          "id": "536",
+          "passed": true
+        },
+        {
+          "id": "294",
+          "passed": true
+        },
+        {
+          "id": "84",
+          "passed": true
+        }
+      ],
+      "english_chat_count_check": {
+        "2_three_listed_actions": true,
+        "3_two_sentences": true
+      }
+    },
+    "ranked-1": {
+      "coding": [
+        {
+          "id": "130",
+          "passed": false
+        },
+        {
+          "id": "101",
+          "passed": false
+        },
+        {
+          "id": "140",
+          "passed": false
+        },
+        {
+          "id": "67",
+          "passed": false
+        },
+        {
+          "id": "128",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": true
+        },
+        {
+          "id": "138",
+          "passed": true
+        },
+        {
+          "id": "155",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "74",
+          "passed": false
+        },
+        {
+          "id": "625",
+          "passed": true
+        },
+        {
+          "id": "648",
+          "passed": false
+        },
+        {
+          "id": "330",
+          "passed": false
+        },
+        {
+          "id": "564",
+          "passed": false
+        },
+        {
+          "id": "536",
+          "passed": true
+        },
+        {
+          "id": "294",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": true
+        }
+      ],
+      "english_chat_count_check": {
+        "2_three_listed_actions": true,
+        "3_two_sentences": true
+      }
+    },
+    "stock-2": {
+      "coding": [
+        {
+          "id": "130",
+          "passed": false
+        },
+        {
+          "id": "101",
+          "passed": false
+        },
+        {
+          "id": "140",
+          "passed": false
+        },
+        {
+          "id": "67",
+          "passed": false
+        },
+        {
+          "id": "128",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": false
+        },
+        {
+          "id": "138",
+          "passed": false
+        },
+        {
+          "id": "155",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "74",
+          "passed": false
+        },
+        {
+          "id": "625",
+          "passed": true
+        },
+        {
+          "id": "648",
+          "passed": false
+        },
+        {
+          "id": "330",
+          "passed": false
+        },
+        {
+          "id": "564",
+          "passed": false
+        },
+        {
+          "id": "536",
+          "passed": true
+        },
+        {
+          "id": "294",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": true
+        }
+      ],
+      "english_chat_count_check": {
+        "2_three_listed_actions": true,
+        "3_two_sentences": true
+      }
+    },
+    "ranked-2": {
+      "coding": [
+        {
+          "id": "130",
+          "passed": false
+        },
+        {
+          "id": "101",
+          "passed": false
+        },
+        {
+          "id": "140",
+          "passed": false
+        },
+        {
+          "id": "67",
+          "passed": false
+        },
+        {
+          "id": "128",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": false
+        },
+        {
+          "id": "138",
+          "passed": true
+        },
+        {
+          "id": "155",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "74",
+          "passed": false
+        },
+        {
+          "id": "625",
+          "passed": true
+        },
+        {
+          "id": "648",
+          "passed": false
+        },
+        {
+          "id": "330",
+          "passed": false
+        },
+        {
+          "id": "564",
+          "passed": false
+        },
+        {
+          "id": "536",
+          "passed": true
+        },
+        {
+          "id": "294",
+          "passed": false
+        },
+        {
+          "id": "84",
+          "passed": true
+        }
+      ],
+      "english_chat_count_check": {
+        "2_three_listed_actions": true,
+        "3_two_sentences": true
+      }
+    }
+  },
+  "direct_pilot_matches_measured": 7
+}

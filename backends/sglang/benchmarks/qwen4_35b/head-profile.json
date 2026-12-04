@@ -1,0 +1,23 @@
+{
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.14.1+cu130",
+  "panels": {
+    "ordinary": {
+      "top16_recall": 0.993396599466602,
+      "complete_blocks": 0.46875,
+      "gold_top1_in_pool": 1.0,
+      "unique_pool_size": 3198.1041666666665
+    },
+    "multilingual": {
+      "top16_recall": 0.9926525528232256,
+      "complete_blocks": 0.4583333333333333,
+      "gold_top1_in_pool": 1.0,
+      "unique_pool_size": 2324.2291666666665
+    }
+  },
+  "cuda_graph_head_median_ms": {
+    "sglang_stock": 0.705403208732605,
+    "tendem": 0.39617760181427,
+    "radix_nomination": 0.38531520366668703
+  }
+}
