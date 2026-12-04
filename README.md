@@ -2,7 +2,9 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Status, 2026-11-30:** the first public Tendem drafter for Qwen 3.8 27B is on Hugging Face: [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2). A 4-bit copy of it, 3.5% to 5.7% faster again in development measurements, is published as an experimental model: [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4). See [Project status](#project-status).
+**Status, 2026-12-04 UTC.** The experimental native Tendem drafter reached **81.05% of public DFlash2 speed** on 200 prompts, up from 77.17% for its parent on the same GPU. The target is 95%. Task quality for this checkpoint is still unmeasured. [Native benchmark](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark)
+
+The public Tendem fine-tune is available in [BF16](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2) and [experimental NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4).
 
 AX Tendem develops Tendem, a speculative drafter. The drafter proposes tokens. The target language model verifies every proposal and decides the output. A change is accepted on task quality: on the same prompts the draft route must pass the task checks as often as direct decoding of the target. Speed is compared with the public DFlash2 drafter on the same route, host and prompts. A token stream identical to direct decoding is a diagnostic. A result that depends on that match says so.
 
@@ -10,7 +12,7 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 ## Project status
 
-Updated 2026-12-03. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
+Updated 2026-12-04 UTC. Everything on CUDA is a development result from rented RTX PRO 6000 hosts; nothing has been qualified on Apple M5 yet.
 
 **Released**
 
@@ -20,6 +22,7 @@ Updated 2026-12-03. Everything on CUDA is a development result from rented RTX P
   - The same recipe with another training seed gains 0.4%, 2.6% and 0.7% on the new prompts, so part of the checkpoint's margin is its seed.
   - It was trained without the CodeAlpaca prompts, whose source repository carries a non-commercial data licence. The numbers are in [CUDA: the published drafter](#cuda-the-published-drafter), and the model card carries its receipts.
 - [AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4) is an experimental 4-bit copy of that drafter (2026-12-01). Stock SGLang 0.5.23 does not load it: it is served with an opt-in switch in the server process that ships with it. Use the BF16 drafter unless you want to test this one.
+- [v0.2.8](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.8) publishes the 200-prompt native drafter benchmark. Continuing training on fresh examples improved throughput by 5.03% over the original native checkpoint (paired 95% interval +2.75% to +7.39%). Chat and code accounted for 94% of the extra verification rounds against public DFlash2. [Results by topic](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark)
 - [v0.2.7](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.7) adds the native drafter data comparison and checks for incomplete training and benchmark runs. The fresh-data arm ran 5.2% faster than the seen-data arm on 24 prompts (95% interval −1.2% to +12.3%). [Native study](backends/sglang/results/rtx_pro_6000_tendem_native/README.md)
 - [v0.2.6](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.6) adds three seeds of two training recipes: a loss on the target's distribution has no effect. [v0.2.5](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.5) adds the 4-bit drafter on 700 further prompts. [v0.2.4](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.4) adds the published drafter on six MLX round shapes. [v0.2.3](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.3) goes with the reworked model cards, the pairing records and the MLX development check. [v0.2.2](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.2) is the source release that goes with the 4-bit drafter, and [v0.2.1](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.1) the one that goes with the BF16 drafter. [v0.2.0](https://github.com/defai-digital/ax-tendem/releases/tag/v0.2.0) was the first tagged release.
 - Both model cards open with a quick start (install [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang), serve, send a request), and both repositories carry a `tendem.json` that records the pairing for tools: the target pack with its revision and file digests, the 16 draft tokens and the versions measured. The [collection](https://huggingface.co/collections/AutomatosX/ax-tendem-drafters-for-qwen-38-27b-6b0ebb30eaafba227b16632d) lists the target pack with the two drafters.

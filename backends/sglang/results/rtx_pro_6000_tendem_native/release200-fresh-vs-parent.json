@@ -1,0 +1,63 @@
+{
+ "scope": "200 release prompts on one RTX PRO 6000 Server Edition, seed 42; fresh-data continuation vs its untouched native parent",
+ "base": [
+  "lane-N18K42-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 180.5,
+  "code": 178.4,
+  "math": 316.81,
+  "chat": 137.38
+ },
+ "base_tokens_per_verify": {
+  "code": 4.381,
+  "math": 8.05,
+  "chat": 3.304
+ },
+ "lanes": {
+  "lane-N18K42-control-fresh-v3-16x32": {
+   "tok_s": 189.57,
+   "ratio": 1.0503,
+   "ratio_95": [
+    1.0275,
+    1.0739
+   ],
+   "families": {
+    "code": {
+     "tok_s": 187.92,
+     "ratio": 1.0534,
+     "ratio_95": [
+      0.9937,
+      1.1161
+     ],
+     "tokens_per_verify": 4.535
+    },
+    "math": {
+     "tok_s": 337.26,
+     "ratio": 1.0645,
+     "ratio_95": [
+      1.0399,
+      1.0909
+     ],
+     "tokens_per_verify": 8.458
+    },
+    "chat": {
+     "tok_s": 143.42,
+     "ratio": 1.0439,
+     "ratio_95": [
+      1.019,
+      1.0695
+     ],
+     "tokens_per_verify": 3.417
+    }
+   }
+  }
+ }
+}

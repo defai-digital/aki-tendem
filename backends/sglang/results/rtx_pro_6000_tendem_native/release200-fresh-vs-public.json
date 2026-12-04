@@ -1,0 +1,71 @@
+{
+  "scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
+  "mode": "gate",
+  "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+  "counts": {
+    "code": 60,
+    "math": 60,
+    "chat": 80
+  },
+  "base": [
+    "lane-public-before-16x32",
+    "lane-public-after-16x32"
+  ],
+  "native": "lane-N18K42-control-fresh-v3-16x32",
+  "ratio": 0.8104730365615744,
+  "all": {
+    "public": {
+      "tok_s": 233.90240435948084,
+      "tokens_per_verify": 5.700289467824538,
+      "request_ms_per_verify": 24.370375684825603
+    },
+    "native": {
+      "tok_s": 189.5715919202817,
+      "tokens_per_verify": 4.572653389300705,
+      "request_ms_per_verify": 24.120984283465795
+    }
+  },
+  "ratio_95": [
+    0.7863487549639179,
+    0.8354147751807982
+  ],
+  "families": {
+    "code": {
+      "public": {
+        "tok_s": 246.72673258287477,
+        "tokens_per_verify": 6.056782334384858,
+        "request_ms_per_verify": 24.54854514944141
+      },
+      "native": {
+        "tok_s": 187.91861342943707,
+        "tokens_per_verify": 4.534986713906112,
+        "request_ms_per_verify": 24.132716983935104
+      }
+    },
+    "math": {
+      "public": {
+        "tok_s": 365.010586765398,
+        "tokens_per_verify": 9.164677804295943,
+        "request_ms_per_verify": 25.10797806033589
+      },
+      "native": {
+        "tok_s": 337.2567646407851,
+        "tokens_per_verify": 8.458149779735683,
+        "request_ms_per_verify": 25.079259088381896
+      }
+    },
+    "chat": {
+      "public": {
+        "tok_s": 178.77308346075762,
+        "tokens_per_verify": 4.29350104821803,
+        "request_ms_per_verify": 24.01648483710633
+      },
+      "native": {
+        "tok_s": 143.41614761538352,
+        "tokens_per_verify": 3.41675008341675,
+        "request_ms_per_verify": 23.82402637518798
+      }
+    }
+  },
+  "decision": "diagnose-for-one-repair"
+}
