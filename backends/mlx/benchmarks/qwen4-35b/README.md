@@ -414,3 +414,7 @@ On a separate replay of 12 of these requests, one per language, the learned rows
 For untimed diagnostics, apply `head-fallback-trace.patch` to the same engine and set `AX_TENDEM_TRACE_HEAD=1`. The runner reports each proposal anchor ID and whether it used the compact head (1) or the full head (0). Count one head record per verified round and check that the traced token IDs and round counts match the original untraced run.
 
 The direct target mixed simplified characters or an English word into all four replies explicitly requesting Taiwan Traditional Chinese. Both size-matched compact heads reproduced those replies exactly. This checks the requested written form on four topics. [Language-form observations](multilingual-language-check.json)
+
+### Combining the mixed-data student and multilingual head
+
+A separate 24-request comparison uses the 5,376-wide mixed-data student with the learned 67,258-row draft head and MXFP4 draft projections. In the matched comparison both lanes use identical token IDs, precision and greedy verification; the public weights retain their original width. A second crossed comparison measures the same candidate against stock DFlash2 with its normal full readout. The two tests estimate the contribution of the smaller fitted model under shared serving settings and the total configuration change, respectively. These requests are new to both the width and vocabulary studies. [Frozen combined-model inputs](combined-holdout.json)
