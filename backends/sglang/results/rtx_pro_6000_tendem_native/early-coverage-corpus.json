@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "per_family": 1024,
+  "block": 16,
+  "nodes": 32,
+  "window": 2048,
+  "max_output_tokens": 256,
+  "parent_sha256": "e51e2336f33d88cd4cb6b35796ed95884e04e2e5a3c0c056f92518fe33de67b6",
+  "inputs": {
+    "/workspace/tendem-v2/clean60/data/clean-60k.jsonl": "eec2d4d59784e8a17bf48d784033721cc8e7285be81b660b0c677e28c77a0b1b",
+    "/workspace/tendem-v2/prompts/release-ids200.json": "2b5502ab6516a5740c710a82c6f3a779c257b93b92b1ea61a280ed81bc6cd4e5",
+    "/workspace/tendem-v2/native/followup/diagnostic-ids.json": "7b6f1f7818b323500a6b504094937aa65a443443db2928177136624b8fbb5d33",
+    "/workspace/tendem-v2/data/regen-release.jsonl": "11b75e7adbf2244a423e19b4dfa521897e3288de267050515a9ecf6d4af2fd96",
+    "/workspace/tendem-v2/native/data-pairs-18k-v3/seen.jsonl": "03a189ae8c82465cfbde719cf70fade92390734ccb3cb73374177722ecd21cf0",
+    "/workspace/tendem-v2/native/data-pairs-18k-v3/fresh.jsonl": "d4b6ab126635a4ebbfbfd6da334aca9970b89f82599469aa993185e6a396f9da",
+    "/root/early/quality-texts.jsonl": "873b5e10b1e504938e99c967ad0b5e817b90ee8168dcbc4dfe19f2f883b8b3cd"
+  },
+  "counts": {
+    "code": 1024,
+    "chat": 1024
+  },
+  "matched_anchors_per_arm_by_depth": {
+    "code": {
+      "1": 157,
+      "2": 1186,
+      "3": 1752
+    },
+    "chat": {
+      "1": 534,
+      "2": 4580,
+      "3": 6155
+    }
+  },
+  "files": {
+    "absent": "0d9dcf6f8d8dc8b32051b70bf19bcf8dd12f6c1aeb95e9f9d4a0b3b22500faed",
+    "present": "9ef3c826e43f89015a296d853457fabf65db35727c5f7441ab283bc2eda23818"
+  }
+}

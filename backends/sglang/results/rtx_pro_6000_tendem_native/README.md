@@ -68,4 +68,30 @@ bash "$t/native-early-coverage.sh" absent "$w/early-coverage"
 
 The default corpus has 1,024 accepted prompts per family and 64 updates per arm. Each request respects EOS and the 2,048-token training window. The manifest records input and output hashes, the parent weight hash, and matched counts by depth. Use the v0.2.7 one-GPU and realized-anchor patches with SpecForge `01ee4bd`.
 
-Compare the trained arms on the frozen 24 diagnostic prompts with the 16×32 tree. Read `ends_outside_candidates_first_three` from `tendem_round_ends.py` for chat and code (fraction of all scorable rounds), alongside math and tokens per verify. Use separate untraced 200-prompt passes for paired throughput. Check task quality against direct decoding before promoting a checkpoint. Training and serving results for these two experimental arms are pending.
+Both arms completed all 64 updates from the fresh v3 checkpoint with seed 42. The same 2,048 answers yielded 14,364 marked block starts per arm, including 11,269 in chat and 3,095 in code. The data producer processed every training row. [Training corpus manifest](early-coverage-corpus.json)
+
+### Early misses on the 24 diagnostic prompts
+
+The table shows the percentage of scorable rounds where the first rejected token was missing from the 16 candidates at draft position 1, 2 or 3. Lower is better. Each drafter followed its own generated sequence on eight prompts per topic. Replaying the saved traces on a second machine reproduced the report exactly. [Parent and public traces](early-coverage-baseline.json) · [Experimental traces](early-coverage-trained-traces.json)
+
+| Drafter | Chat | Code | Math | Tokens per scorable round, all topics |
+| --- | ---: | ---: | ---: | ---: |
+| Public DFlash2 | 20.3% | 21.9% | 2.9% | 6.05 |
+| Fresh v3 parent | 36.1% | 36.3% | 2.6% | 5.25 |
+| Correct token present, control | 37.6% | 54.6% | 10.7% | 4.82 |
+| Correct token absent, treatment | 33.3% | 43.1% | 3.4% | 5.06 |
+
+### Early-miss training on 200 prompts
+
+Each of the five untraced passes ran the same 200 prompts on one RTX PRO 6000 Blackwell Server Edition, with 256 output tokens per request, concurrency one and the 16×32 tree. Public DFlash2 ran at 245.24 tokens/s before the three native passes and 245.26 after them. The fresh parent's output tokens and verification counts matched its earlier release run on all 200 prompts.
+
+| Drafter | Output tokens/s | Speed relative to public | Tokens per verification |
+| --- | ---: | ---: | ---: |
+| Public DFlash2, pooled | 245.25 | 100.00% | 5.70 |
+| Fresh v3 parent | 198.46 | 80.92% | 4.57 |
+| Correct token present, control | 192.71 | 78.58% | 4.44 |
+| Correct token absent, treatment | 193.85 | 79.04% | 4.46 |
+
+The treatment ran 0.59% faster than the matched control (paired 95% interval −1.32% to +2.53%) and 2.33% slower than its parent (−4.48% to −0.11%). The control ran 2.90% slower than the parent (−4.98% to −0.69%). The treatment took 281 more verification rounds than the parent to deliver the same 51,200 tokens. Both averaged about 23 ms per round. These intervals measure prompt variability for one training seed on one host. [Speed measurements and paired intervals](early-coverage-speed.json)
+
+Keep fresh v3 as the native reference. The improvement in the chat diagnostic did not translate to a throughput gain on the full panel. A follow-up could test whether retaining ordinary training blocks helps preserve performance. The same 2,048 answers can support a control using ordinary blocks and a treatment replacing a fixed fraction with early misses, with the total number of training blocks and updates matched. Task quality against direct decoding is still unmeasured for these arms.

@@ -1,0 +1,426 @@
+{
+  "training_seed": 42,
+  "training_code_commit": "46ca2e46deb834df76951513a82a716ddc4ed793",
+  "model_safetensors_sha256": {
+    "parent": "e51e2336f33d88cd4cb6b35796ed95884e04e2e5a3c0c056f92518fe33de67b6",
+    "present": "beb35790e86c9cb771e165d1958a16e2061306c76b98fa5be1968cc5e4f50f4c",
+    "absent": "89c261508e443d1840052ab278ac4f232d8f6bea5fa9ac38c4bcf2e9c45d1f4f"
+  },
+  "measurement_order": [
+    "public-before",
+    "parent",
+    "present",
+    "absent",
+    "public-after"
+  ],
+  "public_tokens_per_second": {
+    "before": 245.2433798718982,
+    "after": 245.256852663796
+  },
+  "vs_public": {
+    "parent": {
+      "scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
+      "mode": "gate",
+      "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+      "counts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base": [
+        "lane-public-before-16x32",
+        "lane-public-after-16x32"
+      ],
+      "native": "lane-N18K42-control-fresh-v3-16x32",
+      "ratio": 0.8092330478817248,
+      "all": {
+        "public": {
+          "tok_s": 245.25011608281548,
+          "tokens_per_verify": 5.700289467824538,
+          "request_ms_per_verify": 23.242759509641488
+        },
+        "native": {
+          "tok_s": 198.46449893104358,
+          "tokens_per_verify": 4.572653389300705,
+          "request_ms_per_verify": 23.04015788178556
+        }
+      },
+      "ratio_95": [
+        0.7849321181277986,
+        0.834488913121964
+      ],
+      "families": {
+        "code": {
+          "public": {
+            "tok_s": 258.5202177974912,
+            "tokens_per_verify": 6.056782334384858,
+            "request_ms_per_verify": 23.428660187534607
+          },
+          "native": {
+            "tok_s": 196.24252152856346,
+            "tokens_per_verify": 4.534986713906112,
+            "request_ms_per_verify": 23.109093169932777
+          }
+        },
+        "math": {
+          "public": {
+            "tok_s": 385.586170824542,
+            "tokens_per_verify": 9.164677804295943,
+            "request_ms_per_verify": 23.76817037991297
+          },
+          "native": {
+            "tok_s": 356.5463179046124,
+            "tokens_per_verify": 8.458149779735683,
+            "request_ms_per_verify": 23.722443214232012
+          }
+        },
+        "chat": {
+          "public": {
+            "tok_s": 187.00475791007244,
+            "tokens_per_verify": 4.29350104821803,
+            "request_ms_per_verify": 22.959314491253238
+          },
+          "native": {
+            "tok_s": 149.89366293378524,
+            "tokens_per_verify": 3.41675008341675,
+            "request_ms_per_verify": 22.79449321967722
+          }
+        }
+      },
+      "decision": "diagnose-for-one-repair"
+    },
+    "present": {
+      "scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
+      "mode": "gate",
+      "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+      "counts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base": [
+        "lane-public-before-16x32",
+        "lane-public-after-16x32"
+      ],
+      "native": "lane-N18K42-early-present-16x32",
+      "ratio": 0.7857772784958311,
+      "all": {
+        "public": {
+          "tok_s": 245.25011608281548,
+          "tokens_per_verify": 5.700289467824538,
+          "request_ms_per_verify": 23.242759509641488
+        },
+        "native": {
+          "tok_s": 192.7119687663414,
+          "tokens_per_verify": 4.442901770218674,
+          "request_ms_per_verify": 23.05462291034754
+        }
+      },
+      "ratio_95": [
+        0.7626229319063496,
+        0.8090240482079043
+      ],
+      "families": {
+        "code": {
+          "public": {
+            "tok_s": 258.5202177974912,
+            "tokens_per_verify": 6.056782334384858,
+            "request_ms_per_verify": 23.428660187534607
+          },
+          "native": {
+            "tok_s": 191.16518750057045,
+            "tokens_per_verify": 4.4176013805004315,
+            "request_ms_per_verify": 23.108817239473836
+          }
+        },
+        "math": {
+          "public": {
+            "tok_s": 385.586170824542,
+            "tokens_per_verify": 9.164677804295943,
+            "request_ms_per_verify": 23.76817037991297
+          },
+          "native": {
+            "tok_s": 344.1889112693502,
+            "tokens_per_verify": 8.157195963887414,
+            "request_ms_per_verify": 23.69976398659711
+          }
+        },
+        "chat": {
+          "public": {
+            "tok_s": 187.00475791007244,
+            "tokens_per_verify": 4.29350104821803,
+            "request_ms_per_verify": 22.959314491253238
+          },
+          "native": {
+            "tok_s": 145.55227503022743,
+            "tokens_per_verify": 3.3225178455548345,
+            "request_ms_per_verify": 22.826972954320595
+          }
+        }
+      },
+      "decision": "stop"
+    },
+    "absent": {
+      "scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
+      "mode": "gate",
+      "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+      "counts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base": [
+        "lane-public-before-16x32",
+        "lane-public-after-16x32"
+      ],
+      "native": "lane-N18K42-early-absent-16x32",
+      "ratio": 0.7904148045846195,
+      "all": {
+        "public": {
+          "tok_s": 245.25011608281548,
+          "tokens_per_verify": 5.700289467824538,
+          "request_ms_per_verify": 23.242759509641488
+        },
+        "native": {
+          "tok_s": 193.84932257795387,
+          "tokens_per_verify": 4.460707440320613,
+          "request_ms_per_verify": 23.011209845867793
+        }
+      },
+      "ratio_95": [
+        0.7651313612145605,
+        0.8165194084540796
+      ],
+      "families": {
+        "code": {
+          "public": {
+            "tok_s": 258.5202177974912,
+            "tokens_per_verify": 6.056782334384858,
+            "request_ms_per_verify": 23.428660187534607
+          },
+          "native": {
+            "tok_s": 190.1868375492042,
+            "tokens_per_verify": 4.389825664475564,
+            "request_ms_per_verify": 23.08164813634829
+          }
+        },
+        "math": {
+          "public": {
+            "tok_s": 385.586170824542,
+            "tokens_per_verify": 9.164677804295943,
+            "request_ms_per_verify": 23.76817037991297
+          },
+          "native": {
+            "tok_s": 345.92805572576447,
+            "tokens_per_verify": 8.196371398078975,
+            "request_ms_per_verify": 23.693861374969465
+          }
+        },
+        "chat": {
+          "public": {
+            "tok_s": 187.00475791007244,
+            "tokens_per_verify": 4.29350104821803,
+            "request_ms_per_verify": 22.959314491253238
+          },
+          "native": {
+            "tok_s": 147.3829980074912,
+            "tokens_per_verify": 3.354627354627355,
+            "request_ms_per_verify": 22.7612913292539
+          }
+        }
+      },
+      "decision": "stop"
+    }
+  },
+  "paired": {
+    "absent-vs-present": {
+      "scope": "Target absent vs present, 200 paired requests, one training seed",
+      "base": [
+        "lane-N18K42-early-present-16x32"
+      ],
+      "draws": 10000,
+      "seed": 0,
+      "prompts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base_tok_s": {
+        "all": 192.71,
+        "code": 191.17,
+        "math": 344.19,
+        "chat": 145.55
+      },
+      "base_tokens_per_verify": {
+        "code": 4.418,
+        "math": 8.157,
+        "chat": 3.323
+      },
+      "lanes": {
+        "lane-N18K42-early-absent-16x32": {
+          "tok_s": 193.85,
+          "ratio": 1.0059,
+          "ratio_95": [
+            0.9868,
+            1.0253
+          ],
+          "families": {
+            "code": {
+              "tok_s": 190.19,
+              "ratio": 0.9949,
+              "ratio_95": [
+                0.9438,
+                1.0465
+              ],
+              "tokens_per_verify": 4.39
+            },
+            "math": {
+              "tok_s": 345.93,
+              "ratio": 1.0051,
+              "ratio_95": [
+                0.9804,
+                1.0305
+              ],
+              "tokens_per_verify": 8.196
+            },
+            "chat": {
+              "tok_s": 147.38,
+              "ratio": 1.0126,
+              "ratio_95": [
+                0.995,
+                1.0308
+              ],
+              "tokens_per_verify": 3.355
+            }
+          }
+        }
+      }
+    },
+    "absent-vs-parent": {
+      "scope": "Early candidate coverage vs frozen parent; 200 prompts, one training seed, same host",
+      "base": [
+        "lane-N18K42-control-fresh-v3-16x32"
+      ],
+      "draws": 10000,
+      "seed": 0,
+      "prompts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base_tok_s": {
+        "all": 198.46,
+        "code": 196.24,
+        "math": 356.55,
+        "chat": 149.89
+      },
+      "base_tokens_per_verify": {
+        "code": 4.535,
+        "math": 8.458,
+        "chat": 3.417
+      },
+      "lanes": {
+        "lane-N18K42-early-absent-16x32": {
+          "tok_s": 193.85,
+          "ratio": 0.9767,
+          "ratio_95": [
+            0.9552,
+            0.9989
+          ],
+          "families": {
+            "code": {
+              "tok_s": 190.19,
+              "ratio": 0.9691,
+              "ratio_95": [
+                0.914,
+                1.0281
+              ],
+              "tokens_per_verify": 4.39
+            },
+            "math": {
+              "tok_s": 345.93,
+              "ratio": 0.9702,
+              "ratio_95": [
+                0.9439,
+                0.9971
+              ],
+              "tokens_per_verify": 8.196
+            },
+            "chat": {
+              "tok_s": 147.38,
+              "ratio": 0.9833,
+              "ratio_95": [
+                0.9603,
+                1.0053
+              ],
+              "tokens_per_verify": 3.355
+            }
+          }
+        }
+      }
+    },
+    "present-vs-parent": {
+      "scope": "Matched control vs frozen parent; 200 prompts, one training seed, same host",
+      "base": [
+        "lane-N18K42-control-fresh-v3-16x32"
+      ],
+      "draws": 10000,
+      "seed": 0,
+      "prompts": {
+        "code": 60,
+        "math": 60,
+        "chat": 80
+      },
+      "base_tok_s": {
+        "all": 198.46,
+        "code": 196.24,
+        "math": 356.55,
+        "chat": 149.89
+      },
+      "base_tokens_per_verify": {
+        "code": 4.535,
+        "math": 8.458,
+        "chat": 3.417
+      },
+      "lanes": {
+        "lane-N18K42-early-present-16x32": {
+          "tok_s": 192.71,
+          "ratio": 0.971,
+          "ratio_95": [
+            0.9502,
+            0.9931
+          ],
+          "families": {
+            "code": {
+              "tok_s": 191.17,
+              "ratio": 0.9741,
+              "ratio_95": [
+                0.9162,
+                1.0366
+              ],
+              "tokens_per_verify": 4.418
+            },
+            "math": {
+              "tok_s": 344.19,
+              "ratio": 0.9653,
+              "ratio_95": [
+                0.9441,
+                0.9855
+              ],
+              "tokens_per_verify": 8.157
+            },
+            "chat": {
+              "tok_s": 145.55,
+              "ratio": 0.971,
+              "ratio_95": [
+                0.9491,
+                0.9925
+              ],
+              "tokens_per_verify": 3.323
+            }
+          }
+        }
+      }
+    }
+  }
+}
