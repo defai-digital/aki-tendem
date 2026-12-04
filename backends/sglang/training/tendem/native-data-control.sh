@@ -34,6 +34,9 @@ volume, study, pairs = map(Path, sys.argv[1:])
 parent = volume / "drafts/N18K42"
 info = json.loads((parent / "provenance.json").read_text())
 manifest = json.loads((pairs / "manifest.json").read_text())
+# Bind this named experiment to its reviewed corpus, including the quotas and replacement IDs.
+if hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest() != "cbea2e40af1999223d2f220b627479a3a3c46a52b828573e8fb7dcb1116f4f99":
+    raise ValueError("unexpected manifest for the frozen v3 data comparison")
 if info["initialization"] != "random" or info["train_data"]["sha256"] != manifest["parent_data_sha256"]:
     raise ValueError("parent provenance does not match the paired corpus")
 config = yaml.safe_load((volume / "drafts/N60K42/train-config.yaml").read_text())
