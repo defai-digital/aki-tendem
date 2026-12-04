@@ -1,0 +1,12 @@
+--- a/python/sglang/srt/layers/moe/moe_runner/marlin.py
++++ b/python/sglang/srt/layers/moe/moe_runner/marlin.py
+@@ -142,7 +142,8 @@
+         marlin_hidden_states = hidden_states.to(torch.bfloat16)
+         marlin_inplace = False
+
+-    output = fused_marlin_moe(
++    from capture_weights import capture_call
++    output = capture_call(fused_marlin_moe,
+         hidden_states=marlin_hidden_states,
+         w1=quant_info.w13_qweight,
+         w2=quant_info.w2_qweight,
