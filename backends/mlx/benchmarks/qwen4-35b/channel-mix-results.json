@@ -1,0 +1,1219 @@
+{
+  "scope": "Qwen4-35B-A3B greedy MLX development measurement on one Apple M2 Ultra, 192 GiB. Independent of the selector training and selection prompts; the 36 requests also occur in the separate compact-head study. No deployment-hardware measurement.",
+  "training_prompts": 96,
+  "selection_prompts": 24,
+  "prior_diagnostic_prompts": 24,
+  "fit": {
+    "winner": "rank4-epoch2",
+    "metrics": {
+      "parent": {
+        "validation": {
+          "nll": 0.6145241260528564,
+          "recovered": 0,
+          "lost": 0,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.967663049697876,
+          "recovered": 0,
+          "lost": 0,
+          "n": 855
+        }
+      },
+      "rank0-epoch1": {
+        "validation": {
+          "nll": 0.6138908863067627,
+          "recovered": 2,
+          "lost": 1,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9676550626754761,
+          "recovered": 4,
+          "lost": 1,
+          "n": 855
+        }
+      },
+      "rank0-epoch2": {
+        "validation": {
+          "nll": 0.6129530668258667,
+          "recovered": 7,
+          "lost": 3,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9666921496391296,
+          "recovered": 5,
+          "lost": 1,
+          "n": 855
+        }
+      },
+      "rank0-epoch4": {
+        "validation": {
+          "nll": 0.6121568083763123,
+          "recovered": 7,
+          "lost": 2,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.965496301651001,
+          "recovered": 3,
+          "lost": 2,
+          "n": 855
+        }
+      },
+      "rank0-epoch8": {
+        "validation": {
+          "nll": 0.6125638484954834,
+          "recovered": 9,
+          "lost": 4,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9685728549957275,
+          "recovered": 3,
+          "lost": 3,
+          "n": 855
+        }
+      },
+      "rank4-epoch1": {
+        "validation": {
+          "nll": 0.6115268468856812,
+          "recovered": 19,
+          "lost": 14,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9722357392311096,
+          "recovered": 7,
+          "lost": 7,
+          "n": 855
+        }
+      },
+      "rank4-epoch2": {
+        "validation": {
+          "nll": 0.6112593412399292,
+          "recovered": 20,
+          "lost": 9,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9689669609069824,
+          "recovered": 9,
+          "lost": 6,
+          "n": 855
+        }
+      },
+      "rank4-epoch4": {
+        "validation": {
+          "nll": 0.6200408339500427,
+          "recovered": 19,
+          "lost": 12,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9734632968902588,
+          "recovered": 14,
+          "lost": 11,
+          "n": 855
+        }
+      },
+      "rank4-epoch8": {
+        "validation": {
+          "nll": 0.6230722665786743,
+          "recovered": 29,
+          "lost": 35,
+          "n": 1545
+        },
+        "prior": {
+          "nll": 0.9881646037101746,
+          "recovered": 19,
+          "lost": 13,
+          "n": 855
+        }
+      }
+    },
+    "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+    "target_index_sha256": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+    "folded_projection": {
+      "element_change_fraction": 0.9901256561279297,
+      "applied_vs_requested_residual_norm": 1.0000008344650269,
+      "relative_residual_error": 0.008462437428534031
+    },
+    "candidate_sha256": "ef4f48f5c01c5805d02e427819904a591bb1c1165e424c211c0584ee89121090"
+  },
+  "bootstrap": {
+    "unit": "prompt",
+    "stratify_by": "domain",
+    "replicates": 10000,
+    "seed": 754
+  },
+  "measurement": {
+    "inputs": {
+      "plan": "4cd663a45db4578436904760a5fc3c61f539dedec67d364540f0e72264e5dbea",
+      "before": "84fe74c9e49707be2e86242fe3d9079bbdbee3c71b371c2681df18d192274ee2",
+      "candidate": "9348618766f4753f94b682f0177b0bf6554fbe44ed35791952ecb176b66279f1",
+      "after": "d466657c901540bbf6d9733a549318c2f98dc88ae57c22be8ddf6b78a70f6aa3",
+      "direct": "2ba674593c73c5d11506c45cf4af79899c1c8fe2ae1bc8c4df0f197ce833177c",
+      "receipt": "447e1931f1427fc73e78f0f1a832db6047bcad311ab42d86b832025070be224e",
+      "crossed_engine": "43b3ac525f25941a1271c480b649e097e900837200b9cdc01428eef3ca7fb161",
+      "crossed": "c9cc42d7820f72666cd7b7f7d9b9df05b5a70a81998a609ab420e0dedef85b84"
+    },
+    "tokens_per_second": {
+      "public_before": 43.51039107802437,
+      "candidate": 43.407349192811054,
+      "public_after": 43.40303533420063,
+      "direct": 50.175458547179474
+    },
+    "paired_throughput_change_pct": -0.1134411275021896,
+    "paired_throughput_change_ci95": [
+      -0.28804279062741245,
+      0.04520928757926309
+    ],
+    "throughput_change_by_domain_pct": {
+      "coding": -0.023570072899037342,
+      "math": -0.0024514807837161534,
+      "chat": -0.3067009396140574
+    },
+    "public_after_vs_before_pct": -0.24673587426787824,
+    "rounds": {
+      "public": 1116,
+      "candidate": 1109
+    },
+    "match_direct": {
+      "public": 36,
+      "candidate": 36
+    },
+    "cases": [
+      {
+        "domain": "coding",
+        "id": "93",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 20,
+        "candidate_rounds": 20,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2741315792,
+          2750183208,
+          2744955291,
+          2482758250
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "852",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 27,
+        "candidate_rounds": 27,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2956637666,
+          2946061500,
+          2943653208,
+          2612594875
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "0",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 31,
+        "candidate_rounds": 32,
+        "output_tokens": [
+          72,
+          72,
+          72,
+          72
+        ],
+        "elapsed_ns": [
+          1803224500,
+          1810489083,
+          1801476083,
+          1462040292
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "87",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 13,
+        "candidate_rounds": 12,
+        "output_tokens": [
+          73,
+          73,
+          73,
+          73
+        ],
+        "elapsed_ns": [
+          1816562333,
+          1807225000,
+          1823829792,
+          1656221708
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "534",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 29,
+        "candidate_rounds": 28,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2826242333,
+          2819516000,
+          2828724458,
+          2488602459
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "1",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 68,
+        "candidate_rounds": 67,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          3192622292,
+          3172873042,
+          3197464250,
+          2451521292
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "12",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 18,
+        "candidate_rounds": 18,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2723477250,
+          2719830125,
+          2743424250,
+          2498570916
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "204",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 25,
+        "candidate_rounds": 25,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2921693833,
+          2940877709,
+          2944500416,
+          2613887000
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "2",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 54,
+        "candidate_rounds": 52,
+        "output_tokens": [
+          120,
+          120,
+          120,
+          120
+        ],
+        "elapsed_ns": [
+          2897500125,
+          2898518792,
+          2911320583,
+          2331765000
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "46",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 17,
+        "candidate_rounds": 17,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2761523125,
+          2774459000,
+          2780564000,
+          2555470417
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1141",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 23,
+        "candidate_rounds": 22,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2845924875,
+          2845555708,
+          2864180333,
+          2576036375
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "3",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 48,
+        "candidate_rounds": 49,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2974171000,
+          2999535792,
+          2989041500,
+          2455126875
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "19",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 18,
+        "candidate_rounds": 18,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2737311625,
+          2729601667,
+          2735541459,
+          2497187792
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "875",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 12,
+        "candidate_rounds": 12,
+        "output_tokens": [
+          68,
+          68,
+          68,
+          68
+        ],
+        "elapsed_ns": [
+          1643694208,
+          1664330750,
+          1653017583,
+          1518675458
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "4",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 48,
+        "candidate_rounds": 48,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2980216416,
+          2973508917,
+          2982995500,
+          2460914041
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "80",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 17,
+        "candidate_rounds": 17,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2722262750,
+          2713934041,
+          2731529292,
+          2508673666
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "260",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 31,
+        "candidate_rounds": 30,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2932497000,
+          2933386209,
+          2941356167,
+          2581852667
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "5",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 59,
+        "candidate_rounds": 59,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          3078710917,
+          3139646000,
+          3081659708,
+          2449745625
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "5",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 19,
+        "candidate_rounds": 19,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2736912084,
+          2723710542,
+          2714607667,
+          2480143125
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "956",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 20,
+        "candidate_rounds": 20,
+        "output_tokens": [
+          116,
+          116,
+          116,
+          116
+        ],
+        "elapsed_ns": [
+          2631218375,
+          2627227916,
+          2637365083,
+          2396069458
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "6",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 46,
+        "candidate_rounds": 47,
+        "output_tokens": [
+          80,
+          80,
+          80,
+          80
+        ],
+        "elapsed_ns": [
+          2105852667,
+          2124283875,
+          2105958500,
+          1607641292
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "62",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 17,
+        "candidate_rounds": 17,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2706290333,
+          2736832750,
+          2725814709,
+          2498399833
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "193",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 26,
+        "candidate_rounds": 26,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2806092500,
+          2821059958,
+          2816021333,
+          2495352416
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "7",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 54,
+        "candidate_rounds": 52,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          3029841583,
+          3019664042,
+          3029891084,
+          2432845500
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "145",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 17,
+        "candidate_rounds": 17,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2718700792,
+          2727690750,
+          2734467875,
+          2521054167
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "906",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 27,
+        "candidate_rounds": 27,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2921076666,
+          2937001875,
+          2942299750,
+          2598934625
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "8",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 73,
+        "candidate_rounds": 74,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          3215120208,
+          3251852000,
+          3252935375,
+          2453975542
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "94",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 19,
+        "candidate_rounds": 19,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2940212667,
+          2939289750,
+          2933528959,
+          2681084416
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "971",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 31,
+        "candidate_rounds": 30,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2956876084,
+          2953703458,
+          2954706083,
+          2600844958
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "9",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 41,
+        "candidate_rounds": 41,
+        "output_tokens": [
+          84,
+          84,
+          84,
+          84
+        ],
+        "elapsed_ns": [
+          2115443542,
+          2133785250,
+          2123827500,
+          1667763917
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "17",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 18,
+        "candidate_rounds": 18,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2777010667,
+          2797942209,
+          2781685667,
+          2543487250
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1207",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 19,
+        "candidate_rounds": 19,
+        "output_tokens": [
+          92,
+          92,
+          92,
+          92
+        ],
+        "elapsed_ns": [
+          2271007667,
+          2269654459,
+          2280086209,
+          2054900500
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "10",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 52,
+        "candidate_rounds": 52,
+        "output_tokens": [
+          88,
+          88,
+          88,
+          88
+        ],
+        "elapsed_ns": [
+          2309353750,
+          2310037667,
+          2301870583,
+          1743053416
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "63",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 18,
+        "candidate_rounds": 17,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          2749083625,
+          2754893000,
+          2755404459,
+          2521967458
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "488",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 9,
+        "candidate_rounds": 10,
+        "output_tokens": [
+          56,
+          56,
+          56,
+          56
+        ],
+        "elapsed_ns": [
+          1420411708,
+          1423573959,
+          1423086625,
+          1294732000
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "11",
+        "public_matches_direct": true,
+        "candidate_matches_direct": true,
+        "public_rounds": 52,
+        "candidate_rounds": 51,
+        "output_tokens": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "elapsed_ns": [
+          3033963500,
+          3036208750,
+          3024717583,
+          2453974416
+        ]
+      }
+    ],
+    "counterbalanced": {
+      "per_pass_change_pct": [
+        0.08947564645656048,
+        0.02166062659658685
+      ],
+      "tokens_per_second": {
+        "public": 43.13970933471792,
+        "candidate": 43.163758982682985
+      },
+      "paired_change_pct": 0.05574828466845538,
+      "paired_change_ci95": [
+        -0.08072117954265488,
+        0.19107780815368897
+      ],
+      "elapsed_ns_by_pass_prompt_lane": [
+        [
+          [
+            2775157333,
+            2773650459
+          ],
+          [
+            3001210250,
+            2970816166
+          ],
+          [
+            1809518583,
+            1889119375
+          ],
+          [
+            1856041000,
+            1813408292
+          ],
+          [
+            2835896292,
+            2876674583
+          ],
+          [
+            3263044625,
+            3191280291
+          ],
+          [
+            2733832334,
+            2749527875
+          ],
+          [
+            2994554375,
+            2948456250
+          ],
+          [
+            2923266875,
+            2993072875
+          ],
+          [
+            2832888209,
+            2782665875
+          ],
+          [
+            2869935125,
+            2888498209
+          ],
+          [
+            3072610333,
+            3000022000
+          ],
+          [
+            2739688042,
+            2751446375
+          ],
+          [
+            1726912292,
+            1657258000
+          ],
+          [
+            2998508500,
+            3070899708
+          ],
+          [
+            2748780333,
+            2749938834
+          ],
+          [
+            2951366084,
+            2988477167
+          ],
+          [
+            3168541084,
+            3085797000
+          ],
+          [
+            2744333291,
+            2757956833
+          ],
+          [
+            2688864667,
+            2664380250
+          ],
+          [
+            2111797917,
+            2185435042
+          ],
+          [
+            2732675917,
+            2736177000
+          ],
+          [
+            2827589917,
+            2843973250
+          ],
+          [
+            3123238625,
+            3029013667
+          ],
+          [
+            2745643708,
+            2760077583
+          ],
+          [
+            2988353125,
+            2948529292
+          ],
+          [
+            3240445292,
+            3318414083
+          ],
+          [
+            2970716625,
+            2953206208
+          ],
+          [
+            2977858750,
+            2996451458
+          ],
+          [
+            2193629917,
+            2125535458
+          ],
+          [
+            2799644167,
+            2837478834
+          ],
+          [
+            2297736583,
+            2271573959
+          ],
+          [
+            2311292208,
+            2388622208
+          ],
+          [
+            2793433875,
+            2754656916
+          ],
+          [
+            1424759125,
+            1495503958
+          ],
+          [
+            3098415625,
+            3037139167
+          ]
+        ],
+        [
+          [
+            2760056750,
+            2771536584
+          ],
+          [
+            2933133583,
+            2981323500
+          ],
+          [
+            1864045917,
+            1815808000
+          ],
+          [
+            1825882041,
+            1840860583
+          ],
+          [
+            2847527458,
+            2825755792
+          ],
+          [
+            3216218209,
+            3251697208
+          ],
+          [
+            2759069042,
+            2726904958
+          ],
+          [
+            2928341917,
+            2953133291
+          ],
+          [
+            2960649625,
+            2886614834
+          ],
+          [
+            2757123209,
+            2783453166
+          ],
+          [
+            2878431875,
+            2827234125
+          ],
+          [
+            2955156834,
+            3036007709
+          ],
+          [
+            2726197792,
+            2704840875
+          ],
+          [
+            1646173125,
+            1693342250
+          ],
+          [
+            3019171541,
+            2962767375
+          ],
+          [
+            2699804209,
+            2730019583
+          ],
+          [
+            2945400666,
+            2905277500
+          ],
+          [
+            3053598959,
+            3122895708
+          ],
+          [
+            2718387792,
+            2706422667
+          ],
+          [
+            2614740375,
+            2664924209
+          ],
+          [
+            2146618084,
+            2106016917
+          ],
+          [
+            2699084125,
+            2721641792
+          ],
+          [
+            2808349792,
+            2796463667
+          ],
+          [
+            2998517042,
+            3035995333
+          ],
+          [
+            2756670375,
+            2715381458
+          ],
+          [
+            2905596208,
+            2949928791
+          ],
+          [
+            3282278208,
+            3207040791
+          ],
+          [
+            2908314500,
+            2929600666
+          ],
+          [
+            2976765791,
+            2923286875
+          ],
+          [
+            2103094417,
+            2147666583
+          ],
+          [
+            2807616709,
+            2764767250
+          ],
+          [
+            2245569417,
+            2275526500
+          ],
+          [
+            2357810375,
+            2277779792
+          ],
+          [
+            2727206500,
+            2750762125
+          ],
+          [
+            1458041834,
+            1424973125
+          ],
+          [
+            2987065459,
+            3039208334
+          ]
+        ]
+      ]
+    }
+  }
+}

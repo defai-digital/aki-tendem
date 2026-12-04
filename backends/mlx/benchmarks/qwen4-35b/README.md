@@ -160,6 +160,8 @@ On the M2 Ultra, the public–candidate–public timing sequence measured **40.8
 
 After export, 98.12% of the projection elements changed. The BF16 update retained 99.99% of the intended update's L2 norm. Relative L2 error of the update itself was 1.02%. The data therefore show a small development ranking gain that did not transfer to held-out rounds or speed. A larger controlled fit can test whether mixing projection channels improves decisions.
 
+A follow-up fitted a diagonal plus rank-four correction on 96 training prompts and selected the second epoch on 24 separate prompts. On 1,545 covered development decisions, loss fell from 0.61452 to 0.61126, with 20 decisions recovered and nine lost. The separate 36-prompt speed panel produced the same 4,177 direct output tokens with both models. Verification rounds fell from 1,116 to 1,109, while throughput moved from 43.140 to 43.164 output tokens/s (+0.056%, paired 95% interval −0.081% to +0.191%). Seven fewer rounds did not establish a speed improvement on this host. [Fit, checkpoint hashes and per-prompt timings](channel-mix-results.json)
+
 ### Reproduce the projection fit and speed comparison
 
 Use the pinned engine and public snapshot described above, with the selector and feature tracing patches applied. Apply the projection patch, then compile the diagnostic runner. Run the coding, chat and selector_test splits with the public drafter, using the same binary for all three.
@@ -285,6 +287,8 @@ Calibration used 48 coding, math and chat prompts on the public drafter's own tr
 
 All six derived checkpoints reproduced all 672 public output tokens on 12 validation requests. The fitted weights reduced held-out layer reconstruction error in all ten layer/width comparisons. Live verification rounds improved over uncompensated selection at width 5,376 and stayed level at 4,608. The selection rule minimizes validation rounds times the fraction of total draft parameters retained, a proxy for inference cost. It selected 4,608 for the independent timing panel. The benchmark uses a separate set of 36 prompts across coding, math, English chat and multilingual chat. [Calibration inputs](mlp-calibration.json) · [Selection and checkpoint identities](mlp-width-selection.json) · [Independent timing inputs](mlp-width-holdout.json)
 
+A further 30 requests were frozen before the 36-prompt timing report, with different coding and math tasks, new chat instructions, and output caps of 96 and 192 tokens. The predeclared rule repeats width 4,608 if the first paired lower confidence bound exceeds zero and all outputs match direct. Otherwise it evaluates width 5,376 on these untouched requests. [Follow-up inputs](mlp-width-followup.json)
+
 ### Reproduce the narrower students
 
 Start from the pinned Qwen4 engine with the compact-head patch and benchmark runners described above. Apply the capture patch, build the public runner, and collect both frozen splits. The collector checks the pinned public weights, tokenizer and target index, and verifies stream length against every run's draft-round count. The five MLP streams together require about 0.47 GB at these panel sizes.
@@ -311,4 +315,24 @@ export AX_TENDEM_QWEN4_MLP_PINS=$(python3 -c 'import json; print(" ".join(",".jo
 (cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_35b_infer \
   --bin qwen4_selector_panel --bin qwen4_paired_panel)
 "$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 draft-4608/student < request.json
+```
+
+For the crossed timing panel, send the same warm-up and requests to the direct runner and to the two resident drafters. The summary checks the alternating order on each pass, compares token IDs with direct decoding, and bootstraps entire prompts within domains.
+
+```sh
+jq '[.cases[].request] | [ (.[0] + {max_new_tokens:24}) ] + .' \
+  "$BENCH/mlp-width-holdout.json" > width-requests.json
+"$RELEASE/qwen4_selector_panel" "$TARGET" < width-requests.json > width-direct.jsonl
+"$RELEASE/qwen4_paired_panel" "$TARGET" "$PARENT" draft-4608/student \
+  < width-requests.json > width-paired.jsonl
+PYTHONPATH="$BENCH" "$SF_PY" - "$BENCH/mlp-width-holdout.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+from shortlist_results import jsonl, summarize
+
+cases = json.loads(Path(sys.argv[1]).read_text())["cases"]
+result = summarize(cases, jsonl(Path("width-direct.jsonl"))[1:], jsonl(Path("width-paired.jsonl")))
+print(json.dumps(result, indent=2))
+PY
 ```

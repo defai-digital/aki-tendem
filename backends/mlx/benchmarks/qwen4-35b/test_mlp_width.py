@@ -1,10 +1,41 @@
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import torch
-from distill_mlp import fit_layer
+from calibrate import CONFIG, PARENT
+from distill_mlp import fit, fit_layer
 
 
 class DenseMLPTest(unittest.TestCase):
+    def test_fit_rejects_mismatched_capture_identities_before_loading_weights(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            tr, val = root / "train", root / "validation"
+            tr.mkdir()
+            val.mkdir()
+            receipt = {
+                "parent_sha256": PARENT,
+                "requests": [{"token_ids": [1]}],
+                "rounds": [1],
+                "engine_sha256": "engine",
+                "target_index_sha256": "target",
+                "tokenizer_sha256": "tokenizer",
+            }
+            (tr / "receipt.json").write_text(json.dumps(receipt))
+            for key in ("target_index_sha256", "tokenizer_sha256"):
+                other = dict(receipt, requests=[{"token_ids": [2]}])
+                other[key] = "different"
+                (val / "receipt.json").write_text(json.dumps(other))
+                with (
+                    self.subTest(key=key),
+                    patch("distill_mlp.digest", side_effect=[PARENT, CONFIG]),
+                    self.assertRaisesRegex(ValueError, key),
+                ):
+                    fit(root, tr, val, 4608, root / "output")
+
     def test_recoverable_channel_is_folded_into_matching_retained_columns(self):
         torch.manual_seed(24)
         x = torch.randn(60, 4)

@@ -86,6 +86,10 @@ def fit(parent, train, validation, width, output):
     tr, val = receipt(train), receipt(validation)
     if tr["engine_sha256"] != val["engine_sha256"]:
         raise ValueError("the capture binaries differ")
+    for key in ("target_index_sha256", "tokenizer_sha256"):
+        # Early receipts recorded only the capture engine and draft identity.
+        if tr.get(key) != val.get(key):
+            raise ValueError(f"training and validation captures differ in {key}")
     training_ids = {tuple(x["token_ids"]) for x in tr["requests"]}
     if training_ids.intersection(tuple(x["token_ids"]) for x in val["requests"]):
         raise ValueError("training and validation requests overlap")
