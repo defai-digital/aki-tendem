@@ -1,0 +1,29 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -228,8 +228,25 @@
+         }
+         let refs: Vec<_> = taps.iter().collect();
+         let joined = astype(&concatenate(&refs, 2, None), MlxDtype::Bfloat16, None);
++        let projection = w.fc.project(&joined);
++        if let Some(path) = std::env::var_os("AX_TENDEM_FC_CAPTURE") {
++            use std::io::Write;
++            let shape = projection.shape();
++            if shape.len() != 3 || shape[0] != 1 || shape[2] != 2048 {
++                return Err("unexpected Qwen4 projection shape".into());
++            }
++            let flat = mlx_sys::contiguous(&astype(&projection, MlxDtype::Float32, None), None);
++            try_eval(&[&flat])?;
++            let mut bytes = Vec::with_capacity(shape[1] as usize * 4096 + 4);
++            bytes.extend_from_slice(&(shape[1] as u32).to_le_bytes());
++            for &v in flat.data_f32() {
++                bytes.extend_from_slice(&((v.to_bits() >> 16) as u16).to_le_bytes());
++            }
++            let mut file = std::fs::OpenOptions::new().append(true).create(true).open(path).map_err(|e| e.to_string())?;
++            file.write_all(&bytes).map_err(|e| e.to_string())?;
++        }
+         let hidden = rms_norm(
+-            &w.fc.project(&joined),
++            &projection,
+             Some(&w.hidden_norm),
+             w.cfg.rms_norm_eps,
+             None,

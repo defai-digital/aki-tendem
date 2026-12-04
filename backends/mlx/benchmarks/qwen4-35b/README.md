@@ -431,3 +431,49 @@ jq --arg sha "$(jq -r '.artifacts.student.weights' mixed-5376/fit.json)" \
 "$RELEASE/qwen4_35b_infer" "$TARGET" --tendem mixed-5376/student \
   mixed-5376/compact.json < request.json
 ```
+
+## Distilling the verified-context projections
+
+The public Qwen4 drafter concatenates five target-layer taps, projects the resulting 10,240 values to 2,048, applies RMS normalization and projects to 2,560 keys and values. This path runs during prefill and as verified tokens enter the prefix. The experiment narrows the two projections together. It keeps the public draft MLPs, full output head, block size, BF16 precision and target verifier.
+
+We collected 5,266 context states from 48 mixed-language calibration requests. Each request contributed equal total weight. The leading uncentered covariance directions initialize the input projection. The output matrix folds in the public RMS gain and fits the residual key/value error on BF16-rounded normalized features. Its RMS denominator depends on the retained energy of each token. The residual fit can correct a systematic scale error. Validation measures the remaining token-dependent error.
+
+| Context width | Training energy retained | Parameters on disk | Ordinary rounds, 12 requests | Multilingual rounds, 12 requests |
+| --- | ---: | ---: | ---: | ---: |
+| Stock 2,048 | 100% | 395,158,784 | 184 | 385 |
+| 512 | 97.568% | 380,740,864 | 197 | 414 |
+| 1,024 | 99.653% | 387,294,464 | 190 | 384 |
+| 1,536 | 99.977% | 393,848,064 | 181 | 386 |
+
+Every candidate matched the direct target tokens on all 24 validation requests. Only 1,536 met the frozen limit of 2% additional rounds on each panel. In the context path the two BF16 projection matrices shrink from 26,214,400 to 19,660,800 coefficients at this width. The original attention layers also need their per-layer K/V weights when processing a draft block. Total checkpoint size therefore falls by only 0.33%. [Selection rule](context-protocol.txt) · [Held-out requests](context-holdout.json)
+
+### Reproduce the context experiment
+
+Use the same target, stock checkpoint and MLX build environment as the narrower-MLP experiment above. Start from its width-aware runtime, with the capture instrumentation removed. The collector and serving patches are used in separate builds. Build the benchmark binaries using the paired and selector drivers from the width experiment.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/context-capture.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_selector_panel)
+for split in train validation; do
+  "$SF_PY" "$BENCH/capture_context.py" --engine "$RELEASE/qwen4_selector_panel" \
+    --target "$TARGET" --parent "$PARENT" --plan "$BENCH/mlp-multilingual-calibration.json" \
+    --split "$split" --output "context-mixed-$split"
+done
+"$SF_PY" "$BENCH/capture_context.py" --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --parent "$PARENT" --plan "$BENCH/mlp-calibration.json" \
+  --split validation --output context-ordinary
+"$SF_PY" "$BENCH/distill_context.py" --parent "$PARENT" --capture context-mixed-train \
+  --plan "$BENCH/mlp-multilingual-calibration.json" --output context-fit
+"$SF_PY" "$BENCH/context_diagnostics.py" --parent "$PARENT" --train context-mixed-train \
+  --ordinary context-ordinary --multilingual context-mixed-validation --fit context-fit
+
+git -C "$ENGINE" apply -R "$BENCH/context-capture.patch"
+git -C "$ENGINE" apply "$BENCH/context-rank.patch"
+export AX_TENDEM_QWEN4_CONTEXT_PINS=$(jq -r '[.ranks | to_entries[] | [.value.config,.value.weights,.key] | join(",")] | join(" ")' context-fit/fit.json)
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_selector_panel --bin qwen4_paired_panel)
+"$SF_PY" "$BENCH/measure_context.py" --engine "$RELEASE/qwen4_selector_panel" \
+  --paired "$RELEASE/qwen4_paired_panel" --target "$TARGET" --parent "$PARENT" \
+  --fit context-fit --output context-panel
+```
+
+The measurement driver reruns both validation sets before opening the timing panel. The two resident drafters alternate order per request and reverse order on the second pass. Timing intervals resample complete prompts within each domain. The generated `quality-input.json` is compatible with the HumanEval and GSM8K scorer used above. The optional `time_context.py --parent "$PARENT" --fit context-fit --rank 1536` measures just the two projections and normalization using Python MLX on synthetic inputs of the same shape.

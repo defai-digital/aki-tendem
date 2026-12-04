@@ -1,0 +1,81 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -43,7 +43,7 @@
+         .is_some_and(|previous| TAPS.contains(&previous))
+ }
+
+-pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>);
++pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>, Option<(i32, MlxArray)>);
+
+ #[derive(serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+@@ -171,7 +171,7 @@
+         mlx_sys::gpu_device_architecture()
+             .map_err(|e| format!("Qwen4 DFlash2 requires Metal: {e}"))?;
+         // Load from the same open descriptor that supplied the digest, including HF snapshot symlinks.
+-        let tensors = mlx_sys::io::load_safetensors_filtered_from_file(
++        let mut tensors = mlx_sys::io::load_safetensors_filtered_from_file(
+             &path,
+             &file,
+             mlx_sys::SafetensorsNameFilter::Exclude(&Default::default()),
+@@ -179,6 +179,16 @@
+         if modified()? != before {
+             return Err("Qwen4 DFlash2 weights changed during validation".into());
+         }
++        let context = if let Some(rank) = context_rank(&identity) {
++            if tensors.get("fc.weight").is_none_or(|fc| fc.shape() != [rank, 10240] || fc.dtype() != MlxDtype::Bfloat16) {
++                return Err("invalid fitted context input projection".into());
++            }
++            let kv = tensors.remove("tendem.context_kv.weight").ok_or("missing fitted context output projection")?;
++            if kv.shape() != [2560, rank] || kv.dtype() != MlxDtype::Bfloat16 {
++                return Err("invalid fitted context output projection".into());
++            }
++            Some((rank, transpose(&kv, &[1, 0], None)))
++        } else { None };
+         let mut model_config = pinned_config();
+         model_config.intermediate_size = widths.iter().sum::<i32>() / widths.len() as i32;
+         for (layer, &width) in widths.iter().enumerate() {
+@@ -217,6 +227,7 @@
+         Ok(Self(
+             Dflash2Weights::from_projections(tensors, model_config, identity, precision)?,
+             shortlist,
++            context,
+         ))
+     }
+
+@@ -228,8 +239,16 @@
+         }
+         let refs: Vec<_> = taps.iter().collect();
+         let joined = astype(&concatenate(&refs, 2, None), MlxDtype::Bfloat16, None);
++        let projected = w.fc.project(&joined);
++        if let Some((rank, kv)) = &self.2 {
++            // rms_norm averages over rank coordinates. Its scale factor is folded into kv.
++            let hidden = rms_norm(&projected, None, w.cfg.rms_norm_eps * (2048. / *rank as f32), None);
++            let output = matmul(&hidden, kv, None);
++            try_eval(&[&output])?;
++            return Ok(output);
++        }
+         let hidden = rms_norm(
+-            &w.fc.project(&joined),
++            &projected,
+             Some(&w.hidden_norm),
+             w.cfg.rms_norm_eps,
+             None,
+@@ -421,7 +440,17 @@
+     }
+ }
+
++fn context_rank(id: &DrafterArtifact) -> Option<i32> {
++    option_env!("AX_TENDEM_QWEN4_CONTEXT_PINS")?.split_whitespace().find_map(|entry| {
++        let mut fields = entry.split(',');
++        if fields.next()? != id.config_sha256 || fields.next()? != id.weights_sha256 { return None; }
++        let rank = fields.next()?.parse::<i32>().ok()?;
++        (matches!(rank, 512 | 1024 | 1536) && fields.next().is_none()).then_some(rank)
++    })
++}
++
+ fn verify_identity(identity: &DrafterArtifact) -> Result<(), String> {
++    if context_rank(identity).is_some() { return Ok(()); }
+     if fitted_widths(identity).is_some() {
+         return Ok(());
+     }
