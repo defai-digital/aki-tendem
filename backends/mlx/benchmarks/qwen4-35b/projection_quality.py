@@ -29,12 +29,18 @@ def main():
     from transformers import AutoTokenizer
 
     parser = argparse.ArgumentParser(description=__doc__)
-    for k in ("target", "humaneval", "gsm8k", "public", "candidate", "direct"):
+    for k in ("target", "humaneval", "gsm8k", "direct"):
         parser.add_argument("--" + k, type=Path, required=True)
+    for k in ("public", "candidate"):
+        parser.add_argument("--" + k, type=Path)
     parser.add_argument(
         "--image", required=True, help="local immutable Python container image ID"
     )
     args = parser.parse_args()
+    if bool(args.public) != bool(args.candidate):
+        parser.error(
+            "provide both public and candidate panels to score speculative outputs"
+        )
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image):
         raise ValueError("pin the local Python image ID")
     if digest(args.humaneval) != HUMANEVAL or digest(args.gsm8k) != GSM8K:
@@ -94,7 +100,7 @@ def main():
 
     results = {}
     reference = None
-    for lane in ("public", "candidate", "direct"):
+    for lane in ("public", "candidate", "direct") if args.public else ("direct",):
         panel = json.loads(getattr(args, lane).read_text())
         if (
             digest(args.target / "model.safetensors.index.json")

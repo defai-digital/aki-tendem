@@ -1,0 +1,398 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -14,6 +14,7 @@
+     concatenate, matmul, multiply, negative, reshape, rms_norm, rope, silu_mul, slice, split, take,
+     take_along_axis, transpose, try_eval, try_scaled_dot_product_attention,
+ };
++use crate::weights::QuantizedWeight;
+ use std::path::Path;
+
+ const REPO_REV: &str = "RadixArk/Qwen4-35B-A3B-Dflash2@cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7";
+@@ -42,10 +43,114 @@
+         .is_some_and(|previous| TAPS.contains(&previous))
+ }
+
+-pub(crate) struct CausalDrafter(Dflash2Weights);
++pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>);
++
++#[derive(serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++struct TendemSpec {
++    version: u32,
++    target_index_sha256: String,
++    draft_sha256: String,
++    mxfp4_projections: bool,
++    token_ids: Vec<u32>,
++}
++
++struct Shortlist {
++    ids: Vec<u32>,
++    mapping: MlxArray,
++    head: QuantizedWeight,
++}
++
++impl Shortlist {
++    // A missing verified anchor uses the original head and its native token IDs.
++    fn for_anchor<'a>(
++        list: Option<&'a Self>,
++        full: &'a QuantizedWeight,
++        anchor: u32,
++    ) -> (&'a QuantizedWeight, Option<&'a MlxArray>) {
++        match list.filter(|s| s.ids.binary_search(&anchor).is_ok()) {
++            Some(s) => (&s.head, Some(&s.mapping)),
++            None => (full, None),
++        }
++    }
++
++    fn new(head: &QuantizedWeight, ids: Vec<u32>) -> Result<Self, String> {
++        if !(16..=248077).contains(&ids.len())
++            || ids.windows(2).any(|p| p[0] >= p[1])
++            || ids.last().is_some_and(|&id| id >= 248077)
++        {
++            return Err("invalid Tendem shortlist IDs".into());
++        }
++        let map = MlxArray::from_raw_data(
++            ids.as_ptr().cast(),
++            ids.len() * 4,
++            &[ids.len() as i32],
++            MlxDtype::Uint32,
++        );
++        let select = |a: &MlxArray| -> Result<MlxArray, String> {
++            if a.shape().len() != 2 || a.shape()[0] != 248320 {
++                return Err("unexpected Qwen4 head shape".into());
++            }
++            Ok(mlx_sys::contiguous(&take(a, &map, 0, None), None))
++        };
++        if head.linear_bias.is_some() {
++            return Err("unexpected dense head bias".into());
++        }
++        let mut reduced = QuantizedWeight {
++            weight: select(&head.weight)?,
++            scales: head.scales.as_ref().map(select).transpose()?,
++            biases: head.biases.as_ref().map(select).transpose()?,
++            group_size: head.group_size,
++            bits: head.bits,
++            mode: head.mode.clone(),
++            linear_bias: None,
++            decode_weight_t: None,
++            decode_q2_weight: None,
++            decode_q2_scales: None,
++            decode_q2_biases: None,
++            weight_t_view: Default::default(),
++        };
++        reduced.prepare_lm_head_for_inference();
++        let mut arrays = vec![&reduced.weight, &map];
++        arrays.extend(reduced.scales.as_ref());
++        arrays.extend(reduced.biases.as_ref());
++        try_eval(&arrays)?;
++        Ok(Self {
++            ids,
++            mapping: map,
++            head: reduced,
++        })
++    }
++}
+
+ impl CausalDrafter {
+     pub(crate) fn open(dir: &Path) -> Result<Self, String> {
++        Self::open_variant(dir, None)
++    }
++    pub(crate) fn open_tendem(
++        dir: &Path,
++        spec: &Path,
++        root: &Path,
++        head: &QuantizedWeight,
++    ) -> Result<Self, String> {
++        let info = std::fs::metadata(spec).map_err(|e| e.to_string())?;
++        if info.len() > 4 * 1024 * 1024 {
++            return Err("Tendem spec exceeds 4 MiB".into());
++        }
++        let spec: TendemSpec =
++            serde_json::from_reader(std::fs::File::open(spec).map_err(|e| e.to_string())?)
++                .map_err(|e| e.to_string())?;
++        let index = std::fs::File::open(root.join("model.safetensors.index.json"))
++            .map_err(|e| e.to_string())?;
++        if spec.version != 1 || DrafterArtifact::digest(&index)? != spec.target_index_sha256 {
++            return Err("Tendem spec target or version differs".into());
++        }
++        Self::open_variant(dir, Some((spec, head)))
++    }
++    fn open_variant(
++        dir: &Path,
++        spec: Option<(TendemSpec, &QuantizedWeight)>,
++    ) -> Result<Self, String> {
+         let path = dir.join("model.safetensors");
+         let open =
+             |path: &Path| std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()));
+@@ -73,12 +178,31 @@
+         if modified()? != before {
+             return Err("Qwen4 DFlash2 weights changed during validation".into());
+         }
+-        Ok(Self(Dflash2Weights::from_projections(
+-            tensors,
+-            pinned_config(),
+-            identity,
+-            DrafterPrecision::Bf16,
+-        )?))
++        let (precision, shortlist) = match spec {
++            None => (DrafterPrecision::Bf16, None),
++            Some((spec, head)) => {
++                if identity.weights_sha256 != spec.draft_sha256 {
++                    return Err("Tendem spec draft differs".into());
++                }
++                let shortlist = if spec.token_ids.is_empty() {
++                    None
++                } else {
++                    Some(Shortlist::new(head, spec.token_ids)?)
++                };
++                (
++                    if spec.mxfp4_projections {
++                        DrafterPrecision::Mxfp4
++                    } else {
++                        DrafterPrecision::Bf16
++                    },
++                    shortlist,
++                )
++            }
++        };
++        Ok(Self(
++            Dflash2Weights::from_projections(tensors, pinned_config(), identity, precision)?,
++            shortlist,
++        ))
+     }
+
+     /// Project only verified target rows. The block's masks and provisional K/V never enter history.
+@@ -119,8 +243,16 @@
+             Some(MlxDtype::Float16) => astype(&hidden, MlxDtype::Float16, None),
+             _ => hidden.clone(),
+         };
+-        let logits = qw(&head_input, &target.lm_head);
+-        select_v1(&w.selector, &hidden, &logits, anchor, cfg.selector_top_k)
++        let (head, mapping) = Shortlist::for_anchor(self.1.as_ref(), &target.lm_head, anchor);
++        let logits = qw(&head_input, head);
++        select_v1(
++            &w.selector,
++            &hidden,
++            &logits,
++            anchor,
++            cfg.selector_top_k,
++            mapping,
++        )
+     }
+
+     fn decode_embedded(
+@@ -302,6 +434,7 @@
+     logits: &MlxArray,
+     anchor: u32,
+     top_k: i32,
++    mapping: Option<&MlxArray>,
+ ) -> Result<Vec<u32>, String> {
+     let slots = logits.shape()[1];
+     let logits = astype(logits, MlxDtype::Float32, None);
+@@ -314,6 +447,11 @@
+         None,
+     );
+     let unaries = take_along_axis(&logits, &candidates, 2, None);
++    // Gather unary scores in the local vocabulary, then walk the selector in tokenizer IDs.
++    let candidates = match mapping {
++        Some(ids) => take(ids, &candidates, 0, None),
++        None => candidates,
++    };
+     let projected = matmul(hidden, &selector.hidden_projection_t, None);
+     let rank = projected.shape()[2];
+     let mut pred =
+@@ -618,7 +756,7 @@
+         ))
+         .unwrap();
+         assert_eq!(fixture.weights_sha256, WEIGHT_SHA);
+-        let actual = select_v1(&draft.0.selector, &hidden, &logits, fixture.anchor, 16).unwrap();
++        let actual = select_v1(&draft.0.selector, &hidden, &logits, fixture.anchor, 16, None).unwrap();
+         assert_eq!(actual, fixture.proposals);
+     }
+
+@@ -658,6 +796,43 @@
+     }
+
+     #[test]
++    fn tendem_shortlist_gathers_rows_and_restores_token_ids_before_selection() {
++        let weights: Vec<_> = (0..248320).map(|i| i as f32).collect();
++        let full = QuantizedWeight::new(array(&weights, &[248320, 1]), None, None);
++        let ids: Vec<u32> = (0..16).map(|i| 2 * i + 1).collect();
++        let shortlist = Shortlist::new(&full, ids.clone()).unwrap();
++        let (reduced, mapping) = Shortlist::for_anchor(Some(&shortlist), &full, 3);
++        assert_eq!(
++            reduced.weight.data_f32(),
++            ids.iter().map(|&id| id as f32).collect::<Vec<_>>()
++        );
++        let selector = Selector {
++            predecessor_codebook: array(&[0.; 32], &[32, 1]),
++            successor_codebook: array(&[0.; 32], &[32, 1]),
++            hidden_projection_t: array(&[1.], &[1, 1]),
++        };
++        let hidden = array(&[1.], &[1, 1, 1]);
++        let local_logits = reshape(&reduced.weight, &[1, 1, 16], None);
++        assert_eq!(
++            select_v1(&selector, &hidden, &local_logits, 3, 2, mapping).unwrap(),
++            [31]
++        );
++        let (fallback, mapping) = Shortlist::for_anchor(Some(&shortlist), &full, 6);
++        assert!(std::ptr::eq(fallback, &full));
++        assert!(mapping.is_none());
++        let full_logits = array(
++            &(0..32)
++                .map(|i| if i == 6 { 50. } else { 0. })
++                .collect::<Vec<_>>(),
++            &[1, 1, 32],
++        );
++        assert_eq!(
++            select_v1(&selector, &hidden, &full_logits, 6, 2, mapping).unwrap(),
++            [6]
++        );
++    }
++
++    #[test]
+     fn v1_selector_walk_uses_anchor_then_chosen_predecessor_and_only_top_k() {
+         let selector = Selector {
+             predecessor_codebook: array(&[1., -1., 1., 0.], &[4, 1]),
+@@ -667,11 +842,11 @@
+         let logits = array(&[-20., 3., 2., -21.].repeat(3), &[1, 3, 4]);
+         let hidden = array(&[1., 1., -1.], &[1, 3, 1]);
+         assert_eq!(
+-            select_v1(&selector, &hidden, &logits, 0, 2).unwrap(),
++            select_v1(&selector, &hidden, &logits, 0, 2, None).unwrap(),
+             [2, 2, 1]
+         );
+         assert_eq!(
+-            select_v1(&selector, &hidden, &logits, 1, 2).unwrap(),
++            select_v1(&selector, &hidden, &logits, 1, 2, None).unwrap(),
+             [1, 1, 2]
+         );
+     }
+--- a/crates/ax-engine-mlx/src/qwen4_moe.rs
++++ b/crates/ax-engine-mlx/src/qwen4_moe.rs
+@@ -215,6 +215,18 @@
+         Ok(session)
+     }
+
++    /// Load the explicit Tendem draft configuration for this pinned target and draft.
++    pub fn open_with_tendem(root: &Path, draft: &Path, spec: &Path) -> Result<Self, String> {
++        let mut session = Self::open(root, false)?;
++        session.drafter = Some(crate::dflash2::causal_qwen4::CausalDrafter::open_tendem(
++            draft,
++            spec,
++            root,
++            &session.trunk.lm_head,
++        )?);
++        Ok(session)
++    }
++
+     pub fn last_dflash2_stats(&self) -> Option<Dflash2Stats> {
+         self.draft_stats
+     }
+--- a/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
+@@ -15,18 +15,19 @@
+         println!("Pack metadata validated.");
+         return Ok(());
+     }
+-    let (root, draft) = match args.as_slice() {
+-        [root] => (root, None),
+-        [root, flag, draft] if flag == "--dflash2" => (root, Some(draft)),
++    let (root, draft, spec) = match args.as_slice() {
++        [root] => (root, None, None),
++        [root, flag, draft] if flag == "--dflash2" => (root, Some(draft), None),
++        [root, flag, draft, spec] if flag == "--tendem" => (root, Some(draft), Some(spec)),
+         _ => {
+             return Err(
+-                "usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR] < request.json".into(),
++                "usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON] < request.json".into(),
+             );
+         }
+     };
+     if root == "--help" {
+         println!(
+-            "Usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR] < request.json\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. The explicit experimental DFlash2 route accepts text only. Prints generated token IDs."
++            "Usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON] < request.json\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. Speculative decoding accepts text only. Prints generated token IDs."
+         );
+         return Ok(());
+     }
+@@ -42,12 +43,15 @@
+     }
+     let request: Qwen4MoeRequest = serde_json::from_slice(&input).map_err(|e| e.to_string())?;
+     request.validate()?;
+-    let mut session = match draft {
+-        Some(_) if !request.media.is_empty() => {
++    let mut session = match (draft, spec) {
++        (Some(_), _) if !request.media.is_empty() => {
+             return Err("Qwen4 DFlash2 requires a text-only request".into());
+         }
+-        Some(dir) => Qwen4MoeSession::open_with_dflash2(Path::new(root), Path::new(dir))?,
+-        None => Qwen4MoeSession::open(Path::new(root), !request.media.is_empty())?,
++        (Some(dir), Some(spec)) => {
++            Qwen4MoeSession::open_with_tendem(Path::new(root), Path::new(dir), Path::new(spec))?
++        }
++        (Some(dir), None) => Qwen4MoeSession::open_with_dflash2(Path::new(root), Path::new(dir))?,
++        (None, _) => Qwen4MoeSession::open(Path::new(root), !request.media.is_empty())?,
+     };
+     let ids = session.generate(&request)?;
+     let mut result = serde_json::json!({ "token_ids": ids });
+--- a/crates/ax-engine-mlx/src/bin/qwen4_selector_panel.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_selector_panel.rs
+@@ -9,10 +9,20 @@
+         [target, flag, draft] if flag == "--dflash2" => {
+             Qwen4MoeSession::open_with_dflash2(Path::new(target), Path::new(draft))?
+         }
+-        _ => return Err("usage: qwen4_selector_panel TARGET [--dflash2 DRAFT]".into()),
++        [target, flag, draft, spec] if flag == "--tendem" => {
++            Qwen4MoeSession::open_with_tendem(Path::new(target), Path::new(draft), Path::new(spec))?
++        }
++        _ => {
++            return Err(
++                "usage: qwen4_selector_panel TARGET [--dflash2 DRAFT | --tendem DRAFT SPEC]".into(),
++            );
++        }
+     };
+     let mut input = String::new();
+-    std::io::stdin().take(1_048_577).read_to_string(&mut input).map_err(|e| e.to_string())?;
++    std::io::stdin()
++        .take(1_048_577)
++        .read_to_string(&mut input)
++        .map_err(|e| e.to_string())?;
+     if input.len() > 1_048_576 {
+         return Err("panel exceeds 1 MiB".into());
+     }
+--- a/crates/ax-engine-mlx/src/bin/qwen4_paired_panel.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_paired_panel.rs
+@@ -4,8 +4,8 @@
+
+ fn main() -> Result<(), String> {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+-    let [target, parent, candidate] = args.as_slice() else {
+-        return Err("usage: qwen4_paired_panel TARGET PUBLIC_DRAFT CANDIDATE_DRAFT".into());
++    let [target, parent, candidate, specs @ ..] = args.as_slice() else {
++        return Err("usage: qwen4_paired_panel TARGET PUBLIC_DRAFT CANDIDATE_DRAFT [PUBLIC_SPEC|-] [CANDIDATE_SPEC|-]".into());
+     };
+     for name in [
+         "AX_TENDEM_SELECTOR_TRACE",
+@@ -16,10 +16,17 @@
+             return Err(format!("timed panel cannot use {name}"));
+         }
+     }
+-    let mut sessions = [
+-        Qwen4MoeSession::open_with_dflash2(Path::new(target), Path::new(parent))?,
+-        Qwen4MoeSession::open_with_dflash2(Path::new(target), Path::new(candidate))?,
+-    ];
++    let open = |draft: &std::ffi::OsStr, spec: Option<&std::ffi::OsString>| {
++        if let Some(spec) = spec.filter(|s| s.as_os_str() != "-") {
++            Qwen4MoeSession::open_with_tendem(Path::new(target), Path::new(draft), Path::new(spec))
++        } else {
++            Qwen4MoeSession::open_with_dflash2(Path::new(target), Path::new(draft))
++        }
++    };
++    if specs.len() > 2 {
++        return Err("expected at most two optional specs".into());
++    }
++    let mut sessions = [open(parent, specs.first())?, open(candidate, specs.get(1))?];
+     let mut input = String::new();
+     std::io::stdin()
+         .take(1_048_577)

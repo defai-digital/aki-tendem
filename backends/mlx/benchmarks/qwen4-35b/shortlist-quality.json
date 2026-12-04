@@ -1,0 +1,149 @@
+{
+  "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "cases": {
+    "direct": {
+      "coding": [
+        {
+          "id": "93",
+          "passed": false
+        },
+        {
+          "id": "87",
+          "passed": true
+        },
+        {
+          "id": "12",
+          "passed": false
+        },
+        {
+          "id": "46",
+          "passed": false
+        },
+        {
+          "id": "19",
+          "passed": false
+        },
+        {
+          "id": "80",
+          "passed": false
+        },
+        {
+          "id": "5",
+          "passed": false
+        },
+        {
+          "id": "62",
+          "passed": false
+        },
+        {
+          "id": "145",
+          "passed": false
+        },
+        {
+          "id": "94",
+          "passed": false
+        },
+        {
+          "id": "17",
+          "passed": false
+        },
+        {
+          "id": "63",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "852",
+          "passed": false
+        },
+        {
+          "id": "534",
+          "passed": false
+        },
+        {
+          "id": "204",
+          "passed": false
+        },
+        {
+          "id": "1141",
+          "passed": false
+        },
+        {
+          "id": "875",
+          "passed": true
+        },
+        {
+          "id": "260",
+          "passed": false
+        },
+        {
+          "id": "956",
+          "passed": true
+        },
+        {
+          "id": "193",
+          "passed": false
+        },
+        {
+          "id": "906",
+          "passed": false
+        },
+        {
+          "id": "971",
+          "passed": false
+        },
+        {
+          "id": "1207",
+          "passed": true
+        },
+        {
+          "id": "488",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "plan_sha256": "b42d58c006d388f334f966eb18f5e1b15ea5f22099a9e91ca002a135faa7dfb3",
+  "english_chat_format_review": {
+    "scope": "Post-hoc manual count of sentences or list items on the six English chat prompts specifying a count. This check does not score factuality or writing quality.",
+    "cases": [
+      {
+        "id": "0",
+        "unit": "sentences",
+        "requested": 2,
+        "observed": 2
+      },
+      {
+        "id": "2",
+        "unit": "numbered reminders",
+        "requested": 3,
+        "observed": 3
+      },
+      {
+        "id": "6",
+        "unit": "sentences",
+        "requested": 2,
+        "observed": 2
+      },
+      {
+        "id": "7",
+        "unit": "numbered ideas",
+        "requested": 4,
+        "observed": 3
+      },
+      {
+        "id": "9",
+        "unit": "checklist items",
+        "requested": 2,
+        "observed": 2
+      },
+      {
+        "id": "10",
+        "unit": "sentences",
+        "requested": 3,
+        "observed": 3
+      }
+    ]
+  }
+}

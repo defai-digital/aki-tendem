@@ -204,3 +204,52 @@ The quality command runs generated functions against the HumanEval assertions in
 "$MLX_PY" "$BENCH/projection_quality.py" --image "$IMAGE_ID" --target "$TARGET" \
   --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" --public after.json --candidate fitted.json --direct direct.json
 ```
+
+## Compact draft head on Qwen4-35B-A3B
+
+The target's shared output matrix has 248,320 rows of 2,048 BF16 values (1.02 GB). The Tendem adapter gathers 66,234 of those rows at load time and uses them to propose tokens. It converts the 16 highest-scoring compact IDs back to tokenizer IDs before applying the DFlash2 transition scores. When the verified anchor falls outside the list, that round uses the full head. The target still verifies every token using its full output matrix. Large draft projections use MXFP4. The selector and its 256 fitted channel gains use BF16.
+
+The list contains the first 65,536 tokenizer IDs plus 698 additional IDs drawn from the training traces and stop tokens. We built it with 24 original coding/chat requests and 24 new training requests. The tokenizer ID prefix is a heuristic. GLM 5.4 raised the risk of lower multilingual coverage and recommended checking remapping. Qwen 4 Max reviewed the fallback, and the Rust regression exercises a non-contiguous vocabulary and an excluded anchor. On the original development traces the list retained 846 of the 855 verified labels present in the public top 16. Token membership alone does not determine whether the selector accepts a proposal.
+
+We chose the configuration on nine development prompts capped at 80 output tokens. Eligible configurations had to preserve the direct outputs and use at most 5% more rounds than stock. The selected candidate measured 43.41 output tokens/s. Public BF16 measured 41.48 before and 41.43 after. The frozen evaluation uses 48 different prompts, with 12 each from HumanEval, GSM8K, English chat and multilingual chat. The last group includes Traditional Chinese and Cantonese. Each prompt has a 128-token cap. Both drafters stay resident, order alternates by prompt, and a second pass reverses that order. Throughput includes prefill and generation. It excludes initial loading and one warm-up. The 95% intervals use 20,000 paired, domain-stratified prompt resamples with seed 20261204. [Frozen inputs](shortlist-holdout.json)
+
+On the M2 Ultra, the complete adapter measured **44.45 output tokens/s**, versus **42.26** for stock public DFlash2, a **5.18%** increase (paired 95% interval **4.71% to 5.65%**). The two passes gave +5.31% and +5.05%. Both routes reproduced all **5,370** direct tokens across 48 prompts in both passes. Direct decoding measured **46.97 tokens/s** in a separate pass. Another inference workload ran on the machine during part of the comparisons. The intervals describe variation across prompts on this shared development host. Deployment performance on M5 and CUDA remains unmeasured. [Measurements by prompt and pass](shortlist-results.json) · [Direct token sequences](shortlist-direct.json)
+
+| Same-session comparison | Public weights, tokens/s | Fitted weights, tokens/s | Change (95% interval) | Verification rounds, public / fitted |
+| --- | ---: | ---: | --- | ---: |
+| Stock BF16 public vs full Tendem recipe | 42.26 | 44.45 | +5.18% (+4.71% to +5.65%) | 1,809 / 1,877 |
+| Same compact head and MXFP4 projections on both | 43.08 | 43.21 | +0.29% (−0.24% to +0.81%) | 1,877 / 1,877 |
+
+The compact recipe reduced cost per verification round. Its 68 extra rounds against stock include 46 on multilingual requests. With both drafters using the same recipe, channel training saved eight multilingual rounds and cost four each in math and English chat. The controlled timing passes changed sign (+0.91%, −0.32%). These measurements establish a throughput gain for the complete configuration on the 48 tested requests. They leave the contribution of trained weights to throughput unresolved.
+
+At the 128-token cap, direct passed 1/12 executable HumanEval checks and 4/12 GSM8K final-number checks. A manual count of sentences or list items met the requested count on 5/6 English chat prompts that specified one. The cable-labeling answer stopped during the third of four requested ideas. The speculative lanes emitted the same answers. Multilingual results measure token agreement, with no independent fluency score. [Task checks](shortlist-quality.json)
+
+The MLX verifier advances the target once per generated token on this route. On six development prompts, timing attributed about 87% of measured phase time to the target step. Testing two-, four- and eight-token verification windows yielded 27.56, 29.71 and 26.93 tokens/s, compared with 41.09 for singleton verification. Respectively 3, 3 and 5 of the six outputs matched direct decoding. All six matched with singleton verification. The packaged runtime uses singleton verification.
+
+### Run the adapter
+
+Apply the pinned Qwen4 runtime and the selector, feature and projection patches described above. Copy the two benchmark runner sources from this directory as in the projection reproduction. The following patch then adds the explicit Tendem route to the ordinary inference CLI and both benchmark runners. The recipe reconstructs the tested derived draft locally from the original RadixArk snapshot. It validates the parent, reconstructed draft, target index and tokenizer digests. Use a new destination directory. [Adapter recipe](tendem-shortlist.json)
+
+```sh
+git -C "$ENGINE" apply "$BENCH/qwen4-tendem.patch"
+"$SF_PY" "$BENCH/prepare_tendem.py" --parent "$PARENT" --target "$TARGET" --out tendem-35b
+export AX_TENDEM_QWEN4_DRAFT_SHA256=7994a14ee4dbcffbfd59d804a6be73026a674975049affe179cc51b81bc99c8b
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx \
+  --bin qwen4_35b_infer --bin qwen4_selector_panel --bin qwen4_paired_panel)
+"$RELEASE/qwen4_35b_infer" "$TARGET" --tendem tendem-35b tendem-35b/tendem.json < request.json
+```
+
+The ordinary CLI accepts the pinned tokenizer's `token_ids` and a `max_new_tokens` limit. To reproduce the timing, disable all trace flags and use one release build for both lanes. A dash in the public spec position selects the stock BF16 route. The matched control applies the identical vocabulary and MXFP4 projections to the original public weights.
+
+```sh
+export PLAN="$BENCH/shortlist-holdout.json"
+python3 -c 'import json,os; r=[c["request"] for c in json.load(open(os.environ["PLAN"]))["cases"]]; print(json.dumps([dict(r[0],max_new_tokens=24),*r]))' > requests.json
+AX_TENDEM_TIMED=1 "$RELEASE/qwen4_selector_panel" "$TARGET" < requests.json > direct.jsonl
+"$RELEASE/qwen4_paired_panel" "$TARGET" "$PARENT" tendem-35b - \
+  tendem-35b/tendem.json < requests.json > stock.jsonl
+"$RELEASE/qwen4_paired_panel" "$TARGET" "$PARENT" tendem-35b \
+  tendem-35b/public-control.json tendem-35b/tendem.json < requests.json > matched.jsonl
+"$MLX_PY" "$BENCH/shortlist_results.py" --plan "$PLAN" --direct direct.jsonl \
+  --stock stock.jsonl --matched matched.jsonl --direct-engine "$RELEASE/qwen4_selector_panel" \
+  --paired-engine "$RELEASE/qwen4_paired_panel" > results.json
+```
