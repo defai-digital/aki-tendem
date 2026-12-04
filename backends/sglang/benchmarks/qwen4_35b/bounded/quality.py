@@ -1,0 +1,103 @@
+"""Score natural-stop answers from the six CUDA crossover launches."""
+
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from paired.score_repeats import COUNTS, MLX, digest
+from score import observed
+
+
+def score(args):
+    from transformers import AutoTokenizer
+
+    tokdir = args.target / "tokenizer-compat"
+    tokenizer = AutoTokenizer.from_pretrained(tokdir, local_files_only=True)
+    result = {}
+    for path in args.plans:
+        plan = json.loads(path.read_text())
+        sha = digest(path)
+        if digest(tokdir / "tokenizer.json") != plan["tokenizer_sha256"]:
+            raise ValueError("unexpected tokenizer")
+        rows = []
+        for p in sorted(args.directory.glob("*.json")):
+            if p.stem.split("-")[0] not in ("ranked", "direct"):
+                continue
+            for r in json.loads(p.read_text()):
+                if r["panel"] == path.stem and r["mode"] == "natural":
+                    rows.append(
+                        dict(
+                            r,
+                            sample_id=f"{p.stem}/{r['arm']}/{r['domain']}/{r['id']}",
+                            launch=p.stem,
+                        )
+                    )
+        counts = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+        if len(rows) != 10 * len(plan["cases"]) or len(
+            {r["sample_id"] for r in rows}
+        ) != len(rows):
+            raise ValueError("missing or duplicate natural answers")
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = Path(tmp) / "answers.json"
+            answers.write_text(
+                json.dumps(
+                    {
+                        "plan_sha256": sha,
+                        "target_index_sha256": digest(
+                            args.target / "model.safetensors.index.json"
+                        ),
+                        "engine_sha256": digest(args.engine),
+                        "cases": rows,
+                    }
+                )
+            )
+            cmd = [
+                sys.executable,
+                str(MLX / "projection_quality.py"),
+                "--direct",
+                str(answers),
+                "--tokenizer",
+                str(tokdir),
+            ]
+            for key in ("target", "humaneval", "gsm8k", "image"):
+                cmd += ["--" + key, str(getattr(args, key))]
+            checked = json.loads(subprocess.check_output(cmd, text=True))["cases"][
+                "direct"
+            ]
+        passed = {
+            r["sample_id"]: r["passed"] for batch in checked.values() for r in batch
+        }
+        for r in rows:
+            domain = r["domain"]
+            if domain in ("coding", "math"):
+                ok = passed[r["sample_id"]]
+            elif domain == "chat" and r["id"] in COUNTS[sha]:
+                constraint, n = COUNTS[sha][r["id"]]
+                ok = (
+                    observed(
+                        constraint,
+                        tokenizer.decode(r["token_ids"], skip_special_tokens=True),
+                    )
+                    == n
+                )
+            else:
+                continue
+            tally = counts[r["launch"] + "/" + r["arm"]][domain]
+            tally[0] += ok
+            tally[1] += 1
+        result[path.stem] = counts
+    return result
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("directory", "target", "engine", "humaneval", "gsm8k"):
+        p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--plans", type=Path, nargs=2, required=True)
+    p.add_argument("--image", required=True)
+    print(json.dumps(score(p.parse_args()), indent=2))

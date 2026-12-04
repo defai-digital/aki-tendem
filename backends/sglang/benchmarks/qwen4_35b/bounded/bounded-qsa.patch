@@ -1,0 +1,145 @@
+--- a/python/sglang/srt/layers/attention/qsa/qsa_indexer.py
++++ b/python/sglang/srt/layers/attention/qsa/qsa_indexer.py
+@@ -4,6 +4,8 @@
+
+ from typing import Optional, Tuple
+
++import os
++
+ import torch
+
+ from sglang.srt.batch_invariant_ops import is_batch_invariant_mode_enabled
+@@ -96,6 +98,41 @@
+             self.index_head_dim, eps=getattr(config, "rms_norm_eps", 1e-6)
+         )
+         self._rope_axis_map_cache = None
++        self.bounded_qsa = os.environ.get("AX_TENDEM_BOUNDED_QSA", "")
++        if self.bounded_qsa:
++            from sglang.srt.runtime_context import (
++                get_memory,
++                get_model,
++                get_parallel,
++                get_schedule,
++                get_spec,
++            )
++
++            if self.bounded_qsa not in ("1", "shadow"):
++                raise ValueError("AX_TENDEM_BOUNDED_QSA must be 1 or shadow")
++            if not (
++                get_model().context_length == 1024
++                and get_memory().disable_radix_cache
++                and get_schedule().max_running_requests == 1
++                and get_parallel().dp_size == 1
++                and get_parallel().pp_size == 1
++                and (
++                    get_spec().speculative_algorithm is None
++                    or (
++                        get_spec().speculative_algorithm == "DFLASH"
++                        and get_spec().speculative_dflash_block_size == 8
++                    )
++                )
++                and self.token_topk == 2048
++                and self.compress_ratio == 4
++                and get_parallel().tp_size == 1
++                and get_parallel().attn_cp_size == 1
++                and torch.version.cuda is not None
++                and not is_batch_invariant_mode_enabled()
++            ):
++                raise ValueError("Unsupported bounded QSA server configuration")
++            if self.layer_id == 3:
++                print("TENDEM_BOUNDED_QSA", self.bounded_qsa, flush=True)
+
+     @staticmethod
+     def _validate_config(config) -> None:
+@@ -668,6 +705,41 @@
+             ),
+         )
+
++    def _select_all_visible_blocks(self, metadata, logical_positions, paged):
++        # Causal rows below the top-k budget are emitted in physical block order.
++        # Graph padding uses the backend's compressed lengths; it can differ from
++        # floor(seq_len / ratio) for placeholder rows.
++        lengths = metadata.get_seqlens_int32()
++        if paged:
++            if metadata.is_cuda_graph:
++                counts = metadata.graph_compressed_lengths
++            elif (
++                metadata.decode_page_table is not None
++                and metadata.decode_lengths is not None
++            ):
++                counts = metadata.decode_lengths
++            else:
++                counts = lengths // self.compress_ratio
++        else:
++            lengths = lengths.index_select(0, metadata.get_token_to_batch_idx().long())
++            counts = torch.minimum(
++                (logical_positions + 1) // self.compress_ratio,
++                lengths // self.compress_ratio,
++            )
++        columns = torch.arange(
++            self.block_topk, dtype=torch.int32, device=lengths.device
++        )
++        blocks = torch.where(columns < counts[:, None], columns, -1)
++        if paged and metadata.defer_block_expansion:
++            return blocks
++        return expand_qsa_block_indices(
++            blocks,
++            logical_positions,
++            lengths,
++            compress_ratio=self.compress_ratio,
++            token_topk=self.token_topk,
++        )
++
+     def _forward_impl(
+         self,
+         hidden_states: torch.Tensor,
+@@ -675,6 +747,7 @@
+         forward_batch,
+         indexer_metadata,
+         cp_global_rope_positions: torch.Tensor | None = None,
++        bounded: bool = False,
+     ) -> torch.Tensor:
+         """Portable orchestration shared by different platforms.
+         Fast paths are gated per platforms inside kernel calls.
+@@ -728,6 +801,12 @@
+             )
+
+         logical_positions = logical_positions[:num_valid_tokens]
++        if bounded:
++            return self._select_all_visible_blocks(
++                indexer_metadata,
++                logical_positions,
++                forward_mode.is_decode() or is_target_verify or is_draft_extend,
++            )
+         hidden_states = hidden_states[:num_valid_tokens]
+         positions = (
+             positions[:, :num_valid_tokens]
+@@ -807,6 +886,28 @@
+         indexer_metadata,
+         cp_global_rope_positions: torch.Tensor | None = None,
+     ) -> torch.Tensor:
++        if self.bounded_qsa:
++            if cp_global_rope_positions is not None:
++                raise ValueError("Bounded QSA does not support CP")
++            candidate = self._forward_impl(
++                hidden_states, positions, forward_batch, indexer_metadata, bounded=True
++            )
++            if self.bounded_qsa == "shadow":
++                stock = self._forward_impl(
++                    hidden_states, positions, forward_batch, indexer_metadata
++                )
++                assert candidate.shape == stock.shape and candidate.dtype == stock.dtype
++                torch._assert_async(
++                    (candidate == stock).all(), "bounded QSA index mismatch"
++                )
++                if not torch.cuda.is_current_stream_capturing() and self.layer_id == 3:
++                    print(
++                        "QSA_SHADOW",
++                        forward_batch.forward_mode,
++                        tuple(stock.shape),
++                        flush=True,
++                    )
++            return candidate
+         return self._forward_impl(
+             hidden_states,
+             positions,

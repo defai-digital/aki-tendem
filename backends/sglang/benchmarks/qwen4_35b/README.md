@@ -117,3 +117,33 @@ python "$BENCH/panel.py" --target "$TARGET" --parent "$DRAFT" --basis "$BASIS" \
   --plan "$PLAN" --paired-shortlist "$SHORTLIST" --fixed-length-control --output ./fixed
 python "$BENCH/paired/analyze_fixed.py" ./fixed/ranked-fixed.json "$PLAN"
 ```
+
+## Short-context QSA crossover
+
+The target's sparse attention normally scores compressed groups of four tokens and selects up to 512 groups. With the server limited to 1,024 tokens and DFlash verifying eight positions, every visible group fits. An optional CUDA patch emits the same ordered group IDs and padding, then uses the original expansion routine for partial groups. It skips the indexer's projections and private compression writes. Attention still reads and writes the ordinary target KV cache. The switch checks the server configuration at startup. The experiment uses one request, one GPU, greedy decoding and disabled prefix caching. [Patch](bounded/bounded-qsa.patch)
+
+| Panel and stopping rule | Original DFlash2 | Original target + ranked | Bounded target + DFlash2 | Bounded target + ranked | Last vs first (95% interval) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 36 prompts, natural | 270.00 | 283.82 | 284.91 | 288.08 | +6.70% (+3.19%, +11.47%) |
+| 36 prompts, fixed 64 | 242.54 | 247.16 | 241.67 | 249.05 | +2.68% (+0.02%, +5.35%) |
+| 24 prompts, natural | 300.25 | 297.11 | 302.56 | 307.10 | +2.28% (−0.29%, +4.83%) |
+| 24 prompts, fixed 64 | 240.91 | 247.83 | 257.00 | 251.10 | +4.23% (−0.30%, +8.25%) |
+
+Values are output tokens per second including prefill and localhost HTTP time. Launch order was original, bounded, bounded, original. Both heads ran on each target in alternating order, reversed across launches. The independent direct runs gained 1.34%–1.56% across the four comparisons. On the bounded target, ranked gained 1.11% on the 36 natural prompts (−3.33%, +5.62%) and lost 2.30% on the 24 fixed prompts (−4.27%, −0.43%). The evidence supports a configuration win on the 36-prompt panel. It leaves the contribution of the learned head uncertain. Prompt bootstrap intervals condition on this GPU and these launches. [All effects, launch splits and task checks](bounded/results.json)
+
+On the 36 natural prompts, ranked with bounded QSA passed 1/12 coding, 7/12 math and 3/3 English count checks on both launches. Direct passed 1/12, 6/12 and 3/3. On the 24 natural prompts, the bounded ranked runs passed 1/8 then 0/8 coding, 3/8 math and 2/2 English count checks. Direct passed 1/8, 4/8 and 2/2. Full token agreement with direct occurred on 17/72 and 11/48 bounded ranked responses respectively. Multilingual answer quality was unscored.
+
+Apply the patch to the pinned SGLang tree described above. Keep both paired draft graphs available and pass their pinned artifacts to the runner. The default serving route uses the original indexer. Shadow mode uses `AX_TENDEM_BOUNDED_QSA=shadow` and asserts identical tensor shapes, dtypes and index values on the GPU. The measurement used the same arithmetic before adding stricter startup guards and the startup marker.
+
+```sh
+git -C "$SGLANG" apply "$BENCH/bounded/bounded-qsa.patch"
+python "$BENCH/bounded/crossover.py" --target "$TARGET" --parent "$DRAFT" \
+  --basis "$BASIS" --paired-shortlist "$SHORTLIST" --output ./qsa-panel \
+  --plans "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json"
+python "$BENCH/bounded/analyze.py" ./qsa-panel \
+  "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json"
+```
+
+The scorer takes the same pinned image, datasets, tokenizer and engine as the paired-graph study. Run it with `bounded/quality.py --help` for the complete arguments.
+
+On the release patch, shadow mode also passed 12 prompt lengths from 1 to 1,015 on both the public DFlash2 graph and eager direct decoding. Inputs straddled 4-token compression groups and 64-token pages, with requests ending up to one token below the server limit. Natural EOS ended some requests before their eight-token limit.

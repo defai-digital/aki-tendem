@@ -131,7 +131,7 @@ def runtime(args):
     }
 
 
-def run(args, label, cases):
+def run(args, label, cases, *, measurement=None):
     lane = label.split("-")[0]
     base = f"http://127.0.0.1:{args.port}"
     cmd = [
@@ -228,7 +228,14 @@ def run(args, label, cases):
                 break
             else:
                 raise TimeoutError(label)
-            if args.paired_shortlist:
+            if measurement is not None:
+                results = measurement(
+                    base,
+                    cases,
+                    control if args.paired_shortlist and lane == "ranked" else None,
+                    path,
+                )
+            elif args.paired_shortlist:
                 from paired.measure import direct_repeats, measure_graphs
 
                 if lane == "direct":
@@ -261,24 +268,7 @@ def run(args, label, cases):
             stop(proc)
 
 
-if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    for name in ("target", "parent", "basis", "plan", "output"):
-        p.add_argument("--" + name, type=Path, required=True)
-    p.add_argument("--port", type=int, default=31465)
-    p.add_argument(
-        "--paired-shortlist",
-        type=Path,
-        help="run the paired graph study with the pinned learned shortlist",
-    )
-    p.add_argument(
-        "--fixed-length-control",
-        action="store_true",
-        help="balance both stock graphs and both Tendem heads at exactly 64 output tokens",
-    )
-    args = p.parse_args()
-    if args.fixed_length_control and not args.paired_shortlist:
-        p.error("--fixed-length-control requires --paired-shortlist")
+def validate_artifacts(args):
     for path, expected in (
         (args.basis, BASIS),
         (
@@ -301,6 +291,28 @@ if __name__ == "__main__":
             if digest(args.target / entry["path"]) != entry["sha256"]:
                 raise ValueError(f"target shard differs from manifest: {entry['path']}")
             shards += 1
+    return shards
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("target", "parent", "basis", "plan", "output"):
+        p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--port", type=int, default=31465)
+    p.add_argument(
+        "--paired-shortlist",
+        type=Path,
+        help="run the paired graph study with the pinned learned shortlist",
+    )
+    p.add_argument(
+        "--fixed-length-control",
+        action="store_true",
+        help="balance both stock graphs and both Tendem heads at exactly 64 output tokens",
+    )
+    args = p.parse_args()
+    if args.fixed_length_control and not args.paired_shortlist:
+        p.error("--fixed-length-control requires --paired-shortlist")
+    shards = validate_artifacts(args)
     plan = json.loads(args.plan.read_text())
     if (
         digest(args.target / "tokenizer-compat/tokenizer.json")
