@@ -1,0 +1,243 @@
+{
+  "scope": "200 frozen prompts, 256 output tokens each, concurrency one, RTX PRO 6000 Blackwell Server Edition, one training seed",
+  "training_code_commit": "ef7f071c330e1d1b5b38af9fb80182b7964c6272",
+  "corpus_manifest": "mixed25-corpus.json",
+  "training_seed": 42,
+  "optimizer_steps_per_arm": 64,
+  "prompt_sha256": "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d",
+  "pairing": "request-prompt-sha256",
+  "counts": {
+    "code": 60,
+    "math": 60,
+    "chat": 80
+  },
+  "model_safetensors_sha256": {
+    "parent": "e51e2336f33d88cd4cb6b35796ed95884e04e2e5a3c0c056f92518fe33de67b6",
+    "ordinary": "8995f935fe43faa0715fa3490297c8e09e35566ac7d5a7ed90fbe1acae3967ee",
+    "mixed25": "ace8675a9c18bc08222bc949fc5ebdf22cf267c6d7f8c00372e4572da5184b19"
+  },
+  "order": [
+    "public-before",
+    "parent",
+    "ordinary",
+    "mixed25",
+    "public-after"
+  ],
+  "public_repeatability": {
+    "before_tok_s": 235.52917662665757,
+    "after_tok_s": 235.76368403432616,
+    "after_over_before": 1.0009956618157771,
+    "requests": 200,
+    "same_output_ids": 200,
+    "same_verify_count": 200
+  },
+  "public": {
+    "tok_s": 235.6463719870192,
+    "tokens_per_verify": 5.700289467824538,
+    "request_ms_per_verify": 24.19001582650525
+  },
+  "native": {
+    "parent": {
+      "name": "N18K42-control-fresh-v3",
+      "tok_s": 191.5122933832792,
+      "tokens_per_verify": 4.572653389300705,
+      "request_ms_per_verify": 23.876552823422774,
+      "ratio_vs_public": 0.8127105533957842,
+      "ratio_vs_public_95": [
+        0.7882749844920873,
+        0.8375021055434713
+      ],
+      "topic_metrics": {
+        "code": {
+          "tok_s": 189.99806652371436,
+          "tokens_per_verify": 4.534986713906112,
+          "request_ms_per_verify": 23.868594017192713
+        },
+        "math": {
+          "tok_s": 341.8141909995322,
+          "tokens_per_verify": 8.458149779735683,
+          "request_ms_per_verify": 24.744876024609695
+        },
+        "chat": {
+          "tok_s": 144.6673626936238,
+          "tokens_per_verify": 3.41675008341675,
+          "request_ms_per_verify": 23.61797450232597
+        }
+      }
+    },
+    "ordinary": {
+      "name": "N18K42-early-ordinary",
+      "tok_s": 190.8571061125187,
+      "tokens_per_verify": 4.552325064461634,
+      "request_ms_per_verify": 23.852007175346344,
+      "ratio_vs_public": 0.8099301699541219,
+      "ratio_vs_public_95": [
+        0.7867391403234831,
+        0.8338001658499442
+      ],
+      "topic_metrics": {
+        "code": {
+          "tok_s": 191.6671203760608,
+          "tokens_per_verify": 4.578241430700447,
+          "request_ms_per_verify": 23.88642048629781
+        },
+        "math": {
+          "tok_s": 334.0716181057629,
+          "tokens_per_verify": 8.231511254019292,
+          "request_ms_per_verify": 24.639959840627043
+        },
+        "chat": {
+          "tok_s": 144.0767917860939,
+          "tokens_per_verify": 3.3986060404912046,
+          "request_ms_per_verify": 23.588851461497033
+        }
+      }
+    },
+    "mixed25": {
+      "name": "N18K42-early-mixed25",
+      "tok_s": 188.03260898444708,
+      "tokens_per_verify": 4.491228070175438,
+      "request_ms_per_verify": 23.885368045640032,
+      "ratio_vs_public": 0.7979440014243251,
+      "ratio_vs_public_95": [
+        0.7771081808939602,
+        0.8196006508506728
+      ],
+      "topic_metrics": {
+        "code": {
+          "tok_s": 186.12710928343054,
+          "tokens_per_verify": 4.444444444444445,
+          "request_ms_per_verify": 23.878544407394926
+        },
+        "math": {
+          "tok_s": 328.6389206327162,
+          "tokens_per_verify": 8.126984126984127,
+          "request_ms_per_verify": 24.72921987248969
+        },
+        "chat": {
+          "tok_s": 143.18602256422264,
+          "tokens_per_verify": 3.3828873472084573,
+          "request_ms_per_verify": 23.625821058694083
+        }
+      }
+    }
+  },
+  "paired": {
+    "ordinary_vs_parent": {
+      "tok_s": 190.86,
+      "ratio": 0.9966,
+      "ratio_95": [
+        0.9736,
+        1.02
+      ],
+      "families": {
+        "code": {
+          "tok_s": 191.67,
+          "ratio": 1.0088,
+          "ratio_95": [
+            0.948,
+            1.0749
+          ],
+          "tokens_per_verify": 4.578
+        },
+        "math": {
+          "tok_s": 334.07,
+          "ratio": 0.9773,
+          "ratio_95": [
+            0.9407,
+            1.0066
+          ],
+          "tokens_per_verify": 8.232
+        },
+        "chat": {
+          "tok_s": 144.08,
+          "ratio": 0.9959,
+          "ratio_95": [
+            0.9711,
+            1.0192
+          ],
+          "tokens_per_verify": 3.399
+        }
+      }
+    },
+    "mixed25_vs_parent": {
+      "tok_s": 188.03,
+      "ratio": 0.9818,
+      "ratio_95": [
+        0.9596,
+        1.0047
+      ],
+      "families": {
+        "code": {
+          "tok_s": 186.13,
+          "ratio": 0.9796,
+          "ratio_95": [
+            0.924,
+            1.0389
+          ],
+          "tokens_per_verify": 4.444
+        },
+        "math": {
+          "tok_s": 328.64,
+          "ratio": 0.9615,
+          "ratio_95": [
+            0.9222,
+            1.0
+          ],
+          "tokens_per_verify": 8.127
+        },
+        "chat": {
+          "tok_s": 143.19,
+          "ratio": 0.9898,
+          "ratio_95": [
+            0.9666,
+            1.0124
+          ],
+          "tokens_per_verify": 3.383
+        }
+      }
+    },
+    "mixed25_vs_ordinary": {
+      "tok_s": 188.03,
+      "ratio": 0.9852,
+      "ratio_95": [
+        0.964,
+        1.0079
+      ],
+      "families": {
+        "code": {
+          "tok_s": 186.13,
+          "ratio": 0.9711,
+          "ratio_95": [
+            0.9111,
+            1.0392
+          ],
+          "tokens_per_verify": 4.444
+        },
+        "math": {
+          "tok_s": 328.64,
+          "ratio": 0.9837,
+          "ratio_95": [
+            0.949,
+            1.018
+          ],
+          "tokens_per_verify": 8.127
+        },
+        "chat": {
+          "tok_s": 143.19,
+          "ratio": 0.9938,
+          "ratio_95": [
+            0.9778,
+            1.0103
+          ],
+          "tokens_per_verify": 3.383
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 0,
+    "stratification": "prompt family"
+  }
+}

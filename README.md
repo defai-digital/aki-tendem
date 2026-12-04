@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Status, 2026-12-04 UTC.** The experimental native Tendem drafter reached **81.05% of public DFlash2 speed** on 200 prompts, up from 77.17% for its parent on the same GPU. A follow-up that sampled early misses ran 2.33% slower than the fresh checkpoint on the same 200 prompts. The fresh checkpoint remains the native reference for the 95% target. Task quality for these checkpoints is still unmeasured. [Native benchmark](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark) · [Early-miss training results](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#early-miss-training-on-200-prompts)
+**Status, 2026-12-04 UTC.** On the latest 200-prompt run, the experimental native Fresh v3 drafter reached **81.27% of public DFlash2 speed**. Ordinary continuation measured 0.34% below fresh v3 and a 25% mixture of early misses measured 1.82% below it. Both paired 95% intervals included parity. The fresh checkpoint remains the native reference for the 95% target. Task quality for these checkpoints is still unmeasured. [Native benchmark](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark) · [Mixed-sampling results](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#mixed-sampling-on-200-prompts)
 
 The public Tendem fine-tune is available in [BF16](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2) and [experimental NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4).
 

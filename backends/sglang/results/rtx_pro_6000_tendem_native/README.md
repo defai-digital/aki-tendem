@@ -121,7 +121,7 @@ bash "$t/native-early-coverage.sh" ordinary "$w/mixed25"
 bash "$t/native-early-coverage.sh" mixed25 "$w/mixed25"
 ```
 
-Patched SpecForge at `01ee4bd` retained every marked block and all 15 successor targets per block in both corpora on CPU. A small-model optimizer step succeeded in each arm. The planned GPU comparison starts both arms from fresh v3 with seed 42 and 64 updates. Measure the two arms and fresh v3 on the same 200 prompts, with public DFlash2 timed before and after. Report paired intervals for mixed versus ordinary and each arm versus fresh v3. Full-scale training, speed and task quality are pending.
+Patched SpecForge at `01ee4bd` retained every marked block and all 15 successor targets per block in both corpora on CPU. A small-model optimizer step succeeded in each arm. Both full-size continuations completed 64 optimizer updates from fresh v3 with seed 42. Each processed all 2,048 rows with zero failed prompts. The 200-prompt speed results appear below. Task quality against direct decoding remains open.
 
 #### Where fresh v3 spends its verification rounds
 
@@ -135,7 +135,7 @@ On the separate 24-prompt diagnostic, a round reaches draft position *d* when it
 
 The ordinary and mixed recipes already apply exponential position weights with gamma 7. On a full 15-target block, 39.5% of the token-loss position weight falls on the first three predictions. That fraction describes the configured coefficients. The actual gradient also depends on prediction errors. Chat and math have different depth profiles on this panel. Keep gamma fixed for the mask comparison so a change in speed can be attributed to the sampling policy within this run. A separate experiment could vary gamma if the depth differences recur on more prompts.
 
-#### How to evaluate the next GPU run
+#### How to evaluate the GPU run
 
 The block-study driver now records the SHA-256 of the input token sequence with each response. Each launch also records the expected IDs by family after applying its prompt limit. The paired evaluator joins request IDs within family across runs and repeats, including reordered results. It rejects missing, duplicate, or substituted requests. For the new comparison, pass the frozen panel to the paired evaluator and require request IDs in the native speed gate. With a common directory containing all five completed lanes, run the following from the repository root.
 
@@ -155,3 +155,18 @@ python3 "$b/tendem_native_gate.py" gate --ids "$IDS" --require-prompt-ids \
 Use mixed versus ordinary to estimate the effect of changing the mask. Compare each against fresh v3 to decide which checkpoint merits another run. Inspect the paired intervals, public speed drift, and the counts of repeated public outputs and verification counts. If a gain is comparable to timing drift, repeat with the native order reversed. Check task quality against direct decoding before promoting a checkpoint.
 
 The original six speed comparisons reproduce using family order, reported as `legacy-family-index`. The public passes ran at 245.24 and 245.26 tokens/s and repeated the same outputs and round counts on 200/200 rows under that alignment. Historical rows lack individual prompt IDs. New measurements and historical measurements must be analyzed separately.
+
+#### Mixed sampling on 200 prompts
+
+The public drafter, fresh v3, ordinary continuation, mixed continuation and public drafter ran consecutively on one RTX PRO 6000 Blackwell Server Edition. Public throughput was 235.53 tokens/s before and 235.76 after. Under request-ID pairing the two public passes reproduced 200/200 output streams and 200/200 verification counts. Every lane produced 51,200 tokens. [Speed, per-topic measurements, paired intervals and checkpoint hashes](mixed25-speed.json)
+
+| Drafter | Output tokens/s | Speed relative to public | Tokens per verification | Verification rounds |
+| --- | ---: | ---: | ---: | ---: |
+| Public DFlash2, pooled | 235.65 | 100.00% | 5.70 | 8,982 |
+| Fresh v3 parent | 191.51 | 81.27% | 4.57 | 11,197 |
+| Ordinary block starts | 190.86 | 80.99% | 4.55 | 11,247 |
+| 25% forced early misses | 188.03 | 79.79% | 4.49 | 11,400 |
+
+The mixed arm measured 1.48% below ordinary sampling (paired 95% interval −3.60% to +0.79%) and 1.82% below fresh v3 (−4.04% to +0.47%). Ordinary sampling measured 0.34% below fresh v3 (−2.64% to +2.00%). All three intervals include parity. The mixed arm needed 203 more verification rounds than fresh v3. Both spent about 23.9 ms per round. The intervals describe variability across prompts for these checkpoints and this host.
+
+Keep fresh v3 as the native reference. Forcing one quarter of starts onto previous misses provided no demonstrated speed benefit at this training budget. Both arms remain below the 95% speed target. This single-seed study leaves training-data scale, backbone changes and downstream task quality unresolved.
