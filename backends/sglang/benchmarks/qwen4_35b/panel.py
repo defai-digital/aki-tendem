@@ -131,7 +131,7 @@ def runtime(args):
     }
 
 
-def run(args, label, cases, *, measurement=None):
+def run(args, label, cases, *, measurement=None, fp8_nomination=False):
     lane = label.split("-")[0]
     base = f"http://127.0.0.1:{args.port}"
     cmd = [
@@ -182,20 +182,25 @@ def run(args, label, cases, *, measurement=None):
     env = dict(
         os.environ,
         SGLANG_PLUGINS="benchmark-no-plugins",
+        PYTHONSAFEPATH="1",  # python -m must use the selected graph module before the working directory.
         TOKENIZERS_PARALLELISM="false",
     )
     for name in (
         "AX_TENDEM_CUDA_BASIS",
+        "AX_TENDEM_CUDA_NOMINATION",
         "AX_TENDEM_GRAPH_CONTROL",
         "AX_TENDEM_COMPACT_PATH",
     ):
         env.pop(name, None)
     # An empty entry would put the working directory on the server's import path.
+    inherited = env.get("PYTHONPATH", "").split(os.pathsep)
     env["PYTHONPATH"] = os.pathsep.join(
-        filter(None, [str(Path(__file__).resolve().parent), env.get("PYTHONPATH")])
+        [str(Path(__file__).resolve().parent), *filter(None, inherited)]
     )
     if lane == "ranked":
         env["AX_TENDEM_CUDA_BASIS"] = str(args.basis.resolve())
+        if fp8_nomination:
+            env["AX_TENDEM_CUDA_NOMINATION"] = "fp8"
     if args.paired_shortlist and lane == "ranked":
         control = args.output / "graph-control.byte"
         control.write_bytes(bytes([0, 255]))
@@ -263,6 +268,8 @@ def run(args, label, cases, *, measurement=None):
                 raise RuntimeError(f"{label} did not log the FP4 Marlin expert scheme")
             if lane == "ranked" and "TENDEM_RANKED_HEAD_ACTIVE" not in text:
                 raise RuntimeError("ranked readout was never attached")
+            if fp8_nomination != ("TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512" in text):
+                raise RuntimeError("unexpected standalone FP8 readout activation")
             (args.output / f"{label}.json").write_text(json.dumps(results) + "\n")
         finally:
             stop(proc)

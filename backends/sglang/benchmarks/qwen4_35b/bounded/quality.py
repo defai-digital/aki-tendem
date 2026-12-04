@@ -1,4 +1,4 @@
-"""Score natural-stop answers from the six CUDA crossover launches."""
+"""Score natural-stop answers from the CUDA crossover launches."""
 
 import argparse
 import json
@@ -13,6 +13,29 @@ from paired.score_repeats import COUNTS, MLX, digest
 from score import observed
 
 
+def launches(layout):
+    if layout == "stable":
+        return {
+            **{
+                f"ranked-{i}-stable": ("stock", "ranked", "fp8_r512", "stock_repeat")
+                for i in range(2)
+            },
+            **{f"direct-{i}-stable": ("direct",) for i in range(2)},
+        }
+    if layout in ("weightonly", "fp8"):
+        return {
+            f"{arm}-{i}-{layout}": (arm,)
+            for i, arm in enumerate(("ranked", "stock", "stock", "ranked"))
+        }
+    output = {}
+    for i, target in enumerate(
+        ("plain", "bounded", "bounded", "plain", "plain", "bounded")
+    ):
+        lane = "ranked" if i < 4 else "direct"
+        output[f"{lane}-{i}-{target}"] = ("stock", "ranked") if i < 4 else ("direct",)
+    return output
+
+
 def score(args):
     from transformers import AutoTokenizer
 
@@ -25,23 +48,26 @@ def score(args):
         if digest(tokdir / "tokenizer.json") != plan["tokenizer_sha256"]:
             raise ValueError("unexpected tokenizer")
         rows = []
-        for p in sorted(args.directory.glob("*.json")):
-            if p.stem.split("-")[0] not in ("ranked", "direct"):
-                continue
-            for r in json.loads(p.read_text()):
-                if r["panel"] == path.stem and r["mode"] == "natural":
-                    rows.append(
-                        dict(
-                            r,
-                            sample_id=f"{p.stem}/{r['arm']}/{r['domain']}/{r['id']}",
-                            launch=p.stem,
+        identities = {(c["domain"], c["id"]) for c in plan["cases"]}
+        for launch, heads in launches(args.layout).items():
+            records = json.loads((args.directory / (launch + ".json")).read_text())
+            expected = {
+                (arm, domain, idx) for arm in heads for domain, idx in identities
+            }
+            for row in records:
+                if row["panel"] == path.stem and row["mode"] == "natural":
+                    key = (row["arm"], row["domain"], row["id"])
+                    if key not in expected:
+                        raise ValueError(
+                            f"unexpected or repeated answer in {launch}: {key}"
                         )
+                    expected.remove(key)
+                    rows.append(
+                        dict(row, sample_id="/".join((launch, *key)), launch=launch)
                     )
+            if expected:
+                raise ValueError(f"missing natural answers in {launch}")
         counts = defaultdict(lambda: defaultdict(lambda: [0, 0]))
-        if len(rows) != 10 * len(plan["cases"]) or len(
-            {r["sample_id"] for r in rows}
-        ) != len(rows):
-            raise ValueError("missing or duplicate natural answers")
         with tempfile.TemporaryDirectory() as tmp:
             answers = Path(tmp) / "answers.json"
             answers.write_text(
@@ -99,5 +125,8 @@ if __name__ == "__main__":
     for name in ("directory", "target", "engine", "humaneval", "gsm8k"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--plans", type=Path, nargs=2, required=True)
+    p.add_argument(
+        "--layout", choices=("bounded", "stable", "weightonly", "fp8"), default="bounded"
+    )
     p.add_argument("--image", required=True)
     print(json.dumps(score(p.parse_args()), indent=2))

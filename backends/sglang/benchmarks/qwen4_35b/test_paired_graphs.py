@@ -3,8 +3,10 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 from paired.measure import ARMS, measure_graphs
+from stable import repeat_heads
 
 
 class PairedGraphTests(unittest.TestCase):
@@ -52,6 +54,17 @@ class PairedGraphTests(unittest.TestCase):
             )
             if null:
                 self.assertEqual(len(json.loads(null.read_text())), 2 * len(self.cases))
+
+    def test_fp8_study_rejects_a_stale_compact_capture(self):
+        cases = [dict(c, panel="holdout") for c in self.cases]
+        with patch.object(repeat_heads.panel, "generate", self.generate):
+            with self.assertRaisesRegex(ValueError, "missing draft head capture"):
+                repeat_heads.measure(None, cases, self.control, self.log, rep=0)
+            self.log.write_text(self.log.read_text().replace("compact", "fp8_r512"))
+            rows = repeat_heads.measure(None, cases, self.control, self.log, rep=0)
+        self.assertEqual(len(rows), len(cases) * 2 * len(repeat_heads.HEADS))
+        for row in rows:
+            self.assertEqual(row["arm"], repeat_heads.HEADS[row["replay"]])
 
     def test_stale_replay_fails_before_recording(self):
         with self.assertRaisesRegex(ValueError, "missing draft graph replay"):

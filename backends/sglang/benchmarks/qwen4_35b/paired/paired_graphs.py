@@ -53,7 +53,10 @@ class PairedGraphs:
         basis = model._tendem_basis_path
         if not basis:
             raise ValueError("missing trained readout")
-        for lane in ("stock", "ranked", "compact", "stock_repeat"):
+        alternative = os.environ.get("AX_TENDEM_GRAPH_THIRD_HEAD", "compact")
+        if alternative not in ("compact", "fp8_r512"):
+            raise ValueError("unexpected third draft graph")
+        for lane in ("stock", "ranked", alternative, "stock_repeat"):
             key = (
                 base_key
                 if lane == "stock"
@@ -64,6 +67,13 @@ class PairedGraphs:
             if lane == "compact":
                 model._tendem_ranked = CompactReadout(
                     model.lm_head, os.environ["AX_TENDEM_COMPACT_PATH"]
+                )
+            elif lane == "fp8_r512":
+                from fp8_ranked import FP8Ranked
+                from ranked_cuda import RankedReadout
+
+                model._tendem_ranked = FP8Ranked(
+                    RankedReadout.from_checkpoint(model.lm_head, basis), 512
                 )
             backend.capture_one(
                 key, run, capture_inputs=None, post_warmup_hook=post_warmup

@@ -25,6 +25,21 @@ def _patch(module):
 
     if _QUANT:
         module.DFlash2DraftModel.supports_quantization = True
+        if os.environ.get("TENDEM_DRAFT_CHECK_QWEN35") == "1":
+            original_init = module.DFlash2DraftModel.__init__
+
+            def checked_init(model, *args, **kwargs):
+                original_init(model, *args, **kwargs)
+                methods = {
+                    type(projection.quant_method).__name__
+                    for layer in model.layers
+                    for projection in (layer.mlp.gate_up_proj, layer.mlp.down_proj)
+                }
+                if len(model.layers) != 5 or methods != {"ModelOptNvFp4A16LinearMethod"}:
+                    raise ValueError(f"unexpected Qwen4-35B drafter MLP methods {methods}")
+                print("TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod", file=sys.stderr, flush=True)
+
+            module.DFlash2DraftModel.__init__ = checked_init
         print("TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True", file=sys.stderr, flush=True)
     if _CALIB:
         import json

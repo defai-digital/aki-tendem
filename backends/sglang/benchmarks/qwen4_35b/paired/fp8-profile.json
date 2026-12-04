@@ -1,0 +1,46 @@
+{
+  "ordinary": {
+    "stock": {
+      "median_ms": 0.7048240105311077,
+      "top16_recall": 1.0,
+      "top1_covered": 1.0
+    },
+    "ranked_bf16": {
+      "median_ms": 0.39565066496531165,
+      "top16_recall": 0.993396599466602,
+      "top1_covered": 1.0
+    },
+    "fp8_r512": {
+      "median_ms": 0.31403999527295434,
+      "top16_recall": 0.993396599466602,
+      "top1_covered": 1.0
+    },
+    "fp8_r256": {
+      "median_ms": 0.22570133209228516,
+      "top16_recall": 0.9862351510673761,
+      "top1_covered": 0.9985119054714838
+    }
+  },
+  "multilingual": {
+    "stock": {
+      "median_ms": 0.7046826680501302,
+      "top16_recall": 1.0,
+      "top1_covered": 1.0
+    },
+    "ranked_bf16": {
+      "median_ms": 0.3950386643409729,
+      "top16_recall": 0.9926525528232256,
+      "top1_covered": 1.0
+    },
+    "fp8_r512": {
+      "median_ms": 0.3114133377869924,
+      "top16_recall": 0.9926525528232256,
+      "top1_covered": 1.0
+    },
+    "fp8_r256": {
+      "median_ms": 0.22415600220362344,
+      "top16_recall": 0.9838169949750105,
+      "top1_covered": 1.0
+    }
+  }
+}

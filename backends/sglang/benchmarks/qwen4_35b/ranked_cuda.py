@@ -1,6 +1,7 @@
-"""BF16 full-vocabulary nomination and seven-slot exact reranking for a single request."""
+"""Learned full-vocabulary nomination and seven-slot BF16 reranking for a single request."""
 
 import hashlib
+import os
 from pathlib import Path
 
 import torch
@@ -59,7 +60,17 @@ class RankedReadout:
             )
         if torch.cuda.is_current_stream_capturing():
             raise RuntimeError("initialize the ranked readout during CUDA graph warmup")
-        return cls(head.weight, load_file(str(path))["tendem.readout_basis"])
+        ranked = cls(head.weight, load_file(str(path))["tendem.readout_basis"])
+        mode = os.environ.get("AX_TENDEM_CUDA_NOMINATION", "bf16")
+        if mode == "fp8":
+            from fp8_ranked import FP8Ranked
+
+            readout = FP8Ranked(ranked, 512)
+            print("TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512", flush=True)
+            return readout
+        if mode != "bf16":
+            raise ValueError("AX_TENDEM_CUDA_NOMINATION must be bf16 or fp8")
+        return ranked
 
     def __call__(self, hidden, k=16):
         if hidden.shape != (7, 2048) or k != 16:
