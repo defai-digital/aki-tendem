@@ -1115,6 +1115,71 @@
           ]
         ]
       }
+    },
+    "packaged_server_repeat_fixed_64": {
+      "stock": {
+        "tokens": 9216,
+        "rounds": 2789,
+        "tokens_per_second": 238.6244068222626,
+        "output_tokens_per_verification": 3.3044101828612407,
+        "http_ms_per_verification": 13.84774603262818
+      },
+      "ranked": {
+        "tokens": 9216,
+        "rounds": 2785,
+        "tokens_per_second": 243.94221701742515,
+        "output_tokens_per_verification": 3.3091561938958707,
+        "http_ms_per_verification": 13.565328028725315,
+        "versus_stock": {
+          "gain_percent": 2.2285273606247102,
+          "prompt_bootstrap_95_percent": [
+            -0.2599191615981211,
+            4.712550583283859
+          ]
+        },
+        "versus_stock_repeat": {
+          "gain_percent": 0.5479447971976414,
+          "prompt_bootstrap_95_percent": [
+            -2.2241859794616348,
+            3.157836485736998
+          ]
+        },
+        "versus_pooled_stock": {
+          "gain_percent": 1.3882360789111647,
+          "prompt_bootstrap_95_percent": [
+            -1.17689863512086,
+            3.7977501688501336
+          ]
+        }
+      },
+      "compact": {
+        "tokens": 9216,
+        "rounds": 2845,
+        "tokens_per_second": 243.9444842368032,
+        "output_tokens_per_verification": 3.239367311072056,
+        "http_ms_per_verification": 13.279116849912127,
+        "versus_pooled_stock": {
+          "gain_percent": 1.3891783896614385,
+          "prompt_bootstrap_95_percent": [
+            -0.637651906796155,
+            3.534499102950428
+          ]
+        }
+      },
+      "stock_repeat": {
+        "tokens": 9216,
+        "rounds": 2727,
+        "tokens_per_second": 242.6128326237296,
+        "output_tokens_per_verification": 3.3795379537953796,
+        "http_ms_per_verification": 13.929757619361936,
+        "versus_stock": {
+          "gain_percent": 1.6714240821299242,
+          "prompt_bootstrap_95_percent": [
+            0.2480771413203131,
+            3.1641286518612644
+          ]
+        }
+      }
     }
   }
 }

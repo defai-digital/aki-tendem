@@ -91,6 +91,8 @@ Each request emitted exactly 64 tokens, ignoring EOS. Each prompt used all four 
 
 On the 36-prompt holdout, ranked averaged 3.366 output tokens per verification and 13.62 ms of end-to-end time per verification. The two public captures averaged 3.361 and 3.316 tokens and 13.92 and 13.87 ms. This separates the observed round count from round cost without attributing all elapsed time to a GPU kernel. The compact route averaged 242.67 tokens/s and its interval against pooled public included zero. [Per-panel results](paired/results.json) · [Raw measurements and trace instructions](https://github.com/defai-digital/ax-tendem/releases/download/v0.2.17/qwen4-35b-paired-evidence.tar.gz)
 
+A fresh server running the packaged harness repeated the fixed-length 36-prompt panel. Ranked served 243.94 tokens/s. The two public graphs served 238.62 and 242.61. The pooled comparison was +1.39% (95% interval -1.18% to +3.80%).
+
 ### Greedy repeatability on the target
 
 Six identical direct requests were each replayed three times. Explicit greedy sampling parameters and seed, serial scheduling, disabling decode graphs, and disabling the Marlin atomic-add option individually left differences. SGLang's full deterministic mode stopped at the unsupported graph-safe QSA top-k path on this GPU.
