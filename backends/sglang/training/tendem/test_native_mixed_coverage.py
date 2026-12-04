@@ -5,7 +5,7 @@ import random
 import tempfile
 import unittest
 
-from native_mixed_coverage import ARMS, build, read, sample_row
+from native_mixed_coverage import ARMS, BLOCK, build, read, sample_row
 
 
 class MixedCoverageTest(unittest.TestCase):
@@ -19,6 +19,27 @@ class MixedCoverageTest(unittest.TestCase):
             sample_row(mask[:-1], 1, random.Random(2))
         with self.assertRaises(ValueError):
             sample_row([0, 2, 0] + [1] * 18, 0, random.Random(2))
+
+    def test_randomized_masks_keep_arm_sizes_horizon_and_coupling(self):
+        rng = random.Random(0)
+        for trial in range(3000):
+            answer = rng.randint(BLOCK, 80)
+            prompt = rng.randint(0, 5)
+            starts = list(range(prompt, prompt + answer - BLOCK + 1))
+            misses = sorted(rng.sample(starts, rng.randint(1, min(6, len(starts)))))
+            mask = [0] * prompt + [2 if i in misses else 1 for i in range(prompt, prompt + answer)]
+            forced = rng.randint(0, len(misses))
+            marks = sample_row(mask, forced, random.Random(trial))
+            ordinary, mixed = marks["ordinary"], marks["mixed25"]
+            with self.subTest(trial=trial):
+                self.assertEqual(len(ordinary), len(misses))
+                self.assertEqual(len(mixed), len(misses))
+                self.assertLessEqual(ordinary | mixed, set(starts))
+                self.assertGreaterEqual(len(mixed & set(misses)), forced)
+                self.assertLessEqual(len(mixed - ordinary), forced)
+                width = len(starts)
+                for i in ordinary | mixed:
+                    self.assertIn(4 * (i - prompt) // width, (0, 1, 2, 3))
 
     def test_matched_family_budget_and_replay(self):
         rows = [{"id": f"{source}:{i}", "input_ids": list(range(41)),
