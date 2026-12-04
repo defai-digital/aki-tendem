@@ -147,3 +147,60 @@ export AX_TENDEM_QWEN4_DRAFT_SHA256=$(shasum -a 256 grouped-candidate/model.safe
 "$MLX_PY" "$BENCH/group_eval.py" --target "$TARGET" --parent grouped-parent.json \
   --candidate grouped-derived.json --direct grouped-direct.json --receipt grouped-candidate/calibration.json
 ```
+
+## Context-dependent selector projection
+
+The selector multiplies 256 projected hidden channels by the predecessor embedding, then scores 16 successor embeddings. Tendem learns a bounded gain for each channel and folds it into the corresponding row of the public BF16 hidden projection. This needs no additional serving operation. The training loss is 16-way cross-entropy on verified decisions where the target token is present, with equal prompt weights. We compared three regularization strengths and the unchanged parent on separate development prompts. GLM 5.4 contributed the bounded-gain and margin-binning design. MiniMax M4 reviewed the timing controls.
+
+The 24 training prompts supplied 858 covered decisions and the 24 development prompts supplied 855. Reconstructing the served edge scores from the predecessor-weighted features and successor weights had relative L2 error below 0.17% on both splits. The selected regularization coefficient was 1.0. Development conditional loss moved from 0.96766 to 0.96639. On the fixed development paths, the update recovered 14 decisions and lost seven. All 21 switches occurred at a public top-two score gap below 1.0. Among the 61 covered decisions with a gap below 0.25, the public selector got 17 correct and the fitted selector got 23. This diagnostic uses only the parent's reached candidates. [Margin breakdown](projection-margins.json)
+
+The independent speed panel interleaves 12 HumanEval, 12 GSM8K and 12 chat requests. Each is capped at 128 output tokens. The optimized MLX build times each resident request from prefill through greedy generation with tracing off, and excludes loading and the warm-up request. Each clock comparison uses the same tokenized inputs and target. Public, candidate and direct all produced identical output on 36/36 requests (3,890 tokens per route). Public used 1,036 verification rounds and Tendem used 1,040. All three passed 2/12 HumanEval tests and 4/12 numeric math checks at this cap. Chat output agreement was 12/12; no independent chat rubric was scored. [Task checks](projection-quality.json)
+
+On the M2 Ultra, the public–candidate–public timing sequence measured **40.82, 43.65 and 43.51 output tokens/s**. Direct decoding measured 50.02 tokens/s. The public baseline drifted by 6.58% across passes. We therefore ran a second comparison with both drafters resident, alternating their order on each prompt and reversing it on a second pass. Both models reproduced every token and round count from their original runs. The result was **43.25 tokens/s for public and 43.13 for Tendem**, a **−0.28%** throughput change (paired, domain-stratified bootstrap 95% interval **−0.49% to −0.07%**, 10,000 samples, seed 754). The two passes gave −0.26% and −0.31%. Treat the public drafter as the baseline. The timing interval describes prompt variation on this host. [Timing results and per-prompt observations](projection-results.json)
+
+After export, 98.12% of the projection elements changed. The BF16 update retained 99.99% of the intended update's L2 norm. Relative L2 error of the update itself was 1.02%. The data therefore show a small development ranking gain that did not transfer to held-out rounds or speed. A larger controlled fit can test whether mixing projection channels improves decisions.
+
+### Reproduce the projection fit and speed comparison
+
+Use the pinned engine and public snapshot described above, with the selector and feature tracing patches applied. Apply the projection patch, then compile the diagnostic runner. Run the coding, chat and selector_test splits with the public drafter, using the same binary for all three.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/projection-trace.patch"
+cp "$BENCH"/qwen4_{selector,paired}_panel.rs "$ENGINE/crates/ax-engine-mlx/src/bin/"
+(cd "$ENGINE" && cargo build --locked -p ax-engine-mlx --bin qwen4_selector_panel)
+for split in coding chat selector_test; do
+  AX_TENDEM_PROJECTION_TRACE=1 "$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" \
+    --draft "$PARENT" --split "$split" --out "$split.json"
+done
+OMP_NUM_THREADS=4 "$SF_PY" "$BENCH/fit_projection.py" --parent "$PARENT" \
+  --coding coding.json --chat chat.json --selector-test selector_test.json --out projection-candidate
+"$SF_PY" "$BENCH/selector_margins.py" --development selector_test.json --parent "$PARENT" \
+  --receipt projection-candidate/calibration.json
+export AX_TENDEM_QWEN4_DRAFT_SHA256=$(shasum -a 256 projection-candidate/model.safetensors | cut -d' ' -f1)
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx --bin qwen4_selector_panel --bin qwen4_paired_panel)
+```
+
+Set `HUMANEVAL` and `GSM8K` to the test parquet files in the pinned snapshots. The preparation command verifies both file digests and requires PyArrow and Transformers. Set `RELEASE` to the release build directory. The output plan records the row IDs, token IDs and target identity. [HumanEval snapshot](https://huggingface.co/datasets/openai/openai_humaneval/tree/7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544) · [GSM8K snapshot](https://huggingface.co/datasets/openai/gsm8k/tree/740312add88f781978c0658806c59bc2815b9866)
+
+```sh
+"$MLX_PY" "$BENCH/projection_panel.py" prepare --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" \
+  --target "$TARGET" --out plan.json
+panel() { "$MLX_PY" "$BENCH/projection_panel.py" run --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --plan plan.json "$@"; }
+panel --draft "$PARENT" --out before.json
+panel --draft projection-candidate --out fitted.json
+panel --draft "$PARENT" --out after.json
+panel --out direct.json
+python -c 'import json; r=[c["request"] for c in json.load(open("plan.json"))["cases"]]; print(json.dumps([dict(r[0],max_new_tokens=24),*r]))' > paired-input.json
+"$RELEASE/qwen4_paired_panel" "$TARGET" "$PARENT" projection-candidate < paired-input.json > paired.jsonl
+"$MLX_PY" "$BENCH/projection_results.py" --plan plan.json --before before.json --candidate fitted.json \
+  --after after.json --direct direct.json --receipt projection-candidate/calibration.json --crossed paired.jsonl \
+  --crossed-engine "$RELEASE/qwen4_paired_panel"
+```
+
+The quality command runs generated functions against the HumanEval assertions in fresh, network-disabled, read-only containers. Set `IMAGE_ID` to the local immutable image ID of a Linux Python image with a `python` command. The math check compares the number at the end of the generated answer with the gold numeric answer.
+
+```sh
+"$MLX_PY" "$BENCH/projection_quality.py" --image "$IMAGE_ID" --target "$TARGET" \
+  --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" --public after.json --candidate fitted.json --direct direct.json
+```

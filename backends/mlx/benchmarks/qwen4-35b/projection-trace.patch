@@ -1,0 +1,30 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -325,7 +325,8 @@
+         let a = take(&selector.predecessor_codebook, &pred, 0, None);
+         let h = reshape(&rows(&projected, pos, pos + 1), &[1, rank], None);
+         let b = take(&selector.successor_codebook, &ids, 0, None);
+-        let edges = matmul(&multiply(&a, &h, None), &transpose(&b, &[1, 0], None), None);
++        let transition = multiply(&a, &h, None);
++        let edges = matmul(&transition, &transpose(&b, &[1, 0], None), None);
+         let scores = add(
+             &reshape(&rows(&unaries, pos, pos + 1), &[1, top_k], None),
+             &edges,
+@@ -337,9 +338,15 @@
+             let unary = rows(&unaries, pos, pos + 1);
+             let edge = astype(&edges, MlxDtype::Float32, None);
+             try_eval(&[&ids, &unary, &edge])?;
+-            eprintln!("TENDEM_SLOT {}", serde_json::json!({
++            let mut row = serde_json::json!({
+                 "slot": pos, "ids": ids.data_u32(), "unary": unary.data_f32(), "edge": edge.data_f32()
+-            }));
++            });
++            if std::env::var_os("AX_TENDEM_PROJECTION_TRACE").is_some() {
++                let values = mlx_sys::contiguous(&astype(&transition, MlxDtype::Float32, None), None);
++                try_eval(&[&values])?;
++                row["transition"] = serde_json::json!(values.data_f32());
++            }
++            eprintln!("TENDEM_SLOT {row}");
+         }
+         path.push(pred.clone());
+     }

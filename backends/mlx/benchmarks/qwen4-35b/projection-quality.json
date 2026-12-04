@@ -1,0 +1,311 @@
+{
+  "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "cases": {
+    "public": {
+      "coding": [
+        {
+          "id": "27",
+          "passed": true
+        },
+        {
+          "id": "118",
+          "passed": false
+        },
+        {
+          "id": "126",
+          "passed": false
+        },
+        {
+          "id": "162",
+          "passed": true
+        },
+        {
+          "id": "96",
+          "passed": false
+        },
+        {
+          "id": "110",
+          "passed": false
+        },
+        {
+          "id": "75",
+          "passed": false
+        },
+        {
+          "id": "116",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": false
+        },
+        {
+          "id": "71",
+          "passed": false
+        },
+        {
+          "id": "142",
+          "passed": false
+        },
+        {
+          "id": "86",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "548",
+          "passed": false
+        },
+        {
+          "id": "1116",
+          "passed": false
+        },
+        {
+          "id": "156",
+          "passed": true
+        },
+        {
+          "id": "165",
+          "passed": false
+        },
+        {
+          "id": "20",
+          "passed": false
+        },
+        {
+          "id": "1170",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": true
+        },
+        {
+          "id": "1183",
+          "passed": false
+        },
+        {
+          "id": "900",
+          "passed": false
+        },
+        {
+          "id": "436",
+          "passed": false
+        },
+        {
+          "id": "412",
+          "passed": true
+        },
+        {
+          "id": "55",
+          "passed": true
+        }
+      ]
+    },
+    "candidate": {
+      "coding": [
+        {
+          "id": "27",
+          "passed": true
+        },
+        {
+          "id": "118",
+          "passed": false
+        },
+        {
+          "id": "126",
+          "passed": false
+        },
+        {
+          "id": "162",
+          "passed": true
+        },
+        {
+          "id": "96",
+          "passed": false
+        },
+        {
+          "id": "110",
+          "passed": false
+        },
+        {
+          "id": "75",
+          "passed": false
+        },
+        {
+          "id": "116",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": false
+        },
+        {
+          "id": "71",
+          "passed": false
+        },
+        {
+          "id": "142",
+          "passed": false
+        },
+        {
+          "id": "86",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "548",
+          "passed": false
+        },
+        {
+          "id": "1116",
+          "passed": false
+        },
+        {
+          "id": "156",
+          "passed": true
+        },
+        {
+          "id": "165",
+          "passed": false
+        },
+        {
+          "id": "20",
+          "passed": false
+        },
+        {
+          "id": "1170",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": true
+        },
+        {
+          "id": "1183",
+          "passed": false
+        },
+        {
+          "id": "900",
+          "passed": false
+        },
+        {
+          "id": "436",
+          "passed": false
+        },
+        {
+          "id": "412",
+          "passed": true
+        },
+        {
+          "id": "55",
+          "passed": true
+        }
+      ]
+    },
+    "direct": {
+      "coding": [
+        {
+          "id": "27",
+          "passed": true
+        },
+        {
+          "id": "118",
+          "passed": false
+        },
+        {
+          "id": "126",
+          "passed": false
+        },
+        {
+          "id": "162",
+          "passed": true
+        },
+        {
+          "id": "96",
+          "passed": false
+        },
+        {
+          "id": "110",
+          "passed": false
+        },
+        {
+          "id": "75",
+          "passed": false
+        },
+        {
+          "id": "116",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": false
+        },
+        {
+          "id": "71",
+          "passed": false
+        },
+        {
+          "id": "142",
+          "passed": false
+        },
+        {
+          "id": "86",
+          "passed": false
+        }
+      ],
+      "math": [
+        {
+          "id": "548",
+          "passed": false
+        },
+        {
+          "id": "1116",
+          "passed": false
+        },
+        {
+          "id": "156",
+          "passed": true
+        },
+        {
+          "id": "165",
+          "passed": false
+        },
+        {
+          "id": "20",
+          "passed": false
+        },
+        {
+          "id": "1170",
+          "passed": false
+        },
+        {
+          "id": "154",
+          "passed": true
+        },
+        {
+          "id": "1183",
+          "passed": false
+        },
+        {
+          "id": "900",
+          "passed": false
+        },
+        {
+          "id": "436",
+          "passed": false
+        },
+        {
+          "id": "412",
+          "passed": true
+        },
+        {
+          "id": "55",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
