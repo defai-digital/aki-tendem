@@ -1,0 +1,260 @@
+{
+  "groups": {
+    "multilingual": {
+      "public": 385,
+      "uniform": 432,
+      "mixed": 387
+    },
+    "original": {
+      "public": 184,
+      "uniform": 181,
+      "mixed": 183
+    }
+  },
+  "promote": true,
+  "train_prompts": 48,
+  "train_rounds": 1130,
+  "mixed_model_sha256": "59ff331394989b51195abb89110eee84927911a869873fe7068b41f6979526c3",
+  "scope": "On-policy BF16 draft activations from one M2 Ultra. Equal numbers and caps of training prompts. Replacing half of them changes both their languages/topics and the realized number of reached model states. Results shown here are selection data.",
+  "fit": {
+    "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+    "parent_parameters": 395158784,
+    "train_receipt_sha256": "1725e235de9a7272524cc79eb1c688810f80308151f6b9b096e01435f69ec8a9",
+    "validation_receipt_sha256": "a58751c68e808fb858b5134f3596be2a4398edf081e9af14b66d039e06dbc62c",
+    "artifacts": {
+      "student": {
+        "width": 5376,
+        "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+        "weights": "59ff331394989b51195abb89110eee84927911a869873fe7068b41f6979526c3",
+        "parameters": 371565824
+      },
+      "uncorrected": {
+        "width": 5376,
+        "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+        "weights": "10da8823bc0822b761c515272ce472ade7d7b01bca101e8883627d90f7383818",
+        "parameters": 371565824
+      },
+      "random": {
+        "width": 5376,
+        "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+        "weights": "fd8ba941c7092a32320fd3b4f52d523a0506d1119d8c757917b1575aa79a696e",
+        "parameters": 371565824
+      }
+    },
+    "validation": [
+      {
+        "uncorrected": 0.12557132519698624,
+        "compensated": 0.11850881209910342,
+        "unrounded": 0.11850351772330184
+      },
+      {
+        "uncorrected": 0.12166593881324489,
+        "compensated": 0.11146691870264117,
+        "unrounded": 0.11145701021850697
+      },
+      {
+        "uncorrected": 0.09456056813395347,
+        "compensated": 0.08876739347802376,
+        "unrounded": 0.08876282442061315
+      },
+      {
+        "uncorrected": 0.09419916760264894,
+        "compensated": 0.09162847822599288,
+        "unrounded": 0.09162217008445557
+      },
+      {
+        "uncorrected": 0.09961765646081712,
+        "compensated": 0.09368529126275654,
+        "unrounded": 0.09368533685082536
+      }
+    ]
+  },
+  "training_budget": {
+    "original": {
+      "prompts": 48,
+      "rounds": 769,
+      "tokens": 2647,
+      "activation_rows": 6152
+    },
+    "mixed": {
+      "prompts": 48,
+      "rounds": 1130,
+      "tokens": 2538,
+      "activation_rows": 9040
+    }
+  },
+  "per_request": {
+    "original": [
+      {
+        "index": 0,
+        "tokens": 56,
+        "public": 14,
+        "uniform": 12,
+        "mixed": 12
+      },
+      {
+        "index": 1,
+        "tokens": 56,
+        "public": 11,
+        "uniform": 11,
+        "mixed": 12
+      },
+      {
+        "index": 2,
+        "tokens": 56,
+        "public": 25,
+        "uniform": 24,
+        "mixed": 24
+      },
+      {
+        "index": 3,
+        "tokens": 56,
+        "public": 10,
+        "uniform": 10,
+        "mixed": 11
+      },
+      {
+        "index": 4,
+        "tokens": 56,
+        "public": 12,
+        "uniform": 14,
+        "mixed": 14
+      },
+      {
+        "index": 5,
+        "tokens": 56,
+        "public": 14,
+        "uniform": 14,
+        "mixed": 14
+      },
+      {
+        "index": 6,
+        "tokens": 56,
+        "public": 12,
+        "uniform": 11,
+        "mixed": 12
+      },
+      {
+        "index": 7,
+        "tokens": 56,
+        "public": 11,
+        "uniform": 12,
+        "mixed": 11
+      },
+      {
+        "index": 8,
+        "tokens": 56,
+        "public": 24,
+        "uniform": 23,
+        "mixed": 24
+      },
+      {
+        "index": 9,
+        "tokens": 56,
+        "public": 9,
+        "uniform": 9,
+        "mixed": 9
+      },
+      {
+        "index": 10,
+        "tokens": 56,
+        "public": 22,
+        "uniform": 20,
+        "mixed": 21
+      },
+      {
+        "index": 11,
+        "tokens": 56,
+        "public": 20,
+        "uniform": 21,
+        "mixed": 19
+      }
+    ],
+    "multilingual": [
+      {
+        "index": 0,
+        "tokens": 56,
+        "public": 38,
+        "uniform": 42,
+        "mixed": 38
+      },
+      {
+        "index": 1,
+        "tokens": 56,
+        "public": 37,
+        "uniform": 40,
+        "mixed": 37
+      },
+      {
+        "index": 2,
+        "tokens": 56,
+        "public": 26,
+        "uniform": 30,
+        "mixed": 27
+      },
+      {
+        "index": 3,
+        "tokens": 56,
+        "public": 34,
+        "uniform": 38,
+        "mixed": 34
+      },
+      {
+        "index": 4,
+        "tokens": 56,
+        "public": 30,
+        "uniform": 34,
+        "mixed": 30
+      },
+      {
+        "index": 5,
+        "tokens": 56,
+        "public": 35,
+        "uniform": 39,
+        "mixed": 37
+      },
+      {
+        "index": 6,
+        "tokens": 56,
+        "public": 37,
+        "uniform": 41,
+        "mixed": 35
+      },
+      {
+        "index": 7,
+        "tokens": 56,
+        "public": 32,
+        "uniform": 34,
+        "mixed": 32
+      },
+      {
+        "index": 8,
+        "tokens": 56,
+        "public": 25,
+        "uniform": 31,
+        "mixed": 24
+      },
+      {
+        "index": 9,
+        "tokens": 56,
+        "public": 39,
+        "uniform": 43,
+        "mixed": 39
+      },
+      {
+        "index": 10,
+        "tokens": 56,
+        "public": 29,
+        "uniform": 37,
+        "mixed": 32
+      },
+      {
+        "index": 11,
+        "tokens": 56,
+        "public": 23,
+        "uniform": 23,
+        "mixed": 22
+      }
+    ]
+  }
+}
