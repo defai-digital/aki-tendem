@@ -1,0 +1,1215 @@
+{
+  "gpu": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver": "595.112.07",
+    "torch": "2.14.1",
+    "nvcc": "13.2.86",
+    "sglang": "0.5.23",
+    "sglang_source": "/tmp/tendem-0215/env/lib/python3.12/site-packages/sglang",
+    "source_revision": null,
+    "target_manifest_sha256": "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
+    "target_expert_kernel": "FP4 Marlin MoE, weight-only NVFP4 experts; other target layers BF16; --fp4-gemm-backend not consulted",
+    "target_weight_shards_checked": 33
+  },
+  "initial_stage_unequal": {
+    "011": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 42,
+      "activated": 42,
+      "down": 42,
+      "output": 42
+    },
+    "111": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    },
+    "001": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 41,
+      "activated": 41,
+      "down": 41,
+      "output": 41
+    },
+    "010": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 40,
+      "activated": 40,
+      "down": 40,
+      "output": 40
+    },
+    "000": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 40,
+      "activated": 37,
+      "down": 33,
+      "output": 27
+    },
+    "100": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    }
+  },
+  "replication_stage_unequal": {
+    "stock_gate1_down1": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 39,
+      "activated": 39,
+      "down": 39,
+      "output": 39
+    },
+    "frozen_gate1_down1": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    },
+    "stock_gate0_down1": {
+      "aligned_tokens": 41,
+      "aligned_experts": 0,
+      "gate_up": 38,
+      "activated": 37,
+      "down": 41,
+      "output": 41
+    },
+    "stock_gate1_down0": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 38,
+      "activated": 38,
+      "down": 38,
+      "output": 38
+    },
+    "stock_gate0_down0": {
+      "aligned_tokens": 42,
+      "aligned_experts": 0,
+      "gate_up": 38,
+      "activated": 38,
+      "down": 36,
+      "output": 28
+    },
+    "frozen_gate0_down0": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    },
+    "sort_gate1_down1": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    },
+    "canonical_gate1_down1": {
+      "aligned_tokens": 0,
+      "aligned_experts": 0,
+      "gate_up": 0,
+      "activated": 0,
+      "down": 0,
+      "output": 0
+    }
+  },
+  "canonical_matches_sort": 6,
+  "six_prompt": {
+    "capture_stock": {
+      "direct": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          3,
+          3,
+          3,
+          2,
+          3,
+          3
+        ],
+        "unique_first_token_top5": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    "sort": {
+      "direct": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "stock": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 11
+      },
+      "ranked": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 11
+      }
+    },
+    "canonical": {
+      "direct": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          3,
+          2,
+          1,
+          1,
+          2,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "stock": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          3,
+          3,
+          1,
+          1,
+          2,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 7
+      },
+      "ranked": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          1,
+          3,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 10
+      }
+    },
+    "canonical_ordered": {
+      "direct": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          2,
+          3,
+          1,
+          1,
+          3,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "stock": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 8
+      },
+      "ranked": {
+        "prompt_ids": [
+          [
+            "coding",
+            "130"
+          ],
+          [
+            "math",
+            "74"
+          ],
+          [
+            "chat",
+            "0"
+          ],
+          [
+            "coding",
+            "101"
+          ],
+          [
+            "math",
+            "625"
+          ],
+          [
+            "chat",
+            "1"
+          ]
+        ],
+        "unique_outputs": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ],
+        "unique_first_token_top5": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "matches_same_pass_direct": 9
+      }
+    }
+  },
+  "panel24": {
+    "plan_sha256": "3135a5818b349a620fa619ba3420f726aaf7801d9b9e13846893d622cbc054d4",
+    "speed": {
+      "stock": {
+        "tokens_per_second": 293.1146368453737,
+        "output_tokens_per_verification": 4.002838221381268,
+        "tokens": 12693,
+        "rounds": 3171,
+        "tokens_per_second_by_pass": [
+          293.08028564624027,
+          295.0024995680706,
+          288.380314623952,
+          286.7434981650252,
+          301.63988328136764,
+          294.48045562504774
+        ],
+        "unique_outputs_per_prompt": [
+          6,
+          6,
+          1,
+          2,
+          2,
+          6,
+          1,
+          4,
+          5,
+          1,
+          6,
+          6,
+          1,
+          1,
+          5,
+          1,
+          1,
+          1,
+          2,
+          3,
+          6,
+          1,
+          4,
+          6
+        ]
+      },
+      "ranked": {
+        "tokens_per_second": 293.73766326112457,
+        "output_tokens_per_verification": 3.8880778588807785,
+        "tokens": 12784,
+        "rounds": 3288,
+        "tokens_per_second_by_pass": [
+          295.00471035181783,
+          284.0658848948677,
+          289.50250276427465,
+          291.65758947471494,
+          304.4878038106556,
+          299.6470344726868
+        ],
+        "unique_outputs_per_prompt": [
+          5,
+          6,
+          1,
+          3,
+          3,
+          6,
+          1,
+          5,
+          5,
+          1,
+          5,
+          6,
+          1,
+          1,
+          4,
+          2,
+          2,
+          1,
+          2,
+          5,
+          6,
+          1,
+          2,
+          6
+        ],
+        "gain_percent": 0.21255383984100096,
+        "prompt_bootstrap_95_percent": [
+          -2.650023644890631,
+          2.936166579609134
+        ]
+      },
+      "compact": {
+        "tokens_per_second": 283.4684562290869,
+        "output_tokens_per_verification": 3.659994280812125,
+        "tokens": 12799,
+        "rounds": 3497,
+        "tokens_per_second_by_pass": [
+          283.079145191262,
+          285.085402112989,
+          277.9905572139536,
+          284.3411588082191,
+          289.97486474759455,
+          281.0803468936901
+        ],
+        "unique_outputs_per_prompt": [
+          6,
+          4,
+          1,
+          3,
+          2,
+          6,
+          1,
+          3,
+          5,
+          1,
+          5,
+          6,
+          1,
+          1,
+          4,
+          1,
+          1,
+          1,
+          2,
+          5,
+          6,
+          2,
+          4,
+          6
+        ],
+        "gain_percent": -3.2909242336388145,
+        "prompt_bootstrap_95_percent": [
+          -6.028833338586925,
+          -0.3670036599030646
+        ]
+      },
+      "identical_ranked_stock_outputs": {
+        "pairs": 65,
+        "distinct_prompts": 16,
+        "total_pairs": 144,
+        "gain_percent": 1.8453271091429135
+      },
+      "independent_stock_graph": {
+        "gain_percent": 2.1901399770259067,
+        "prompt_bootstrap_95_percent": [
+          0.10918487820412714,
+          4.715571915180461
+        ]
+      }
+    },
+    "quality": {
+      "direct": {
+        "coding": [
+          6,
+          48
+        ],
+        "math": [
+          15,
+          48
+        ],
+        "chat": [
+          12,
+          12
+        ]
+      },
+      "stock": {
+        "coding": [
+          6,
+          48
+        ],
+        "math": [
+          17,
+          48
+        ],
+        "chat": [
+          12,
+          12
+        ]
+      },
+      "ranked": {
+        "coding": [
+          6,
+          48
+        ],
+        "math": [
+          17,
+          48
+        ],
+        "chat": [
+          12,
+          12
+        ]
+      },
+      "compact": {
+        "coding": [
+          6,
+          48
+        ],
+        "math": [
+          15,
+          48
+        ],
+        "chat": [
+          12,
+          12
+        ]
+      }
+    },
+    "matches_same_pass_direct": {
+      "stock": 60,
+      "ranked": 61,
+      "compact": 59
+    },
+    "identical_across_six": {
+      "direct": 6,
+      "stock": 9,
+      "ranked": 7,
+      "compact": 8
+    }
+  },
+  "eager_layer_trace": {
+    "0": {
+      "comparisons": 12,
+      "earliest_different_hook": {
+        "all_equal": 12
+      },
+      "distinct_prompts": 6
+    },
+    "1": {
+      "comparisons": 12,
+      "earliest_different_hook": {
+        "14.mlp.gate": 2,
+        "20.linear_attn": 2,
+        "35.mlp.gate": 1,
+        "all_equal": 4,
+        "4.linear_attn": 1,
+        "29.mlp.gate": 1,
+        "8.mlp.experts": 1
+      },
+      "distinct_prompts": 6
+    },
+    "2": {
+      "comparisons": 12,
+      "earliest_different_hook": {
+        "15.mlp.gate": 2,
+        "20.linear_attn": 2,
+        "36.linear_attn": 1,
+        "all_equal": 1,
+        "9.linear_attn": 2,
+        "4.linear_attn": 1,
+        "29.linear_attn": 1,
+        "37.linear_attn": 1,
+        "30.linear_attn": 1
+      },
+      "distinct_prompts": 6
+    },
+    "3": {
+      "comparisons": 12,
+      "earliest_different_hook": {
+        "4.linear_attn": 3,
+        "20.linear_attn": 2,
+        "36.linear_attn": 1,
+        "all_equal": 1,
+        "9.linear_attn": 2,
+        "29.linear_attn": 1,
+        "37.linear_attn": 1,
+        "30.linear_attn": 1
+      },
+      "distinct_prompts": 6
+    },
+    "4": {
+      "comparisons": 12,
+      "earliest_different_hook": {
+        "4.linear_attn": 3,
+        "20.linear_attn": 2,
+        "36.linear_attn": 1,
+        "34.mlp.experts": 1,
+        "9.linear_attn": 1,
+        "29.linear_attn": 1,
+        "37.linear_attn": 1,
+        "3.mlp.gate": 2
+      },
+      "distinct_prompts": 6
+    }
+  },
+  "gdn_entry": {
+    "layer_repeat_comparisons": 360,
+    "all_checks": {
+      "conv": 360,
+      "temporal": 360,
+      "projected_0": 360,
+      "projected_1": 360,
+      "a": 360,
+      "b": 360
+    },
+    "unequal": {
+      "projected_0": 62,
+      "projected_1": 61,
+      "a": 61,
+      "b": 61
+    },
+    "changed_layers_by_prompt": {
+      "projected_0": {
+        "27869f95de": [
+          16,
+          16,
+          17,
+          17,
+          18,
+          18,
+          20,
+          20,
+          21,
+          21,
+          22,
+          22,
+          24,
+          24,
+          25,
+          25,
+          26,
+          26,
+          28,
+          28,
+          29,
+          29,
+          30,
+          30,
+          32,
+          32,
+          33,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "19db4cf11a": [
+          20,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "1aa9d86121": [
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38
+        ]
+      },
+      "projected_1": {
+        "27869f95de": [
+          16,
+          16,
+          17,
+          17,
+          18,
+          18,
+          20,
+          20,
+          21,
+          21,
+          22,
+          22,
+          24,
+          24,
+          25,
+          25,
+          26,
+          26,
+          28,
+          28,
+          29,
+          29,
+          30,
+          30,
+          32,
+          32,
+          33,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "19db4cf11a": [
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "1aa9d86121": [
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38
+        ]
+      },
+      "a": {
+        "27869f95de": [
+          16,
+          16,
+          17,
+          17,
+          18,
+          18,
+          20,
+          20,
+          21,
+          21,
+          22,
+          22,
+          24,
+          24,
+          25,
+          25,
+          26,
+          26,
+          28,
+          28,
+          29,
+          29,
+          30,
+          30,
+          32,
+          32,
+          33,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "19db4cf11a": [
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "1aa9d86121": [
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38
+        ]
+      },
+      "b": {
+        "27869f95de": [
+          16,
+          16,
+          17,
+          17,
+          18,
+          18,
+          20,
+          20,
+          21,
+          21,
+          22,
+          22,
+          24,
+          24,
+          25,
+          25,
+          26,
+          26,
+          28,
+          28,
+          29,
+          29,
+          30,
+          30,
+          32,
+          32,
+          33,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "19db4cf11a": [
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          34,
+          36,
+          36,
+          37,
+          37,
+          38,
+          38
+        ],
+        "1aa9d86121": [
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38
+        ]
+      }
+    }
+  },
+  "expert_time_ms": {
+    "004044f4f1": {
+      "prompt_tokens": 35,
+      "median_ms_per_layer": {
+        "stock": 0.149452805519104,
+        "canonical": 0.2123520016670227,
+        "canonical_ordered": 0.21283841133117676
+      }
+    },
+    "19db4cf11a": {
+      "prompt_tokens": 158,
+      "median_ms_per_layer": {
+        "stock": 0.25512319803237915,
+        "canonical": 0.32102398872375487,
+        "canonical_ordered": 0.3244287967681885
+      }
+    },
+    "1aa9d86121": {
+      "prompt_tokens": 33,
+      "median_ms_per_layer": {
+        "stock": 0.15905279517173768,
+        "canonical": 0.2228231906890869,
+        "canonical_ordered": 0.224127197265625
+      }
+    },
+    "27869f95de": {
+      "prompt_tokens": 278,
+      "median_ms_per_layer": {
+        "stock": 0.2915768027305603,
+        "canonical": 0.4010071992874146,
+        "canonical_ordered": 0.40615358352661135
+      }
+    },
+    "846caa146b": {
+      "prompt_tokens": 85,
+      "median_ms_per_layer": {
+        "stock": 0.2215424060821533,
+        "canonical": 0.28625919818878176,
+        "canonical_ordered": 0.2896384000778198
+      }
+    },
+    "c71739b189": {
+      "prompt_tokens": 155,
+      "median_ms_per_layer": {
+        "stock": 0.25615360736846926,
+        "canonical": 0.3217407941818237,
+        "canonical_ordered": 0.3248824000358581
+      }
+    }
+  }
+}

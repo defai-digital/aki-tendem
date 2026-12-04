@@ -94,10 +94,20 @@ def main():
     if a.repeats < 2:
         p.error("at least two repeats are required")
     module = importlib.import_module(MODULE)
+    if getattr(module, "STABLE_NVFP4_ROUTES", False) or getattr(
+        module, "ORDERED_NVFP4_REDUCE", False
+    ):
+        p.error(
+            "unset both target arithmetic switches before replaying stock alignment"
+        )
     payload = torch.load(a.weights, map_location="cpu", weights_only=True)
     args = {
         k: v.cuda() if isinstance(v, torch.Tensor) else v for k, v in payload.items()
     }
+    if args["inplace"] or args["no_combine"] or args["expert_map"] is not None:
+        raise ValueError(
+            "expected a non-aliased, combined, single-device expert capture"
+        )
     paths = {}
     for f in sorted(a.inputs.glob("*.pt")):
         paths.setdefault(f.name.split("_")[0], f)

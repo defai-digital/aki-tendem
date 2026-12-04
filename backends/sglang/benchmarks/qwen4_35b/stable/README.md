@@ -19,6 +19,30 @@ Six frozen requests (two code, two math and two chat) each ran three times with 
 
 The initial five reported token IDs and log probabilities varied on all six stock direct prompts. All three canonical controls repeated those initial five IDs and probabilities on every prompt and lane. Later tokens could still differ. With canonical Triton and ordered reductions, ranked equaled the corresponding direct answer on 9/18 samples, public on 8/18. The full-sort and Triton implementations produced the same layer-zero expert output in offline replay. Their individual serving launches above do not establish a speed or stability ranking between them.
 
+## 24-prompt comparison with canonical routing and ordered reductions
+
+On the frozen CUDA confirmation panel, six interleaved orders per prompt measured public DFlash2 at **293.11 tokens/s** and ranked Tendem at **293.74**. The ranked gain was +0.21% with a domain-stratified prompt-bootstrap 95% interval of −2.65% to +2.94%. Compact measured 283.47 tokens/s. The target switches were active for every serving lane. Six new direct generations per prompt supplied the quality control.
+
+| Natural-stop metric | Direct | Public DFlash2 | Ranked Tendem |
+| --- | ---: | ---: | ---: |
+| Same complete output in all six passes | 6/24 | 9/24 | 7/24 |
+| Exact matches to same-pass direct | | 60/144 | 61/144 |
+| Executable HumanEval | 6/48 | 6/48 | 6/48 |
+| GSM8K final number | 15/48 | 17/48 | 17/48 |
+| English item or sentence count | 12/12 | 12/12 | 12/12 |
+
+In the earlier stock-target launches, the same-output counts were 3/24, 2/24 and 3/24 for direct, public and ranked. Public and ranked had 28/144 and 43/144 matches to direct. The earlier ranked gain over public was +4.08% on this panel. Independent target launches, different trajectories and variation in direct math scores limit attribution across experiments. The paired result on the modified target leaves its ranked-head speed advantage unresolved. Both target switches remain experimental. [Measurement summary](results.json)
+
+### Cost of the target-side control
+
+On identical inputs of 33 to 278 tokens, an isolated graph replay of the first expert layer took 0.150–0.292 ms with stock routing. The explicit canonical kernel added 0.063–0.109 ms per layer call across the six shapes. Enabling ordered reductions as well added 0.063–0.115 ms over stock. Timing used all six orders of the three implementations, eighteen samples per arm per shape and twenty replays per sample. The explicit second pass over the aligned rows has a measurable cost. These layer times exclude the rest of the target and any HTTP work.
+
+### First decode step after matching prefill
+
+An eager direct replay hashed all available rows at the embedding, selected attention and MoE hooks, and block outputs. All recorded prefill values matched on 12/12 repeat comparisons across six prompts. On the first singleton decode step, all six prompts still had identical token histories. Eight of twelve comparisons already had a differing activation. Depending on the comparison, the first differing hook was a linear-attention output, an MoE gate or an expert output. These hook locations bound the divergence and do not identify a single kernel. CUDA graph replay was disabled for this probe.
+
+A separate eager run read the active GDN cache slot on entry to the first singleton step before the layer updated it. Across six prompts, 30 GDN layers and two repeats against the first pass, the stored convolution state matched in **360/360** comparisons and the temporal state matched in **360/360**. The incoming QKVZ projection differed in 62/360 comparisons and the BA projection in 61/360. The measured state at this boundary is repeatable. The earliest operation changing a singleton activation remains open. [Raw requests, kernel timings and both eager traces](https://github.com/defai-digital/ax-tendem/releases/download/v0.2.18/qwen4-35b-marlin-evidence.tar.gz)
+
 ## Reproduce
 
 Use the pinned SGLang source, target, CUDA environment, public drafter, ranked basis and prompt plans from the parent benchmark. Set `STUDY` to this directory's absolute path. The overlay is experimental and limited to non-EP NVFP4 Marlin on the tested single-request setup. Run the kernel test with the Python environment that imports that SGLang build.
