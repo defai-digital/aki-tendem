@@ -253,3 +253,20 @@ AX_TENDEM_TIMED=1 "$RELEASE/qwen4_selector_panel" "$TARGET" < requests.json > di
   --stock stock.jsonl --matched matched.jsonl --direct-engine "$RELEASE/qwen4_selector_panel" \
   --paired-engine "$RELEASE/qwen4_paired_panel" > results.json
 ```
+
+### Four-way follow-up
+
+A separate run kept four routes resident together on the same M2 Ultra. It used the first three quartets from the published holdout, giving three coding, three math, three English chat and three multilingual prompts. Each quartet used a balanced Williams square across four passes, so each route ran in each position for every prompt. The harness checked for other Qwen inference processes and the Rust compiler during measurement, discarded overlapping blocks, and suspended its own trace collection for the timed portions. This checks known sources of contention. Background operating-system activity was still possible.
+
+All four routes reproduced all 1,233 direct tokens on each of four passes. Direct measured **47.64 tokens/s**, stock public **40.09**, compact public **42.29**, and compact Tendem **42.06**. Tendem was **4.92% faster than stock** (paired 95% interval +3.69% to +5.84%), **0.55% slower than compact public** (−1.25% to +0.05%), and **11.71% slower than direct** (−12.42% to −10.84%). The speculative routes used 421, 432 and 431 rounds respectively. This subset reproduces the configuration-level gain with the stock and direct baselines on the same clock. [Four-way results and raw timings by prompt](four-lane-results.json)
+
+To reproduce, copy `qwen4_four_lane.rs` from this directory into `$ENGINE/crates/ax-engine-mlx/src/bin/` after applying the compact-head patch and build the `qwen4_four_lane` release binary with the same checkpoint digest. Split the first 12 requests in `shortlist-holdout.json` into consecutive groups of four. For each group, prepend a warm-up copy of its first request capped at 24 tokens. The binary reads that JSON array from standard input. The four positional model arguments after the target are the public directory, candidate directory, public compact spec, and candidate spec. The analyzer verifies the Williams ordering, unique observations and every generated token before reporting throughput.
+
+```sh
+"$RELEASE/qwen4_four_lane" "$TARGET" "$PARENT" tendem-35b \
+  tendem-35b/public-control.json tendem-35b/tendem.json < group-0.json > block-0.jsonl
+# Repeat for group-4.json and group-8.json, writing block-4.jsonl and block-8.jsonl.
+"$MLX_PY" "$BENCH/four_lane_results.py" --plan "$BENCH/shortlist-holdout.json" \
+  --direct "$BENCH/shortlist-direct.json" --engine "$RELEASE/qwen4_four_lane" \
+  block-0.jsonl block-4.jsonl block-8.jsonl
+```

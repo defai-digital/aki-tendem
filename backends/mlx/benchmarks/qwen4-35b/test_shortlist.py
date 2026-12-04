@@ -1,5 +1,9 @@
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+from four_lane_results import compare
 from prepare_tendem import token_ids
 from shortlist_results import summarize
 
@@ -39,3 +43,34 @@ class ShortlistTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             summarize(cases, direct, [*rows[:-1], rows[0]])
+
+    def test_four_lane_rejects_missing_or_changed_tokens(self):
+        cases = [{"domain": "chat", "id": str(i)} for i in range(4)]
+        reference = [{"token_ids": [1]} for _ in cases]
+        orders = ((0, 1, 3, 2), (1, 2, 0, 3), (2, 3, 1, 0), (3, 0, 2, 1))
+        rows = [
+            dict(
+                index=i,
+                order=j,
+                lane=lane,
+                token_ids=[1],
+                rounds=1 if lane else None,
+                elapsed_ns=10 + lane,
+                **{"pass": p},
+            )
+            for i in range(4)
+            for p in range(4)
+            for j, lane in enumerate(orders[(i + p) % 4])
+        ]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "block.jsonl"
+
+            def run(data):
+                path.write_text("".join(json.dumps(r) + "\n" for r in data))
+                return compare(cases, reference, [path])
+
+            self.assertEqual(run(rows)["rounds"], [0, 4, 4, 4])
+            with self.assertRaisesRegex(ValueError, "missing"):
+                run(rows[:-1])
+            with self.assertRaisesRegex(ValueError, "output differs"):
+                run([dict(rows[0], token_ids=[2]), *rows[1:]])
