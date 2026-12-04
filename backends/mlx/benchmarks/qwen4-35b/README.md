@@ -382,6 +382,8 @@ done
 
 A second panel freezes 48 further requests for the unchanged mixed-data checkpoint and stock BF16 drafter. It contains 16 coding, 16 math, eight English chat and eight multilingual inputs. The original 24 requests, calibration inputs and prior width panels are excluded. [Confirmation inputs](mlp-mixed-confirmation.json)
 
+On the **48-request confirmation** the unchanged mixed-data student averaged **42.738 tokens/s** and stock averaged **42.810 tokens/s** (−0.168%, paired prompt 95% interval −0.397% to +0.072%). Both passes reproduced all 4,931 direct tokens. The student used 1,409 rounds versus 1,395 for stock. Direct measured 47.194 tokens/s in a separate warm run. All three routes scored 4/16 HumanEval and 2/16 GSM8K at the frozen caps. The first 24-request speed advantage did not replicate on these new inputs. The two estimates are reported separately. [Confirmation clocks and task scores](mlp-mixed-confirmation-results.json)
+
 ## Learning additional multilingual output rows
 
 The compact adapter can copy additional tokenizer rows into its draft head. We fitted 1,024 rows using only direct target continuations from six training instructions in each of 12 languages (72 requests). Selection ranks tokens absent from the released vocabulary by observed frequency, breaking ties by token ID. A seeded control adds the same number of random unseen rows. Each has 67,258 rows and uses the same fitted draft weights, precision and verifier.
