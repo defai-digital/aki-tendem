@@ -366,6 +366,20 @@ The two independent width panels found that multilingual requests accounted for 
 
 On the 12 multilingual selection requests, the equal-width baseline used 432 verification rounds, the mixed-data fit 387, and stock 385. On the original 12 requests the counts were 181, 183 and 184, respectively. All outputs agreed with independent direct decoding. The mixed model qualified for independent timing. The original and mixed training captures had 769 and 1,130 verified blocks, respectively, yielding 6,152 and 9,040 activation rows. This controls prompt count and output caps, but the language mix, topics and number of captured states change together. [Selection and per-request counters](mlp-multilingual-selection.json)
 
+On the independent **24-prompt** mixed-domain panel, stock measured **42.510** and the mixed-data student **42.635 output tokens/s** (+0.294%, paired prompt 95% interval +0.024% to +0.577%). In a separate comparison at the identical 5,376 width, the original fit measured 42.344 and the mixed-data fit 42.605 tokens/s (+0.617%, interval +0.286% to +0.929%). The mixed student used 594 verification rounds, compared with 588 stock and 619 at the original 5,376 fit. All lanes reproduced all 2,193 direct output tokens on both passes. The capped direct answers passed 2/8 coding and 2/8 math checks. [Timing observations and task scores](mlp-mixed-first-results.json)
+
+To rebuild the mixed-data weights, use the capture binary from the width experiment and the frozen mixed calibration plan, then fit the same dense width. The student weight digest is `59ff331394989b51195abb89110eee84927911a869873fe7068b41f6979526c3`.
+
+```sh
+for split in train validation; do
+  "$SF_PY" "$BENCH/capture_mlp.py" --engine "$CAPTURE_ENGINE" --parent "$PARENT" \
+    --target "$TARGET" --plan "$BENCH/mlp-multilingual-calibration.json" \
+    --split "$split" --output "mixed-$split"
+done
+"$SF_PY" "$BENCH/distill_mlp.py" --parent "$PARENT" --train mixed-train \
+  --validation mixed-validation --width 5376 --output mixed-5376
+```
+
 A second panel freezes 48 further requests for the unchanged mixed-data checkpoint and stock BF16 drafter. It contains 16 coding, 16 math, eight English chat and eight multilingual inputs. The original 24 requests, calibration inputs and prior width panels are excluded. [Confirmation inputs](mlp-mixed-confirmation.json)
 
 ## Learning additional multilingual output rows
