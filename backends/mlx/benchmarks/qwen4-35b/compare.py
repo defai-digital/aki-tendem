@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from calibrate import PARENT, digest
+from panel import split_prompts
 
 
 def counts(run):
@@ -44,15 +45,18 @@ def first_slot_error(parent, candidate, scale):
         raise ValueError("initial target decision differs")
     if p["ids"] != c["ids"] or p["unary"] != c["unary"]:
         raise ValueError("selector calibration changed initial unary candidates")
-    expected = [scale * e for e in p["edge"]]
+    expected = [
+        (scale if isinstance(scale, (int, float)) else scale[token]) * edge
+        for token, edge in zip(p["ids"], p["edge"], strict=True)
+    ]
     delta = math.dist(c["edge"], expected)
     denom = math.hypot(*expected)
     return {"edge_l2_error": delta, "scaled_parent_edge_l2": denom}
 
 
-def compare(parent, candidate, direct, receipt):
+def compare(parent, candidate, direct, receipt, *, split="holdout", token_scales=None):
     panels = (parent, candidate, direct)
-    if {p["split"] for p in panels} != {"holdout"} or len(
+    if {p["split"] for p in panels} != {split} or len(
         {p["target_index_sha256"] for p in panels}
     ) != 1:
         raise ValueError("expected the same holdout target")
@@ -64,9 +68,9 @@ def compare(parent, candidate, direct, receipt):
         None,
     ]:
         raise ValueError("wrong holdout checkpoint")
-    prompts = json.loads(Path(__file__).with_name("prompts.json").read_text())[
-        "holdout"
-    ]
+    prompts = split_prompts(
+        json.loads(Path(__file__).with_name("prompts.json").read_text()), split
+    )
     cases = []
     for prompt, p, c, d in zip(prompts, *(x["runs"] for x in panels), strict=True):
         if not (
@@ -79,7 +83,9 @@ def compare(parent, candidate, direct, receipt):
                 "prompt": prompt,
                 "parent": counts(p),
                 "candidate": counts(c),
-                "first_slot": first_slot_error(p, c, receipt["scale"]),
+                "first_slot": first_slot_error(
+                    p, c, receipt["scale"] if token_scales is None else token_scales
+                ),
                 "parent_matches_direct": p["token_ids"] == d["token_ids"],
                 "candidate_matches_direct": c["token_ids"] == d["token_ids"],
             }

@@ -1,0 +1,1107 @@
+{
+  "cases": [
+    {
+      "prompt": "Write a Python function to interleave two lists, keeping the leftovers from the longer list.",
+      "parent": {
+        "selector_saved_on_observed_path": 1,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 9,
+        "compared": 36,
+        "accepted": 31,
+        "missing_top16": 0,
+        "missed_in_top16": 5
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 1,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 9,
+        "compared": 36,
+        "accepted": 31,
+        "missing_top16": 0,
+        "missed_in_top16": 5
+      },
+      "first_slot": {
+        "edge_l2_error": 0.00912933760708394,
+        "scaled_parent_edge_l2": 2.66315527938451
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.43252926668276853,
+          "candidate": 0.445255890393063
+        }
+      }
+    },
+    {
+      "prompt": "Give a SQL query that finds authors with at least three published books in a single year.",
+      "parent": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 0,
+        "missed_in_top16": 9
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 5,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 0,
+        "missed_in_top16": 9
+      },
+      "first_slot": {
+        "edge_l2_error": 0.01427374075394911,
+        "scaled_parent_edge_l2": 4.870356874093672
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 1,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 0.759395323468715,
+          "candidate": 0.7615757213956307
+        }
+      }
+    },
+    {
+      "prompt": "Show how to implement a FIFO queue in JavaScript without using Array.shift.",
+      "parent": {
+        "selector_saved_on_observed_path": 13,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 7,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 39,
+        "accepted": 29,
+        "missing_top16": 2,
+        "missed_in_top16": 8
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 8,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 7,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 39,
+        "accepted": 27,
+        "missing_top16": 2,
+        "missed_in_top16": 10
+      },
+      "first_slot": {
+        "edge_l2_error": 0.005654252737678805,
+        "scaled_parent_edge_l2": 1.6636913444226946
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 0.7171259713695609,
+          "candidate": 0.7065339379749798
+        }
+      }
+    },
+    {
+      "prompt": "In Rust, implement a function returning the longest common prefix of two ASCII strings.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 3,
+        "tokens": 40,
+        "rounds": 9,
+        "compared": 38,
+        "accepted": 31,
+        "missing_top16": 0,
+        "missed_in_top16": 7
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 38,
+        "accepted": 30,
+        "missing_top16": 0,
+        "missed_in_top16": 8
+      },
+      "first_slot": {
+        "edge_l2_error": 0.007983612467986114,
+        "scaled_parent_edge_l2": 3.0977077870317773
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 0.5712455021084492,
+          "candidate": 0.577709021161136
+        }
+      }
+    },
+    {
+      "prompt": "Write a Go example that uses a context deadline to stop waiting for a channel message.",
+      "parent": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 12,
+        "compared": 38,
+        "accepted": 28,
+        "missing_top16": 2,
+        "missed_in_top16": 8
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 5,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 2,
+        "missed_in_top16": 7
+      },
+      "first_slot": {
+        "edge_l2_error": 0.006068551854868798,
+        "scaled_parent_edge_l2": 1.9846440450249887
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 1,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 0.7414708394472921,
+          "candidate": 0.7575429750010287
+        }
+      }
+    },
+    {
+      "prompt": "Show how to turn a sorted array of integers into a list of inclusive consecutive ranges in Python.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 11,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 2,
+        "missed_in_top16": 12
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 1,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 11,
+        "tokens": 40,
+        "rounds": 16,
+        "compared": 39,
+        "accepted": 24,
+        "missing_top16": 1,
+        "missed_in_top16": 14
+      },
+      "first_slot": {
+        "edge_l2_error": 0.011667778717476273,
+        "scaled_parent_edge_l2": 4.264760752384764
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 1.1148726576345147,
+          "candidate": 1.0971606434843983
+        }
+      }
+    },
+    {
+      "prompt": "Write a Java method that returns the first weekday of the next calendar month.",
+      "parent": {
+        "selector_saved_on_observed_path": 5,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 5,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 37,
+        "accepted": 30,
+        "missing_top16": 1,
+        "missed_in_top16": 6
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 5,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 37,
+        "accepted": 30,
+        "missing_top16": 0,
+        "missed_in_top16": 7
+      },
+      "first_slot": {
+        "edge_l2_error": 0.010296665895412217,
+        "scaled_parent_edge_l2": 3.9915345703521976
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.42838184481288116,
+          "candidate": 0.4215784002870054
+        }
+      }
+    },
+    {
+      "prompt": "Explain why a mutable default argument can surprise Python callers and give a tiny example.",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 3,
+        "covered_gold_rank_two": 7,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 16,
+        "compared": 38,
+        "accepted": 23,
+        "missing_top16": 0,
+        "missed_in_top16": 15
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 9,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 38,
+        "accepted": 26,
+        "missing_top16": 1,
+        "missed_in_top16": 11
+      },
+      "first_slot": {
+        "edge_l2_error": 0.011859614829425338,
+        "scaled_parent_edge_l2": 5.235053919121363
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 3,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.1081872159763615,
+          "candidate": 1.1320584369372324
+        }
+      }
+    },
+    {
+      "prompt": "Write a TypeScript function that removes a key from a record without mutating its input.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 8,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 39,
+        "accepted": 27,
+        "missing_top16": 2,
+        "missed_in_top16": 10
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 8,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 39,
+        "accepted": 27,
+        "missing_top16": 2,
+        "missed_in_top16": 10
+      },
+      "first_slot": {
+        "edge_l2_error": 0.004878815271387592,
+        "scaled_parent_edge_l2": 2.718407072294084
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.9579145877172681,
+          "candidate": 0.9502680815825455
+        }
+      }
+    },
+    {
+      "prompt": "Give a small C++ example that merges two sorted lists without allocating a third list.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 8,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 2,
+        "missed_in_top16": 15
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 10,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 3,
+        "missed_in_top16": 14
+      },
+      "first_slot": {
+        "edge_l2_error": 0.009298503113104125,
+        "scaled_parent_edge_l2": 6.333566363301027
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.3013451505907812,
+          "candidate": 1.2378461095014095
+        }
+      }
+    },
+    {
+      "prompt": "Write a SQLite query that chooses the most recent temperature reading from each sensor.",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 10,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 3,
+        "missed_in_top16": 11
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 10,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 3,
+        "missed_in_top16": 11
+      },
+      "first_slot": {
+        "edge_l2_error": 0.018967742768970106,
+        "scaled_parent_edge_l2": 7.142661191893702
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.1027690972400244,
+          "candidate": 1.0481543034849037
+        }
+      }
+    },
+    {
+      "prompt": "Implement a Ruby method that returns a histogram of words ignoring case.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 39,
+        "accepted": 27,
+        "missing_top16": 1,
+        "missed_in_top16": 11
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 13,
+        "compared": 39,
+        "accepted": 27,
+        "missing_top16": 1,
+        "missed_in_top16": 11
+      },
+      "first_slot": {
+        "edge_l2_error": 0.01667070324562229,
+        "scaled_parent_edge_l2": 6.86150028210072
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "coding",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.7872188881831244,
+          "candidate": 0.7377047458594164
+        }
+      }
+    },
+    {
+      "prompt": "How can I explain to a child why a mirror fogs up after a shower?",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 9,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 5,
+        "missed_in_top16": 9
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 9,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 5,
+        "missed_in_top16": 9
+      },
+      "first_slot": {
+        "edge_l2_error": 0.008973044109744319,
+        "scaled_parent_edge_l2": 2.7205078829754346
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.8511300906283945,
+          "candidate": 0.8570426952790381
+        }
+      }
+    },
+    {
+      "prompt": "Draft a short message telling my book club I enjoyed the novel but found its ending confusing.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 16,
+        "tokens": 40,
+        "rounds": 19,
+        "compared": 39,
+        "accepted": 20,
+        "missing_top16": 3,
+        "missed_in_top16": 16
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 17,
+        "tokens": 40,
+        "rounds": 20,
+        "compared": 39,
+        "accepted": 19,
+        "missing_top16": 3,
+        "missed_in_top16": 17
+      },
+      "first_slot": {
+        "edge_l2_error": 0.00679386487344532,
+        "scaled_parent_edge_l2": 4.847924263694122
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 1.4897428768328724,
+          "candidate": 1.5139966484897895
+        }
+      }
+    },
+    {
+      "prompt": "How would you teach someone to fold a fitted sheet for the first time?",
+      "parent": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 18,
+        "compared": 39,
+        "accepted": 21,
+        "missing_top16": 4,
+        "missed_in_top16": 14
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 13,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 4,
+        "missed_in_top16": 13
+      },
+      "first_slot": {
+        "edge_l2_error": 0.006277734786312327,
+        "scaled_parent_edge_l2": 2.003063055897249
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.3892095100037885,
+          "candidate": 1.3377572242429885
+        }
+      }
+    },
+    {
+      "prompt": "Give two ways to keep a shared apartment quiet when people work different hours.",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 19,
+        "tokens": 40,
+        "rounds": 21,
+        "compared": 39,
+        "accepted": 19,
+        "missing_top16": 9,
+        "missed_in_top16": 11
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 18,
+        "tokens": 40,
+        "rounds": 20,
+        "compared": 39,
+        "accepted": 20,
+        "missing_top16": 9,
+        "missed_in_top16": 10
+      },
+      "first_slot": {
+        "edge_l2_error": 0.004601932397935404,
+        "scaled_parent_edge_l2": 2.154036528153912
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.9229025592514161,
+          "candidate": 0.8943704257669535
+        }
+      }
+    },
+    {
+      "prompt": "Help me politely ask a friend whether I may bring a guest to their dinner.",
+      "parent": {
+        "selector_saved_on_observed_path": 6,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 11,
+        "tokens": 40,
+        "rounds": 14,
+        "compared": 38,
+        "accepted": 25,
+        "missing_top16": 2,
+        "missed_in_top16": 11
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 6,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 11,
+        "tokens": 40,
+        "rounds": 14,
+        "compared": 38,
+        "accepted": 25,
+        "missing_top16": 2,
+        "missed_in_top16": 11
+      },
+      "first_slot": {
+        "edge_l2_error": 0.012964476548946396,
+        "scaled_parent_edge_l2": 7.700988019266844
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 2,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.8228345393989901,
+          "candidate": 0.8176404706607499
+        }
+      }
+    },
+    {
+      "prompt": "Explain why a metal bench feels colder than a wooden bench on the same morning.",
+      "parent": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 9,
+        "early_rejections": 9,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 0,
+        "missed_in_top16": 14
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 9,
+        "early_rejections": 9,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 0,
+        "missed_in_top16": 14
+      },
+      "first_slot": {
+        "edge_l2_error": 0.011840132739404123,
+        "scaled_parent_edge_l2": 4.931071765274532
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.9610464466822639,
+          "candidate": 1.005656883252156
+        }
+      }
+    },
+    {
+      "prompt": "Suggest a beginner-friendly routine for arranging photos in a family album.",
+      "parent": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 8,
+        "tokens": 40,
+        "rounds": 12,
+        "compared": 38,
+        "accepted": 28,
+        "missing_top16": 2,
+        "missed_in_top16": 8
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 2,
+        "missed_in_top16": 7
+      },
+      "first_slot": {
+        "edge_l2_error": 0.006604536176100582,
+        "scaled_parent_edge_l2": 1.7772340403581184
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.5994116496825109,
+          "candidate": 0.5754185869615737
+        }
+      }
+    },
+    {
+      "prompt": "Describe a sunrise at a harbor in two sentences without using the word beautiful.",
+      "parent": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 5,
+        "covered_gold_rank_two": 6,
+        "early_rejections": 21,
+        "tokens": 40,
+        "rounds": 23,
+        "compared": 39,
+        "accepted": 16,
+        "missing_top16": 8,
+        "missed_in_top16": 15
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 5,
+        "covered_gold_rank_two": 7,
+        "early_rejections": 23,
+        "tokens": 40,
+        "rounds": 24,
+        "compared": 39,
+        "accepted": 15,
+        "missing_top16": 8,
+        "missed_in_top16": 16
+      },
+      "first_slot": {
+        "edge_l2_error": 0.005787476227815952,
+        "scaled_parent_edge_l2": 2.9142883702257194
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 1.431531902719387,
+          "candidate": 1.3987909876466258
+        }
+      }
+    },
+    {
+      "prompt": "Give an example of when drawing a map by hand is useful on a short walk.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 16,
+        "tokens": 40,
+        "rounds": 19,
+        "compared": 39,
+        "accepted": 20,
+        "missing_top16": 5,
+        "missed_in_top16": 14
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 4,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 18,
+        "compared": 39,
+        "accepted": 21,
+        "missing_top16": 5,
+        "missed_in_top16": 13
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0044593644530686125,
+        "scaled_parent_edge_l2": 1.169863192669479
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.2947424472577314,
+          "candidate": 1.3287643893809602
+        }
+      }
+    },
+    {
+      "prompt": "What should I write on a small sign inviting neighbors to take surplus garden tomatoes?",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 14,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 8,
+        "missed_in_top16": 9
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 14,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 8,
+        "missed_in_top16": 9
+      },
+      "first_slot": {
+        "edge_l2_error": 0.037078087977074,
+        "scaled_parent_edge_l2": 11.584642754863884
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 0.9925228211651256,
+          "candidate": 1.003687929554237
+        }
+      }
+    },
+    {
+      "prompt": "Explain how to estimate the number of chairs needed at a casual community event.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 11,
+        "tokens": 40,
+        "rounds": 15,
+        "compared": 39,
+        "accepted": 25,
+        "missing_top16": 6,
+        "missed_in_top16": 8
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 4,
+        "early_rejections": 13,
+        "tokens": 40,
+        "rounds": 16,
+        "compared": 39,
+        "accepted": 24,
+        "missing_top16": 6,
+        "missed_in_top16": 9
+      },
+      "first_slot": {
+        "edge_l2_error": 0.007782029695768017,
+        "scaled_parent_edge_l2": 3.450229202699808
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 0,
+        "lost": 1,
+        "covered_mean_nll": {
+          "parent": 1.0713065965708457,
+          "candidate": 1.0492063922940618
+        }
+      }
+    },
+    {
+      "prompt": "Give me two questions I can ask a grandparent to start a conversation about their childhood.",
+      "parent": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 18,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 3,
+        "missed_in_top16": 14
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 15,
+        "tokens": 40,
+        "rounds": 18,
+        "compared": 39,
+        "accepted": 22,
+        "missing_top16": 2,
+        "missed_in_top16": 15
+      },
+      "first_slot": {
+        "edge_l2_error": 0.02179018157978704,
+        "scaled_parent_edge_l2": 3.7369254592607986
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true,
+      "domain": "chat",
+      "replay": {
+        "recovered": 1,
+        "lost": 0,
+        "covered_mean_nll": {
+          "parent": 1.3750732124681735,
+          "candidate": 1.3495775954628577
+        }
+      }
+    }
+  ],
+  "totals": {
+    "parent": {
+      "selector_saved_on_observed_path": 79,
+      "selector_lost_on_observed_path": 24,
+      "covered_gold_rank_two": 123,
+      "early_rejections": 263,
+      "tokens": 960,
+      "rounds": 357,
+      "compared": 925,
+      "accepted": 595,
+      "missing_top16": 70,
+      "missed_in_top16": 260
+    },
+    "candidate": {
+      "selector_saved_on_observed_path": 68,
+      "selector_lost_on_observed_path": 12,
+      "covered_gold_rank_two": 124,
+      "early_rejections": 255,
+      "tokens": 960,
+      "rounds": 356,
+      "compared": 925,
+      "accepted": 596,
+      "missing_top16": 69,
+      "missed_in_top16": 260
+    }
+  },
+  "target_index_sha256": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+  "engine_sha256": "a5b99d3def569f42814ec19f137c988e51b1ca803f34fcc1e0b7e8c253634295",
+  "calibration": {
+    "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+    "config_sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+    "group_fit": {
+      "other": 0.775,
+      "symbol": 0.85,
+      "covered_decisions": 858,
+      "parent_nll": 0.9252702698776725,
+      "candidate_nll": 0.91113220485507
+    },
+    "target_index_sha256": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+    "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+    "fit_traces": {
+      "coding": "8e00a18108b8d21effeaeccedb1bbf27c8f8bbb67f5b796e7524884ff7a29969",
+      "chat": "db29f6c85e9d449bf096a1a155c2345987acd1fe2a2adac6076c5c818be5d291"
+    },
+    "candidate_sha256": "9a77a6913c6997fd83f8f6415dc5db679a303bff9dbc6feb1928b60f14c0116c"
+  },
+  "study": {
+    "output_tokens_per_round": {
+      "parent": 2.689075630252101,
+      "candidate": 2.696629213483146
+    },
+    "round_change_pct": -0.2801120448179262,
+    "round_change_pct_ci95": [
+      -2.972972972972976,
+      2.285714285714291
+    ],
+    "fewer_equal_more_rounds": [
+      6,
+      12,
+      6
+    ],
+    "rounds_by_domain": {
+      "coding": {
+        "parent": 151,
+        "candidate": 151
+      },
+      "chat": {
+        "parent": 206,
+        "candidate": 205
+      }
+    },
+    "parent_path_replay": {
+      "recovered": 14,
+      "lost": 8
+    },
+    "parent_path_prompts_with_covered_gold": 24,
+    "parent_path_covered_mean_nll": {
+      "parent": 0.9676629582455517,
+      "candidate": 0.9585541040022809
+    },
+    "parent_path_replay_net_ci95": [
+      -3.0,
+      16.0
+    ],
+    "matches_direct": {
+      "parent": 24,
+      "candidate": 24
+    }
+  },
+  "input_sha256": {
+    "parent": "1c1a652b79c3847d7b8bed2e8aed475928e711104ec52b5c5ffa12818ea9fe0e",
+    "candidate": "7bdea20cc1455e030802a9e47d9475c1cdf70f912f4aa267017bfc048b84a85d",
+    "direct": "dcd15cb9da960bdbb40ab83c1f1e24b33211e1908c299ab64274c83311568f54",
+    "receipt": "f1e0fdd935b412bdef9361e1b25b37395900ea0a53595b2775e4ef575a453d8e"
+  }
+}

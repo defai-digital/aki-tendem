@@ -52,6 +52,13 @@ def decisions(stderr):
     return rows
 
 
+def split_prompts(manifest, split):
+    texts = manifest[split]
+    if isinstance(texts, dict):
+        return [text for domain in texts.values() for text in domain]
+    return texts
+
+
 def main():
     from transformers import AutoTokenizer
 
@@ -60,11 +67,13 @@ def main():
         parser.add_argument("--" + flag, type=Path, required=True)
     parser.add_argument("--draft", type=Path)
     parser.add_argument(
-        "--split", choices=["calibration", "holdout", "coding", "chat"], required=True
+        "--split",
+        choices=["calibration", "holdout", "coding", "chat", "selector_test"],
+        required=True,
     )
     args = parser.parse_args()
     prompts = json.loads(Path(__file__).with_name("prompts.json").read_text())
-    all_prompts = [text for split in prompts.values() for text in split]
+    all_prompts = [text for split in prompts for text in split_prompts(prompts, split)]
     if len(set(all_prompts)) != len(all_prompts):
         raise ValueError("panels overlap")
     tokenizer = AutoTokenizer.from_pretrained(args.target, local_files_only=True)
@@ -81,7 +90,7 @@ def main():
         if args.draft
         else None,
     }
-    texts = prompts[args.split]
+    texts = split_prompts(prompts, args.split)
     requests = []
     for prompt in texts:
         ids = tokenizer.apply_chat_template(

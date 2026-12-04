@@ -52,6 +52,25 @@ Twelve coding and twelve chat prompts from separate lists ran on the unchanged p
 
 The coding result motivates improving order within the existing candidate set. In chat, 52 misses could not have been repaired by reranking those 16 candidates. MiniMax M4 suggested checking whether whitespace or punctuation deserved a separate transition scale. When the **target** token consisted entirely of ASCII whitespace or punctuation, coding had 17 rejections in 147 comparisons and chat had 21 in 96. For all other target tokens the counts were 99 in 304 and 170 in 370. These descriptive rates depend on the prompt mix. They do not establish whether changing the **candidate's** transition scale helps. Keep the public weights as the baseline and use fresh prompts to evaluate any follow-up change in rounds, speed and task quality.
 
+### Two transition scales on 24 fresh prompts
+
+We fitted separate multipliers for successor tokens made entirely of ASCII punctuation or whitespace (0.850) and all other IDs (0.775). The fit used 858 verified decisions where the target token was in the top 16, drawn from the preceding 12 coding and 12 chat prompts. Each prompt had equal weight. The grid ranged from 0.5 to 1.5 in steps of 0.025 with a quadratic penalty of 0.02 toward the public values. Only rows of the BF16 successor codebook were scaled. Repeating the export produced identical checkpoint bytes.
+
+The independent panel contained 12 new coding and 12 new chat prompts. All 24 outputs from each drafter matched direct greedy decoding on the M2 Ultra, for 960 tokens per lane. On all 24 shared initial decisions, the unary candidates and scores matched. The largest relative L2 difference between the served candidate transition scores and the scaled parent scores on those first slots was 0.58%. [Per-prompt results and checkpoint hashes](group-results.json)
+
+| Live verification rounds | Public DFlash2 | Two-scale candidate |
+| --- | ---: | ---: |
+| Coding | 151 | 151 |
+| Chat | 206 | 205 |
+| Total | 357 | 356 |
+| Output tokens per round | 2.689 | 2.697 |
+
+The candidate used fewer rounds on six prompts, more on six, and the same number on twelve. Total rounds changed by **−0.28%**. A paired bootstrap over prompts within each domain (10,000 draws, seed 42) gave a 95% interval of **−2.97% to +2.29%**. The panel covers short greedy continuations with a 40-token cap. Production throughput and benchmark task scores remain unmeasured.
+
+On the fixed public paths, rescoring in FP32 recovered 14 correct choices and lost eight. Conditional loss on covered decisions fell from 0.9677 to 0.9586 on the new prompts. After a choice changes, the live BF16 drafter can see a different predecessor and visit different slots. Its measured gain was one round. Across the two live paths, reducing the transition weights reduced both helpful overrides of the unary first choice (79 to 68) and harmful overrides (24 to 12).
+
+Keep the public weights as the 35B reference. The next experiment should test whether the current context can predict when to override the unary first choice. Freeze the public candidate generator and compare a small update to the selector's hidden projection with the unmodified parent. Use serving features from both helpful and harmful choices for training and a fresh prompt panel to measure rounds. The 70 public rejections with the target outside the top 16 require a separate candidate-generation experiment.
+
 ## Reproduce on Apple Silicon
 
 Use the Apple Silicon instructions in the pinned runtime card for MLX, tokenizer dependencies, AX Engine, the base patch and the target pack. The three shell variables below are paths to the already patched engine checkout, the target directory and the unmodified RadixArk serving snapshot. Set `BENCH` to this directory's absolute path. The extra Rust source adds a diagnostic command that keeps the target resident across prompts. It opens a new decoding state for each request. [Pinned AX runtime](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-DFlash2-Runtime/tree/5a3b337e86f8e59a123f918a98201a715a756f77) · [Pinned AXQ target](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP/tree/1223ed42b237f1b624de66bd8913842a264b6179) · [Pinned draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7)
@@ -111,4 +130,20 @@ for split in coding chat; do
   "$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" --draft "$PARENT" --split "$split" --out "$split.json"
 done
 "$MLX_PY" "$BENCH/ranking_diagnostics.py" --coding coding.json --chat chat.json --target "$TARGET"
+```
+
+## Reproduce the two-scale selector experiment
+
+Use the coding and chat parent traces from the preceding commands. The fit needs NumPy, tokenizers, CPU PyTorch and safetensors. The evaluation needs NumPy and tokenizers. The engine embeds the permitted derived checkpoint hash at build time. Run all three evaluation lanes with that same binary.
+
+```sh
+"$SF_PY" "$BENCH/group_calibration.py" --parent "$PARENT" --target "$TARGET" \
+  --coding coding.json --chat chat.json --out grouped-candidate
+export AX_TENDEM_QWEN4_DRAFT_SHA256=$(shasum -a 256 grouped-candidate/model.safetensors | cut -d' ' -f1)
+(cd "$ENGINE" && cargo build --locked -p ax-engine-mlx --bin qwen4_selector_panel)
+"$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" --split selector_test --draft "$PARENT" --out grouped-parent.json
+"$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" --split selector_test --draft grouped-candidate --out grouped-derived.json
+"$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" --split selector_test --out grouped-direct.json
+"$MLX_PY" "$BENCH/group_eval.py" --target "$TARGET" --parent grouped-parent.json \
+  --candidate grouped-derived.json --direct grouped-direct.json --receipt grouped-candidate/calibration.json
 ```

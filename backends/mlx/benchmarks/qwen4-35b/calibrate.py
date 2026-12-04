@@ -50,7 +50,7 @@ def fit(panel):
     return min(grid, key=lambda s: (losses[s], abs(s - 1.0))), losses
 
 
-def export(parent, out, scale, trace, losses):
+def export_scaled_weights(parent, out, name, shape, multiplier, fit_record):
     import torch
     from safetensors.torch import load_file, save_file
 
@@ -64,10 +64,10 @@ def export(parent, out, scale, trace, losses):
         if digest(weights) != PARENT or digest(bundle / "config.json") != CONFIG:
             raise ValueError("unexpected public Qwen4 checkpoint")
         tensors = load_file(weights)
-        weight = tensors[PROJECTION]
-        if weight.shape != (256, 2048) or weight.dtype != torch.bfloat16:
-            raise ValueError("unexpected selector projection")
-        tensors[PROJECTION] = (weight.float() * scale).bfloat16()
+        weight = tensors[name]
+        if weight.shape != shape or weight.dtype != torch.bfloat16:
+            raise ValueError(f"unexpected selector tensor: {name}")
+        tensors[name] = (weight.float() * multiplier).bfloat16()
         # Deterministic output file with the serving tensor names; verify the actual reload.
         destination = bundle / "model.safetensors"
         save_file(tensors, destination)
@@ -80,14 +80,23 @@ def export(parent, out, scale, trace, losses):
         receipt = {
             "parent_sha256": PARENT,
             "config_sha256": CONFIG,
-            "scale": scale,
-            "grid_mean_nll": losses,
-            "calibration_sha256": digest(trace),
+            **fit_record,
             "candidate_sha256": digest(destination),
         }
         (bundle / "calibration.json").write_text(json.dumps(receipt, indent=2) + "\n")
         bundle.rename(out)
     return receipt
+
+
+def export(parent, out, scale, trace, losses):
+    return export_scaled_weights(
+        parent,
+        out,
+        PROJECTION,
+        (256, 2048),
+        scale,
+        {"scale": scale, "grid_mean_nll": losses, "calibration_sha256": digest(trace)},
+    )
 
 
 def main():

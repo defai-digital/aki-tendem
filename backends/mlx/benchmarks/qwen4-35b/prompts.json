@@ -42,5 +42,35 @@
     "Compare using a paper notebook with writing reminders on a phone for grocery shopping.",
     "Write an invitation to a neighborhood book swap that makes newcomers feel welcome.",
     "Give a simple example that explains why a shadow changes length over a day."
-  ]
+  ],
+  "selector_test": {
+    "coding": [
+      "Write a Python function to interleave two lists, keeping the leftovers from the longer list.",
+      "Give a SQL query that finds authors with at least three published books in a single year.",
+      "Show how to implement a FIFO queue in JavaScript without using Array.shift.",
+      "In Rust, implement a function returning the longest common prefix of two ASCII strings.",
+      "Write a Go example that uses a context deadline to stop waiting for a channel message.",
+      "Show how to turn a sorted array of integers into a list of inclusive consecutive ranges in Python.",
+      "Write a Java method that returns the first weekday of the next calendar month.",
+      "Explain why a mutable default argument can surprise Python callers and give a tiny example.",
+      "Write a TypeScript function that removes a key from a record without mutating its input.",
+      "Give a small C++ example that merges two sorted lists without allocating a third list.",
+      "Write a SQLite query that chooses the most recent temperature reading from each sensor.",
+      "Implement a Ruby method that returns a histogram of words ignoring case."
+    ],
+    "chat": [
+      "How can I explain to a child why a mirror fogs up after a shower?",
+      "Draft a short message telling my book club I enjoyed the novel but found its ending confusing.",
+      "How would you teach someone to fold a fitted sheet for the first time?",
+      "Give two ways to keep a shared apartment quiet when people work different hours.",
+      "Help me politely ask a friend whether I may bring a guest to their dinner.",
+      "Explain why a metal bench feels colder than a wooden bench on the same morning.",
+      "Suggest a beginner-friendly routine for arranging photos in a family album.",
+      "Describe a sunrise at a harbor in two sentences without using the word beautiful.",
+      "Give an example of when drawing a map by hand is useful on a short walk.",
+      "What should I write on a small sign inviting neighbors to take surplus garden tomatoes?",
+      "Explain how to estimate the number of chairs needed at a casual community event.",
+      "Give me two questions I can ask a grandparent to start a conversation about their childhood."
+    ]
+  }
 }
