@@ -1,0 +1,154 @@
+{
+  "scope": "Untimed 12-case diagnostic, one language per case; topic index equals language index modulo four. Per-round trace checks the actual selected draft head against the anchor token and fitted vocabulary. Outputs and round counts match the corresponding untraced two-pass experiment.",
+  "trace_engine_sha256": "d1eb46d88d3b8f54b279f19f644f600f711e060b6c168b8a863075948a9dbab4",
+  "by_lane": {
+    "control": [
+      {
+        "id": "test-0-0",
+        "language": "Traditional Chinese as used in Taiwan",
+        "full_calls": 41,
+        "compact_calls": 2
+      },
+      {
+        "id": "test-0-4",
+        "language": "Spanish",
+        "full_calls": 14,
+        "compact_calls": 34
+      },
+      {
+        "id": "test-0-8",
+        "language": "Hindi",
+        "full_calls": 39,
+        "compact_calls": 5
+      },
+      {
+        "id": "test-1-1",
+        "language": "colloquial written Cantonese as used in Hong Kong",
+        "full_calls": 62,
+        "compact_calls": 13
+      },
+      {
+        "id": "test-1-5",
+        "language": "French",
+        "full_calls": 15,
+        "compact_calls": 37
+      },
+      {
+        "id": "test-1-9",
+        "language": "Portuguese",
+        "full_calls": 25,
+        "compact_calls": 37
+      },
+      {
+        "id": "test-2-2",
+        "language": "Japanese",
+        "full_calls": 46,
+        "compact_calls": 11
+      },
+      {
+        "id": "test-2-6",
+        "language": "Korean",
+        "full_calls": 50,
+        "compact_calls": 20
+      },
+      {
+        "id": "test-2-10",
+        "language": "Italian",
+        "full_calls": 14,
+        "compact_calls": 51
+      },
+      {
+        "id": "test-3-3",
+        "language": "German",
+        "full_calls": 9,
+        "compact_calls": 59
+      },
+      {
+        "id": "test-3-7",
+        "language": "Arabic",
+        "full_calls": 49,
+        "compact_calls": 24
+      },
+      {
+        "id": "test-3-11",
+        "language": "English",
+        "full_calls": 4,
+        "compact_calls": 49
+      }
+    ],
+    "learned": [
+      {
+        "id": "test-0-0",
+        "language": "Traditional Chinese as used in Taiwan",
+        "full_calls": 36,
+        "compact_calls": 9
+      },
+      {
+        "id": "test-0-4",
+        "language": "Spanish",
+        "full_calls": 13,
+        "compact_calls": 35
+      },
+      {
+        "id": "test-0-8",
+        "language": "Hindi",
+        "full_calls": 33,
+        "compact_calls": 16
+      },
+      {
+        "id": "test-1-1",
+        "language": "colloquial written Cantonese as used in Hong Kong",
+        "full_calls": 35,
+        "compact_calls": 40
+      },
+      {
+        "id": "test-1-5",
+        "language": "French",
+        "full_calls": 15,
+        "compact_calls": 37
+      },
+      {
+        "id": "test-1-9",
+        "language": "Portuguese",
+        "full_calls": 23,
+        "compact_calls": 38
+      },
+      {
+        "id": "test-2-2",
+        "language": "Japanese",
+        "full_calls": 35,
+        "compact_calls": 21
+      },
+      {
+        "id": "test-2-6",
+        "language": "Korean",
+        "full_calls": 44,
+        "compact_calls": 28
+      },
+      {
+        "id": "test-2-10",
+        "language": "Italian",
+        "full_calls": 14,
+        "compact_calls": 51
+      },
+      {
+        "id": "test-3-3",
+        "language": "German",
+        "full_calls": 9,
+        "compact_calls": 60
+      },
+      {
+        "id": "test-3-7",
+        "language": "Arabic",
+        "full_calls": 39,
+        "compact_calls": 34
+      },
+      {
+        "id": "test-3-11",
+        "language": "English",
+        "full_calls": 4,
+        "compact_calls": 49
+      }
+    ]
+  }
+}
