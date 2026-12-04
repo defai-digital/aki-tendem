@@ -72,3 +72,48 @@ class PairedTest(unittest.TestCase):
         data.write_text(data.read_text().replace('"wall_s": 1.0', '"wall_s": NaN'))
         with self.assertRaisesRegex(ValueError, "metrics"):
             load([path])
+
+    def test_dispatch_pairs_the_result_with_the_input_tokens(self):
+        from types import SimpleNamespace
+        from tendem_block_study import identified_pass
+        from tendem_prompts import digest
+        bench = SimpleNamespace(generate=lambda url, ids, length, speculative: {"output_ids": ids[::-1]},
+                                summarize_pass=lambda rows, *args: rows)
+        prompts = [[1, 2], [2, 1]]
+        rows = identified_pass(bench, "fixture", prompts, 2)
+        self.assertEqual(rows, [{"prompt_id": digest(ids), "output_ids": ids[::-1]} for ids in prompts])
+
+    def test_request_ids_align_shuffled_rows_and_find_missing_or_repeated_requests(self):
+        from tendem_native_gate import public_repeatability
+        from tendem_paired import pairing_for
+        from tendem_prompts import digest
+        keys = [digest([i]) for i in range(4)]
+        paths = [self.lane(name, [3]) for name in ("before", "after")]
+        def save(path, ids):
+            (path / "launch.json").write_text(json.dumps({"family_prompt_ids": {"code": keys[:3]}}))
+            rows = [{"wall_s": float(keys.index(k) + 1), "prompt_id": k,
+                     "output_ids": [keys.index(k)], "spec_verify_ct": 1} for k in ids]
+            (path / "passes.json").write_text(json.dumps([{"family": "code", "repeat": 0, "rows": rows}]))
+        save(paths[0], keys[:3])
+        save(paths[1], keys[2::-1])
+        self.assertEqual(pairing_for(paths, set(keys[:3])), "request-prompt-sha256")
+        self.assertEqual(load([paths[0]]), load(paths))
+        result = public_repeatability(paths)
+        self.assertEqual((result["same_output_ids"], result["same_verify_count"], result["after_over_before"]),
+                         (3, 3, 1))
+        with self.assertRaisesRegex(ValueError, "frozen panel"):
+            pairing_for(paths, set(keys))
+        legacy = self.lane("old", [3])
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            pairing_for([legacy, paths[0]])
+        for bad_ids in (keys[:2], [keys[0], keys[0], keys[1]], keys[1:]):
+            save(paths[1], bad_ids)
+            with self.assertRaisesRegex(ValueError, "prompt IDs"):
+                load(paths)
+        save(paths[1], keys[:3])
+        data = paths[1] / "passes.json"
+        parts = json.loads(data.read_text())
+        del parts[0]["rows"][0]["prompt_id"]
+        data.write_text(json.dumps(parts))
+        with self.assertRaisesRegex(ValueError, "prompt IDs"):
+            load(paths)

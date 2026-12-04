@@ -32,7 +32,7 @@ import tendem_scorer as scorer  # noqa: E402
 NAMES = (*scorer.FAMILIES, "all")
 
 
-def round_ends(paths, nodes, temp, device):
+def round_ends(paths, nodes, temp, device, position_profile=False):
     data = scorer.load(paths)
     tidx = data["tidx"]
     positions = tidx.shape[1]
@@ -60,6 +60,15 @@ def round_ends(paths, nodes, temp, device):
             "ends_block_exhausted": share(full),
             "first_position_outside_candidates": share(tidx[:, 0] < 0),
             "recorded_tokens_per_round": round(float(data["accept"][rows].float().mean()) + 1, 3)}
+        if position_profile:
+            # Depth d (1-based) is reached if the preceding d-1 drafts were accepted.
+            lengths = accepted[rows]
+            misses = failed[rows] < 0
+            out[name]["position_profile"] = {
+                "rounds_reaching": [int((lengths >= i).sum()) for i in range(positions)],
+                "first_rejection_outside_candidates": [int(((lengths == i) & misses).sum())
+                                                       for i in range(positions)],
+            }
     return {"positions": positions, "families": out}
 
 
@@ -67,6 +76,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--drafter", nargs="+", action="append", required=True, metavar=("NAME", "TRACE"),
                         help="a name, then that drafter's trace files; repeat per drafter")
+    parser.add_argument("--position-profile", action="store_true", help="count rounds reaching and missing each draft position")
     parser.add_argument("--nodes", type=int, default=32)
     parser.add_argument("--temp", type=float, default=1.55, help="the plugin's score temperature at launch")
     parser.add_argument("--requests", type=int, help="requests every drafter's traces must hold")
@@ -79,7 +89,7 @@ def main():
         if not paths:
             parser.error(f"--drafter {name} names no trace file")
         drafters[name] = {"trace_sha256": scorer.sha256(paths),
-                          **round_ends(paths, args.nodes, args.temp, args.device)}
+                          **round_ends(paths, args.nodes, args.temp, args.device, args.position_profile)}
         for family, row in drafters[name]["families"].items():
             print(name, family, row, flush=True)
         traced = drafters[name]["families"]["all"]["requests"]

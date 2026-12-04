@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from tendem_native_gate import RELEASE_IDS
-from tendem_paired import FAMILIES, interval, load, rate
+from tendem_paired import FAMILIES, interval, load, pairing_for, rate
 from tendem_prompts import digest
 
 CONTROL = (16, "16x32")
@@ -30,7 +30,8 @@ def stage(checkpoint, public, out, width):
     (out / "model.safetensors").symlink_to((checkpoint / "model.safetensors").resolve())
 
 
-def compare(bases, candidate, counts):
+def compare(bases, candidate, counts, panel=None):
+    pairing = pairing_for([*bases, candidate], {digest(ids) for ids in panel} if panel is not None else None)
     for lane in [*bases, candidate]:
         parts = json.loads((lane / "passes.json").read_text())
         if len(parts) != 3 or {p["family"]: len(p["rows"]) for p in parts} != counts:
@@ -43,7 +44,7 @@ def compare(bases, candidate, counts):
     base, tested = load(bases), load([candidate])
     baseline = rate([v for f in FAMILIES for v in base[f]])
     speed = rate([v for f in FAMILIES for v in tested[f]])
-    return {"ratio": speed / baseline, "interval": interval(base, tested, FAMILIES, 10000, 0),
+    return {"pairing": pairing, "ratio": speed / baseline, "interval": interval(base, tested, FAMILIES, 10000, 0),
             "tok_s": speed, "base_tok_s": baseline,
             "families": {f: rate(tested[f]) / rate(base[f]) for f in FAMILIES}}
 
@@ -96,7 +97,7 @@ def main():
     before = serve("screen-before", CONTROL, args.panel)
     lanes = {name: serve(name, design, args.panel) for name, design in VARIANTS.items()}
     after = serve("screen-after", CONTROL, args.panel)
-    report["screen"] = {name: compare([before, after], lane, manifest["counts"]) for name, lane in lanes.items()}
+    report["screen"] = {name: compare([before, after], lane, manifest["counts"], panel) for name, lane in lanes.items()}
     best = screen_winner(report["screen"])
     if best is None:
         report["decision"] = "screen did not establish a gain; retain the native control"
@@ -110,8 +111,8 @@ def main():
     base_b = serve("gate-native-after", CONTROL, args.holdout)
     public_b = serve("gate-public-after", CONTROL, args.holdout, True)
     counts = {"code": 60, "math": 60, "chat": 80}
-    native = compare([base_a, base_b], winner, counts)
-    upstream = compare([public_a, public_b], winner, counts)
+    native = compare([base_a, base_b], winner, counts, gate)
+    upstream = compare([public_a, public_b], winner, counts, gate)
     report.update(vs_native=native, vs_public=upstream)
     report["decision"] = ("speed target met; task quality pending" if upstream["ratio"] >= .95
                           else "speed target missed")

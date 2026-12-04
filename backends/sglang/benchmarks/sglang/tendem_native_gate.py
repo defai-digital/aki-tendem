@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 
-from tendem_paired import FAMILIES, interval, load, rate
+from tendem_paired import FAMILIES, interval, load, pairing_for, rate
 from tendem_prompts import digest
 
 RELEASE_IDS = "cac753b76aff09302db7764cde7ce1ea99cd7b029ddb547c363e563d2e5ed03d"
@@ -60,10 +60,29 @@ def metrics(rows):
             "request_ms_per_verify": 1000 * seconds / rounds}
 
 
+def public_repeatability(paths):
+    """Summarize the two validated public passes using their recorded pairing mode."""
+    runs = []
+    for path in paths:
+        parts = json.loads((path / "passes.json").read_text())
+        runs.append({(part["family"], row.get("prompt_id", i)): row
+                     for part in parts for i, row in enumerate(part["rows"])})
+    before, after = runs
+    if before.keys() != after.keys():
+        raise ValueError("public repeat covers different requests")
+    rates = [sum(len(r["output_ids"]) for r in run.values()) / sum(r["wall_s"] for r in run.values())
+             for run in runs]
+    return {"before_tok_s": rates[0], "after_tok_s": rates[1], "after_over_before": rates[1] / rates[0],
+            "requests": len(before),
+            "same_output_ids": sum(row["output_ids"] == after[k]["output_ids"] for k, row in before.items()),
+            "same_verify_count": sum(row["spec_verify_ct"] == after[k]["spec_verify_ct"] for k, row in before.items())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("gate", "diagnostic"))
     parser.add_argument("--ids", type=Path, required=True)
+    parser.add_argument("--require-prompt-ids", action="store_true", help="require request-level evidence on every lane")
     parser.add_argument("--base", type=Path, nargs=2, required=True)
     parser.add_argument("--native", type=Path, required=True)
     args = parser.parse_args()
@@ -87,6 +106,9 @@ def main():
     # runs and the archived ids.json came from one native-eval.sh invocation.
     legacy = (args.mode == "gate" and [p.name for p in args.base] ==
               ["lane-public-i-16x32", "lane-public-j-16x32"] and args.native.name == "lane-N60K42-16x32")
+    pairing = pairing_for([*args.base, args.native], {digest(prompt) for prompt in ids})
+    if args.require_prompt_ids and pairing == "legacy-family-index":
+        parser.error("expected request-level prompt IDs on every lane")
     for path in args.base:
         checked_lane(path, counts, fingerprint, public=True, legacy=legacy)
     base = load(args.base)
@@ -95,10 +117,11 @@ def main():
     native_rows = [row for f in FAMILIES for row in native[f]]
     ratio = rate(native_rows) / rate(public_rows)
     result = {"scope": "RTX PRO 6000 CUDA development run, one request, one seed; paired interval over prompts",
-              "mode": args.mode, "prompt_sha256": fingerprint, "counts": counts,
+              "mode": args.mode, "pairing": pairing, "prompt_sha256": fingerprint, "counts": counts,
               "base": [p.name for p in args.base], "native": args.native.name, "ratio": ratio,
               "all": {"public": metrics(public_rows), "native": metrics(native_rows)},
               "ratio_95": interval(base, native, FAMILIES, 10000, 0), "families": {}}
+    result["public_repeatability"] = public_repeatability(args.base)
     if args.mode == "gate":
         result["decision"] = decision(ratio)
     for f in FAMILIES:

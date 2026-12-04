@@ -122,3 +122,36 @@ bash "$t/native-early-coverage.sh" mixed25 "$w/mixed25"
 ```
 
 Patched SpecForge at `01ee4bd` retained every marked block and all 15 successor targets per block in both corpora on CPU. A small-model optimizer step succeeded in each arm. The planned GPU comparison starts both arms from fresh v3 with seed 42 and 64 updates. Measure the two arms and fresh v3 on the same 200 prompts, with public DFlash2 timed before and after. Report paired intervals for mixed versus ordinary and each arm versus fresh v3. Full-scale training, speed and task quality are pending.
+
+#### Where fresh v3 spends its verification rounds
+
+On the separate 24-prompt diagnostic, a round reaches draft position *d* when it accepts the preceding *d* − 1 positions. We replayed the two archived traces and checked the counts at all 15 depths against the recorded round endings. The first column below counts visits to the first three positions divided by visits to all 15 positions. The last two columns use scorable rounds as their denominator. [Fresh v3 and public DFlash2 counts](fresh-public-depth-profile.json)
+
+| Fresh v3 topic (8 prompts each) | Share of visits at positions 1–3 | Rounds reaching position 4 | Rounds reaching position 10 |
+| --- | ---: | ---: | ---: |
+| Chat | 68.9% | 47.4% | 2.7% |
+| Code | 55.8% | 52.2% | 10.5% |
+| Math | 32.7% | 91.0% | 41.8% |
+
+The ordinary and mixed recipes already apply exponential position weights with gamma 7. On a full 15-target block, 39.5% of the token-loss position weight falls on the first three predictions. That fraction describes the configured coefficients. The actual gradient also depends on prediction errors. Chat and math have different depth profiles on this panel. Keep gamma fixed for the mask comparison so a change in speed can be attributed to the sampling policy within this run. A separate experiment could vary gamma if the depth differences recur on more prompts.
+
+#### How to evaluate the next GPU run
+
+The block-study driver now records the SHA-256 of the input token sequence with each response. Each launch also records the expected IDs by family after applying its prompt limit. The paired evaluator joins request IDs within family across runs and repeats, including reordered results. It rejects missing, duplicate, or substituted requests. For the new comparison, pass the frozen panel to the paired evaluator and require request IDs in the native speed gate. With a common directory containing all five completed lanes, run the following from the repository root.
+
+```sh
+b=backends/sglang/benchmarks/sglang
+p="$RUN/lane-N18K42-control-fresh-v3-16x32"
+o="$RUN/lane-N18K42-early-ordinary-16x32"
+m="$RUN/lane-N18K42-early-mixed25-16x32"
+python3 "$b/tendem_paired.py" --ids "$IDS" --base "$p" --lanes "$o" "$m" \
+  --scope '200 prompts, one GPU and seed, relative to fresh v3' --out "$RUN/vs-fresh.json"
+python3 "$b/tendem_paired.py" --ids "$IDS" --base "$o" --lanes "$m" \
+  --scope '200 prompts, one GPU and seed, effect of sampling policy' --out "$RUN/mixed-vs-ordinary.json"
+python3 "$b/tendem_native_gate.py" gate --ids "$IDS" --require-prompt-ids \
+  --base "$RUN/lane-public-before-16x32" "$RUN/lane-public-after-16x32" --native "$m"
+```
+
+Use mixed versus ordinary to estimate the effect of changing the mask. Compare each against fresh v3 to decide which checkpoint merits another run. Inspect the paired intervals, public speed drift, and the counts of repeated public outputs and verification counts. If a gain is comparable to timing drift, repeat with the native order reversed. Check task quality against direct decoding before promoting a checkpoint.
+
+The original six speed comparisons reproduce using family order, reported as `legacy-family-index`. The public passes ran at 245.24 and 245.26 tokens/s and repeated the same outputs and round counts on 200/200 rows under that alignment. Historical rows lack individual prompt IDs. New measurements and historical measurements must be analyzed separately.

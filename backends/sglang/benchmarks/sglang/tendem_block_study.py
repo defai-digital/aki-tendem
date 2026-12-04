@@ -16,11 +16,14 @@ tree with `--speculative-num-draft-tokens BLOCK` and `FC1_TREE_N NODES` for each
 Greedy outputs can differ between lanes on NVFP4 near-ties, as in the tree-width study.
 """
 import argparse
-import hashlib
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import sys
+import time
 from types import SimpleNamespace
+
+from tendem_prompts import digest
 
 
 def launch(args, ab, block, nodes, extra_env):
@@ -35,6 +38,22 @@ def launch(args, ab, block, nodes, extra_env):
     command, flags = ab.launch(options, f"w{widths[0]}")      # the chain width cannot exceed the block
     command[command.index("--speculative-num-draft-tokens") + 1] = str(block)
     return options, command, flags
+
+
+def identified_pass(bench, url, prompts, length):
+    """Bind the digest to the same input and response at dispatch, outside request timing."""
+    requests = [(ids, digest(ids)) for ids in prompts]
+
+    def generate(request):
+        ids, prompt_id = request
+        row = bench.generate(url, ids, length, True)
+        return {**row, "prompt_id": prompt_id}
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        start = time.perf_counter()
+        rows = list(pool.map(generate, requests))
+        elapsed = time.perf_counter() - start
+    return bench.summarize_pass(rows, elapsed, 1, length, True)
 
 
 def main():
@@ -67,8 +86,11 @@ def main():
     import tree_width_study as study
 
     prompt_ids = json.loads(args.ids.read_text())
-    prompt_sha = hashlib.sha256(json.dumps(prompt_ids).encode()).hexdigest()
+    prompt_sha = digest(prompt_ids)
     groups = study.families(prompt_ids, args.models / "27b-nvfp4")
+    family_prompt_ids = {f: [digest(ids) for ids in rows[:args.limit]] for f, rows in groups.items()}
+    if len(set(map(tuple, prompt_ids))) != len(prompt_ids):
+        parser.error("duplicate tokenized prompts in the input panel")
     args.out.mkdir(parents=True, exist_ok=True)
     url = f"http://127.0.0.1:{args.port}"
     for lane in args.lanes:
@@ -81,6 +103,7 @@ def main():
         bench.write_json(out / "launch.json", {"command": command, "flags": flags, "block": block, "nodes": nodes,
                                                "draft": str(options.draft), "prompt_sha256": prompt_sha,
                                                "family_counts": {f: len(rows[:args.limit]) for f, rows in groups.items()},
+                                               "family_prompt_ids": family_prompt_ids,
                                                "passes": args.passes if args.mode == "speed" else 1,
                                                "output_tokens": args.output_tokens, "mode": args.mode})
         process, _ = study.serve(bench, command, flags, "FC1_DFLASH_TREE", options.target, args.port, out / "server.log")
@@ -90,10 +113,10 @@ def main():
             passes = []
             for repeat in range(1 if args.mode == "trace" else args.passes):
                 for family, prompts in groups.items():
-                    result = bench.run_pass(url, prompts[:args.limit], 1, args.output_tokens, True)
+                    result = identified_pass(bench, url, prompts[:args.limit], args.output_tokens)
                     if args.mode == "trace":
                         live.rename(out / f"c1-{family}.jsonl")
-                    passes.append({**study.strip(result), "family": family, "repeat": repeat})
+                    passes.append({**result, "family": family, "repeat": repeat})
                     bench.write_json(out / "passes.json", passes)
                     note = " (diagnostic, synchronized)" if args.mode == "trace" else ""
                     print(f"{args.mode} {args.tag}{lane} {family} #{repeat}: "
