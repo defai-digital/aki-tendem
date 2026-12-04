@@ -3,12 +3,14 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from fit_shortlist import fit_rows
+from prepare_tendem import token_ids
+
 try:
-    from fit_shortlist import fit_rows
     from four_lane_results import compare
     from multilingual_results import topic_sensitivity
-    from prepare_tendem import token_ids
     from shortlist_results import summarize
+
     missing = None
 except ModuleNotFoundError as error:
     if error.name != "numpy":
@@ -16,8 +18,8 @@ except ModuleNotFoundError as error:
     missing = error.name
 
 
-@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class ShortlistTest(unittest.TestCase):
+    @unittest.skipIf(missing, f"missing optional training dependency: {missing}")
     def test_topic_check_keeps_language_repeats_together(self):
         rows = [
             {
@@ -60,6 +62,7 @@ class ShortlistTest(unittest.TestCase):
             with self.subTest(extra=invalid), self.assertRaises(ValueError):
                 expand(invalid)
 
+    @unittest.skipIf(missing, f"missing optional training dependency: {missing}")
     def test_crossed_uses_both_passes_and_checks_output_ids(self):
         cases = [{"domain": "chat", "id": "a", "request": {"max_new_tokens": 2}}]
         direct = [{"token_ids": [7, 4]}]
@@ -86,6 +89,7 @@ class ShortlistTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(cases, direct, [*rows[:-1], rows[0]])
 
+    @unittest.skipIf(missing, f"missing optional training dependency: {missing}")
     def test_four_lane_rejects_missing_or_changed_tokens(self):
         cases = [{"domain": "chat", "id": str(i)} for i in range(4)]
         reference = [{"token_ids": [1]} for _ in cases]

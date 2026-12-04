@@ -1,11 +1,12 @@
 import unittest
 
+from calibrate import PARENT
+from projection_quality import extract, numeric
+
 try:
     import torch
-    from calibrate import PARENT
     from fit_projection import evaluate, examples, solve
-    from projection_quality import extract, numeric
-    from projection_results import compare, counterbalanced
+
     missing = None
 except ModuleNotFoundError as error:
     if error.name not in {"numpy", "safetensors", "torch"}:
@@ -13,8 +14,18 @@ except ModuleNotFoundError as error:
     missing = error.name
 
 
-@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
+try:
+    from projection_results import compare, counterbalanced
+
+    missing_results = None
+except ModuleNotFoundError as error:
+    if error.name != "numpy":
+        raise
+    missing_results = error.name
+
+
 class ProjectionTest(unittest.TestCase):
+    @unittest.skipIf(missing, f"missing optional training dependency: {missing}")
     def test_transition_alignment(self):
         book = torch.eye(2)
         row = {
@@ -33,6 +44,9 @@ class ProjectionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "replay"):
             examples([{"decisions": [dict(row, transition=[0.1, 0.1])]}], book)
 
+    @unittest.skipIf(
+        missing_results, f"missing optional results dependency: {missing_results}"
+    )
     def test_paired_throughput_and_repeatability(self):
         items = [
             {"domain": d, "id": str(i)}
