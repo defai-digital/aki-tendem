@@ -1,0 +1,50 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -21,6 +21,18 @@
+ const WEIGHT_SHA: &str = "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d";
+ const TAPS: [usize; 5] = [19, 23, 27, 31, 35];
+ const BLOCK: usize = 8;
++
++fn trace_tensor(name: &str, tensor: &MlxArray) -> Result<(), String> {
++    if std::env::var_os("AX_TENDEM_FEATURE_TRACE").is_some() {
++        let values = astype(tensor, MlxDtype::Float32, None);
++        let values = mlx_sys::contiguous(&values, None);
++        try_eval(&[&values])?;
++        eprintln!("TENDEM_FEATURE {}", serde_json::json!({
++            "name": name, "shape": values.shape(), "data": values.data_f32(),
++        }));
++    }
++    Ok(())
++}
+
+ // The Qwen4 day-zero DFlash interface maps target layer k to the prepared attention
+ // input at layer k+1. PLE and the following layer's learned HC read precede capture.
+@@ -101,6 +113,8 @@
+         ids[0] = anchor;
+         let embedded = embed_tokens(&ids, &target.token_embedding, cfg.hidden_size as usize);
+         let hidden = self.decode_embedded(&embedded, prefix_kv, position)?;
++        trace_tensor("embedded", &embedded)?;
++        trace_tensor("draft_hidden", &hidden)?;
+         let head_input = match target.lm_head.scales.as_ref().map(MlxArray::dtype) {
+             Some(MlxDtype::Float16) => astype(&hidden, MlxDtype::Float16, None),
+             _ => hidden.clone(),
+@@ -360,6 +374,9 @@
+                             "Qwen4 DFlash2 attention input at layer {index} has invalid shape"
+                         ));
+                     }
++                    if state.position() == 0 {
++                        trace_tensor(&format!("tap_{}", index - 1), hidden)?;
++                    }
+                     taps.push(hidden.clone());
+                 }
+                 Ok(())
+@@ -384,6 +401,9 @@
+     ) -> Result<(Vec<u32>, crate::qwen4_moe::Dflash2Stats), String> {
+         let (anchor, prefix) =
+             self.target_step(trunk, prompt, &qwen4_exp::Qwen4ExpState::new(trunk, 0))?;
++        if std::env::var_os("AX_TENDEM_FEATURE_TRACE").is_some() {
++            eprintln!("TENDEM_PREFIX {}", serde_json::json!({"input_ids": prompt, "anchor": anchor}));
++        }
+         verify_greedy(
+             prefix,
+             anchor,

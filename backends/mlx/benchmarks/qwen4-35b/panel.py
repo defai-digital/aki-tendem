@@ -59,10 +59,13 @@ def main():
     for flag in ("engine", "target", "out"):
         parser.add_argument("--" + flag, type=Path, required=True)
     parser.add_argument("--draft", type=Path)
-    parser.add_argument("--split", choices=["calibration", "holdout"], required=True)
+    parser.add_argument(
+        "--split", choices=["calibration", "holdout", "coding", "chat"], required=True
+    )
     args = parser.parse_args()
     prompts = json.loads(Path(__file__).with_name("prompts.json").read_text())
-    if set(prompts["calibration"]) & set(prompts["holdout"]):
+    all_prompts = [text for split in prompts.values() for text in split]
+    if len(set(all_prompts)) != len(all_prompts):
         raise ValueError("panels overlap")
     tokenizer = AutoTokenizer.from_pretrained(args.target, local_files_only=True)
     command = [args.engine, args.target]

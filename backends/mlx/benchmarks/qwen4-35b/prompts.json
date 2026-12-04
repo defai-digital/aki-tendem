@@ -14,5 +14,33 @@
     "Write a JavaScript function that groups a list of strings by length.",
     "A train covers 126 km in 1 hour 45 minutes. Work out its average speed.",
     "Explain how to find the median of an even number of observations, with an example."
+  ],
+  "coding": [
+    "Write a Python function that rotates a list left by n positions, including negative n.",
+    "In TypeScript, implement a type guard for a value with a numeric id and a string name.",
+    "Show a SQL query that returns customers who placed no orders in the last month.",
+    "Write a Rust function that counts nonempty lines in a borrowed string.",
+    "Explain why removing items from a Python list inside a for loop can skip values. Give a fix.",
+    "Write a Go function that returns the first non-nil error from a slice.",
+    "Implement a JavaScript debouncer that preserves the call arguments.",
+    "Give a shell command to count unique lines in a UTF-8 text file and sort by count.",
+    "Write a small C function to reverse a null-terminated string in place.",
+    "Explain what happens if two transactions read and update the same counter. Give a SQL example.",
+    "Show a concise Python test for sorting records by date while preserving ties.",
+    "Implement a Kotlin function that partitions a list into consecutive pairs and retains an odd last item."
+  ],
+  "chat": [
+    "Help me word a thank-you note to a neighbor who watered my plants.",
+    "How would you explain the difference between weather and climate to a ten-year-old?",
+    "Suggest two practical ways to pack a fragile ceramic mug for a move.",
+    "Rewrite this more politely: Your meeting ran late and I missed my train.",
+    "How do I choose between a hardcover and a paperback as a gift?",
+    "Describe the sound and feel of a quiet train station early in the morning.",
+    "Give me a short checklist for returning a borrowed tent in good condition.",
+    "Explain why bread crust tends to soften after it goes in a sealed bag.",
+    "Help two roommates agree on a fair chore schedule when their shifts change weekly.",
+    "Compare using a paper notebook with writing reminders on a phone for grocery shopping.",
+    "Write an invitation to a neighborhood book swap that makes newcomers feel welcome.",
+    "Give a simple example that explains why a shadow changes length over a day."
   ]
 }

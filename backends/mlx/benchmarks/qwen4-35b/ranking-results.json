@@ -1,0 +1,73 @@
+{
+  "target_index_sha256": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+  "draft_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+  "engine_sha256": "528a09fb14ab5370a591924ead313ef50c2e3efe7355190c1e2032d3746158bd",
+  "coding": {
+    "trace_sha256": "8e00a18108b8d21effeaeccedb1bbf27c8f8bbb67f5b796e7524884ff7a29969",
+    "prompts": 12,
+    "totals": {
+      "selector_saved_on_observed_path": 39,
+      "selector_lost_on_observed_path": 10,
+      "covered_gold_rank_two": 50,
+      "early_rejections": 85,
+      "tokens": 480,
+      "rounds": 144,
+      "compared": 451,
+      "accepted": 335,
+      "missing_top16": 7,
+      "missed_in_top16": 109
+    },
+    "by_target_token": {
+      "other": {
+        "verified": 304,
+        "outside": 7,
+        "accepted_covered": 205,
+        "accepted_median_margin": 3.5,
+        "rejected_covered": 92,
+        "rejected_median_margin": -1.4775390625
+      },
+      "ascii_punctuation_or_space": {
+        "verified": 147,
+        "outside": 0,
+        "accepted_covered": 130,
+        "accepted_median_margin": 5.00390625,
+        "rejected_covered": 17,
+        "rejected_median_margin": -1.8984375
+      }
+    }
+  },
+  "chat": {
+    "trace_sha256": "db29f6c85e9d449bf096a1a155c2345987acd1fe2a2adac6076c5c818be5d291",
+    "prompts": 12,
+    "totals": {
+      "selector_saved_on_observed_path": 29,
+      "selector_lost_on_observed_path": 13,
+      "covered_gold_rank_two": 56,
+      "early_rejections": 161,
+      "tokens": 480,
+      "rounds": 197,
+      "compared": 466,
+      "accepted": 275,
+      "missing_top16": 52,
+      "missed_in_top16": 139
+    },
+    "by_target_token": {
+      "other": {
+        "verified": 370,
+        "outside": 48,
+        "accepted_covered": 200,
+        "accepted_median_margin": 2.640625,
+        "rejected_covered": 122,
+        "rejected_median_margin": -1.90625
+      },
+      "ascii_punctuation_or_space": {
+        "verified": 96,
+        "outside": 4,
+        "accepted_covered": 75,
+        "accepted_median_margin": 3.25,
+        "rejected_covered": 17,
+        "rejected_median_margin": -1.765625
+      }
+    }
+  }
+}

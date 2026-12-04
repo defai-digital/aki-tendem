@@ -4,6 +4,7 @@ import unittest
 from calibrate import PARENT, fit, loss
 from compare import first_slot_error
 from panel import decisions
+from ranking_diagnostics import summarize
 
 
 def slots():
@@ -55,6 +56,25 @@ class SelectorTest(unittest.TestCase):
         self.assertEqual(
             decisions("\n".join(data + ["TENDEM_VERIFY 0 1"]))[0]["gold"], 1
         )
+
+    def test_token_groups_include_outside_targets_without_imputing_margins(self):
+        class Tokenizer:
+            def decode(self, ids, **kwargs):
+                return " ," if ids == [0] else " word"
+
+        trace = slots() + ["TENDEM_VERIFY 0 0", "TENDEM_VERIFY 0 20"]
+        run = {
+            "prompt": "fixed",
+            "token_ids": [4, 0, 20],
+            "dflash2": {"rounds": 1},
+            "decisions": decisions("\n".join(trace)),
+        }
+        groups = summarize({"runs": [run]}, ["fixed"], Tokenizer())["by_target_token"]
+        self.assertEqual(
+            groups["ascii_punctuation_or_space"]["accepted_median_margin"], 2
+        )
+        self.assertEqual(groups["other"]["outside"], 1)
+        self.assertIsNone(groups["other"]["rejected_median_margin"])
 
     def test_logits_and_split(self):
         row = {"unary": [0, 0], "edge": [0, 1], "ids": [7, 8], "gold": 8}

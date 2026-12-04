@@ -24,7 +24,33 @@ On the M2 Ultra, the best global multiplier on the calibration grid was **1.0**,
 
 The final two rows use the same observed predecessor and prefix. A live unary-only run would visit other prefixes. On this sample most misses arise at the final ranking step, but the selector already makes more corrections than errors relative to the unary first choice. Of the 43 covered holdout misses, **38** also had an incorrect unary first choice. These measurements localize the decision where acceptance fails. They do not identify which learned component or training dataset caused the error.
 
-**Next experiment.** Keep the parent. Match token IDs, all five tap tensors, unary top-16 IDs and first-slot scores between the proposed training capture and the chosen serving runtime on fixed prefixes. Then collect a larger, prompt-disjoint Qwen4 coding/chat panel with token ranks and score margins for accepted and rejected decisions. MiniMax M4 proposed a two-group transition scale for punctuation/whitespace and other tokens. First test for a reproducible difference between those groups while counting correct proposals a change would lose. A follow-up weight change needs a live held-out comparison of rounds, throughput and task quality. The six-prompt result does not justify a backbone redesign or a large retrain.
+### Training feature replay
+
+Two fixed prefixes, 36 and 37 tokens long, ran through the Rust serving engine and a separate MLX-VLM teacher on the same AXQ weights. Both teachers chose the same anchor in each case. The replay uses the canonical public drafter, SpecForge's training block preparation, the AXQ embedding materialized in BF16, and the target head. The same anchor and weights are used in each row. The table reports intersection size with the serving engine's first-slot top 16 and the mean absolute error in the total selector scores on those same 16 IDs. [Inputs](feature-requests.json) · [Measurements by tap and prefix](feature-results.json)
+
+| Input to the replay | Candidates shared, chat / code | Score error, chat / code |
+| --- | --- | --- |
+| Serving draft hidden state fed to the head and selector | 16 / 16 | 0.000 / 0.000 |
+| Five serving taps fed to the full training drafter | 16 / 16 | 0.031 / 0.129 |
+| MLX-VLM prepared attention input at the next layer | 15 / 14 | 0.256 / 0.388 |
+| MLX-VLM ordinary layer capture | 10 / 10 | 2.049 / 1.230 |
+| Serving taps cyclically permuted before fusion | 6 / 1 | 3.998 / 7.913 |
+
+The top-16 measure compares membership. With serving taps, 11 of 16 positions matched in chat and 14 of 16 in code. The embedding rows matched exactly. With the correct capture point, the relative L2 difference between the two implementations' target features ranged from 0.094 to 0.221 across ten comparisons. With ordinary MLX-VLM capture it ranged from 1.797 to 2.628. Substituting the prepared attention input recovered the served first proposal on both prefixes; ordinary capture changed the chat proposal. These are first-block checks on Apple Silicon. The residual differences across target implementations have not been attributed to a particular operator. For a small same-runtime training experiment, the serving taps give the closest measured input. CUDA training capture needs its own comparison on the intended target.
+
+### Rejections on 24 additional prompts
+
+Twelve coding and twelve chat prompts from separate lists ran on the unchanged public drafter, using the same greedy AXQ route with 40 generated tokens per prompt. All counts below use reached verification decisions, including each round's first rejection. [Prompts](prompts.json) · [Counts and score margins](ranking-results.json)
+
+| | Coding | Chat |
+| --- | ---: | ---: |
+| First rejections | 116 | 191 |
+| Correct token inside the top 16 | 109 (94%) | 139 (73%) |
+| Correct token outside the top 16 | 7 | 52 |
+| Correct token ranked second after transition scoring | 50 | 56 |
+| Correct unary choices lost / wrong unary choices corrected by the selector | 10 / 39 | 13 / 29 |
+
+The coding result motivates improving order within the existing candidate set. In chat, 52 misses could not have been repaired by reranking those 16 candidates. MiniMax M4 suggested checking whether whitespace or punctuation deserved a separate transition scale. When the **target** token consisted entirely of ASCII whitespace or punctuation, coding had 17 rejections in 147 comparisons and chat had 21 in 96. For all other target tokens the counts were 99 in 304 and 170 in 370. These descriptive rates depend on the prompt mix. They do not establish whether changing the **candidate's** transition scale helps. Keep the public weights as the baseline and use fresh prompts to evaluate any follow-up change in rounds, speed and task quality.
 
 ## Reproduce on Apple Silicon
 
@@ -68,3 +94,21 @@ The Qwen4 SGLang image supplies a source snapshot, `cd1dc284`, in layer `sha256:
 The inspected SpecForge DFlash2 objective has full-vocabulary unary supervision and selector supervision when the target appears in the top-k set. Its training config and the RadixArk serving export establish the model interface. The public checkpoint does not disclose its complete training mix or loss history. [SpecForge DFlash2 objective](https://github.com/sgl-project/SpecForge/blob/01ee4bd792fc03f449949442eea1172c21eb3ab6/specforge/algorithms/objectives/protocols/dflash2.py)
 
 In the local z-lab DFlash reference, the generic MLX layer hook stores the selected block's returned output. That hook and the Qwen4 prepared attention input above have different definitions. Reusing the generic hook for Qwen4 requires a tensor-level comparison. [Reference hook at the reviewed revision](https://github.com/z-lab/dflash/blob/07ebd93db9f472af339b644bb70221ad8428328a/dflash/model_mlx.py#L507-L536)
+
+## Reproduce the feature and ranking diagnostics
+
+Use the pinned engine, target and drafter above. The patch below applies after the selector trace patch. The feature requests limit generation to two tokens so there is only one draft block per request. The capture records the prefix IDs and anchor as well as the tensors. The independent teacher used MLX 0.32.4 and MLX-VLM commit `f7fcdbe3`. The CPU replay used PyTorch 2.15.0 and SpecForge `01ee4bd`. Set `MLX_PY` and `SF_PY` to the respective Python interpreters. The independent embedding export uses about 1 GB of scratch space.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/feature-trace.patch"
+(cd "$ENGINE" && cargo build --locked -p ax-engine-mlx --bin qwen4_selector_panel)
+AX_TENDEM_SELECTOR_TRACE=1 AX_TENDEM_FEATURE_TRACE=1 "$BIN" "$TARGET" --dflash2 "$PARENT" \
+  < "$BENCH/feature-requests.json" > served.jsonl 2> served.trace
+"$MLX_PY" "$BENCH/capture_features.py" --target "$TARGET" --requests "$BENCH/feature-requests.json" --out captures
+"$SF_PY" "$BENCH/replay_features.py" --canonical canonical-parent --target "$TARGET" \
+  --requests "$BENCH/feature-requests.json" --trace served.trace --captures captures
+for split in coding chat; do
+  "$MLX_PY" "$BENCH/panel.py" --engine "$BIN" --target "$TARGET" --draft "$PARENT" --split "$split" --out "$split.json"
+done
+"$MLX_PY" "$BENCH/ranking_diagnostics.py" --coding coding.json --chat chat.json --target "$TARGET"
+```
