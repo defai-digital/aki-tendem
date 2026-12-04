@@ -4,6 +4,7 @@
 /CLAUDE.md
 /AGENTS.md
 /.claude/
+/.ax-wiki/
 __pycache__/
 .pytest_cache/
 *.pyc

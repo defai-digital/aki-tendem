@@ -22,9 +22,12 @@ def recall(path, counts, stock, ranked):
     offset = 0
     samples, means = [], []
     for n in counts:
+        if n < 1:
+            raise ValueError(f"{path.name}: every prompt needs at least one round")
         rounds = []
         for j in torch.linspace(0, n - 1, min(n, 8)).long().tolist():
             h = states[offset + j]
+            samples.append(h)
             gold, _ = stock(h)
             ids, _ = ranked(h)
             pool = (
@@ -40,7 +43,6 @@ def recall(path, counts, stock, ranked):
                 )
             )
         offset += n
-        samples.append(h)
         means.append(list(map(statistics.mean, zip(*rounds))))
     names = ("top16_recall", "complete_blocks", "gold_top1_in_pool", "unique_pool_size")
     return dict(zip(names, map(statistics.mean, zip(*means)))), samples
@@ -108,6 +110,13 @@ def profile(args):
         samples,
     )
     return {
+        "scope": "Head-only CUDA graph replay on "
+        + torch.cuda.get_device_name()
+        + " of public-drafter hidden states recorded on MLX, one seven-position block "
+        "at a time. Recall weights prompts equally over up to eight sampled rounds "
+        "each; latency is the median of 90 ten-replay measurements over all sampled "
+        "states. Does not include drafting, verification, hidden states produced on "
+        "CUDA or end-to-end serving throughput.",
         "gpu": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "panels": panels,

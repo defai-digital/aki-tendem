@@ -10,7 +10,7 @@ from pathlib import Path
 LABELS = ("direct-1", "stock-1", "ranked-1", "ranked-2", "stock-2")
 
 
-def summarize(directory, plan_path):
+def summarize(directory, plan_path, quality_path=None, pilot_path=None):
     cases = json.loads(plan_path.read_text())["cases"]
     identities = [(r["domain"], r["id"]) for r in cases]
     groups = defaultdict(list)
@@ -89,7 +89,29 @@ def summarize(directory, plan_path):
             "accepted_fraction": sum(r["meta"]["spec_num_correct_drafts"] for r in lane)
             / sum(r["meta"]["spec_num_proposed_drafts"] for r in lane),
         }
+    runtime_path = directory / "runtime.json"
+    runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else None
+    gpu = (runtime or {}).get("gpu") or "one CUDA GPU (not recorded)"
+    extra = {}
+    if runtime:
+        extra["runtime"] = runtime
+    if quality_path:
+        extra["quality"] = json.loads(quality_path.read_text())
+    if pilot_path:
+        pilot = json.loads(pilot_path.read_text())
+        if [(r["domain"], r["id"]) for r in pilot] != identities:
+            raise ValueError("direct pilot does not match the frozen requests")
+        extra["direct_pilot_matches_measured"] = sum(
+            a["token_ids"] == b["token_ids"] for a, b in zip(pilot, rows["direct-1"])
+        )
     return {
+        "scope": f"{gpu}, one greedy request at a time, {len(cases)} frozen requests. "
+        "Direct ran once; stock DFlash2 and the ranked readout ran twice each in "
+        "A-B-B-A order. Throughput divides generated tokens by localhost HTTP time "
+        "including prefill. Token streams differ between launches of the same route, "
+        "so the comparison includes different output trajectories. Does not test "
+        "batching, sampling, other GPUs or other target kernels, and does not isolate "
+        "the effect of training the readout.",
         "verification_by_launch": verification,
         "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
         "tokens_per_second": {lane: rate(lane, indices) for lane in lanes},
@@ -126,6 +148,7 @@ def summarize(directory, plan_path):
             for p in ("1", "2")
         },
         "cases": details,
+        **extra,
     }
 
 
@@ -133,5 +156,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("plan", type=Path)
+    parser.add_argument("--quality", type=Path, help="score.py output")
+    parser.add_argument(
+        "--pilot", type=Path, help="a separate direct launch to compare with direct-1"
+    )
     args = parser.parse_args()
-    print(json.dumps(summarize(args.directory, args.plan), indent=2))
+    print(
+        json.dumps(
+            summarize(args.directory, args.plan, args.quality, args.pilot), indent=2
+        )
+    )

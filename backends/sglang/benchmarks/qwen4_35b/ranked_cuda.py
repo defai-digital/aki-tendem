@@ -29,6 +29,17 @@ class RankedReadout:
             or weight.dtype != basis.dtype
         ):
             raise ValueError("expected Qwen4-35B BF16 target head and learned basis")
+        # The coarse table (about 245 MiB) is built on the first draft call, after SGLang
+        # has reserved --mem-fraction-static for weights and KV cache, so it comes out
+        # of the remaining headroom. Fail clearly rather than inside CUDA graph warmup.
+        need = (
+            (weight.shape[0] + weight.shape[1]) * basis.shape[1] * weight.element_size()
+        )
+        if weight.is_cuda and torch.cuda.mem_get_info(weight.device)[0] < 2 * need:
+            raise MemoryError(
+                f"ranked readout needs {need / 2**20:.0f} MiB outside SGLang's static "
+                "pool; lower --mem-fraction-static"
+            )
         self.basis = basis.to(device=weight.device).contiguous()
         self.coarse = (weight @ self.basis).contiguous()
         self.weight = weight

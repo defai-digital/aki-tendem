@@ -1,4 +1,5 @@
 {
+  "scope": "RTX PRO 6000 Blackwell Server Edition, one greedy request at a time, 24 frozen requests. Direct ran once; stock DFlash2 and the ranked readout ran twice each in A-B-B-A order. Throughput divides generated tokens by localhost HTTP time including prefill. Token streams differ between launches of the same route, so the comparison includes different output trajectories. Does not test batching, sampling, other GPUs or other target kernels, and does not isolate the effect of training the readout.",
   "verification_by_launch": {
     "stock-1": {
       "rounds": 500,
@@ -1484,9 +1485,11 @@
     "sglang": "0.5.23",
     "source_revision": "cd1dc2840977f9a39c731442f09fcee9cabd2225",
     "target_manifest_sha256": "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
-    "target_weight_shards_checked": 33
+    "target_weight_shards_checked": 33,
+    "target_expert_kernel": "FP4 Marlin MoE, weight-only NVFP4 experts; other target layers BF16; --fp4-gemm-backend not consulted"
   },
   "quality": {
+    "scope": "HumanEval: generated function executed against the dataset tests in the pinned image. GSM8K: final number of the response equals the reference. Literal count on the English chat requests that specify how many items or sentences to supply: numbered item starts or sentence-ending punctuation in the decoded output. Truncated text after a listed item still counts that item. Does not score fluency, factuality or usefulness. Multilingual requests are not scored.",
     "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
     "direct-1": {
       "coding": [
@@ -1558,8 +1561,18 @@
         }
       ],
       "english_chat_count_check": {
-        "2_three_listed_actions": true,
-        "3_two_sentences": true
+        "2": {
+          "constraint": "list",
+          "requested": 3,
+          "observed": 3,
+          "passed": true
+        },
+        "3": {
+          "constraint": "sentences",
+          "requested": 2,
+          "observed": 2,
+          "passed": true
+        }
       }
     },
     "stock-1": {
@@ -1632,8 +1645,18 @@
         }
       ],
       "english_chat_count_check": {
-        "2_three_listed_actions": true,
-        "3_two_sentences": true
+        "2": {
+          "constraint": "list",
+          "requested": 3,
+          "observed": 3,
+          "passed": true
+        },
+        "3": {
+          "constraint": "sentences",
+          "requested": 2,
+          "observed": 2,
+          "passed": true
+        }
       }
     },
     "ranked-1": {
@@ -1706,8 +1729,18 @@
         }
       ],
       "english_chat_count_check": {
-        "2_three_listed_actions": true,
-        "3_two_sentences": true
+        "2": {
+          "constraint": "list",
+          "requested": 3,
+          "observed": 3,
+          "passed": true
+        },
+        "3": {
+          "constraint": "sentences",
+          "requested": 2,
+          "observed": 2,
+          "passed": true
+        }
       }
     },
     "stock-2": {
@@ -1780,8 +1813,18 @@
         }
       ],
       "english_chat_count_check": {
-        "2_three_listed_actions": true,
-        "3_two_sentences": true
+        "2": {
+          "constraint": "list",
+          "requested": 3,
+          "observed": 3,
+          "passed": true
+        },
+        "3": {
+          "constraint": "sentences",
+          "requested": 2,
+          "observed": 2,
+          "passed": true
+        }
       }
     },
     "ranked-2": {
@@ -1854,8 +1897,18 @@
         }
       ],
       "english_chat_count_check": {
-        "2_three_listed_actions": true,
-        "3_two_sentences": true
+        "2": {
+          "constraint": "list",
+          "requested": 3,
+          "observed": 3,
+          "passed": true
+        },
+        "3": {
+          "constraint": "sentences",
+          "requested": 2,
+          "observed": 2,
+          "passed": true
+        }
       }
     }
   },

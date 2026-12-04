@@ -4,7 +4,10 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -14,6 +17,10 @@ from urllib.request import Request, urlopen
 BASIS = "f26c6f78c9298e53752416150c42412063186335bcb4b2b21bbe15f79f5c8760"
 PARENT = "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
 TARGET_INDEX = "63968d98280650ad301730b766d7b188eb6ae55100a58df08ddffc1187c9996e"
+# Only the routed experts are NVFP4 (weight-only); every other layer is BF16. This
+# SGLang build always serves them with the FP4 Marlin MoE runner, so
+# --fp4-gemm-backend is not consulted for this target. Each launch must log it.
+EXPERT_SCHEME = "Using CompressedTensorsW4A16Nvfp4MoE"
 
 
 def digest(path):
@@ -57,6 +64,68 @@ def generate(base, case, cap=None):
         "token_ids": ids,
         "ns": elapsed,
         "meta": counters,
+    }
+
+
+def group_alive(pgid):
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
+def stop(proc, timeout=60):
+    """Stop the server and every process in its session, then wait for all to exit."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except ProcessLookupError:
+            pass
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            proc.poll()  # reap the session leader so the group can empty
+            if not group_alive(proc.pid):
+                return
+            time.sleep(1)
+    raise RuntimeError(f"server process group {proc.pid} survived SIGKILL")
+
+
+def port_in_use(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def runtime(args):
+    from importlib import metadata, util
+
+    def command(*cmd, cwd=None):
+        if not shutil.which(cmd[0]):
+            return None
+        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+        return out.stdout.strip() if out.returncode == 0 else None
+
+    gpu = command(
+        "nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"
+    )
+    nvcc = command("nvcc", "--version")
+    source = Path(util.find_spec("sglang").origin).parent
+    return {
+        "gpu": gpu.split(", ")[0] if gpu else None,
+        "driver": gpu.split(", ")[1] if gpu else None,
+        "torch": metadata.version("torch"),
+        "nvcc": (re.search(r"V(\d+(?:\.\d+)+)", nvcc or "") or [None, None])[1],
+        "sglang": metadata.version("sglang"),
+        "sglang_source": str(source),
+        "source_revision": command("git", "rev-parse", "HEAD", cwd=source),
+        "target_manifest_sha256": digest(args.target / "axquant_cuda_manifest.json"),
+        "target_expert_kernel": "FP4 Marlin MoE, weight-only NVFP4 experts; "
+        "other target layers BF16; --fp4-gemm-backend not consulted",
     }
 
 
@@ -114,12 +183,15 @@ def run(args, label, cases):
         TOKENIZERS_PARALLELISM="false",
     )
     env.pop("AX_TENDEM_CUDA_BASIS", None)
+    # An empty entry would put the working directory on the server's import path.
     env["PYTHONPATH"] = os.pathsep.join(
-        [str(Path(__file__).resolve().parent), env.get("PYTHONPATH", "")]
+        filter(None, [str(Path(__file__).resolve().parent), env.get("PYTHONPATH")])
     )
     if lane == "ranked":
         env["AX_TENDEM_CUDA_BASIS"] = str(args.basis.resolve())
     path = args.output / f"{label}.log"
+    if port_in_use(args.port):
+        raise RuntimeError(f"port {args.port} is already in use; stop that server")
     with path.open("w") as log:
         proc = subprocess.Popen(
             cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
@@ -131,9 +203,12 @@ def run(args, label, cases):
                     raise RuntimeError(f"{label} exited; inspect {path}")
                 try:
                     query(base, "/health", timeout=2)
-                    break
                 except OSError:
                     time.sleep(2)
+                    continue
+                if proc.poll() is not None:
+                    raise RuntimeError(f"{label} exited; inspect {path}")
+                break
             else:
                 raise TimeoutError(label)
             for i in (0, 2, 1):
@@ -142,17 +217,14 @@ def run(args, label, cases):
             for case in cases:
                 generate(base, case)
             results = [generate(base, case) for case in cases]
-            if lane == "ranked" and "TENDEM_RANKED_HEAD_ACTIVE" not in path.read_text():
+            text = path.read_text()
+            if EXPERT_SCHEME not in text:
+                raise RuntimeError(f"{label} did not log the FP4 Marlin expert scheme")
+            if lane == "ranked" and "TENDEM_RANKED_HEAD_ACTIVE" not in text:
                 raise RuntimeError("ranked readout was never attached")
             (args.output / f"{label}.json").write_text(json.dumps(results) + "\n")
         finally:
-            if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                try:
-                    proc.wait(30)
-                except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                    proc.wait()
+            stop(proc)
 
 
 if __name__ == "__main__":
@@ -177,12 +249,12 @@ if __name__ == "__main__":
         if digest(path) != expected:
             raise ValueError(f"unexpected artifact {path}")
     manifest = json.loads((args.target / "axquant_cuda_manifest.json").read_text())
+    shards = 0
     for entry in manifest["files"]:
-        if (
-            entry["path"].endswith(".safetensors")
-            and digest(args.target / entry["path"]) != entry["sha256"]
-        ):
-            raise ValueError(f"target shard differs from manifest: {entry['path']}")
+        if entry["path"].endswith(".safetensors"):
+            if digest(args.target / entry["path"]) != entry["sha256"]:
+                raise ValueError(f"target shard differs from manifest: {entry['path']}")
+            shards += 1
     plan = json.loads(args.plan.read_text())
     if (
         digest(args.target / "tokenizer-compat/tokenizer.json")
@@ -196,5 +268,9 @@ if __name__ == "__main__":
     ):
         raise ValueError("panel must fit the fixed 1024-token context")
     args.output.mkdir(exist_ok=False)
+    (args.output / "runtime.json").write_text(
+        json.dumps({**runtime(args), "target_weight_shards_checked": shards}, indent=2)
+        + "\n"
+    )
     for label in ("direct-1", "stock-1", "ranked-1", "ranked-2", "stock-2"):
         run(args, label, plan["cases"])

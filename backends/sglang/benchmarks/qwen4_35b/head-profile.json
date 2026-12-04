@@ -1,4 +1,5 @@
 {
+  "scope": "Head-only CUDA graph replay on the NVIDIA RTX PRO 6000 Blackwell Server Edition of public-drafter hidden states recorded on MLX, one seven-position block at a time. Recall weights prompts equally over up to eight sampled rounds each. Latency is the median of 90 ten-replay measurements; this run cycled through the last sampled state of each prompt (the current profile_head.py cycles through every sampled state). Does not include drafting, verification, hidden states produced on CUDA or end-to-end serving throughput.",
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
   "torch": "2.14.1+cu130",
   "panels": {
