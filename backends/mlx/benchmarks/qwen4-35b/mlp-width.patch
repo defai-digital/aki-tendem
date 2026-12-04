@@ -1,0 +1,69 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -167,6 +167,7 @@
+             weights_sha256: DrafterArtifact::digest(&file)?,
+         };
+         verify_identity(&identity)?;
++        let width = fitted_width(&identity).unwrap_or(6144);
+         mlx_sys::gpu_device_architecture()
+             .map_err(|e| format!("Qwen4 DFlash2 requires Metal: {e}"))?;
+         // Load from the same open descriptor that supplied the digest, including HF snapshot symlinks.
+@@ -177,6 +178,20 @@
+         )?;
+         if modified()? != before {
+             return Err("Qwen4 DFlash2 weights changed during validation".into());
++        }
++        let mut model_config = pinned_config();
++        model_config.intermediate_size = width;
++        for layer in 0..model_config.num_layers {
++            for (name, shape) in [
++                ("gate_proj", [width, model_config.hidden_size]),
++                ("up_proj", [width, model_config.hidden_size]),
++                ("down_proj", [model_config.hidden_size, width]),
++            ] {
++                let key = format!("layers.{layer}.mlp.{name}.weight");
++                if tensors.get(&key).is_none_or(|w| w.shape() != shape || w.dtype() != MlxDtype::Bfloat16) {
++                    return Err(format!("unexpected dense MLP shape or dtype for {key}"));
++                }
++            }
+         }
+         let (precision, shortlist) = match spec {
+             None => (DrafterPrecision::Bf16, None),
+@@ -200,7 +215,7 @@
+             }
+         };
+         Ok(Self(
+-            Dflash2Weights::from_projections(tensors, pinned_config(), identity, precision)?,
++            Dflash2Weights::from_projections(tensors, model_config, identity, precision)?,
+             shortlist,
+         ))
+     }
+@@ -362,7 +377,28 @@
+     }
+ }
+
++// Each experimental checkpoint is paired with its own config digest and dense width.
++fn fitted_width(identity: &DrafterArtifact) -> Option<i32> {
++    option_env!("AX_TENDEM_QWEN4_MLP_PINS")?
++        .split_whitespace()
++        .find_map(|entry| {
++            let mut parts = entry.split(',');
++            let config = parts.next()?;
++            let weights = parts.next()?;
++            let width: i32 = parts.next()?.parse().ok()?;
++            (config == identity.config_sha256
++                && weights == identity.weights_sha256
++                && (128..=6144).contains(&width)
++                && width % 128 == 0
++                && parts.next().is_none())
++            .then_some(width)
++        })
++}
++
+ fn verify_identity(identity: &DrafterArtifact) -> Result<(), String> {
++    if fitted_width(identity).is_some() {
++        return Ok(());
++    }
+     let derived = option_env!("AX_TENDEM_QWEN4_DRAFT_SHA256");
+     if identity.config_sha256 == CONFIG_SHA
+         && (identity.weights_sha256 == WEIGHT_SHA || derived == Some(identity.weights_sha256.as_str()))

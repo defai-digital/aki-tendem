@@ -270,3 +270,45 @@ To reproduce, copy `qwen4_four_lane.rs` from this directory into `$ENGINE/crates
   --direct "$BENCH/shortlist-direct.json" --engine "$RELEASE/qwen4_four_lane" \
   block-0.jsonl block-4.jsonl block-8.jsonl
 ```
+
+## Distilling narrower draft MLPs
+
+Each of the public drafter's five layers has a gated MLP with 6,144 intermediate channels. We trained two smaller BF16 students from the public checkpoint. The target, the draft's full shared output head, its selector over 16 candidates per slot and the singleton verification rule are identical across all three widths. The change removes rows from the gate and up projections and the corresponding columns from the down projection.
+
+Calibration used 48 coding, math and chat prompts on the public drafter's own trajectories. We recorded eight gated activation vectors per layer in each of 769 draft blocks. Each prompt contributes equal total weight. Within each layer we retained channels with the largest product of mean squared activation and squared down-column norm. A rank-128 regression predicts the removed channels' output from the retained activations. We fit on uncentered principal components with a ridge penalty of 0.015 times the mean diagonal of the feature Gram matrix, fold the correction into the down projection, and export the result in BF16. These checkpoints use ordinary dense projections with a narrower intermediate width. The target owns every committed output token.
+
+| Draft MLP width | Total draft parameters | Random selection, rounds | Activation selection, rounds | Activation selection and fitted weights, rounds |
+| ---: | ---: | ---: | ---: | ---: |
+| 6,144 (public) | 395,158,784 | — | — | 184 |
+| 5,376 | 371,565,824 | 191 | 186 | 181 |
+| 4,608 | 347,972,864 | 197 | 188 | 188 |
+
+All six derived checkpoints reproduced all 672 public output tokens on 12 validation requests. The fitted weights reduced held-out layer reconstruction error in all ten layer/width comparisons. Live verification rounds improved over uncompensated selection at width 5,376 and stayed level at 4,608. The selection rule minimizes validation rounds times the fraction of total draft parameters retained, a proxy for inference cost. It selected 4,608 for the independent timing panel. The benchmark uses a separate set of 36 prompts across coding, math, English chat and multilingual chat. [Calibration inputs](mlp-calibration.json) · [Selection and checkpoint identities](mlp-width-selection.json) · [Independent timing inputs](mlp-width-holdout.json)
+
+### Reproduce the narrower students
+
+Start from the pinned Qwen4 engine with the compact-head patch and benchmark runners described above. Apply the capture patch, build the public runner, and collect both frozen splits. The collector checks the pinned public weights, tokenizer and target index, and verifies stream length against every run's draft-round count. The five MLP streams together require about 0.47 GB at these panel sizes.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/mlp-capture.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_selector_panel)
+for split in train validation; do
+  "$SF_PY" "$BENCH/capture_mlp.py" --engine "$RELEASE/qwen4_selector_panel" \
+    --parent "$PARENT" --target "$TARGET" --split "$split" --output "capture-$split"
+done
+for width in 5376 4608; do
+  "$SF_PY" "$BENCH/distill_mlp.py" --parent "$PARENT" --train capture-train \
+    --validation capture-validation --width "$width" --output "draft-$width"
+done
+```
+
+Build the serving binary from the same base without the capture instrumentation. The width patch validates the exact config and model digests together, including the shape and dtype of the three MLP matrices in all five layers. Each export stores its digest pair in `fit.json`. The stock public checkpoint remains accepted in the same binary. All lanes in this experiment use the regular `--dflash2` BF16 route.
+
+```sh
+git -C "$ENGINE" apply -R "$BENCH/mlp-capture.patch"
+git -C "$ENGINE" apply "$BENCH/mlp-width.patch"
+export AX_TENDEM_QWEN4_MLP_PINS=$(python3 -c 'import json; print(" ".join(",".join((a["config"],a["weights"],str(a["width"]))) for w in (5376,4608) for a in json.load(open(f"draft-{w}/fit.json"))["artifacts"].values()))')
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_35b_infer \
+  --bin qwen4_selector_panel --bin qwen4_paired_panel)
+"$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 draft-4608/student < request.json
+```

@@ -1,0 +1,122 @@
+{
+  "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+  "train_requests": 48,
+  "train_rounds": 769,
+  "validation_requests": 12,
+  "validation_rounds": 184,
+  "winner": "student-4608",
+  "widths": {
+    "5376": {
+      "artifacts": {
+        "student": {
+          "width": 5376,
+          "weights": "45c68b8d71d43a747068b74e2e1ad3e88525418f2767002eeafee300872b175c",
+          "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+          "parameters": 371565824,
+          "validation_rounds": 181,
+          "matched_public_outputs": 12
+        },
+        "uncorrected": {
+          "width": 5376,
+          "weights": "f55400de21244dc467f7976d956b03b03e12784f87d7d558a033cf14f4357177",
+          "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+          "parameters": 371565824,
+          "validation_rounds": 186,
+          "matched_public_outputs": 12
+        },
+        "random": {
+          "width": 5376,
+          "weights": "fd8ba941c7092a32320fd3b4f52d523a0506d1119d8c757917b1575aa79a696e",
+          "config": "baa0c25e600bfd56b247ece33e8c45a4758b0b53913eb4ed9967a6f9941a6458",
+          "parameters": 371565824,
+          "validation_rounds": 191,
+          "matched_public_outputs": 12
+        }
+      },
+      "validation": [
+        {
+          "uncorrected": 0.16095588102278038,
+          "compensated": 0.15012383018723952,
+          "unrounded": 0.15011936966369407
+        },
+        {
+          "uncorrected": 0.15865876669105827,
+          "compensated": 0.14941992779358224,
+          "unrounded": 0.14941430559325544
+        },
+        {
+          "uncorrected": 0.1355326634083326,
+          "compensated": 0.13065455192542735,
+          "unrounded": 0.1306486995999833
+        },
+        {
+          "uncorrected": 0.1581730284143373,
+          "compensated": 0.15528023902823448,
+          "unrounded": 0.15527287968949222
+        },
+        {
+          "uncorrected": 0.12813960027081467,
+          "compensated": 0.12229724770636964,
+          "unrounded": 0.1222910982475631
+        }
+      ],
+      "parent_parameters": 395158784
+    },
+    "4608": {
+      "artifacts": {
+        "student": {
+          "width": 4608,
+          "weights": "2fa4c975d67bd08fa6ecf6a6b96935e32bf477d2e6550a4f34689a1b28c2617b",
+          "config": "bae002e340681663a06f16fda7d8aefda9fc1f891db3fb2c98a39f4bda72f0d2",
+          "parameters": 347972864,
+          "validation_rounds": 188,
+          "matched_public_outputs": 12
+        },
+        "uncorrected": {
+          "width": 4608,
+          "weights": "778ac1f378c609bab3bfad448b3c8835dbb3e40d31b93484748559d041de73bf",
+          "config": "bae002e340681663a06f16fda7d8aefda9fc1f891db3fb2c98a39f4bda72f0d2",
+          "parameters": 347972864,
+          "validation_rounds": 188,
+          "matched_public_outputs": 12
+        },
+        "random": {
+          "width": 4608,
+          "weights": "f85de9b36657661ce2056635e0ac2e05e8a01a6eacb3888a53c17f655ef31044",
+          "config": "bae002e340681663a06f16fda7d8aefda9fc1f891db3fb2c98a39f4bda72f0d2",
+          "parameters": 347972864,
+          "validation_rounds": 197,
+          "matched_public_outputs": 12
+        }
+      },
+      "validation": [
+        {
+          "uncorrected": 0.2535456076879666,
+          "compensated": 0.232488887005985,
+          "unrounded": 0.23248528168606147
+        },
+        {
+          "uncorrected": 0.24598273543508262,
+          "compensated": 0.22786909734705285,
+          "unrounded": 0.22786682491108196
+        },
+        {
+          "uncorrected": 0.223208979475439,
+          "compensated": 0.21218738421070382,
+          "unrounded": 0.21218275799459663
+        },
+        {
+          "uncorrected": 0.2605786757385872,
+          "compensated": 0.2518609787751294,
+          "unrounded": 0.2518561420527818
+        },
+        {
+          "uncorrected": 0.21773186530619693,
+          "compensated": 0.1982683906714017,
+          "unrounded": 0.1982669251139509
+        }
+      ],
+      "parent_parameters": 395158784
+    }
+  }
+}

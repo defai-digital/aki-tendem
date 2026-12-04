@@ -1,0 +1,59 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -277,7 +277,7 @@
+         let context = rows(prefix_kv, start as i32, position as i32);
+         let kv = split(&context, 2 * cfg.num_layers as i32, 2, None);
+         let mask = create_causal_mask(BLOCK, position - start, Some(cfg.sliding_window as usize));
+-        for (layer, pair) in w.layers.iter().zip(kv.as_chunks::<2>().0) {
++        for (index, (layer, pair)) in w.layers.iter().zip(kv.as_chunks::<2>().0).enumerate() {
+             let norm = rms_norm(&x, Some(&layer.input_norm), cfg.rms_norm_eps, None);
+             let (prepared, taps) = prepare_conv(&layer.attention_conv, cfg, &norm);
+             let (q, k, v) = layer.qkv.apply(cfg, &prepared, Projection::project);
+@@ -304,7 +304,11 @@
+             let norm = rms_norm(&x, Some(&layer.post_norm), cfg.rms_norm_eps, None);
+             let (prepared, taps) = prepare_conv(&layer.mlp_conv, cfg, &norm);
+             let gates = split(&layer.gate_up.project(&prepared), 2, 2, None);
+-            let mlp = layer.down.project(&silu_mul(&gates[0], &gates[1], None));
++            let gated = silu_mul(&gates[0], &gates[1], None);
++            if let Some(dir) = activation_dir() {
++                write_activations(dir, index, &gated)?;
++            }
++            let mlp = layer.down.project(&gated);
+             x = add(&x, &apply_conv(&layer.mlp_conv, cfg, &mlp, &taps, 1), None);
+         }
+         Ok(rms_norm(
+@@ -314,6 +318,34 @@
+             None,
+         ))
+     }
++}
++
++fn activation_dir() -> Option<&'static std::path::PathBuf> {
++    static DIR: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
++    DIR.get_or_init(|| std::env::var_os("AX_TENDEM_MLP_CAPTURE").map(std::path::PathBuf::from))
++        .as_ref()
++}
++
++// Calibration-only. One row for the anchor and each of the seven masked positions.
++fn write_activations(dir: &Path, index: usize, gated: &MlxArray) -> Result<(), String> {
++    use std::io::Write;
++    if gated.shape() != [1, 8, 6144] {
++        return Err("expected public MLP activations".into());
++    }
++    let flat = mlx_sys::contiguous(&astype(gated, MlxDtype::Float32, None), None);
++    try_eval(&[&flat])?;
++    let data = flat.data_f32();
++    let mut bytes = Vec::with_capacity(data.len() * 2);
++    for &value in data {
++        // These are exactly BF16-valued activations. Preserve the upper IEEE float bits.
++        bytes.extend_from_slice(&((value.to_bits() >> 16) as u16).to_le_bytes());
++    }
++    let mut file = std::fs::OpenOptions::new()
++        .create(true)
++        .append(true)
++        .open(dir.join(format!("layer-{index}.bf16")))
++        .map_err(|e| e.to_string())?;
++    file.write_all(&bytes).map_err(|e| e.to_string())
+ }
+
+ // SGLang accumulates the base-plus-dynamic grouped filter in FP32 and rounds once.
