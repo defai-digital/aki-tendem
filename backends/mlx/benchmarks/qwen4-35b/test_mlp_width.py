@@ -7,10 +7,30 @@ from unittest.mock import patch
 import torch
 from allocate_mlp import choose_widths, residual_curve
 from calibrate import CONFIG, PARENT
-from distill_mlp import fit, fit_layer
+from distill_mlp import allocation_widths, fit, fit_layer
 
 
 class DenseMLPTest(unittest.TestCase):
+    def test_allocation_must_match_exact_budget_and_source_captures(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            with patch("distill_mlp.digest", return_value="capture"):
+                report = {
+                    "parent_sha256": PARENT,
+                    "train_receipt_sha256": "capture",
+                    "validation_receipt_sha256": "capture",
+                    "allocations": {"5376": {"widths": [5760, 5760, 4992, 5376, 4992]}},
+                }
+                self.assertEqual(
+                    sum(allocation_widths(report, 5376, root, root)), 5 * 5376
+                )
+                report["allocations"]["5376"]["widths"][0] = 6144
+                with self.assertRaisesRegex(ValueError, "budget"):
+                    allocation_widths(report, 5376, root, root)
+                report["validation_receipt_sha256"] = "other capture"
+                with self.assertRaisesRegex(ValueError, "receipts"):
+                    allocation_widths(report, 5376, root, root)
+
     def test_exact_budget_moves_width_to_the_sensitive_layer(self):
         curves = [{2: 0.9, 3: 0.4, 4: 0.0}, {2: 0.1, 3: 0.08, 4: 0.0}]
         self.assertEqual(choose_widths(curves, 6), (4, 2))

@@ -4,7 +4,7 @@
              weights_sha256: DrafterArtifact::digest(&file)?,
          };
          verify_identity(&identity)?;
-+        let width = fitted_width(&identity).unwrap_or(6144);
++        let widths = fitted_widths(&identity).unwrap_or([6144; 5]);
          mlx_sys::gpu_device_architecture()
              .map_err(|e| format!("Qwen4 DFlash2 requires Metal: {e}"))?;
          // Load from the same open descriptor that supplied the digest, including HF snapshot symlinks.
@@ -14,8 +14,8 @@
              return Err("Qwen4 DFlash2 weights changed during validation".into());
 +        }
 +        let mut model_config = pinned_config();
-+        model_config.intermediate_size = width;
-+        for layer in 0..model_config.num_layers {
++        model_config.intermediate_size = widths.iter().sum::<i32>() / widths.len() as i32;
++        for (layer, &width) in widths.iter().enumerate() {
 +            for (name, shape) in [
 +                ("gate_proj", [width, model_config.hidden_size]),
 +                ("up_proj", [width, model_config.hidden_size]),
@@ -38,30 +38,53 @@
              shortlist,
          ))
      }
-@@ -362,7 +377,28 @@
+@@ -362,7 +377,51 @@
      }
  }
 
-+// Each experimental checkpoint is paired with its own config digest and dense width.
-+fn fitted_width(identity: &DrafterArtifact) -> Option<i32> {
++// Scalar pins describe uniform models. Five x-separated widths describe a layer allocation.
++fn parse_mlp_widths(spec: &str) -> Option<[i32; 5]> {
++    let parse = |text: &str| {
++        text.parse::<i32>()
++            .ok()
++            .filter(|n| (128..=6144).contains(n) && n % 128 == 0)
++    };
++    if !spec.contains('x') {
++        return Some([parse(spec)?; 5]);
++    }
++    let mut widths = [0; 5];
++    let mut fields = spec.split('x');
++    for width in &mut widths {
++        *width = parse(fields.next()?)?;
++    }
++    fields.next().is_none().then_some(widths)
++}
++
++fn fitted_widths(identity: &DrafterArtifact) -> Option<[i32; 5]> {
 +    option_env!("AX_TENDEM_QWEN4_MLP_PINS")?
 +        .split_whitespace()
 +        .find_map(|entry| {
 +            let mut parts = entry.split(',');
-+            let config = parts.next()?;
-+            let weights = parts.next()?;
-+            let width: i32 = parts.next()?.parse().ok()?;
-+            (config == identity.config_sha256
-+                && weights == identity.weights_sha256
-+                && (128..=6144).contains(&width)
-+                && width % 128 == 0
-+                && parts.next().is_none())
-+            .then_some(width)
++            if parts.next()? != identity.config_sha256 || parts.next()? != identity.weights_sha256 {
++                return None;
++            }
++            let widths = parse_mlp_widths(parts.next()?)?;
++            parts.next().is_none().then_some(widths)
 +        })
 +}
 +
++#[cfg(test)]
++#[test]
++fn fitted_qwen4_mlp_widths_require_five_aligned_dimensions_or_one_uniform_width() {
++    assert_eq!(parse_mlp_widths("4608"), Some([4608; 5]));
++    assert_eq!(parse_mlp_widths("5760x5760x4992x5376x4992"), Some([5760, 5760, 4992, 5376, 4992]));
++    for invalid in ["", "0", "4991", "6272", "4608x5376", "128x128x128x128x128x128"] {
++        assert_eq!(parse_mlp_widths(invalid), None);
++    }
++}
++
  fn verify_identity(identity: &DrafterArtifact) -> Result<(), String> {
-+    if fitted_width(identity).is_some() {
++    if fitted_widths(identity).is_some() {
 +        return Ok(());
 +    }
      let derived = option_env!("AX_TENDEM_QWEN4_DRAFT_SHA256");

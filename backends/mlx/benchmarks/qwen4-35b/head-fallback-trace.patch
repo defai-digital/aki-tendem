@@ -1,0 +1,12 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -244,6 +244,9 @@
+             _ => hidden.clone(),
+         };
+         let (head, mapping) = Shortlist::for_anchor(self.1.as_ref(), &target.lm_head, anchor);
++        if self.1.is_some() && std::env::var_os("AX_TENDEM_TRACE_HEAD").is_some() {
++            eprintln!("TENDEM_HEAD {anchor} {}", u8::from(mapping.is_some()));
++        }
+         let logits = qw(&head_input, head);
+         select_v1(
+             &w.selector,

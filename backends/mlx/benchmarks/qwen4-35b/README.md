@@ -291,7 +291,7 @@ On the independent M2 Ultra panel, both passes of each lane reproduced all 4,143
 
 At the 128-token limit the direct outputs passed 0/12 HumanEval cases and 2/12 GSM8K final-answer checks. A manual check found 7/12 chat answers ended with a complete thought. Both speculative routes reproduced those same outputs. These scores describe short, capped generation on this panel. [Crossed timings, domain breakdown and quality checks](mlp-width-results.json)
 
-A further 30 requests were frozen before the 36-prompt timing report, with different coding and math tasks, new chat instructions, and output caps of 96 and 192 tokens. The predeclared rule repeats width 4,608 if the first paired lower confidence bound exceeds zero and all outputs match direct. Otherwise it evaluates width 5,376 on these untouched requests. [Follow-up inputs](mlp-width-followup.json)
+A further 30 requests were frozen before the 36-prompt timing report, with different coding and math tasks, new chat instructions, and planned output caps of 96 and 192 tokens. The direct-runner preflight rejected 192 because this pinned engine permits 128. Before measuring either drafter we reduced those caps to 128 on both lanes, kept every prompt, and discarded the partial direct run. The predeclared rule repeats width 4,608 if the first paired lower confidence bound exceeds zero and all outputs match direct. Otherwise it evaluates width 5,376 on these untouched requests. [Follow-up inputs](mlp-width-followup.json)
 
 ### Reproduce the narrower students
 
@@ -350,11 +350,21 @@ GLM 5.4 proposed testing whether uniform pruning removes too many channels from 
   --validation capture-validation > layer-allocation.json
 ```
 
+At the 5,376 budget, the selected layer widths were 5,760, 5,760, 4,992, 5,376 and 4,992. They reduced the validation mean of the five relative squared errors from 0.02218 to 0.02171 (2.09%). At the 4,608 budget the reduction was 0.32%. These comparisons precede ridge fitting. [Per-layer training and validation curves](mlp-layer-allocation.json)
+
+Pass `--allocation layer-allocation.json --width 5376` to `distill_mlp.py` to fit and export all three controls with the selected widths. The exporter checks the budget and hashes of the training and validation receipts. For these models the third field of each compile-time pin lists all five widths separated by `x`, for example `5760x5760x4992x5376x4992`. The loader checks each layer's three projection shapes against its pinned width.
+
+The allocated candidate advances to an independent 24-prompt comparison only if it reproduces the 672 validation output tokens and uses at most 181 rounds, the live validation result of the equal-parameter uniform student. The 24 prompts differ from both earlier width panels. [Frozen allocation follow-up](mlp-allocation-holdout.json)
+
 ## Learning additional multilingual output rows
 
 The compact adapter can copy additional tokenizer rows into its draft head. We fitted 1,024 rows using only direct target continuations from six training instructions in each of 12 languages (72 requests). Selection ranks tokens absent from the released vocabulary by observed frequency, breaking ties by token ID. A seeded control adds the same number of random unseen rows. Each has 67,258 rows and uses the same fitted draft weights, precision and verifier.
 
 The frozen evaluation uses four different instructions in those same 12 languages (48 requests). Within its 4,374 direct output tokens the original vocabulary contained 2,421, the expanded random vocabulary contained 2,434 and the learned vocabulary contained 2,901. These are vocabulary-membership counts. The independent timing comparison checks how many proposals the verifier accepts and the elapsed time. Translations of each instruction share a topic. [Training inputs](multilingual-train.json) · [Held-out inputs](multilingual-holdout.json)
+
+The two equal-size heads were run in alternating order on every prompt, reversing order on a second pass. The random control averaged **40.63** and the learned rows **40.94 output tokens/s** (+0.77%, paired prompt interval +0.57% to +0.97%). Both reproduced all 4,374 direct tokens on both passes. Resampling whole topics with all 12 response languages together gave +0.50% to +0.94%. Every topic had a positive point estimate, from +0.35% to +0.97%. The learned rows required 2,783 rounds versus 2,764 for the random rows. These figures compare two compact vocabularies on four topics. [Equal-size comparison and topic sensitivity](multilingual-matched-results.json)
+
+Against the original released compact vocabulary, the learned expansion measured **41.03 vs 40.75 tokens/s** (+0.70%, paired prompt interval +0.49% to +0.91%; whole-topic interval +0.45% to +1.03%). Both lanes matched direct on all requests. The same fitted BF16 checkpoint and quantization settings served both heads. Use the optional learned recipe with `prepare_tendem.py --recipe` to reproduce the expanded head without rerunning the training prompts. [Learned recipe](tendem-multilingual-shortlist.json) · [Comparison against the released vocabulary](multilingual-release-results.json)
 
 ```sh
 "$SF_PY" "$BENCH/fit_shortlist.py" --engine "$RELEASE/qwen4_selector_panel" \
@@ -362,3 +372,7 @@ The frozen evaluation uses four different instructions in those same 12 language
 "$SF_PY" "$BENCH/prepare_tendem.py" --parent "$PARENT" --target "$TARGET" \
   --recipe multilingual-fit/learned.json --out multilingual-adapter
 ```
+
+For untimed diagnostics, apply `head-fallback-trace.patch` to the same engine and set `AX_TENDEM_TRACE_HEAD=1`. The runner reports each proposal anchor ID and whether it used the compact head (1) or the full head (0). Count one head record per verified round and check that the traced token IDs and round counts match the original untraced run.
+
+The direct target mixed simplified characters or an English word into all four replies explicitly requesting Taiwan Traditional Chinese. Both size-matched compact heads reproduced those replies exactly. This checks the requested written form on four topics. [Language-form observations](multilingual-language-check.json)

@@ -75,7 +75,26 @@ def receipt(root):
     return info
 
 
-def fit(parent, train, validation, width, output):
+def allocation_widths(report, width, train, validation):
+    if (
+        report["parent_sha256"] != PARENT
+        or report["train_receipt_sha256"] != digest(train / "receipt.json")
+        or report["validation_receipt_sha256"] != digest(validation / "receipt.json")
+    ):
+        raise ValueError("allocation and calibration receipts differ")
+    widths = report["allocations"][str(width)]["widths"]
+    if (
+        len(widths) != LAYERS
+        or any(
+            type(w) is not int or w not in range(3072, WIDTH + 1, 384) for w in widths
+        )
+        or sum(widths) != LAYERS * width
+    ):
+        raise ValueError("invalid per-layer channel budget")
+    return widths
+
+
+def fit(parent, train, validation, width, output, allocation=None):
     if width not in (5376, 4608) or output.exists():
         raise ValueError("use a supported width and a new output directory")
     if (
@@ -93,25 +112,33 @@ def fit(parent, train, validation, width, output):
     training_ids = {tuple(x["token_ids"]) for x in tr["requests"]}
     if training_ids.intersection(tuple(x["token_ids"]) for x in val["requests"]):
         raise ValueError("training and validation requests overlap")
+    widths = (
+        allocation_widths(json.loads(allocation.read_text()), width, train, validation)
+        if allocation is not None
+        else [width] * LAYERS
+    )
 
     tensors = load_file(parent / "model.safetensors")
     students = {key: dict(tensors) for key in ("student", "uncorrected", "random")}
     metrics = []
-    for i in range(LAYERS):
+    for i, layer_width in enumerate(widths):
+        if layer_width == WIDTH:
+            metrics.append({"uncorrected": 0.0, "compensated": 0.0, "unrounded": 0.0})
+            continue
         prefix = f"layers.{i}.mlp."
         down_key = prefix + "down_proj.weight"
         kept, down, errors = fit_layer(
             tensors[down_key].float(),
             activations(train, i, tr["rounds"]),
             activations(validation, i, val["rounds"]),
-            width,
+            layer_width,
             128,
             52840 + i,
         )
         metrics.append(errors)
         random_rows = (
             torch.randperm(WIDTH, generator=torch.Generator().manual_seed(14310 + i))[
-                :width
+                :layer_width
             ]
             .sort()
             .values
@@ -126,6 +153,8 @@ def fit(parent, train, validation, width, output):
 
     config = json.loads((parent / "config.json").read_text())
     config["intermediate_size"] = width
+    if len(set(widths)) > 1:
+        config["tendem_layer_intermediate_sizes"] = widths
     artifacts = {}
     with TemporaryDirectory(dir=output.parent) as temp:
         bundle = Path(temp) / "bundle"
@@ -147,6 +176,8 @@ def fit(parent, train, validation, width, output):
                 "weights": digest(path),
                 "parameters": sum(t.numel() for t in tensors_out.values()),
             }
+            if len(set(widths)) > 1:
+                artifacts[mode]["layer_widths"] = widths
         result = {
             "parent_sha256": PARENT,
             "parent_parameters": sum(t.numel() for t in tensors.values()),
@@ -164,6 +195,16 @@ if __name__ == "__main__":
     for key in ("parent", "train", "validation", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--width", type=int, choices=(5376, 4608), required=True)
+    parser.add_argument(
+        "--allocation", type=Path, help="layer-width report from allocate_mlp.py"
+    )
     args = parser.parse_args()
     torch.set_num_threads(4)
-    fit(args.parent, args.train, args.validation, args.width, args.output)
+    fit(
+        args.parent,
+        args.train,
+        args.validation,
+        args.width,
+        args.output,
+        args.allocation,
+    )
