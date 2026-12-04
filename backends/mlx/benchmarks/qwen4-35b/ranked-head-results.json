@@ -2217,5 +2217,28 @@
         }
       ]
     }
+  },
+  "chat_count_check": {
+    "scope": "Retrospective literal count check on all English chat requests that specified how many items or sentences to supply. Numbered item starts or sentence-ending punctuation were counted on the common direct output. Truncated explanations after a listed item still count that item. Does not score fluency or usefulness. Applies to speculative lanes through exact token identity.",
+    "cases": {
+      "0": {
+        "constraint": "list",
+        "requested": 2,
+        "observed": 2,
+        "passed": true
+      },
+      "1": {
+        "constraint": "sentences",
+        "requested": 2,
+        "observed": 2,
+        "passed": true
+      },
+      "2": {
+        "constraint": "list",
+        "requested": 3,
+        "observed": 3,
+        "passed": true
+      }
+    }
   }
 }
