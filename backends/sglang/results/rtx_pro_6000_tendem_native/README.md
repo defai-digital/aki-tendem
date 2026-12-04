@@ -45,3 +45,27 @@ python3 backends/sglang/training/tendem/native_data_pairs.py \
 ```
 
 The builder checks the original row IDs and the digests of both input corpora and both output arms. The training environment uses SpecForge at `01ee4bd` with the realized-anchor and single-GPU patches in the training directory. On the prepared pod, run `native-data-control.sh` with `prepare`, `seen`, `fresh` and `evaluate` in order through Bash.
+
+## Experimental training on early candidate misses
+
+The 24-prompt trace of the fresh checkpoint found that 36.1% of chat rounds and 36.3% of code rounds ended in the first three draft positions with the verified token missing from the 16 candidates. Public DFlash2 measured 20.3% and 21.9% on the same prompts. A separate 200-prompt comparison of the existing fresh and seen continuations measured 190.60 and 189.22 tokens/s respectively (+0.73%, paired 95% interval −1.61% to +3.18%). [Round endings](early-coverage-baseline.json) · [Fresh versus seen](release200-fresh-vs-seen.json)
+
+The experiment below tests where to sample training blocks. The frozen fresh checkpoint generates answers to separate UltraChat and Self-OSS-Instruct training prompts. On the same answer, the collector pairs rounds that first rejected a token at the same draft position (1, 2 or 3). In the treatment the verified token was absent from the 16 proposals. In the control it was present and the tree skipped its path. Both arms mark the original block start and train the existing token and selector losses across all 15 following positions. They share the text, row order, number of marks at each rejection depth, optimizer settings and parent weights. The corpus includes only prompts with both kinds of round.
+
+Run from the repository root on the prepared single-GPU pod with the pinned AX Engine and patched SpecForge checkouts. Supply a pool of training conversations with the source-prefixed IDs produced by `clean_corpus.py`. Supply additional benchmark texts (one JSON object with a `text` field per line) for the task-quality sets and other protected prompts. The collector checks the frozen release and diagnostic prompt digests, filters their text and excludes prior training IDs and normalized user turns.
+
+```sh
+t=backends/sglang/training/tendem
+w=/workspace/tendem-v2/native
+/root/tendem/venv/bin/python "$t/native_early_coverage.py" --source /root/tendem/src --models /dev/shm/axm \
+  --package "$w/drafts/N18K42-control-fresh-v3" --pool "$TRAINING_POOL" \
+  --release /workspace/tendem-v2/prompts/release-ids200.json --diagnostic "$w/followup/diagnostic-ids.json" \
+  --exclude-training /workspace/tendem-v2/data/regen-release.jsonl "$w/data-pairs-18k-v3"/{seen,fresh}.jsonl \
+  --avoid "$QUALITY_TEXTS" --out "$w/early-coverage"
+bash "$t/native-early-coverage.sh" present "$w/early-coverage"
+bash "$t/native-early-coverage.sh" absent "$w/early-coverage"
+```
+
+The default corpus has 1,024 accepted prompts per family and 64 updates per arm. Each request respects EOS and the 2,048-token training window. The manifest records input and output hashes, the parent weight hash, and matched counts by depth. Use the v0.2.7 one-GPU and realized-anchor patches with SpecForge `01ee4bd`.
+
+Compare the trained arms on the frozen 24 diagnostic prompts with the 16×32 tree. Read `ends_outside_candidates_first_three` from `tendem_round_ends.py` for chat and code (fraction of all scorable rounds), alongside math and tokens per verify. Use separate untraced 200-prompt passes for paired throughput. Check task quality against direct decoding before promoting a checkpoint. Training and serving results for these two experimental arms are pending.

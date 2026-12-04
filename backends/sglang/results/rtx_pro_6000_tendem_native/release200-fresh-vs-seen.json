@@ -1,0 +1,64 @@
+{
+ "scope": "Single RTX PRO 6000, 200 release prompts, seed 42, two seen-data passes bracketing the fresh-data continuation",
+ "base": [
+  "lane-seen-before-16x32",
+  "lane-seen-after-16x32"
+ ],
+ "draws": 10000,
+ "seed": 0,
+ "prompts": {
+  "code": 60,
+  "math": 60,
+  "chat": 80
+ },
+ "base_tok_s": {
+  "all": 189.22,
+  "code": 192.12,
+  "math": 323.77,
+  "chat": 143.03
+ },
+ "base_tokens_per_verify": {
+  "code": 4.631,
+  "math": 8.055,
+  "chat": 3.396
+ },
+ "lanes": {
+  "lane-fresh-16x32": {
+   "tok_s": 190.6,
+   "ratio": 1.0073,
+   "ratio_95": [
+    0.9839,
+    1.0318
+   ],
+   "families": {
+    "code": {
+     "tok_s": 187.56,
+     "ratio": 0.9762,
+     "ratio_95": [
+      0.9183,
+      1.0372
+     ],
+     "tokens_per_verify": 4.535
+    },
+    "math": {
+     "tok_s": 339.6,
+     "ratio": 1.0489,
+     "ratio_95": [
+      1.0128,
+      1.0869
+     ],
+     "tokens_per_verify": 8.458
+    },
+    "chat": {
+     "tok_s": 144.74,
+     "ratio": 1.0119,
+     "ratio_95": [
+      0.9859,
+      1.0387
+     ],
+     "tokens_per_verify": 3.417
+    }
+   }
+  }
+ }
+}

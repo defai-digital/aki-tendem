@@ -54,6 +54,8 @@ def round_ends(paths, nodes, temp, device):
             "tokens_per_round": round(float(accepted[rows].float().mean()) + 1, 3),
             "oracle_tokens_per_round": round(float(oracle[rows].float().mean()) + 1, 3),
             "ends_outside_candidates": share(~full & (failed < 0)),
+            # Denominator remains all scorable rounds in this family, including full blocks.
+            "ends_outside_candidates_first_three": share(~full & (accepted < 3) & (failed < 0)),
             "ends_candidate_not_selected": share(~full & (failed >= 0)),
             "ends_block_exhausted": share(full),
             "first_position_outside_candidates": share(tidx[:, 0] < 0),
