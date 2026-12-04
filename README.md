@@ -1,5 +1,7 @@
 # AX Tendem
 
+**Qwen4-35B on RTX PRO 6000 Blackwell.** Tendem's learned rank-512 head with FP8 nomination beat public RadixArk DFlash2 on both frozen panels with both drafters sharing the same stable target. At natural stopping it served **300.01 vs 292.39 tokens/s** on 24 prompts and **287.15 vs 278.79** on 36. With 64 output tokens the gains were **4.79% and 4.68%**. With one drafter per server in four fresh launches, the natural-stop gains were **+7.02% and +3.50%**. The two drafters tied on executable code, final math answers and English count checks. In a separate blinded multilingual check, Tendem passed 5/10, public 6/10 and direct 4/10. These are batch-one results on one GPU. [CUDA experiments, per-launch results and serving recipe](backends/sglang/benchmarks/qwen4_35b/stable/README.md#fp8-nomination-on-a-repeatable-target)
+
 **Qwen4-35B on M2 Ultra.** Tendem's learned rank-512 readout with 8-bit nomination beat public RadixArk DFlash2 by **2.75% on 24 prompts** and **3.76% on 36 prompts**. All 5,756 output tokens per pass matched the direct target. Against the same learned readout in BF16, the differences were +0.18% and +0.42%. CUDA short-context and repeatability experiments are reported separately. [MLX results and reconstruction](backends/mlx/benchmarks/qwen4-35b/README.md#eight-bit-nomination-on-apple-m2-ultra) · [CUDA target crossover](backends/sglang/benchmarks/qwen4_35b/README.md#short-context-qsa-crossover)
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)

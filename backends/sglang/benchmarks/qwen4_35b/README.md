@@ -4,6 +4,10 @@ This research overlay applies the 2 MiB BF16 projection from AX Tendem v0.2.15 t
 
 The projection scores the full vocabulary at rank 512. Each of the seven positions nominates 1,024 IDs. The readout sorts all 7,168 IDs, masks duplicate entries and rescores the shared pool with the original target head. Keeping the tensor dimensions fixed allows CUDA graph replay. DFlash2 applies its usual unary score transform and learned transition selector. The target still verifies the proposals. The public control uses SGLang's original candidate computation.
 
+## FP8 and W4A16 on the stable target
+
+On the same RTX PRO 6000, a fixed reduction order in the target hyperconnection let all four speculative routes repeat their output tokens across two separate captures on 60 prompts. Tendem's FP8 nomination increased throughput over the two resident public DFlash2 copies by **2.61–3.00% at natural stopping** and **4.68–4.79% at fixed length**. The study includes separate one-drafter-per-server comparisons, direct decoding, task scores, a blinded language check, and a W4A16 conversion of the drafter MLPs. [Results and reproduction](stable/README.md#fp8-nomination-on-a-repeatable-target)
+
 ## RTX PRO 6000 Blackwell result
 
 | Serving route | First launch, tokens/s | Second launch, tokens/s | Combined tokens/s | Verification rounds by launch |

@@ -65,3 +65,93 @@ python "$STUDY/replay_stages.py" "$WEIGHT_CAPTURE" "$EXPERT_INPUTS" > replay.jso
 ```
 
 The replay records the row and expert order consumed by the GEMMs, the gate/up projection, the gated activation, the down projection and the final expert output. It compares stock and fixed alignments, GEMM atomic flags, a full-sort reference and the Triton implementation on the same inputs. The copies and synchronizations in this diagnostic preclude latency claims.
+
+## FP8 nomination on a repeatable target
+
+On one RTX PRO 6000 Blackwell (SM120), Tendem used the public RadixArk drafter with its learned rank-512 readout. Only the first candidate search used FP8. All seven slots shared a pool of nominees, which the original BF16 head rescored. For each speculative launch, two independently captured public graphs, the BF16 learned head and the FP8 learned head shared the same target and server. A separate direct server ran each panel twice. Each route used canonical NVFP4 routing, ordered Marlin reductions and the fixed-order short-row hyperconnection. The bounded-QSA bypass was off.
+
+| Frozen panel | Output limit | Public DFlash2, tokens/s | Tendem FP8, tokens/s | Gain over public (95% interval) | FP8 gain over learned BF16 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 24 prompts | Natural stopping | 292.39 | 300.01 | +2.61% (+2.13% to +3.02%) | +0.57% |
+| 36 prompts | Natural stopping | 278.79 | 287.15 | +3.00% (+1.44% to +4.75%) | +0.51% |
+| 24 prompts | Exactly 64 tokens | 239.45 | 250.91 | +4.79% (+3.32% to +6.84%) | +0.65% |
+| 36 prompts | Exactly 64 tokens | 241.46 | 252.77 | +4.68% (+2.68% to +7.39%) | +0.70% |
+
+Throughput is total output tokens divided by summed HTTP request time. The public column pools both public graphs and both launches. The FP8 head improved on each panel in each launch. Both frozen panels have been used in prior revisions. Intervals resample whole prompts within domains and are conditional on these launches. All 480 speculative output pairs matched across the two fresh launches. FP8 matched the learned BF16 head on all 240 requests across both launches and stopping policies. Against direct greedy decoding at natural stopping, FP8 matched 12/24 and 14/36 complete outputs per launch. Direct itself repeated all 60.
+
+| Natural-stop task checks per launch | 24 prompts, FP8 / public / direct | 36 prompts, FP8 / public / direct |
+| --- | --- | --- |
+| Executable HumanEval | 1/8 · 1/8 · 1/8 | 1/12 · 1/12 · 1/12 |
+| GSM8K final answer | 3/8 · 3/8 · 3/8 | 7/12 · 7/12 · 6/12 |
+| English response count | 2/2 · 2/2 · 2/2 | 3/3 · 3/3 · 3/3 |
+
+These short prompts cover batch-one greedy serving with a 1,024-token context. The chat score checks only specified English response counts. Host-to-host variation is unmeasured. The separate blinded language check below also scores intent and completeness. In the isolated candidate search and rerank, FP8 took 0.311–0.314 ms per block, BF16 took 0.395–0.396 ms and public took 0.705 ms. Rank 256 retained under 99% of the full head's top-16 IDs on the recorded calibration inputs. Rank 512 retained 99.27–99.34% and covered the top ID on every sampled slot. [Readout profile](../paired/fp8-profile.json) · [Serving metrics and task counts](serving-results.json) · [Raw requests and token IDs](https://github.com/defai-digital/ax-tendem/releases/download/v0.2.20/qwen4-35b-cuda-serving-evidence.tar.gz)
+
+### One drafter per server
+
+Four independent launches served Tendem FP8, public DFlash2, public DFlash2 and Tendem FP8. Each launch warmed its request shapes and served both panels in both stopping modes. This uses the ordinary SGLang inference path with one resident draft graph. The numbers below describe the same host, experimental target, batch size and context limit as the four-head experiment.
+
+| Panel | Length | Public, tokens/s | Tendem FP8, tokens/s | Gain (95% interval) | Gain by launch pair |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 24 | Natural | 275.60 | 294.96 | +7.02% (+4.06% to +9.75%) | +11.10%, +2.81% |
+| 24 | 64 tokens | 224.61 | 245.23 | +9.18% (+6.61% to +11.57%) | +12.84%, +5.36% |
+| 36 | Natural | 269.33 | 278.76 | +3.50% (+1.02% to +6.00%) | +3.81%, +3.18% |
+| 36 | 64 tokens | 232.38 | 243.43 | +4.76% (+1.43% to +8.27%) | +5.08%, +4.41% |
+
+Across the two configurations, 480/480 token streams matched the corresponding same-head, same-prompt outputs from the four-graph benchmark. The first standalone FP8 smoke also matched direct on 18/18 short requests. A prompt-bootstrap interval describes variation across prompts on this host. More independent hosts are required to estimate hardware and launch variability.
+
+### Blinded language check
+
+MiniMax M4, GLM 5.4 and Qwen4 Max independently scored the natural-stop answers to ten English chat and ten multilingual requests. Each judge saw 61 unique prompt–answer pairs in shuffled order, without model labels, covering four routes. Identical decoded answers to the same prompt received one score per judge. The rubric required a complete, usable answer that followed the requested language, intent and explicit constraints. The three judges agreed on 54/61 answers.
+
+| Majority pass count | Direct | Public DFlash2 | Tendem FP8 | Tendem W4A16 |
+| --- | ---: | ---: | ---: | ---: |
+| English chat | 5/10 | 6/10 | 6/10 | 5/10 |
+| Multilingual chat | 4/10 | 6/10 | 5/10 | 5/10 |
+
+This exploratory model-judged screen provides a separate check on ten prompts per group. Direct, public and FP8 used the first stable four-head or direct launch. W4A16 used its first independent stable launch. The release includes the rubric, anonymized items, mapping and individual ballots. Human evaluation and a larger multilingual test remain open.
+
+### Run the FP8 readout
+
+Use the parent benchmark's pinned SGLang checkout, target, RadixArk draft checkpoint, tokenizer and server arguments. Set `BENCH` to the absolute path of the parent benchmark directory and `BASIS` to the released weights. Apply `ranked-head.patch`, `stable-marlin.patch` and `stable-hc.patch` once to the source imported by the server. The normal single-head SGLang server uses these settings.
+
+```sh
+export PYTHONPATH="$BENCH/stable:$BENCH${PYTHONPATH:+:$PYTHONPATH}"
+export AX_TENDEM_STABLE_NVFP4_ROUTES=1 AX_TENDEM_ORDERED_NVFP4_REDUCE=1 AX_TENDEM_STABLE_HC=1
+export AX_TENDEM_CUDA_BASIS="$BASIS" AX_TENDEM_CUDA_NOMINATION=fp8
+```
+
+The single-head path logs `TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512` on initialization. For the four-head benchmark apply the parent's `paired/paired-graphs.patch` as well. The driver selects and checks its own controls. Set `PLANS` to the absolute path of `backends/mlx/benchmarks/qwen4-35b`.
+
+```sh
+python "$BENCH/stable/repeat_heads.py" --target "$TARGET" --parent "$DRAFT" --basis "$BASIS" \
+  --paired-shortlist "$PLANS/tendem-multilingual-shortlist.json" --output ./cuda-four-heads \
+  --plans "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json"
+python "$BENCH/stable/analyze_heads.py" ./cuda-four-heads \
+  "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json"
+```
+
+### Quantizing the five draft MLPs
+
+The weight-only experiment packs all 15 gate, up and down projection matrices in the public drafter's five MLPs using AX Quant W4A16. The learned readout uses BF16 nomination in this experiment. The safetensors file shrank from 790,326,352 to 519,011,720 bytes (34.33%). Conversion on two hosts produced the same SHA-256, `9fdd116be15fa7caf7e6d0aa813147a770ad3f437ff642e27b5de42a8fe5bd49`. The target pack is identical between arms.
+
+On the stable target, W4A16 served 314.26 vs 291.39 tokens/s on the 24 natural-stop prompts (+7.85%, 95% interval +5.52% to +10.52%). On the 36-prompt panel it served 285.09 vs 278.13 (+2.50%, −0.01% to +5.01%). The fixed-64 differences were +5.04% (+2.05% to +8.11%) and +2.43% (−2.19% to +7.24%). All its outputs repeated. Its holdout math score was 6/12, compared with public's 7/12 and direct's 6/12. On the original target its natural-stop gains were +3.19% and +7.80%, with a one-answer change between repeats on each math panel. These results support W4A16 as a smaller optional draft artifact. The benchmark pairs W4A16 weights with BF16 nomination. Combining W4A16 and FP8 nomination remains unmeasured.
+
+Use AX Quant revision `cbdeb5c7fa0f439f7e6ebf5f17ec29ef4b8d5beb`. Set `AXQUANT` to that checkout. The runner requires the import hook in the converter's `draft_quant` directory for the pinned SGLang version. It verifies the draft artifact and the quantization method of every fused MLP.
+
+```sh
+CONVERTER="$BENCH/../../results/rtx_pro_6000_tendem_nvfp4"
+PYTHONPATH="$AXQUANT/src" python "$CONVERTER/nvfp4_drafter.py" \
+  --source "$DRAFT" --config "$DRAFT/config.json" --out ./qwen35-w4a16 \
+  --algo W4A16_NVFP4 --axquant "$AXQUANT"
+export PYTHONPATH="$CONVERTER/draft_quant:$BENCH/stable:$BENCH${PYTHONPATH:+:$PYTHONPATH}"
+python "$BENCH/stable/compare_drafters.py" --stable-target --target "$TARGET" --parent "$DRAFT" \
+  --quantized ./qwen35-w4a16 --basis "$BASIS" --output ./cuda-weightonly \
+  --plans "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json"
+python "$BENCH/stable/analyze_drafters.py" ./cuda-weightonly \
+  "$PLANS/ranked-head-confirmation.json" "$PLANS/ranked-head-holdout.json" --stable-direct ./cuda-four-heads
+```
+
+Removing `--stable-target` reproduces the original-target experiment. Both experiments alternate independent Tendem, public, public and Tendem launches, with one resident drafter per server. Each measured request uses the same prompts and caps as the four-head experiment.
+
+For a standalone FP8 crossover, pass `--fp8-head` in place of `--quantized ./qwen35-w4a16`, choose a fresh output directory, and select `--variant fp8` when running `analyze_drafters.py`. Each Tendem server verifies the rank-512 FP8 activation marker. The public controls use the original full head. Score natural stops with the parent quality command and `bounded/quality.py --layout fp8`; `--layout stable` selects the four-head data and `--layout weightonly` selects the W4A16 data.
