@@ -147,3 +147,13 @@ python "$BENCH/bounded/analyze.py" ./qsa-panel \
 The scorer takes the same pinned image, datasets, tokenizer and engine as the paired-graph study. Run it with `bounded/quality.py --help` for the complete arguments.
 
 On the release patch, shadow mode also passed 12 prompt lengths from 1 to 1,015 on both the public DFlash2 graph and eager direct decoding. Inputs straddled 4-token compression groups and 64-token pages, with requests ending up to one token below the server limit. Natural EOS ended some requests before their eight-token limit.
+
+### Fixed-order hyper-connection reduction on SM120
+
+On six identical histories with the ordered Marlin target, 10 of 12 first singleton comparisons first diverged at an attention or MLP input. The Qwen4 hyper-connection mix feeds these inputs. Its persistent CUDA kernel accumulates the down-projection partials with floating-point atomics. We replaced that operation with one private partial per input chunk and a fixed reduction before the existing SiLU, up-projection and branch gates. The change applies to contiguous BF16 rows of the studied SM120 shape. [Kernel](stable/stable_hc.py) · [Opt-in integration](stable/stable-hc.patch)
+
+With the same ordered expert routing and real histories, every recorded layer matched in 12/12 first singleton comparisons, up from 2/12. At a four-token limit all six direct requests and both speculative routes reproduced their streams across three repeats. Each speculative route matched direct on 18/18 responses. The first singleton comparison used eager direct execution. The speculative checks used CUDA graphs. These small checks isolate a source of target drift. They establish repeatability only on the tested histories.
+
+With actual layer-zero weights and seeded synthetic inputs, the replacement took 8.22 µs at 1, 8 and 16 rows, compared with 10.26–10.28 µs for stock. At 16 rows, 33 stock output elements varied across 80 graph replays. The ordered implementation repeated exactly at all three shapes. At 16 rows both implementations had a maximum absolute error of 0.001953125 against a float32 composition with the BF16 activation boundary. [Kernel and live diagnostics](stable/hc-results.json)
+
+Apply the existing ordered Marlin overlay and the HC patch to the pinned runtime. Put the directory holding `stable_hc.py` on the worker's Python path and set `AX_TENDEM_STABLE_HC=1` for serving. `stable/profile_hc.py --target "$TARGET"` compares the original path and the ordered kernel directly. Leave the HC switch unset for that comparison.

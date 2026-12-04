@@ -1,0 +1,36 @@
+--- a/python/sglang/kernels/ops/gemm/hc_mix.py
++++ b/python/sglang/kernels/ops/gemm/hc_mix.py
+@@ -9,6 +9,8 @@
+
+ from __future__ import annotations
+
++import os
++
+ import torch
+ import triton
+ import triton.language as tl
+@@ -19,6 +21,7 @@
+ _is_npu = is_npu()
+
+ _FUSED_MIX_MAX_ROWS = 16
++_TENDEM_STABLE_HC = os.environ.get("AX_TENDEM_STABLE_HC") == "1"
+
+
+ @triton.jit
+@@ -194,6 +197,16 @@
+ ) -> torch.Tensor:
+     rows, k = hyper_input_normed.shape
+     lowrank = w_down.shape[0]
++    if (
++        _TENDEM_STABLE_HC
++        and (hc, hs, lowrank) == (4, 2048, 256)
++        and hyper_input_normed.dtype == torch.bfloat16
++        and 0 < rows <= 16
++        and torch.cuda.get_device_capability(hyper_input_normed.device) == (12, 0)
++    ):
++        from stable_hc import stable_hc_mix
++
++        return stable_hc_mix(hyper_input_normed, w_down, w_up, hc, hs)
+     rows_pad = 16
+     device = hyper_input_normed.device
+     num_ctas = current_arch().num_sms

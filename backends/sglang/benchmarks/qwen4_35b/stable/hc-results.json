@@ -1,0 +1,81 @@
+{
+  "gpu": "RTX PRO 6000 Blackwell SM120",
+  "kernel_inputs": "layer zero attention HC checkpoint weights, seeded normal BF16 inputs; 80 graph replays per shape",
+  "kernel": {
+    "1": {
+      "stock": {
+        "distinct_elements_across_replays": 0,
+        "reference_max_error": 0.0,
+        "reference_rms_error": 0.0,
+        "median_us": 10.268266995747885
+      },
+      "stable": {
+        "distinct_elements_across_replays": 0,
+        "reference_max_error": 0.0,
+        "reference_rms_error": 0.0,
+        "median_us": 8.220266550779343
+      }
+    },
+    "8": {
+      "stock": {
+        "distinct_elements_across_replays": 0,
+        "reference_max_error": 2.384185791015625e-07,
+        "reference_rms_error": 1.862645149230957e-09,
+        "median_us": 10.272000233332317
+      },
+      "stable": {
+        "distinct_elements_across_replays": 0,
+        "reference_max_error": 2.384185791015625e-07,
+        "reference_rms_error": 1.862645149230957e-09,
+        "median_us": 8.219733337561289
+      }
+    },
+    "16": {
+      "stock": {
+        "distinct_elements_across_replays": 33,
+        "reference_max_error": 0.001953125,
+        "reference_rms_error": 2.016558028117288e-05,
+        "median_us": 10.276266932487488
+      },
+      "stable": {
+        "distinct_elements_across_replays": 0,
+        "reference_max_error": 0.001953125,
+        "reference_rms_error": 2.016558028117288e-05,
+        "median_us": 8.222399900356928
+      }
+    }
+  },
+  "ordered_marlin_first_singleton_first_differing_hook": {
+    "stock_hc": {
+      "all_equal": 2,
+      "14.mlp.in0": 1,
+      "31.mlp.in0": 1,
+      "20.linear_attn.in0": 1,
+      "35.mlp.in0": 1,
+      "30.mlp.in0": 1,
+      "4.linear_attn.in0": 1,
+      "32.mlp.in0": 2,
+      "8.mlp.in0": 2
+    },
+    "ordered_hc": {
+      "all_equal": 12
+    }
+  },
+  "four_token_cap_six_prompts_three_repeats": {
+    "stock-hc-ordered": {
+      "n_prompts": 6,
+      "all_three_streams_equal": 6,
+      "matched_direct_requests": 18
+    },
+    "ranked-hc-ordered": {
+      "n_prompts": 6,
+      "all_three_streams_equal": 6,
+      "matched_direct_requests": 18
+    },
+    "direct-eager-hc-ordered": {
+      "n_prompts": 6,
+      "all_three_streams_equal": 6,
+      "matched_direct_requests": 18
+    }
+  }
+}
