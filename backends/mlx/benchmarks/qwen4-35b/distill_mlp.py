@@ -15,11 +15,66 @@ LAYERS = 5
 SLOTS = 8
 
 
-def activations(root, layer, rounds):
+def matched_blocks(source, reference):
+    """Preserve shared requests, then apportion the remaining reference blocks."""
+    lookup = dict(
+        zip(
+            (tuple(r["token_ids"]) for r in reference["requests"]),
+            reference["rounds"],
+            strict=True,
+        )
+    )
+    keys = [tuple(r["token_ids"]) for r in source["requests"]]
+    if (
+        len(lookup) != len(reference["requests"])
+        or len(set(keys)) != len(keys)
+        or len(keys) != len(lookup)
+    ):
+        raise ValueError(
+            "block matching requires equally sized panels of distinct requests"
+        )
+    capacities = np.array(source["rounds"], dtype=np.int64)
+    shared = np.array([key in lookup for key in keys])
+    if any(
+        lookup[key] != n
+        for key, n in zip(keys, capacities, strict=True)
+        if key in lookup
+    ):
+        raise ValueError("different round counts on a shared request")
+    total = sum(reference["rounds"])
+    quotas = np.where(shared, capacities, 1)
+    remaining = total - int(quotas.sum())
+    available = capacities - quotas
+    if not 0 <= remaining <= available.sum():
+        raise ValueError("capture cannot match the reference block budget")
+    if remaining:
+        numerator = remaining * available
+        quotas += numerator // available.sum()
+        order = np.argsort(-(numerator % available.sum()), kind="stable")
+        quotas[order[: total - int(quotas.sum())]] += 1
+    # Sample midpoints of equal intervals without repeating any block.
+    return [
+        ((2 * np.arange(q) + 1) * n // (2 * q)).tolist()
+        for n, q in zip(capacities, quotas, strict=True)
+    ]
+
+
+def activations(root, layer, rounds, selected_blocks=None):
     data = np.memmap(root / f"layer-{layer}.bf16", dtype="<u2", mode="r")
     if data.size != sum(rounds) * SLOTS * WIDTH:
         raise ValueError("capture length does not match verification rounds")
-    values = torch.from_numpy(np.array(data)).view(torch.bfloat16).reshape(-1, WIDTH)
+    blocks = data.reshape(-1, SLOTS, WIDTH)
+    if selected_blocks is not None:
+        offsets = np.cumsum([0, *rounds[:-1]])
+        indices = np.concatenate(
+            [
+                offset + np.asarray(ids)
+                for offset, ids in zip(offsets, selected_blocks, strict=True)
+            ]
+        )
+        blocks = blocks[indices]
+        rounds = list(map(len, selected_blocks))
+    values = torch.from_numpy(np.array(blocks)).view(torch.bfloat16).reshape(-1, WIDTH)
     # Equal aggregate importance per request, including the anchor of every block.
     repeats = np.array(rounds) * SLOTS
     weights = np.repeat(1 / np.array(rounds, dtype="float32"), repeats)
@@ -94,7 +149,15 @@ def allocation_widths(report, width, train, validation):
     return widths
 
 
-def fit(parent, train, validation, width, output, allocation=None):
+def fit(
+    parent,
+    train,
+    validation,
+    width,
+    output,
+    allocation=None,
+    match_training_capture=None,
+):
     if width not in (5376, 4608) or output.exists():
         raise ValueError("use a supported width and a new output directory")
     if (
@@ -112,6 +175,15 @@ def fit(parent, train, validation, width, output, allocation=None):
     training_ids = {tuple(x["token_ids"]) for x in tr["requests"]}
     if training_ids.intersection(tuple(x["token_ids"]) for x in val["requests"]):
         raise ValueError("training and validation requests overlap")
+    selection = None
+    if match_training_capture is not None:
+        ref = receipt(match_training_capture)
+        if ref["engine_sha256"] != tr["engine_sha256"] or any(
+            tr.get(key) and ref.get(key) and tr[key] != ref[key]
+            for key in ("target_index_sha256", "tokenizer_sha256")
+        ):
+            raise ValueError("mismatched reference capture identity")
+        selection = matched_blocks(tr, ref)
     widths = (
         allocation_widths(json.loads(allocation.read_text()), width, train, validation)
         if allocation is not None
@@ -129,7 +201,7 @@ def fit(parent, train, validation, width, output, allocation=None):
         down_key = prefix + "down_proj.weight"
         kept, down, errors = fit_layer(
             tensors[down_key].float(),
-            activations(train, i, tr["rounds"]),
+            activations(train, i, tr["rounds"], selection),
             activations(validation, i, val["rounds"]),
             layer_width,
             128,
@@ -186,6 +258,11 @@ def fit(parent, train, validation, width, output, allocation=None):
             "artifacts": artifacts,
             "validation": metrics,
         }
+        if selection is not None:
+            result["matched_training_receipt_sha256"] = digest(
+                match_training_capture / "receipt.json"
+            )
+            result["selected_training_blocks"] = selection
         (bundle / "fit.json").write_text(json.dumps(result, indent=2) + "\n")
         bundle.rename(output)
 
@@ -198,6 +275,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--allocation", type=Path, help="layer-width report from allocate_mlp.py"
     )
+    parser.add_argument(
+        "--match-training-capture",
+        type=Path,
+        help="match its block count while preserving shared requests",
+    )
     args = parser.parse_args()
     torch.set_num_threads(4)
     fit(
@@ -207,4 +289,5 @@ if __name__ == "__main__":
         args.width,
         args.output,
         args.allocation,
+        args.match_training_capture,
     )

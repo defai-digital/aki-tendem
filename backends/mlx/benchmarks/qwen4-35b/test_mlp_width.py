@@ -7,10 +7,29 @@ from unittest.mock import patch
 import torch
 from allocate_mlp import choose_widths, residual_curve
 from calibrate import CONFIG, PARENT
-from distill_mlp import allocation_widths, fit, fit_layer
+from distill_mlp import allocation_widths, fit, fit_layer, matched_blocks
 
 
 class DenseMLPTest(unittest.TestCase):
+    def test_match_block_budget_preserves_shared_prompts_and_distinct_slots(self):
+        def capture(keys, rounds):
+            return {"requests": [{"token_ids": [k]} for k in keys], "rounds": rounds}
+
+        reference = capture([1, 2, 3], [3, 2, 3])
+        mixed = capture([4, 1, 5], [7, 3, 5])
+        selected = matched_blocks(mixed, reference)
+        self.assertEqual(selected[1], [0, 1, 2])
+        self.assertEqual(sum(map(len, selected)), sum(reference["rounds"]))
+        for indices, capacity in zip(selected, mixed["rounds"], strict=True):
+            self.assertTrue(indices)
+            self.assertEqual(indices, sorted(set(indices)))
+            self.assertTrue(all(0 <= i < capacity for i in indices))
+        self.assertEqual(
+            matched_blocks(mixed, mixed), [list(range(n)) for n in mixed["rounds"]]
+        )
+        with self.assertRaisesRegex(ValueError, "budget"):
+            matched_blocks(capture([4, 1, 5], [1, 3, 1]), reference)
+
     def test_allocation_must_match_exact_budget_and_source_captures(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

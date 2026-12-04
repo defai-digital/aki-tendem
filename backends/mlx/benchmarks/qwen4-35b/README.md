@@ -380,6 +380,8 @@ done
   --validation mixed-validation --width 5376 --output mixed-5376
 ```
 
+For a block-count control, add `--match-training-capture capture-train` when fitting the mixed corpus. This keeps every verified block of the 24 shared prompts, reserves a block for every replacement prompt, distributes the remaining budget in proportion to available blocks, and samples evenly spaced blocks within each trajectory. All eight positions of each selected block contribute. The exporter records the reference receipt and selected block indices.
+
 A second panel freezes 48 further requests for the unchanged mixed-data checkpoint and stock BF16 drafter. It contains 16 coding, 16 math, eight English chat and eight multilingual inputs. The original 24 requests, calibration inputs and prior width panels are excluded. [Confirmation inputs](mlp-mixed-confirmation.json)
 
 On the **48-request confirmation** the unchanged mixed-data student averaged **42.738 tokens/s** and stock averaged **42.810 tokens/s** (−0.168%, paired prompt 95% interval −0.397% to +0.072%). Both passes reproduced all 4,931 direct tokens. The student used 1,409 rounds versus 1,395 for stock. Direct measured 47.194 tokens/s in a separate warm run. All three routes scored 4/16 HumanEval and 2/16 GSM8K at the frozen caps. The first 24-request speed advantage did not replicate on these new inputs. The two estimates are reported separately. [Confirmation clocks and task scores](mlp-mixed-confirmation-results.json)
