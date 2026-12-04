@@ -1,0 +1,85 @@
+{
+  "rounds": {
+    "student": 186,
+    "uncorrected": 186,
+    "random": 191
+  },
+  "public_rounds": 184,
+  "uniform_fitted_rounds": 181,
+  "tokens": 672,
+  "fit": {
+    "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+    "parent_parameters": 395158784,
+    "train_receipt_sha256": "23b3af873c95cc2b58e88dc9e68b47bcd95a8bb9fa99264a2cc9a4d787492fb5",
+    "validation_receipt_sha256": "cfd0c41159f4f5959fabb176788c8eb271f02019a5813d262b65580f020a693a",
+    "artifacts": {
+      "student": {
+        "width": 5376,
+        "config": "b6d92a32c05c646ce624a03c8081839d26318c8048b82f949eb322fb0b806aed",
+        "weights": "b75742cf4b425702b1541b3e5ae3a8b85c989f7b46486372aed4e85595177e72",
+        "parameters": 371565824,
+        "layer_widths": [
+          5760,
+          5760,
+          4992,
+          5376,
+          4992
+        ]
+      },
+      "uncorrected": {
+        "width": 5376,
+        "config": "b6d92a32c05c646ce624a03c8081839d26318c8048b82f949eb322fb0b806aed",
+        "weights": "499cbf0f15b7d3d594a0fe699f12ddc4ea33b4e1831063a983081a8f1c0aa943",
+        "parameters": 371565824,
+        "layer_widths": [
+          5760,
+          5760,
+          4992,
+          5376,
+          4992
+        ]
+      },
+      "random": {
+        "width": 5376,
+        "config": "b6d92a32c05c646ce624a03c8081839d26318c8048b82f949eb322fb0b806aed",
+        "weights": "bb06843a749bb64393ebfee69934baa544100081f3b6489a3b2829f507c70f06",
+        "parameters": 371565824,
+        "layer_widths": [
+          5760,
+          5760,
+          4992,
+          5376,
+          4992
+        ]
+      }
+    },
+    "validation": [
+      {
+        "uncorrected": 0.10615098016887528,
+        "compensated": 0.10011298168089669,
+        "unrounded": 0.10010405299525213
+      },
+      {
+        "uncorrected": 0.10068882772205828,
+        "compensated": 0.09538266069697525,
+        "unrounded": 0.09537430880841047
+      },
+      {
+        "uncorrected": 0.17901241044698205,
+        "compensated": 0.17153890035048752,
+        "unrounded": 0.17153542933859164
+      },
+      {
+        "uncorrected": 0.15817303083516776,
+        "compensated": 0.15528023840934957,
+        "unrounded": 0.15527288263961161
+      },
+      {
+        "uncorrected": 0.17348281142909053,
+        "compensated": 0.16213746641614926,
+        "unrounded": 0.16213551309866275
+      }
+    ]
+  },
+  "scope": "Apple M2 Ultra development, 12 calibration-validation requests and 672 greedy output tokens, confirmed exact for all three allocated variants. Untimed. The fixed deployment-width gate was 181 rounds or fewer."
+}

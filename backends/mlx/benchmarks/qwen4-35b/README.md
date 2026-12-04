@@ -354,7 +354,9 @@ At the 5,376 budget, the selected layer widths were 5,760, 5,760, 4,992, 5,376 a
 
 Pass `--allocation layer-allocation.json --width 5376` to `distill_mlp.py` to fit and export all three controls with the selected widths. The exporter checks the budget and hashes of the training and validation receipts. For these models the third field of each compile-time pin lists all five widths separated by `x`, for example `5760x5760x4992x5376x4992`. The loader checks each layer's three projection shapes against its pinned width.
 
-The allocated candidate advances to an independent 24-prompt comparison only if it reproduces the 672 validation output tokens and uses at most 181 rounds, the live validation result of the equal-parameter uniform student. The 24 prompts differ from both earlier width panels. [Frozen allocation follow-up](mlp-allocation-holdout.json)
+The predeclared rule advances the allocated candidate to an independent 24-prompt comparison only if it reproduces the 672 validation output tokens and uses at most 181 rounds, the live validation result of the equal-parameter uniform student. The 24 prompts differ from both earlier width panels. [Frozen allocation follow-up](mlp-allocation-holdout.json)
+
+All three allocated variants reproduced the 672 output tokens. The fitted and uncompensated allocated models each used 186 rounds, and the random control used 191. The equal-parameter uniform fitted checkpoint used 181 and stock used 184. The allocation missed its advancement criterion, so the frozen 24-prompt panel remains unused. In this run the lower layer reconstruction error did not translate into better verified proposals. [Live controls and checkpoint identities](mlp-allocation-validation.json)
 
 ## Learning additional multilingual output rows
 
