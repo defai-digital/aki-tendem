@@ -360,6 +360,10 @@ The predeclared rule advances the allocated candidate to an independent 24-promp
 
 All three allocated variants reproduced the 672 output tokens. The fitted and uncompensated allocated models each used 186 rounds, and the random control used 191. The equal-parameter uniform fitted checkpoint used 181 and stock used 184. The allocation missed its advancement criterion, so the frozen 24-prompt panel remains unused. In this run the lower layer reconstruction error did not translate into better verified proposals. [Live controls and checkpoint identities](mlp-allocation-validation.json)
 
+### Fixed-width multilingual calibration
+
+The two independent width panels found that multilingual requests accounted for 54 of 79 and 30 of 38 extra rounds. A follow-up holds width at 5,376, the training budget at 48 prompts and 56 output tokens per prompt, and the fitter, seed and precision fixed. It keeps 24 of the original calibration requests and replaces the other 24 with two different instructions, each in 12 response languages. Token counts and verification rounds can vary across corpora. Compare the resulting weights with the original uniform fitted checkpoint on the same two validation panels. The predeclared criterion requires fewer multilingual rounds, fewer rounds across both panels than the uniform checkpoint, and no more rounds on the original panel than stock. Every validated output must match direct. The frozen 24-case panel is still eligible for this comparison because the allocated student stopped before using it. [Calibration requests](mlp-multilingual-calibration.json)
+
 ## Learning additional multilingual output rows
 
 The compact adapter can copy additional tokenizer rows into its draft head. We fitted 1,024 rows using only direct target continuations from six training instructions in each of 12 languages (72 requests). Selection ranks tokens absent from the released vocabulary by observed frequency, breaking ties by token ID. A seeded control adds the same number of random unseen rows. Each has 67,258 rows and uses the same fitted draft weights, precision and verifier.
