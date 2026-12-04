@@ -366,6 +366,8 @@ The two independent width panels found that multilingual requests accounted for 
 
 On the 12 multilingual selection requests, the equal-width baseline used 432 verification rounds, the mixed-data fit 387, and stock 385. On the original 12 requests the counts were 181, 183 and 184, respectively. All outputs agreed with independent direct decoding. The mixed model qualified for independent timing. The original and mixed training captures had 769 and 1,130 verified blocks, respectively, yielding 6,152 and 9,040 activation rows. This controls prompt count and output caps, but the language mix, topics and number of captured states change together. [Selection and per-request counters](mlp-multilingual-selection.json)
 
+A second panel freezes 48 further requests for the unchanged mixed-data checkpoint and stock BF16 drafter. It contains 16 coding, 16 math, eight English chat and eight multilingual inputs. The original 24 requests, calibration inputs and prior width panels are excluded. [Confirmation inputs](mlp-mixed-confirmation.json)
+
 ## Learning additional multilingual output rows
 
 The compact adapter can copy additional tokenizer rows into its draft head. We fitted 1,024 rows using only direct target continuations from six training instructions in each of 12 languages (72 requests). Selection ranks tokens absent from the released vocabulary by observed frequency, breaking ties by token ID. A seeded control adds the same number of random unseen rows. Each has 67,258 rows and uses the same fitted draft weights, precision and verifier.
