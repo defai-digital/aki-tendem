@@ -95,3 +95,30 @@ Each of the five untraced passes ran the same 200 prompts on one RTX PRO 6000 Bl
 The treatment ran 0.59% faster than the matched control (paired 95% interval −1.32% to +2.53%) and 2.33% slower than its parent (−4.48% to −0.11%). The control ran 2.90% slower than the parent (−4.98% to −0.69%). The treatment took 281 more verification rounds than the parent to deliver the same 51,200 tokens. Both averaged about 23 ms per round. These intervals measure prompt variability for one training seed on one host. [Speed measurements and paired intervals](early-coverage-speed.json)
 
 Keep fresh v3 as the native reference. The improvement in the chat diagnostic did not translate to a throughput gain on the full panel. A follow-up could test whether retaining ordinary training blocks helps preserve performance. The same 2,048 answers can support a control using ordinary blocks and a treatment replacing a fixed fraction with early misses, with the total number of training blocks and updates matched. Task quality against direct decoding is still unmeasured for these arms.
+
+### Ordinary blocks with a 25% early-miss mixture
+
+This follow-up asks whether replacing a quarter of ordinary block starts with known misses helps the fresh v3 drafter. It reuses the 2,048 training answers from the targeted-only experiment. Both arms allocate each answer the same number of blocks as before. Answers with more marked misses therefore carry more training weight in both arms.
+
+The control samples uniformly from answer positions with 15 verified successor tokens. The treatment reserves one quarter of the total slots in each family for known misses, rounded to the nearest slot. A seeded random draw allocates those slots across rows. The treatment fills the rest from the control's random ordering, skipping positions already forced. Ordinary sampling can also select a known miss.
+
+| Training measure | Ordinary | Mixed |
+| --- | ---: | ---: |
+| Block starts | 14,364 | 14,364 |
+| Slots forced to a known miss | 0 | 3,591 |
+| Starts at a previously marked miss | 706 (4.9%) | 4,010 (27.9%) |
+| Supervised successor tokens | 215,460 | 215,460 |
+
+The two arms differ at 3,416 block starts. The manifest records the counts by family and the positions of the selected starts in quarters of each answer's eligible range. Miss labels come from the previously matched trace subset. [Frozen corpus hashes and counts](mixed25-corpus.json)
+
+From the repository root, the data builder runs on CPU. The training commands use the prepared GPU environment described above.
+
+```sh
+t=backends/sglang/training/tendem
+w=/workspace/tendem-v2/native
+python3 "$t/native_mixed_coverage.py" --absent "$w/early-paired-46ca2e4/corpus/absent.jsonl" --out "$w/mixed25"
+bash "$t/native-early-coverage.sh" ordinary "$w/mixed25"
+bash "$t/native-early-coverage.sh" mixed25 "$w/mixed25"
+```
+
+Patched SpecForge at `01ee4bd` retained every marked block and all 15 successor targets per block in both corpora on CPU. A small-model optimizer step succeeded in each arm. The planned GPU comparison starts both arms from fresh v3 with seed 42 and 64 updates. Measure the two arms and fresh v3 on the same 200 prompts, with public DFlash2 timed before and after. Report paired intervals for mixed versus ordinary and each arm versus fresh v3. Full-scale training, speed and task quality are pending.

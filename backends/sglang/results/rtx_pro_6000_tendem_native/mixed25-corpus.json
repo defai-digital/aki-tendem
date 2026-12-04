@@ -1,0 +1,61 @@
+{
+  "sampling_seed": 42,
+  "forced_fraction": 0.25,
+  "block": 16,
+  "counts": {
+    "code": 1024,
+    "chat": 1024
+  },
+  "parent_sha256": "e51e2336f33d88cd4cb6b35796ed95884e04e2e5a3c0c056f92518fe33de67b6",
+  "source_absent_sha256": "0d9dcf6f8d8dc8b32051b70bf19bcf8dd12f6c1aeb95e9f9d4a0b3b22500faed",
+  "anchors_by_family": {
+    "code": {
+      "anchors_per_arm": 3095,
+      "forced_miss_slots": 774,
+      "changed_slots": 752,
+      "ordinary_known_miss_slots": 74,
+      "mixed25_known_miss_slots": 816
+    },
+    "chat": {
+      "anchors_per_arm": 11269,
+      "forced_miss_slots": 2817,
+      "changed_slots": 2664,
+      "ordinary_known_miss_slots": 632,
+      "mixed25_known_miss_slots": 3194
+    }
+  },
+  "answer_start_quartiles": {
+    "code": {
+      "ordinary": [
+        801,
+        766,
+        771,
+        757
+      ],
+      "mixed25": [
+        724,
+        758,
+        797,
+        816
+      ]
+    },
+    "chat": {
+      "ordinary": [
+        2877,
+        2765,
+        2787,
+        2840
+      ],
+      "mixed25": [
+        2790,
+        2809,
+        2796,
+        2874
+      ]
+    }
+  },
+  "files": {
+    "ordinary": "ea192e1407dcd6cb59b3371675982bcbc93fb200c27a82129b30af1591c802a5",
+    "mixed25": "9c0dbce37b75e19322af2054663b062dbd50e761c0191d00b9ed9baf9cd404f0"
+  }
+}

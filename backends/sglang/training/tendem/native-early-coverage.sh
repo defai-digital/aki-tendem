@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Train one of two matched arms from the same frozen native checkpoint and data manifest.
 set -euo pipefail
-if [[ $# != 2 || ( $1 != absent && $1 != present ) ]]; then
-    echo "usage: $0 absent|present CORPUS_DIRECTORY" >&2
+if [[ $# != 2 ]] || [[ ! $1 =~ ^(absent|present|ordinary|mixed25)$ ]]; then
+    echo "usage: $0 absent|present|ordinary|mixed25 CORPUS_DIRECTORY" >&2
     exit 2
 fi
 arm=$1
@@ -15,6 +15,10 @@ study=$root/native-early-coverage
 mkdir -p "$study"
 exec 9>"$study/train.lock"
 flock -n 9 || exit 1
+if [[ $arm == ordinary || $arm == mixed25 ]]; then
+    study=$study/mixed25
+    mkdir -p "$study"
+fi
 (cd "$package" && sha256sum -c --quiet SHA256SUMS)
 export TENDEM_ONE_GPU=1
 py=$root/venv-sf/bin/python
@@ -43,7 +47,14 @@ counts = manifest["counts"]
 if set(counts) != {"code", "chat"} or counts["code"] != counts["chat"] or min(counts.values()) < 1:
     raise ValueError("expected balanced chat and code training rows")
 rows = sum(counts.values())
-for arm in ("absent", "present"):
+if arm_name in ("ordinary", "mixed25"):
+    reference = Path(template).resolve().parents[2] / "results/rtx_pro_6000_tendem_native/mixed25-corpus.json"
+    if manifest != json.loads(reference.read_text()):
+        raise ValueError("mixed experiment requires its frozen paired masks")
+    arms = ("ordinary", "mixed25")
+else:
+    arms = ("absent", "present")
+for arm in arms:
     path = data / f"{arm}.jsonl"
     if digest(path) != manifest["files"][arm]:
         raise ValueError(f"{arm}: corpus differs from capture manifest")
