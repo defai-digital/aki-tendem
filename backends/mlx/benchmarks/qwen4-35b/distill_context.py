@@ -88,7 +88,26 @@ def fused_projection(x, weights, basis, stacked_kv, hidden_gain):
     return (folded + delta.T).bfloat16().contiguous()
 
 
-def fit(parent, capture, plan, output):
+def output_aware_basis(x, weights, leading, kv, gain):
+    """Preserve the leading input subspace, then minimize normalized K/V residuals."""
+    # Each layer's K and V block gets equal weight, independent of its RMS scale.
+    normalized = x * torch.rsqrt(x.square().mean(-1, keepdim=True) + EPS)
+    readout = kv * gain
+    teacher = normalized @ readout.T
+    block_size = kv.shape[0] // 10
+    block_energy = teacher.reshape(len(x), 10, block_size).square().mean(2)
+    scales = (weights[:, None] * block_energy).sum(0).clamp_min(1e-10).rsqrt()
+    balanced = readout * scales.repeat_interleave(block_size)[:, None]
+    residual = balanced - (balanced @ leading) @ leading.T
+    output = normalized @ residual.T
+    _, directions = torch.linalg.eigh(output.T @ (weights[:, None] * output))
+    extra = residual.T @ directions[:, -leading.shape[1] :]
+    extra -= leading @ (leading.T @ extra)
+    orthogonal, _ = torch.linalg.qr(extra)
+    return torch.cat([leading, orthogonal], dim=1)
+
+
+def fit(parent, capture, plan, output, kv_aware=False):
     if (
         digest(parent / "model.safetensors") != PARENT
         or digest(parent / "config.json") != CONFIG
@@ -121,8 +140,15 @@ def fit(parent, capture, plan, output):
     with TemporaryDirectory(dir=output.parent) as temp:
         bundle = Path(temp) / "bundle"
         bundle.mkdir()
-        for rank in RANKS:
+        if kv_aware:
+            report["basis"] = "kv-aware"
+        for rank in (1024,) if kv_aware else RANKS:
             u = basis[:, -rank:].contiguous()
+            energy = eigenvalues[-rank:].sum() / eigenvalues.sum()
+            if kv_aware:
+                leading = basis[:, -rank // 2 :].contiguous()
+                u = output_aware_basis(x, weights, leading, kv, gain)
+                energy = (weights * (x @ u).square().sum(1)).sum() / eigenvalues.sum()
             tensors = dict(state)
             tensors["fc.weight"] = (u.T @ fc).bfloat16().contiguous()
             tensors["tendem.context_kv.weight"] = fused_projection(
@@ -138,9 +164,7 @@ def fit(parent, capture, plan, output):
                 "weights": digest(dest / "model.safetensors"),
                 "config": digest(dest / "config.json"),
                 "parameters": sum(t.numel() for t in tensors.values()),
-                "training_energy_retained": float(
-                    eigenvalues[-rank:].sum() / eigenvalues.sum()
-                ),
+                "training_energy_retained": float(energy),
             }
         (bundle / "fit.json").write_text(json.dumps(report, indent=2) + "\n")
         bundle.rename(output)
@@ -150,6 +174,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("parent", "capture", "plan", "output"):
         parser.add_argument("--" + arg, type=Path, required=True)
+    parser.add_argument(
+        "--kv-aware", action="store_true", help="fit the output-aware rank-1024 pilot"
+    )
     args = parser.parse_args()
     torch.set_num_threads(4)
     fit(
@@ -157,4 +184,5 @@ if __name__ == "__main__":
         args.capture,
         json.loads(args.plan.read_text()),
         args.output,
+        args.kv_aware,
     )

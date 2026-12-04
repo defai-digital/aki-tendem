@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 from calibrate import PARENT, digest
-from distill_context import EPS, HIDDEN, read_capture
+from distill_context import EPS, HIDDEN, output_aware_basis, read_capture
 from safetensors.torch import load_file
 
 
@@ -58,18 +58,28 @@ def run(parent, fit, train, panels):
         ]
     ).float()
     report = {}
+    fit_report = plan(fit / "fit.json")
+    alternate = None
+    if fit_report.get("basis") == "kv-aware":
+        alternate = output_aware_basis(
+            x, w, basis[:, -512:].contiguous(), kv, state["hidden_norm.weight"].float()
+        )
     for name, directory in panels.items():
         requests = (
             mixed if name == "multilingual" else plan(bench / "mlp-calibration.json")
         )
         val, weights = read_capture(directory, requests, "validation")
         report[name] = {}
-        for key, meta in plan(fit / "fit.json")["ranks"].items():
+        for key, meta in fit_report["ranks"].items():
             path = fit / key / "model.safetensors"
             if digest(path) != meta["weights"]:
                 raise ValueError("unexpected fitted weights")
             fitted = load_file(path)
-            u = basis[:, -int(key) :].contiguous()
+            u = (
+                alternate
+                if alternate is not None
+                else basis[:, -int(key) :].contiguous()
+            )
             if not torch.equal(
                 (u.T @ state["fc.weight"].float()).bfloat16(), fitted["fc.weight"]
             ):

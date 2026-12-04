@@ -447,6 +447,10 @@ We collected 5,266 context states from 48 mixed-language calibration requests. E
 
 Every candidate matched the direct target tokens on all 24 validation requests. Only 1,536 met the frozen limit of 2% additional rounds on each panel. In the context path the two BF16 projection matrices shrink from 26,214,400 to 19,660,800 coefficients at this width. The original attention layers also need their per-layer K/V weights when processing a draft block. Total checkpoint size therefore falls by only 0.33%. [Selection rule](context-protocol.txt) · [Held-out requests](context-holdout.json)
 
+On the frozen 36 requests the 1,536-wide model measured **42.621 output tokens/s** and the public BF16 model measured **42.664** on an M2 Ultra. The difference was −0.099% (paired 95% interval −0.276% to +0.064%). They used 933 and 935 verification rounds, respectively. Both reproduced all 3,472 direct tokens in both passes. Direct alone measured 48.030 tokens/s. The shared outputs passed 4/12 HumanEval and 4/12 GSM8K checks at the fixed token caps. Chat quality was checked for token identity only. The preregistered timing result keeps the 1,536 model experimental.
+
+The offline K/V diagnostic evaluates the reduced basis on withheld public projection outputs. It includes the narrowed normalization and rounded student K/V coefficients. End-to-end inference also includes rounding from folding the basis into the input projection. At width 512 the ordinary panel's relative squared value error is 19.33%, versus 3.74% for keys. At width 1,536 both errors are below 0.025%. Retaining high training energy alone gave an unreliable indication of the narrow student's behavior.
+
 ### Reproduce the context experiment
 
 Use the same target, stock checkpoint and MLX build environment as the narrower-MLP experiment above. Start from its width-aware runtime, with the capture instrumentation removed. The collector and serving patches are used in separate builds. Build the benchmark binaries using the paired and selector drivers from the width experiment.
@@ -477,3 +481,11 @@ export AX_TENDEM_QWEN4_CONTEXT_PINS=$(jq -r '[.ranks | to_entries[] | [.value.co
 ```
 
 The measurement driver reruns both validation sets before opening the timing panel. The two resident drafters alternate order per request and reverse order on the second pass. Timing intervals resample complete prompts within each domain. The generated `quality-input.json` is compatible with the HumanEval and GSM8K scorer used above. The optional `time_context.py --parent "$PARENT" --fit context-fit --rank 1536` measures just the two projections and normalization using Python MLX on synthetic inputs of the same shape.
+
+### Preserving the outputs of each attention layer
+
+A follow-up gives the 1,024-wide model 512 leading input directions and learns 512 more from the K/V residual after projecting out those directions. It gives each layer's key and value block equal weight before choosing the extra directions. Training data, output ridge fit, BF16 precision and all other draft weights match the input-only 1,024-wide experiment. Re-exporting the checkpoint from the documented trainer reproduced its full weight digest.
+
+On the ordinary validation set this reduced key/value relative squared error from 0.00679/0.02005 to 0.00513/0.01099. On the multilingual set it reduced errors from 0.00693/0.01899 to 0.00532/0.01063. Fifth-percentile retained energy exceeded 97.6% in both. Verification used 186 and 386 rounds (public 184 and 385). Only this fitted 1,024-wide variant passed both live thresholds. [Independent timing plan and selection rules](context-protocol.txt)
+
+Repeat the training command with `--kv-aware --output context-kv-fit`. Run `context_diagnostics.py` for both fit directories and save each JSON output. Build the serving binary with the config and weight digests from `context-kv-fit/fit.json`. Pass `--fit context-kv-fit --pca-diagnostics pca.json --candidate-diagnostics kv.json` to `measure_context.py`; it applies the K/V error and energy gates, checks both live validation groups, then uses the separate 24-request timing plan.

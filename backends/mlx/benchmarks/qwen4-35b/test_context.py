@@ -62,3 +62,20 @@ class ContextProjectionTests(unittest.TestCase):
         self.assertEqual(select_rank(groups), 1536)
         with self.assertRaises(ValueError):
             rounds([{"token_ids": [1], "dflash2": {"rounds": 1}}], [{"token_ids": [2]}])
+
+    def test_output_aware_basis_keeps_leading_axes_and_recovers_residual(self):
+        from distill_context import output_aware_basis
+
+        gen = torch.Generator().manual_seed(352)
+        x = torch.randn(100, 6, generator=gen)
+        # Only axes 0 and 5 contribute to any K/V block.
+        kv = torch.zeros(10, 6)
+        kv[:, 0] = torch.linspace(0.2, 1.1, 10)
+        kv[:, 5] = torch.linspace(-1.0, 0.5, 10)
+        leading = torch.eye(6)[:, :1]
+        u = output_aware_basis(
+            x, torch.full((len(x),), 1 / len(x)), leading, kv, torch.ones(6)
+        )
+        torch.testing.assert_close(u.T @ u, torch.eye(2))
+        torch.testing.assert_close(u[:, :1], leading)
+        torch.testing.assert_close((kv @ u) @ u.T, kv)

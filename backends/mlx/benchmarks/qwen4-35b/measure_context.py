@@ -33,18 +33,39 @@ def rounds(answers, direct):
     return sum(a["dflash2"]["rounds"] for a in answers)
 
 
-def select_rank(groups):
+def select_rank(groups, ranks=RANKS):
     return next(
         (
             r
-            for r in RANKS
+            for r in ranks
             if all(g[r] * 100 <= g["stock"] * 102 for g in groups.values())
         ),
         None,
     )
 
 
-def measure(engine, paired, target, parent, fit, output):
+def passes_offline(baseline, candidate):
+    for name in ("ordinary", "multilingual"):
+        new = candidate[name]["1024"]
+        old = baseline[name]["1024"]
+        if new["energy_percentiles"][0] < 0.96 or any(
+            new[key]["relative_mse"] >= old[key]["relative_mse"]
+            for key in ("key", "value")
+        ):
+            return False
+    return True
+
+
+def measure(
+    engine,
+    paired,
+    target,
+    parent,
+    fit,
+    output,
+    pca_diagnostics=None,
+    candidate_diagnostics=None,
+):
     bench = Path(__file__).parent
     if output.exists():
         raise FileExistsError(output)
@@ -53,14 +74,28 @@ def measure(engine, paired, target, parent, fit, output):
         or digest(parent / "config.json") != CONFIG
     ):
         raise ValueError("unexpected stock drafter")
-    plan_path = bench / "context-holdout.json"
+    meta = json.loads((fit / "fit.json").read_text())
+    output_aware = meta.get("basis") == "kv-aware"
+    ranks = (1024,) if output_aware else RANKS
+    if output_aware:
+        if not pca_diagnostics or not candidate_diagnostics:
+            raise ValueError(
+                "supply both offline diagnostic reports for the output-aware study"
+            )
+        if not passes_offline(
+            json.loads(pca_diagnostics.read_text()),
+            json.loads(candidate_diagnostics.read_text()),
+        ):
+            raise ValueError("output-aware model failed the frozen offline gate")
+    plan_path = bench / (
+        "context-replication.json" if output_aware else "context-holdout.json"
+    )
     plan = json.loads(plan_path.read_text())
     if (
         digest(target / "model.safetensors.index.json") != plan["target_index_sha256"]
         or digest(target / "tokenizer.json") != plan["tokenizer_sha256"]
     ):
         raise ValueError("unexpected target or tokenizer")
-    meta = json.loads((fit / "fit.json").read_text())
     groups = {}
     with TemporaryDirectory(dir=output.parent) as temp:
         work = Path(temp) / "panel"
@@ -77,7 +112,7 @@ def measure(engine, paired, target, parent, fit, output):
                 requests,
             )
             groups[group] = {"stock": rounds(stock, direct)}
-            for rank in RANKS:
+            for rank in ranks:
                 model = fit / str(rank)
                 if (
                     digest(model / "model.safetensors")
@@ -92,7 +127,7 @@ def measure(engine, paired, target, parent, fit, output):
                     requests,
                 )
                 groups[group][rank] = rounds(answers, direct)
-        selected = select_rank(groups)
+        selected = select_rank(groups, ranks)
         report = {
             "groups": groups,
             "selected_rank": selected,
@@ -136,4 +171,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("engine", "paired", "target", "parent", "fit", "output"):
         p.add_argument("--" + key, required=True, type=Path)
+    p.add_argument("--pca-diagnostics", type=Path)
+    p.add_argument("--candidate-diagnostics", type=Path)
     measure(**vars(p.parse_args()))
