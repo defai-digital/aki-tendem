@@ -1,0 +1,48 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -217,7 +217,10 @@
+ }
+
+ fn verify_identity(identity: &DrafterArtifact) -> Result<(), String> {
+-    if identity.config_sha256 == CONFIG_SHA && identity.weights_sha256 == WEIGHT_SHA {
++    let derived = option_env!("AX_TENDEM_QWEN4_DRAFT_SHA256");
++    if identity.config_sha256 == CONFIG_SHA
++        && (identity.weights_sha256 == WEIGHT_SHA || derived == Some(identity.weights_sha256.as_str()))
++    {
+         Ok(())
+     } else {
+         Err(format!(
+@@ -302,6 +305,7 @@
+     let mut pred =
+         MlxArray::from_raw_data((&anchor as *const u32).cast(), 4, &[1], MlxDtype::Uint32);
+     let mut path = Vec::new();
++    let trace = std::env::var_os("AX_TENDEM_SELECTOR_TRACE").is_some();
+     for pos in 0..slots {
+         let ids = reshape(&rows(&candidates, pos, pos + 1), &[top_k], None);
+         let a = take(&selector.predecessor_codebook, &pred, 0, None);
+@@ -314,6 +318,15 @@
+             None,
+         );
+         pred = take(&ids, &argmax(&scores, None), 0, None);
++        if trace {
++            let ids = astype(&ids, MlxDtype::Uint32, None);
++            let unary = rows(&unaries, pos, pos + 1);
++            let edge = astype(&edges, MlxDtype::Float32, None);
++            try_eval(&[&ids, &unary, &edge])?;
++            eprintln!("TENDEM_SLOT {}", serde_json::json!({
++                "slot": pos, "ids": ids.data_u32(), "unary": unary.data_f32(), "edge": edge.data_f32()
++            }));
++        }
+         path.push(pred.clone());
+     }
+     let refs: Vec<_> = path.iter().collect();
+@@ -411,6 +424,9 @@
+         for candidate in proposals.into_iter().map(Some).chain(std::iter::once(None)) {
+             anchor = advance(&mut state, anchor)?;
+             let Some(proposal) = candidate else { break };
++            if std::env::var_os("AX_TENDEM_SELECTOR_TRACE").is_some() {
++                eprintln!("TENDEM_VERIFY {proposal} {anchor}");
++            }
+             stats.compared += 1;
+             if proposal != anchor {
+                 break;

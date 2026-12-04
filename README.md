@@ -2,7 +2,9 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Status, 2026-12-04 UTC.** On the latest 200-prompt run, the experimental native Fresh v3 drafter reached **81.27% of public DFlash2 speed**. Ordinary continuation measured 0.34% below fresh v3 and a 25% mixture of early misses measured 1.82% below it. Both paired 95% intervals included parity. The fresh checkpoint remains the native reference for the 95% target. Task quality for these checkpoints is still unmeasured. [Native benchmark](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark) · [Mixed-sampling results](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#mixed-sampling-on-200-prompts)
+**Qwen4-35B-A3B is the current development target.** The 35B experiment starts from the public RadixArk BF16 DFlash2 drafter. On six held-out MLX prompts, 43 of 49 first rejections had the correct token among the top 16 candidates. A global selector calibration selected the public value and produced the same 64 verification rounds. The public 35B drafter remains the baseline. [35B experiment and reproduction](backends/mlx/benchmarks/qwen4-35b/README.md)
+
+**Qwen3.8-27B status, 2026-12-04 UTC.** On the latest 200-prompt run, the experimental native Fresh v3 drafter reached **81.27% of public DFlash2 speed**. Ordinary continuation measured 0.34% below fresh v3 and a 25% mixture of early misses measured 1.82% below it. Both paired 95% intervals included parity. The fresh checkpoint remains the native reference for the 95% target. Task quality for these checkpoints is still unmeasured. [Native benchmark](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#200-prompt-speed-benchmark) · [Mixed-sampling results](backends/sglang/results/rtx_pro_6000_tendem_native/README.md#mixed-sampling-on-200-prompts)
 
 The public Tendem fine-tune is available in [BF16](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2) and [experimental NVFP4](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4).
 
@@ -265,4 +267,4 @@ AX Tendem is licensed under the Apache License, Version 2.0. See [LICENSE](LICEN
 
 Files imported from AX Engine and AX Engine for SGLang keep Apache-2.0 and their own notices. The upstream revisions are in `backends/sources.json`. Code reused from MIT-licensed projects keeps its MIT notice, including the SpecForge lines quoted by `specforge-realized-anchors.patch`.
 
-Target and draft checkpoints and their training datasets follow their publishers' terms. The public DFlash2 drafter is Apache-2.0. A drafter fine-tuned from it is a modified copy of those weights. The licence grants no right to use the Tendem or AX Tendem names.
+Target and draft checkpoints and their training datasets follow their publishers' terms. The Qwen3.8-27B public DFlash2 drafter is Apache-2.0. The pinned RadixArk Qwen4-35B-A3B-Dflash2 snapshot contains no license file or license declaration. The 35B experiment distributes code and measurements. A drafter fine-tuned from it is a modified copy of those weights. The licence grants no right to use the Tendem or AX Tendem names.

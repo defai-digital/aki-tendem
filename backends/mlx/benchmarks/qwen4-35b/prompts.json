@@ -1,0 +1,18 @@
+{
+  "calibration": [
+    "Give two ways to keep basil fresh and explain the tradeoff.",
+    "Write a Python function that returns the first repeated integer in a list.",
+    "Summarize what a librarian does for a child in two sentences.",
+    "Write a SQL query to count distinct active users per calendar day.",
+    "A shop discounts an 80 dollar coat by 15 percent and adds 5 percent tax. Show the arithmetic.",
+    "Explain why a bicycle with larger wheels travels further per rotation."
+  ],
+  "holdout": [
+    "Explain to a new cook how to tell when lentils are done.",
+    "Show a short Python generator that yields adjacent pairs from an iterable.",
+    "Write a polite two-sentence email asking to reschedule a meeting.",
+    "Write a JavaScript function that groups a list of strings by length.",
+    "A train covers 126 km in 1 hour 45 minutes. Work out its average speed.",
+    "Explain how to find the median of an even number of observations, with an example."
+  ]
+}

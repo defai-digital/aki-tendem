@@ -23,8 +23,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--draft-config", type=Path, help="canonical draft recipe for an upstream serving snapshot")
     args = parser.parse_args()
-    cfg = decode_config(yaml.safe_load((args.package / "draft-config.yaml").read_text()))
+    cfg = decode_config(yaml.safe_load((args.draft_config or args.package / "draft-config.yaml").read_text()))
     serving = json.loads((args.package / "config.json").read_text())
     structural = convert_config(cfg, hf_metadata={})
     if cfg.architecture != "DFlash2DraftModel" or any(serving.get(k) != v for k, v in structural.items()):

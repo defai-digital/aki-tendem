@@ -1,0 +1,262 @@
+{
+  "cases": [
+    {
+      "prompt": "Explain to a new cook how to tell when lentils are done.",
+      "parent": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 9,
+        "early_rejections": 13,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 23,
+        "missing_top16": 2,
+        "missed_in_top16": 14
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 3,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 9,
+        "early_rejections": 13,
+        "tokens": 40,
+        "rounds": 17,
+        "compared": 39,
+        "accepted": 23,
+        "missing_top16": 2,
+        "missed_in_top16": 14
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 5.009470981908689
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    },
+    {
+      "prompt": "Show a short Python generator that yields adjacent pairs from an iterable.",
+      "parent": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 0,
+        "early_rejections": 2,
+        "tokens": 40,
+        "rounds": 7,
+        "compared": 35,
+        "accepted": 32,
+        "missing_top16": 0,
+        "missed_in_top16": 3
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 2,
+        "selector_lost_on_observed_path": 0,
+        "covered_gold_rank_two": 0,
+        "early_rejections": 2,
+        "tokens": 40,
+        "rounds": 7,
+        "compared": 35,
+        "accepted": 32,
+        "missing_top16": 0,
+        "missed_in_top16": 3
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 3.814265678710577
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    },
+    {
+      "prompt": "Write a polite two-sentence email asking to reschedule a meeting.",
+      "parent": {
+        "selector_saved_on_observed_path": 5,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 2,
+        "missed_in_top16": 7
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 5,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 2,
+        "early_rejections": 6,
+        "tokens": 40,
+        "rounds": 11,
+        "compared": 38,
+        "accepted": 29,
+        "missing_top16": 2,
+        "missed_in_top16": 7
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 8.753660339006323
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    },
+    {
+      "prompt": "Write a JavaScript function that groups a list of strings by length.",
+      "parent": {
+        "selector_saved_on_observed_path": 6,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 5,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 38,
+        "accepted": 30,
+        "missing_top16": 2,
+        "missed_in_top16": 6
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 6,
+        "selector_lost_on_observed_path": 2,
+        "covered_gold_rank_two": 5,
+        "early_rejections": 5,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 38,
+        "accepted": 30,
+        "missing_top16": 2,
+        "missed_in_top16": 6
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 3.3840932910225376
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    },
+    {
+      "prompt": "A train covers 126 km in 1 hour 45 minutes. Work out its average speed.",
+      "parent": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 9,
+        "compared": 36,
+        "accepted": 31,
+        "missing_top16": 0,
+        "missed_in_top16": 5
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 0,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 9,
+        "compared": 36,
+        "accepted": 31,
+        "missing_top16": 0,
+        "missed_in_top16": 5
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 4.672858909672907
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    },
+    {
+      "prompt": "Explain how to find the median of an even number of observations, with an example.",
+      "parent": {
+        "selector_saved_on_observed_path": 11,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 38,
+        "accepted": 30,
+        "missing_top16": 0,
+        "missed_in_top16": 8
+      },
+      "candidate": {
+        "selector_saved_on_observed_path": 11,
+        "selector_lost_on_observed_path": 1,
+        "covered_gold_rank_two": 3,
+        "early_rejections": 4,
+        "tokens": 40,
+        "rounds": 10,
+        "compared": 38,
+        "accepted": 30,
+        "missing_top16": 0,
+        "missed_in_top16": 8
+      },
+      "first_slot": {
+        "edge_l2_error": 0.0,
+        "scaled_parent_edge_l2": 7.518531348393767
+      },
+      "parent_matches_direct": true,
+      "candidate_matches_direct": true
+    }
+  ],
+  "totals": {
+    "parent": {
+      "selector_saved_on_observed_path": 27,
+      "selector_lost_on_observed_path": 5,
+      "covered_gold_rank_two": 22,
+      "early_rejections": 34,
+      "tokens": 240,
+      "rounds": 64,
+      "compared": 224,
+      "accepted": 175,
+      "missing_top16": 6,
+      "missed_in_top16": 43
+    },
+    "candidate": {
+      "selector_saved_on_observed_path": 27,
+      "selector_lost_on_observed_path": 5,
+      "covered_gold_rank_two": 22,
+      "early_rejections": 34,
+      "tokens": 240,
+      "rounds": 64,
+      "compared": 224,
+      "accepted": 175,
+      "missing_top16": 6,
+      "missed_in_top16": 43
+    }
+  },
+  "target_index_sha256": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+  "engine_sha256": "6cc5d336716d9e072a9783cde2c343626c30908f84919176a839cf8debfbc341",
+  "calibration": {
+    "parent_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+    "config_sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+    "scale": 1.0,
+    "grid_mean_nll": {
+      "0.5": 0.8352545219674731,
+      "0.5625": 0.8241599638657515,
+      "0.625": 0.8148249366206156,
+      "0.6875": 0.8070764743720269,
+      "0.75": 0.8007925437207883,
+      "0.8125": 0.7958903045503201,
+      "0.875": 0.7923166770318804,
+      "0.9375": 0.7900411686136891,
+      "1.0": 0.7890511473712184,
+      "1.0625": 0.7893491414545796,
+      "1.125": 0.790951457947085,
+      "1.1875": 0.7938874611397183,
+      "1.25": 0.7981989552596417,
+      "1.3125": 0.8039391505108696,
+      "1.375": 0.8111707535060347,
+      "1.4375": 0.819963020752008,
+      "1.5": 0.8303882083901054
+    },
+    "calibration_sha256": "eb9617c123f3de936c427de332a12b329c7c1988e857055885b853c8df8fe1a8",
+    "candidate_sha256": "7c795d7b3c64f59390fcd3c54220abedfe5582e5d45cf6f8d0d8c176ce2a5f1a"
+  },
+  "input_sha256": {
+    "parent": "7264a45d4dd8011adeef9872289840570b5d2afce2c88c65c5b7b793770b4f68",
+    "candidate": "85e60b6210f882dff925bc626644a8b17083c01ba88c2a650dcc512db3f80935",
+    "direct": "6587117b35ad2add42e4a7ee1efb45f5060d0c528e98fc919ee0419e455c76bf",
+    "receipt": "6d710d4f65c879c0463109719451bc7b613658d9810f1e855b580acc0bc4df43"
+  }
+}
