@@ -3,12 +3,28 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from fit_shortlist import fit_rows
 from four_lane_results import compare
 from prepare_tendem import token_ids
 from shortlist_results import summarize
 
 
 class ShortlistTest(unittest.TestCase):
+    def test_learned_rows_use_training_frequency_and_keep_the_control_size_matched(
+        self,
+    ):
+        base = {"prefix_size": 16, "additional_token_ids": [30]}
+        requests = [{"max_new_tokens": 5}]
+        answers = [{"token_ids": [24, 20, 21, 24, 30]}]
+        fitted = fit_rows(base, requests, answers, 2)
+        self.assertEqual(fitted["learned"]["additional_token_ids"], [20, 24, 30])
+        self.assertEqual(
+            len(token_ids(fitted["learned"])), len(token_ids(fitted["control"]))
+        )
+        self.assertEqual(base["additional_token_ids"], [30])
+        with self.assertRaisesRegex(ValueError, "continuation"):
+            fit_rows(base, requests, [{"token_ids": [248077]}], 2)
+
     def test_compact_vocabulary_is_sorted_unique_and_representable(self):
         def expand(extra):
             return token_ids({"prefix_size": 16, "additional_token_ids": extra})

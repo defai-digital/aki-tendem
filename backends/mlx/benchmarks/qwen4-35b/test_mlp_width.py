@@ -5,11 +5,27 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import torch
+from allocate_mlp import choose_widths, residual_curve
 from calibrate import CONFIG, PARENT
 from distill_mlp import fit, fit_layer
 
 
 class DenseMLPTest(unittest.TestCase):
+    def test_exact_budget_moves_width_to_the_sensitive_layer(self):
+        curves = [{2: 0.9, 3: 0.4, 4: 0.0}, {2: 0.1, 3: 0.08, 4: 0.0}]
+        self.assertEqual(choose_widths(curves, 6), (4, 2))
+        with self.assertRaisesRegex(ValueError, "exact budget"):
+            choose_widths(curves, 3)
+
+    def test_residual_curve_preserves_correlated_channel_outputs(self):
+        x = torch.tensor([[1.0, 1.0, 1.0], [2.0, 2.0, 1.0]])
+        down = torch.tensor([[2.0, -2.0, 3.0], [1.0, -1.0, 1.0]])
+        order = torch.tensor([2, 0, 1])
+        values = residual_curve(x, down, order, [1, 2, 3])
+        self.assertEqual(values[3], 0)
+        self.assertGreater(values[2], 0)
+        self.assertEqual(values[1], 0)
+
     def test_fit_rejects_mismatched_capture_identities_before_loading_weights(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

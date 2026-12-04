@@ -340,3 +340,25 @@ result = summarize(cases, jsonl(Path("width-direct.jsonl"))[1:], jsonl(Path("wid
 print(json.dumps(result, indent=2))
 PY
 ```
+
+### Allocate channels across layers at fixed parameter count
+
+GLM 5.4 proposed testing whether uniform pruning removes too many channels from sensitive layers. The offline screen keeps the same total width across the five layers. It ranks channels on the training split, evaluates the down-projected sum of the deleted channels at each width, and chooses the allocation with the smallest sum of layer-relative squared errors on training prompts. Only then does it score the chosen widths against uniform pruning on the separate validation prompts. Both sides use uncompensated public activations. Narrowing earlier layers can change later activations in a running student.
+
+```sh
+"$SF_PY" "$BENCH/allocate_mlp.py" --parent "$PARENT" --train capture-train \
+  --validation capture-validation > layer-allocation.json
+```
+
+## Learning additional multilingual output rows
+
+The compact adapter can copy additional tokenizer rows into its draft head. We fitted 1,024 rows using only direct target continuations from six training instructions in each of 12 languages (72 requests). Selection ranks tokens absent from the released vocabulary by observed frequency, breaking ties by token ID. A seeded control adds the same number of random unseen rows. Each has 67,258 rows and uses the same fitted draft weights, precision and verifier.
+
+The frozen evaluation uses four different instructions in those same 12 languages (48 requests). Within its 4,374 direct output tokens the original vocabulary contained 2,421, the expanded random vocabulary contained 2,434 and the learned vocabulary contained 2,901. These are vocabulary-membership counts. The independent timing comparison checks how many proposals the verifier accepts and the elapsed time. Translations of each instruction share a topic. [Training inputs](multilingual-train.json) · [Held-out inputs](multilingual-holdout.json)
+
+```sh
+"$SF_PY" "$BENCH/fit_shortlist.py" --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --out multilingual-fit
+"$SF_PY" "$BENCH/prepare_tendem.py" --parent "$PARENT" --target "$TARGET" \
+  --recipe multilingual-fit/learned.json --out multilingual-adapter
+```
