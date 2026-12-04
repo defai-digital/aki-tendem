@@ -418,3 +418,16 @@ The direct target mixed simplified characters or an English word into all four r
 ### Combining the mixed-data student and multilingual head
 
 A separate 24-request comparison uses the 5,376-wide mixed-data student with the learned 67,258-row draft head and MXFP4 draft projections. In the matched comparison both lanes use identical token IDs, precision and greedy verification; the public weights retain their original width. A second crossed comparison measures the same candidate against stock DFlash2 with its normal full readout. The two tests estimate the contribution of the smaller fitted model under shared serving settings and the total configuration change, respectively. These requests are new to both the width and vocabulary studies. [Frozen combined-model inputs](combined-holdout.json)
+
+On 24 new requests the combined model measured **44.46 output tokens/s** versus **42.38 for stock DFlash2** (+4.92%, paired 95% interval +4.32% to +5.47%). The mixed student used 655 rounds and stock used 637. With the learned vocabulary and MXFP4 projections on both sides, the mixed student measured 44.50 vs 44.45 for public weights (+0.115%, interval −0.067% to +0.299%, 655 vs 660 rounds). The same 2,270 direct tokens appeared in all four measured lanes on both passes. The direct route independently averaged 48.31 tokens/s. All routes passed 1/8 coding and 2/8 math checks at the test output caps. The trained, smaller model beats stock as a complete configuration on this panel. The matched comparison leaves the throughput contribution of its width and weights uncertain. [Full timings and capped task scores](combined-results.json)
+
+To run the combined candidate, materialize the optional multilingual recipe, then attach its vocabulary to the pinned mixed student. Build the width-aware binary with the mixed student's config digest, weight digest and width listed in `AX_TENDEM_QWEN4_MLP_PINS`. The regular public control needs no width override.
+
+```sh
+"$SF_PY" "$BENCH/prepare_tendem.py" --parent "$PARENT" --target "$TARGET" \
+  --recipe "$BENCH/tendem-multilingual-shortlist.json" --out multilingual-reference
+jq --arg sha "$(jq -r '.artifacts.student.weights' mixed-5376/fit.json)" \
+  '.draft_sha256 = $sha' multilingual-reference/tendem.json > mixed-5376/compact.json
+"$RELEASE/qwen4_35b_infer" "$TARGET" --tendem mixed-5376/student \
+  mixed-5376/compact.json < request.json
+```

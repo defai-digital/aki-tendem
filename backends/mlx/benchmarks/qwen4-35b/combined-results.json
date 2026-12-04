@@ -1,0 +1,1493 @@
+{
+  "scope": "One M2 Ultra, full BF16 stock vs mixed-5376 with multilingual compact head and MXFP4 draft projections, and separately compared to full-width public weights with the same compact vocabulary, projections and verifier. Two reversed resident passes per comparison.",
+  "plan_sha256": "0a49ed9f097ef6ea0ae4d162c0cf10b9393ab742521b39e0a6ff38f0a2233a82",
+  "candidate_sha256": "59ff331394989b51195abb89110eee84927911a869873fe7068b41f6979526c3",
+  "paired_engine_sha256": "82df167f20829df5939026deb871a5a159105058a31c3b94c6b99c2cfe96379a",
+  "direct_engine_sha256": "eafb3d6b81fbefafbfae1b2f7e593a8f6d36dfd01aac05c65e3efb39f3feec0c",
+  "direct_tps": 48.3147306709019,
+  "raw_sha256": {
+    "direct": "4caea03768e9bb2857adeb07520f281218abd15a24acc6013a415846a1a7897e",
+    "matched": "63f5b44a755c8c21d589ed5bbc873c1a4d2dfc4ddaeb1b96d69b3d169349f026",
+    "stock": "3ff2ea9ab8401ca1ea1d08c893a3d4fb628a9f8bc460634e4ca6354181579122"
+  },
+  "matched": {
+    "tokens": [
+      2270,
+      2270
+    ],
+    "tps": [
+      44.446713027738326,
+      44.49769275157392
+    ],
+    "change_pct": 0.11469852405909808,
+    "ci95_pct": [
+      -0.06685527975479139,
+      0.2985884926384505
+    ],
+    "passes_pct": [
+      0.2641072268080302,
+      -0.034130191554904155
+    ],
+    "rounds": [
+      660,
+      655
+    ],
+    "both_passes_match_direct": [
+      24,
+      24
+    ],
+    "domains": {
+      "coding": {
+        "change_pct": 0.3138034792877775,
+        "rounds": [
+          120,
+          122
+        ],
+        "match_direct": [
+          8,
+          8
+        ]
+      },
+      "math": {
+        "change_pct": -0.2372790978633077,
+        "rounds": [
+          185,
+          185
+        ],
+        "match_direct": [
+          8,
+          8
+        ]
+      },
+      "chat": {
+        "change_pct": 0.021914900873132304,
+        "rounds": [
+          145,
+          145
+        ],
+        "match_direct": [
+          4,
+          4
+        ]
+      },
+      "multilingual": {
+        "change_pct": 0.49716584606642744,
+        "rounds": [
+          210,
+          203
+        ],
+        "match_direct": [
+          4,
+          4
+        ]
+      }
+    },
+    "observations": [
+      {
+        "domain": "coding",
+        "id": "59",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          13,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2161373750,
+            2186414958
+          ],
+          [
+            2212092500,
+            2188847583
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "710",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          23,
+          22
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2288572250,
+            2260679250
+          ],
+          [
+            2284978417,
+            2292484791
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "0",
+        "tokens": [
+          79,
+          79
+        ],
+        "rounds": [
+          41,
+          40
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1796722333,
+            1849228542
+          ],
+          [
+            1861071042,
+            1801295667
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "92",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          20,
+          20
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2641370542,
+            2631997084
+          ],
+          [
+            2631013459,
+            2656845125
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "115",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          36,
+          35
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2655107375,
+            2698204625
+          ],
+          [
+            2692109209,
+            2659051917
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "1",
+        "tokens": [
+          31,
+          31
+        ],
+        "rounds": [
+          19,
+          19
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            875738666,
+            829958958
+          ],
+          [
+            824237959,
+            883136416
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "4",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2042780750,
+            2011056625
+          ],
+          [
+            2027207375,
+            2015457000
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1009",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          21,
+          20
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2260601541,
+            2226273875
+          ],
+          [
+            2221471625,
+            2272583542
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "2",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          45,
+          45
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2096250000,
+            2170552208
+          ],
+          [
+            2169387208,
+            2083332375
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "125",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          17,
+          18
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2647234333,
+            2619775916
+          ],
+          [
+            2624024667,
+            2641487541
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "34",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          31,
+          30
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2736645292,
+            2785505584
+          ],
+          [
+            2790592458,
+            2743206541
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "3",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          40,
+          41
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2182467500,
+            2085582625
+          ],
+          [
+            2100383583,
+            2200124625
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "102",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1985233833,
+            1996350958
+          ],
+          [
+            2000334958,
+            1983241708
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1004",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          21,
+          25
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2212216583,
+            2190877375
+          ],
+          [
+            2172910458,
+            2249753750
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "4",
+        "tokens": [
+          61,
+          61
+        ],
+        "rounds": [
+          31,
+          28
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1440800792,
+            1467695417
+          ],
+          [
+            1497339417,
+            1427298541
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "55",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2166852833,
+            2130381083
+          ],
+          [
+            2145475959,
+            2183806792
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "88",
+        "tokens": [
+          61,
+          61
+        ],
+        "rounds": [
+          15,
+          15
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1455163417,
+            1497098791
+          ],
+          [
+            1487676667,
+            1459306000
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "5",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          85,
+          84
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            3067201708,
+            3002583500
+          ],
+          [
+            3035660875,
+            3108479458
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "25",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          15,
+          15
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2017294334,
+            2037453584
+          ],
+          [
+            2057404292,
+            2011697042
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1031",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          25,
+          24
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2234896041,
+            2202453042
+          ],
+          [
+            2204185792,
+            2233941125
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "6",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          53,
+          52
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2272586875,
+            2320554042
+          ],
+          [
+            2327553917,
+            2264772542
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "52",
+        "tokens": [
+          99,
+          99
+        ],
+        "rounds": [
+          13,
+          13
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2317640542,
+            2260181500
+          ],
+          [
+            2278597000,
+            2288458625
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1179",
+        "tokens": [
+          75,
+          75
+        ],
+        "rounds": [
+          13,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1682057459,
+            1729216291
+          ],
+          [
+            1723666375,
+            1685704292
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "7",
+        "tokens": [
+          72,
+          72
+        ],
+        "rounds": [
+          41,
+          39
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1812334000,
+            1724597584
+          ],
+          [
+            1726268250,
+            1778775459
+          ]
+        ]
+      }
+    ]
+  },
+  "stock": {
+    "tokens": [
+      2270,
+      2270
+    ],
+    "tps": [
+      42.37861519910177,
+      44.46477696030382
+    ],
+    "change_pct": 4.922675626376449,
+    "ci95_pct": [
+      4.323570771655099,
+      5.467179639103669
+    ],
+    "passes_pct": [
+      4.916190016093069,
+      4.9291588012222
+    ],
+    "rounds": [
+      637,
+      655
+    ],
+    "both_passes_match_direct": [
+      24,
+      24
+    ],
+    "domains": {
+      "coding": {
+        "change_pct": 2.859885274221008,
+        "rounds": [
+          119,
+          122
+        ],
+        "match_direct": [
+          8,
+          8
+        ]
+      },
+      "math": {
+        "change_pct": 4.14347753110329,
+        "rounds": [
+          178,
+          185
+        ],
+        "match_direct": [
+          8,
+          8
+        ]
+      },
+      "chat": {
+        "change_pct": 9.830925402257584,
+        "rounds": [
+          148,
+          145
+        ],
+        "match_direct": [
+          4,
+          4
+        ]
+      },
+      "multilingual": {
+        "change_pct": 6.883820583868805,
+        "rounds": [
+          192,
+          203
+        ],
+        "match_direct": [
+          4,
+          4
+        ]
+      }
+    },
+    "observations": [
+      {
+        "domain": "coding",
+        "id": "59",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          15,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2274329042,
+            2212474791
+          ],
+          [
+            2279534291,
+            2216148917
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "710",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          22,
+          22
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2384911083,
+            2261269333
+          ],
+          [
+            2357455209,
+            2320462875
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "0",
+        "tokens": [
+          79,
+          79
+        ],
+        "rounds": [
+          44,
+          40
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2005593791,
+            1867343875
+          ],
+          [
+            2068097958,
+            1792242417
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "92",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          18,
+          20
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2708881000,
+            2640069875
+          ],
+          [
+            2695158666,
+            2656205500
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "115",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          34,
+          35
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2802444041,
+            2680716875
+          ],
+          [
+            2841084791,
+            2654067042
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "1",
+        "tokens": [
+          31,
+          31
+        ],
+        "rounds": [
+          20,
+          19
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            974669000,
+            828981375
+          ],
+          [
+            927047542,
+            890321292
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "4",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2083167125,
+            2016886125
+          ],
+          [
+            2088047667,
+            2012323208
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1009",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          20,
+          20
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2347580417,
+            2222820042
+          ],
+          [
+            2322116917,
+            2272160750
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "2",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          44,
+          45
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2289805167,
+            2159023583
+          ],
+          [
+            2365680250,
+            2094829959
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "125",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          17,
+          18
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2719626292,
+            2614093125
+          ],
+          [
+            2692509167,
+            2663217416
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "34",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          28,
+          30
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2839263250,
+            2810990708
+          ],
+          [
+            2893162042,
+            2746586458
+          ]
+        ]
+      },
+      {
+        "domain": "chat",
+        "id": "3",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          40,
+          41
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2341063292,
+            2086054625
+          ],
+          [
+            2277879000,
+            2166031709
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "102",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2053273583,
+            2023354250
+          ],
+          [
+            2064589958,
+            1982040541
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1004",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          23,
+          25
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2326000000,
+            2200236208
+          ],
+          [
+            2290514000,
+            2233079625
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "4",
+        "tokens": [
+          61,
+          61
+        ],
+        "rounds": [
+          30,
+          28
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1566834375,
+            1472916083
+          ],
+          [
+            1642795208,
+            1421647958
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "55",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2231434333,
+            2144010500
+          ],
+          [
+            2196283792,
+            2158942583
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "88",
+        "tokens": [
+          61,
+          61
+        ],
+        "rounds": [
+          13,
+          15
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1506341125,
+            1508913750
+          ],
+          [
+            1538813708,
+            1462103708
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "5",
+        "tokens": [
+          128,
+          128
+        ],
+        "rounds": [
+          81,
+          84
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            3309039709,
+            3017425042
+          ],
+          [
+            3265330792,
+            3059379416
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "25",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          14,
+          15
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2082917334,
+            2051481041
+          ],
+          [
+            2100746708,
+            2009517708
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1031",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          25,
+          24
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2353159125,
+            2190815750
+          ],
+          [
+            2312884458,
+            2225569084
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "6",
+        "tokens": [
+          96,
+          96
+        ],
+        "rounds": [
+          44,
+          52
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2313487667,
+            2324282667
+          ],
+          [
+            2389542208,
+            2255827292
+          ]
+        ]
+      },
+      {
+        "domain": "coding",
+        "id": "52",
+        "tokens": [
+          99,
+          99
+        ],
+        "rounds": [
+          13,
+          13
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            2383497334,
+            2268853750
+          ],
+          [
+            2333498625,
+            2289486417
+          ]
+        ]
+      },
+      {
+        "domain": "math",
+        "id": "1179",
+        "tokens": [
+          75,
+          75
+        ],
+        "rounds": [
+          13,
+          14
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1746523750,
+            1723191792
+          ],
+          [
+            1797088833,
+            1687821291
+          ]
+        ]
+      },
+      {
+        "domain": "multilingual",
+        "id": "7",
+        "tokens": [
+          72,
+          72
+        ],
+        "rounds": [
+          37,
+          39
+        ],
+        "passes_matching_direct": [
+          2,
+          2
+        ],
+        "ns_by_pass_then_lane": [
+          [
+            1907540417,
+            1715852542
+          ],
+          [
+            1838259333,
+            1791218750
+          ]
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "cases": {
+      "direct": {
+        "coding": [
+          {
+            "id": "59",
+            "passed": false
+          },
+          {
+            "id": "92",
+            "passed": false
+          },
+          {
+            "id": "4",
+            "passed": false
+          },
+          {
+            "id": "125",
+            "passed": false
+          },
+          {
+            "id": "102",
+            "passed": false
+          },
+          {
+            "id": "55",
+            "passed": false
+          },
+          {
+            "id": "25",
+            "passed": false
+          },
+          {
+            "id": "52",
+            "passed": true
+          }
+        ],
+        "math": [
+          {
+            "id": "710",
+            "passed": false
+          },
+          {
+            "id": "115",
+            "passed": false
+          },
+          {
+            "id": "1009",
+            "passed": false
+          },
+          {
+            "id": "34",
+            "passed": false
+          },
+          {
+            "id": "1004",
+            "passed": false
+          },
+          {
+            "id": "88",
+            "passed": true
+          },
+          {
+            "id": "1031",
+            "passed": false
+          },
+          {
+            "id": "1179",
+            "passed": true
+          }
+        ]
+      }
+    },
+    "chat_check": "Exact direct token agreement; no independent language or factuality score."
+  },
+  "bootstrap": {
+    "unit": "prompt",
+    "stratify_by": "domain",
+    "replicates": 20000,
+    "seed": 20261204
+  }
+}
