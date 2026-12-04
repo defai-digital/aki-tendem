@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """Tests of the tree term: run from this folder with `python -m unittest -v test_dflash2_tree`.
 
-They need torch and numpy on the CPU. The selection is checked twice: against an enumeration of every
-path of a small lattice, and against `tendem_scorer.tree_accept`, which replays the served tree from
-`AX_LATTICE_TRACE` recordings and is itself checked against the upstream simulator.
+They need torch and numpy on the CPU and skip without them. The selection is checked twice: against
+an enumeration of every path of a small lattice, and against `tendem_scorer.tree_accept`, which
+replays the served tree from `AX_LATTICE_TRACE` recordings and is itself checked against the upstream
+simulator.
 """
 import itertools
 from pathlib import Path
 import sys
 import unittest
 
-import torch
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks" / "sglang"))
-import dflash2_tree as tree  # noqa: E402
-import tendem_scorer as scorer  # noqa: E402
+
+try:
+    import torch  # noqa: E402
+    import dflash2_tree as tree  # noqa: E402
+    import tendem_scorer as scorer  # noqa: E402
+except ModuleNotFoundError as error:
+    if error.name not in {"torch", "numpy"}:
+        raise
+    torch = tree = scorer = None
+
+requires_torch = unittest.skipIf(torch is None, "missing optional training dependency: torch or numpy")
 
 
 def random_rows(units, positions, k, seed, sharp=3.0):
@@ -40,6 +48,7 @@ def enumerate_kept(rows, tidx, nodes):
     return sum(path == truth[:len(path)] for _, path in scored[:nodes - 1])
 
 
+@requires_torch
 class Selection(unittest.TestCase):
     def kept(self, rows, tidx, nodes):
         score, reached = tree.target_path(rows, tidx)
@@ -69,6 +78,7 @@ class Selection(unittest.TestCase):
         self.assertTrue(bool((clears.long().cumprod(1).bool() == clears).all()))
 
 
+@requires_torch
 class Rivals(unittest.TestCase):
     def margin_gradient(self, rows, tidx, rivals):
         rows = rows.clone().requires_grad_()
@@ -148,6 +158,7 @@ def served_tail(logits, k):
     return partition + torch.log1p(-torch.exp(inside - partition).clamp(max=1.0 - 1e-6))
 
 
+@requires_torch
 class Tail(unittest.TestCase):
     def test_is_the_served_formula_and_stays_finite_when_the_candidates_hold_all_the_mass(self):
         generator = torch.Generator().manual_seed(2)
@@ -161,6 +172,7 @@ class Tail(unittest.TestCase):
         self.assertTrue(bool((rows.exp().sum(-1) <= 1.0 + 1e-5).all()))
 
 
+@requires_torch
 class Term(unittest.TestCase):
     def test_values_are_zero_off_the_reached_path_and_gradients_are_finite(self):
         inputs, selector = batch(), FakeSelector(200, seed=5)

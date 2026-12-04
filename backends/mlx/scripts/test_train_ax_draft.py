@@ -3,17 +3,18 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import numpy as np
-
 try:
+    import numpy as np
     import torch
     from train_ax_draft import AxDraft, coverage, load_vocabulary, read_recording, training_examples
+    missing = None
 except ModuleNotFoundError as error:
-    if error.name not in {"torch", "safetensors"}:
+    if error.name not in {"numpy", "torch", "safetensors"}:
         raise
-    raise unittest.SkipTest(f"missing optional training dependency: {error.name}") from error
+    missing = error.name
 
 
+@unittest.skipIf(missing, f"missing optional training dependency: {missing}")
 class AxDraftTrainingTests(unittest.TestCase):
     def test_depth_adapter_is_initially_identity_and_has_trainable_residual(self):
         hidden = torch.tensor([[1., 2., -1., 3.]])

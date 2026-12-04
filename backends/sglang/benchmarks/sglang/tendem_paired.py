@@ -100,6 +100,8 @@ def main():
     paths = args.base + args.lanes
     if len(set(p.resolve() for p in paths)) != len(paths):
         parser.error("each lane must be a distinct directory")
+    if len({p.name for p in paths}) != len(paths):
+        parser.error("lane directories must have distinct names: the report keys lanes by name")
     fingerprints = []
     for path in paths:
         record = path / "launch.json"

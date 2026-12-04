@@ -16,7 +16,7 @@ class PairedTest(unittest.TestCase):
 
     def lane(self, name, sizes):
         path = self.root / name
-        path.mkdir()
+        path.mkdir(parents=True)
         row = {"wall_s": 1.0, "output_ids": [1], "spec_verify_ct": 1}
         parts = [{"family": "code", "repeat": repeat, "rows": [row] * count}
                  for repeat, count in enumerate(sizes)]
@@ -54,6 +54,16 @@ class PairedTest(unittest.TestCase):
                                  "--out", str(out)], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("prompt fingerprints", result.stderr)
+        self.assertFalse(out.exists())
+
+    def test_same_named_lanes_cannot_overwrite_each_other_in_the_report(self):
+        paths = [self.lane(name, [2]) for name in ("first/lane", "second/lane")]
+        out = self.root / "report.json"
+        result = subprocess.run([sys.executable, str(Path(__file__).with_name("tendem_paired.py")),
+                                 "--base", str(paths[0]), "--lanes", str(paths[1]), "--scope", "test",
+                                 "--out", str(out)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("distinct names", result.stderr)
         self.assertFalse(out.exists())
 
     def test_rejects_nonfinite_request_time(self):

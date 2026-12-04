@@ -56,7 +56,7 @@ def main():
                     if turn["role"] == "user":
                         shared = Counter(i for g in shingles(turn["content"]) for i in index.get(g, ()))
                         blocked.update(i for i, count in shared.items() if 2 * count >= sizes[i])
-        sources[path.name] = sha.hexdigest()
+        sources[str(path)] = sha.hexdigest()
     panel, counts = [], Counter()
     for i, (ids, family) in enumerate(candidates):
         if i not in blocked and counts[family] < args.per_family:
