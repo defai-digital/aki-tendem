@@ -59,7 +59,7 @@ def time_graphs(variants, samples):
         with torch.cuda.graph(graph):
             outputs = fn(h)
         graphs[name] = graph, outputs
-    for i in range(90):
+    for i in range(max(90, len(samples))):
         h.copy_(samples[i % len(samples)])
         order = list(variants)
         if i % 2:
@@ -114,12 +114,13 @@ def profile(args):
         + torch.cuda.get_device_name()
         + " of public-drafter hidden states recorded on MLX, one seven-position block "
         "at a time. Recall weights prompts equally over up to eight sampled rounds "
-        "each; latency is the median of 90 ten-replay measurements over all sampled "
+        "each; latency is the median of at least 90 ten-replay measurements over all sampled "
         "states. Does not include drafting, verification, hidden states produced on "
         "CUDA or end-to-end serving throughput.",
         "gpu": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "panels": panels,
+        "timing_samples_per_variant": max(90, len(samples)),
         "cuda_graph_head_median_ms": times,
     }
 

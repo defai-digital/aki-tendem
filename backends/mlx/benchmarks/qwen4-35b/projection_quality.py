@@ -31,6 +31,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("target", "humaneval", "gsm8k", "direct"):
         parser.add_argument("--" + k, type=Path, required=True)
+    parser.add_argument(
+        "--tokenizer",
+        type=Path,
+        help="local tokenizer override for target packs with a separate tokenizer directory",
+    )
     for k in ("public", "candidate"):
         parser.add_argument("--" + k, type=Path)
     parser.add_argument(
@@ -49,7 +54,9 @@ def main():
         k: pq.read_table(path).to_pylist()
         for k, path in (("coding", args.humaneval), ("math", args.gsm8k))
     }
-    tok = AutoTokenizer.from_pretrained(args.target, local_files_only=True)
+    tok = AutoTokenizer.from_pretrained(
+        args.tokenizer or args.target, local_files_only=True
+    )
 
     @cache
     def score(domain, index, ids):

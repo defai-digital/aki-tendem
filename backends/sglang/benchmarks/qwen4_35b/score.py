@@ -82,6 +82,11 @@ def main():
 
     d = args.directory
     plan = json.loads(args.plan.read_text())
+    tokenizer_dir = args.target / "tokenizer-compat"
+    if not tokenizer_dir.is_dir():
+        tokenizer_dir = args.target
+    if digest(tokenizer_dir / "tokenizer.json") != plan["tokenizer_sha256"]:
+        raise ValueError("tokenizer differs from frozen requests")
     identities = [(r["domain"], r["id"]) for r in plan["cases"]]
     lanes = {}
     for label in LABELS:
@@ -110,6 +115,8 @@ def main():
                 str(SCORER),
                 "--target",
                 str(args.target),
+                "--tokenizer",
+                str(tokenizer_dir),
                 "--humaneval",
                 str(args.humaneval),
                 "--gsm8k",
@@ -132,7 +139,7 @@ def main():
     if scored["1"]["direct"] != scored["2"]["direct"]:
         raise RuntimeError("direct scored differently in the two passes")
 
-    tokenizer = AutoTokenizer.from_pretrained(args.target, local_files_only=True)
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_dir, local_files_only=True)
     quality = {
         "scope": "HumanEval: generated function executed against the dataset tests in "
         "the pinned image. GSM8K: final number of the response equals the reference. "
