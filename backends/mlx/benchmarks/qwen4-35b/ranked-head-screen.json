@@ -1,0 +1,123 @@
+{
+  "separate_slot_recall": {
+    "ordinary": {
+      "256": {
+        "mean_slot_recall": 0.8919270833333334,
+        "mean_all_seven_exact": 0.010416666666666666,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "512": {
+        "mean_slot_recall": 0.9759114583333334,
+        "mean_all_seven_exact": 0.16666666666666666,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "1024": {
+        "mean_slot_recall": 0.9915364583333334,
+        "mean_all_seven_exact": 0.3854166666666667,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "dense_offline_vs_live_recall": 1.0
+    },
+    "multilingual": {
+      "256": {
+        "mean_slot_recall": 0.8826264880952381,
+        "mean_all_seven_exact": 0.010416666666666666,
+        "mean_lost_accepted_prefix_per_round": 0.03125,
+        "upper95_lost_prefix_per_round": 0.07291666666666667
+      },
+      "512": {
+        "mean_slot_recall": 0.9717261904761904,
+        "mean_all_seven_exact": 0.11458333333333333,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "1024": {
+        "mean_slot_recall": 0.987816220238095,
+        "mean_all_seven_exact": 0.2604166666666667,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "dense_offline_vs_live_recall": 1.0
+    }
+  },
+  "separate_slot_median_ms": {
+    "dense": 5.145875,
+    "256": 1.5356255,
+    "512": 2.078459,
+    "1024": 3.1681665
+  },
+  "shared_pool_recall": {
+    "ordinary": {
+      "128": {
+        "mean_slot_recall": 0.9880022321428571,
+        "mean_all_seven_exact": 0.5104166666666666,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "512": {
+        "mean_slot_recall": 0.9987909226190476,
+        "mean_all_seven_exact": 0.9375,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "1024": {
+        "mean_slot_recall": 0.9992559523809524,
+        "mean_all_seven_exact": 0.9583333333333334,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "dense_offline_vs_live_recall": 1.0
+    },
+    "multilingual": {
+      "128": {
+        "mean_slot_recall": 0.9883742559523809,
+        "mean_all_seven_exact": 0.5208333333333334,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "512": {
+        "mean_slot_recall": 0.9990699404761906,
+        "mean_all_seven_exact": 0.9375,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "1024": {
+        "mean_slot_recall": 1.0,
+        "mean_all_seven_exact": 1.0,
+        "mean_lost_accepted_prefix_per_round": 0.0,
+        "upper95_lost_prefix_per_round": 0.0
+      },
+      "dense_offline_vs_live_recall": 1.0
+    }
+  },
+  "shared_pool_median_ms": {
+    "dense": 5.156771,
+    "128": 2.0785005,
+    "512": 2.2667080000000004,
+    "1024": 2.3952505
+  },
+  "dense_sort_control": {
+    "timing_median_ms": [
+      5.15247925,
+      5.17814575
+    ],
+    "slot_order_exact": 336,
+    "slot_set_exact": 336,
+    "slots": 336
+  },
+  "setup": "M2 Ultra. Equal weight per prompt. Up to 8 evenly spaced rounds per validation request. Mean full-set recall per slot across 16 gold candidates. The block metric requires all 7 sets intact, independent of order. Accepted-prefix losses count missing previously accepted tokens, which is a lower bound on actual losses from changed proposals. Time is seven-slot readout only on a fixed example, 32 interleaved repeats after six warmups.",
+  "training_requests": 48,
+  "training_blocks": 1130,
+  "slots_per_split": {
+    "ordinary": 672,
+    "multilingual": 672
+  },
+  "capture_sha256": {
+    "ordinary": "2cba80754c7551e981e7e9ae53087ae2707da8d422a11a2b0e524f941ec06668",
+    "multilingual": "89dd2e820efd92c13a40c8a54c0948e1e2f707bf800aeb395d04693ee145f64f",
+    "train": "3e80006dd798f33172428711762c0b4de4361ba32cf6e2d0e1071c9a0ec220e3"
+  }
+}

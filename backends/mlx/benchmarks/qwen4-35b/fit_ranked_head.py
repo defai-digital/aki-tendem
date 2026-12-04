@@ -88,6 +88,49 @@ def learn_basis(states, rounds, rank):
     return directions[:, -rank:].contiguous().bfloat16()
 
 
+RELEASE_BASIS = "f26c6f78c9298e53752416150c42412063186335bcb4b2b21bbe15f79f5c8760"
+RELEASE_ARTIFACT = {
+    "weights": "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6",
+    "config": "0f61cb6b3c743e8e20fce81a1b8c3ea422c49b52d8ec759f20d3c802a1161ca2",
+}
+
+
+def write_model(dest, state, config, basis):
+    if basis.shape != (HIDDEN, RANK) or basis.dtype != torch.bfloat16:
+        raise ValueError("expected a 2048 by 512 BF16 readout basis")
+    dest.mkdir()
+    weights = dest / "model.safetensors"
+    save_file({**state, "tendem.readout_basis": basis}, weights)
+    cfg = dest / "config.json"
+    cfg.write_text(
+        json.dumps(
+            dict(config, tendem_readout_rank=RANK, tendem_readout_pool=POOL), indent=2
+        )
+        + "\n"
+    )
+    return {"weights": digest(weights), "config": digest(cfg)}
+
+
+def materialize(parent, basis, output):
+    if output.exists():
+        raise FileExistsError(output)
+    if digest(basis) != RELEASE_BASIS:
+        raise ValueError("unexpected release basis digest")
+    check_parent(parent)
+    tensor = load_file(basis)["tendem.readout_basis"]
+    with TemporaryDirectory(dir=output.parent) as temp:
+        bundle = Path(temp) / "student"
+        result = write_model(
+            bundle,
+            load_file(parent / "model.safetensors"),
+            json.loads((parent / "config.json").read_text()),
+            tensor,
+        )
+        if result != RELEASE_ARTIFACT:
+            raise ValueError("reconstructed student differs from the measured artifact")
+        bundle.rename(output)
+
+
 def export(parent, capture_dir, plan, output):
     check_parent(parent)
     if output.exists():
@@ -124,22 +167,7 @@ def export(parent, capture_dir, plan, output):
             ("student", learned),
             ("random", random.bfloat16().contiguous()),
         ):
-            dest = bundle / name
-            dest.mkdir()
-            weights = dest / "model.safetensors"
-            state["tendem.readout_basis"] = basis
-            save_file(state, weights)
-            (dest / "config.json").write_text(
-                json.dumps(
-                    dict(config, tendem_readout_rank=RANK, tendem_readout_pool=POOL),
-                    indent=2,
-                )
-                + "\n"
-            )
-            meta["artifacts"][name] = {
-                "weights": digest(weights),
-                "config": digest(dest / "config.json"),
-            }
+            meta["artifacts"][name] = write_model(bundle / name, state, config, basis)
         (bundle / "fit.json").write_text(json.dumps(meta, indent=2) + "\n")
         bundle.rename(output)
 
@@ -158,8 +186,14 @@ if __name__ == "__main__":
         )
         if name == "capture":
             p.add_argument("--split", choices=("train", "validation"), default="train")
+    m = commands.add_parser(
+        "materialize", help="reconstruct the released student from its BF16 basis"
+    )
+    for field in ("parent", "basis", "output"):
+        m.add_argument("--" + field, type=Path, required=True)
     args = vars(parser.parse_args())
     command = args.pop("command")
-    args["plan"] = json.loads(args["plan"].read_text())
+    if "plan" in args:
+        args["plan"] = json.loads(args["plan"].read_text())
     torch.set_num_threads(4)
-    (capture if command == "capture" else export)(**args)
+    {"capture": capture, "fit": export, "materialize": materialize}[command](**args)

@@ -1,7 +1,9 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import torch
-from fit_ranked_head import SLOTS, learn_basis
+from fit_ranked_head import SLOTS, learn_basis, materialize
 
 
 class RankedHeadTest(unittest.TestCase):
@@ -17,3 +19,13 @@ class RankedHeadTest(unittest.TestCase):
     def test_partial_last_round_is_rejected(self):
         with self.assertRaises(ValueError):
             learn_basis(torch.ones(SLOTS - 1, 2), [1], 1)
+
+    def test_changed_release_basis_cannot_create_a_partial_model(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            bad = root / "basis.safetensors"
+            bad.write_bytes(b"unexpected")
+            dest = root / "student"
+            with self.assertRaisesRegex(ValueError, "basis digest"):
+                materialize(root / "parent", bad, dest)
+            self.assertFalse(dest.exists())

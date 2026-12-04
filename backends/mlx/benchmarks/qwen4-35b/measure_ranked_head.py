@@ -11,12 +11,17 @@ from measure_context import rounds, run
 from shortlist_results import summarize
 
 
-def measure(engine, paired, target, parent, fit, output):
+def measure(engine, paired, target, parent, fit, output, confirmation=False):
     check_parent(parent)
     if output.exists():
         raise FileExistsError(output)
     bench = Path(__file__).parent
-    plan_path = bench / "ranked-head-holdout.json"
+    plan_path = bench / (
+        "ranked-head-confirmation.json" if confirmation else "ranked-head-holdout.json"
+    )
+    references = {"stock": parent}
+    if not confirmation:
+        references["matched"] = fit / "random"
     plan = json.loads(plan_path.read_text())
     meta = json.loads((fit / "fit.json").read_text())
     for k, filename in (
@@ -69,7 +74,7 @@ def measure(engine, paired, target, parent, fit, output):
                 * 1e9
                 / sum(r["elapsed_ns"] for r in gold)
             )
-            for name, ref in (("stock", parent), ("matched", fit / "random")):
+            for name, ref in references.items():
                 rows = run(
                     work / f"{name}.jsonl", [paired, target, ref, student], payload
                 )
@@ -87,8 +92,7 @@ def measure(engine, paired, target, parent, fit, output):
             }
             (work / "quality-input.json").write_text(json.dumps(quality))
             report["raw_sha256"] = {
-                name: digest(work / f"{name}.jsonl")
-                for name in ("direct", "stock", "matched")
+                name: digest(work / f"{name}.jsonl") for name in ("direct", *references)
             }
         (work / "results.json").write_text(json.dumps(report, indent=2) + "\n")
         work.rename(output)
@@ -98,4 +102,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("engine", "paired", "target", "parent", "fit", "output"):
         parser.add_argument("--" + field, type=Path, required=True)
+    parser.add_argument(
+        "--confirmation",
+        action="store_true",
+        help="use the separate 24-prompt stock confirmation panel",
+    )
     measure(**vars(parser.parse_args()))

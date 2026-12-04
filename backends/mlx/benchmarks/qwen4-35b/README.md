@@ -498,6 +498,10 @@ Public DFlash2 computes dense output logits for all seven draft positions and ke
 
 The basis adds 2 MiB to the public draft checkpoint. The coarse BF16 readout requires another 242.5 MiB of persistent device data. Both are draft-side costs. On the two 12-prompt development panels the 512-dimensional, 1,024-row shared-pool variant recovered all seven teacher top-16 sets on 95.8% and 100% of the sampled blocks. An initial variant reranking each slot separately recovered all seven sets on only 16.7% and 11.5% at the same rank with a pool of 128. Under the shared policy the learned readout took 2.40 ms versus 5.16 ms for the full head in the isolated seven-slot microbenchmark. The 24 live validation prompts matched direct token-for-token and individually matched all public accepted, compared and round counters. [Frozen evaluation protocol](ranked-head-protocol.txt)
 
+On 36 new requests, the learned readout served **44.31 tokens/s** and stock DFlash2 served **42.93 tokens/s**, a **3.22%** increase (paired 95% interval +2.93% to +3.48%). They both used 973 rounds. Direct decoding measured 46.88 tokens/s. With the same restricted readout on both lanes, the learned basis measured 44.45 tokens/s and the equal-rank untrained basis 44.13, an increase of 0.72% (paired 95% interval +0.48% to +0.97%). The untrained control needed 1,061 rounds. These are two separate paired comparisons. Every speculative lane reproduced all 3,585 output tokens on both passes. The common answers passed 1/12 HumanEval and 2/12 GSM8K checks under the fixed caps. The study measured token agreement for chat. [Per-request timings and task checks](ranked-head-results.json) · [Offline candidate recall](ranked-head-screen.json)
+
+In a separate load check with the filesystem cache warm, four fresh processes per lane took a median 5.50 s to load stock and 5.56 s to load the learned variant. Median peak process footprint increased from 19.58 to 19.83 GiB. The generation tables exclude that startup time.
+
 ### Reproduce the ranked readout
 
 Start from the width-aware Qwen4 runtime described above. The stock benchmark and this experiment both use the ordinary dense BF16 DFlash2 route. Use distinct builds for capture and serving, and the same target and public checkpoint paths used for the other 35B experiments.
@@ -519,4 +523,21 @@ export AX_TENDEM_QWEN4_RANKED_WEIGHTS=$(jq -r '[.artifacts[].weights] | join(" "
 "$SF_PY" "$BENCH/measure_ranked_head.py" --engine "$RELEASE/qwen4_selector_panel" \
   --paired "$RELEASE/qwen4_paired_panel" --parent "$PARENT" --target "$TARGET" \
   --fit head-fit --output ranked-timing
+```
+
+For an offline recall check, run the capture binary with `fit_ranked_head.py capture --split validation`, using either calibration plan. Pass that capture directory and the same plan to `check_ranked_recall.py --target "$TARGET" --fit head-fit --capture CAPTURE --plan PLAN` using a Python environment with MLX and PyTorch. The checker compares the shared candidate pool with the live public selector's original IDs and previously accepted prefix.
+
+The optional `--confirmation` flag on `measure_ranked_head.py` runs the separate 24-prompt stock comparison. `quality-input.json` feeds the HumanEval and GSM8K scorer described above.
+
+To use the learned basis directly, download the release asset and reconstruct the pinned full drafter locally. The reconstruction checks the asset, parent, final weights and config digests before installing the student directory.
+
+```sh
+gh release download v0.2.15 --repo defai-digital/ax-tendem \
+  --pattern qwen4-35b-tendem-ranked-head-basis.safetensors
+"$SF_PY" "$BENCH/fit_ranked_head.py" materialize --parent "$PARENT" \
+  --basis qwen4-35b-tendem-ranked-head-basis.safetensors --output ranked-student
+export AX_TENDEM_QWEN4_RANKED_CONFIG=0f61cb6b3c743e8e20fce81a1b8c3ea422c49b52d8ec759f20d3c802a1161ca2
+export AX_TENDEM_QWEN4_RANKED_WEIGHTS=5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx --bin qwen4_35b_infer)
+"$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 ranked-student < request.json
 ```
