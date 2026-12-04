@@ -1,0 +1,18 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -253,6 +253,15 @@
+         let embedded = embed_tokens(&ids, &target.token_embedding, cfg.hidden_size as usize);
+         let hidden = self.decode_embedded(&embedded, prefix_kv, position)?;
+         trace_tensor("embedded", &embedded)?;
++        if let Some(path) = std::env::var_os("AX_TENDEM_HEAD_CAPTURE") {
++            use std::io::Write;
++            if hidden.shape() != [1, 7, 2048] || hidden.dtype() != MlxDtype::Bfloat16 { return Err("unexpected draft-head state".into()); }
++            let flat = mlx_sys::contiguous(&astype(&hidden, MlxDtype::Float32, None), None);
++            try_eval(&[&flat])?;
++            let mut bytes = Vec::with_capacity(7*2048*2);
++            for &v in flat.data_f32() { bytes.extend_from_slice(&((v.to_bits() >> 16) as u16).to_le_bytes()); }
++            std::fs::OpenOptions::new().append(true).create(true).open(path).map_err(|e| e.to_string())?.write_all(&bytes).map_err(|e| e.to_string())?;
++        }
+         trace_tensor("draft_hidden", &hidden)?;
+         let head_input = match target.lm_head.scales.as_ref().map(MlxArray::dtype) {
+             Some(MlxDtype::Float16) => astype(&hidden, MlxDtype::Float16, None),

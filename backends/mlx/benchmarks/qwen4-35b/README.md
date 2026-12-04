@@ -491,3 +491,32 @@ On the ordinary validation set this reduced key/value relative squared error fro
 On the separate 24-request panel, both models used exactly 620 verification rounds and reproduced all 2,251 direct tokens in each pass. The K/V-aware drafter averaged **42.685 tokens/s**, public DFlash2 **42.725** and direct decoding **48.173**. The paired difference was −0.092% (95% interval −0.246% to +0.060%). Under the fixed output caps the common answers passed 0/8 coding and 4/8 math checks. These two experiments give no end-to-end speed reason to replace the stock context projection on M2 Ultra. [Per-request results and quality scores](context-kv-results.json)
 
 Repeat the training command with `--kv-aware --output context-kv-fit`. Run `context_diagnostics.py` for both fit directories and save each JSON output. Build the serving binary with the config and weight digests from `context-kv-fit/fit.json`. Pass `--fit context-kv-fit --pca-diagnostics pca.json --candidate-diagnostics kv.json` to `measure_context.py`; it applies the K/V error and energy gates, checks both live validation groups, then uses the separate 24-request timing plan.
+
+## Full-vocabulary draft readout with a learned basis
+
+Public DFlash2 computes dense output logits for all seven draft positions and keeps 16 candidates per position. The learned variant adds a 2,048-by-512 BF16 basis fitted to the public drafter's final hidden states. At load time it uses the current target head to construct a 248,320-by-512 coarse readout. At generation time each position nominates 1,024 rows. The union is sorted by original token ID and duplicate scores are suppressed. One seven-position matrix multiplication then recomputes exact BF16 scores for the surviving rows. The standard DFlash2 transition selector receives the 16 best candidates per position. The target commits tokens with the original full head and greedy verifier. Approximate nomination can omit a row that the public drafter would have selected.
+
+The basis adds 2 MiB to the public draft checkpoint. The coarse BF16 readout requires another 242.5 MiB of persistent device data. Both are draft-side costs. On the two 12-prompt development panels the 512-dimensional, 1,024-row shared-pool variant recovered all seven teacher top-16 sets on 95.8% and 100% of the sampled blocks. An initial variant reranking each slot separately recovered all seven sets on only 16.7% and 11.5% at the same rank with a pool of 128. Under the shared policy the learned readout took 2.40 ms versus 5.16 ms for the full head in the isolated seven-slot microbenchmark. The 24 live validation prompts matched direct token-for-token and individually matched all public accepted, compared and round counters. [Frozen evaluation protocol](ranked-head-protocol.txt)
+
+### Reproduce the ranked readout
+
+Start from the width-aware Qwen4 runtime described above. The stock benchmark and this experiment both use the ordinary dense BF16 DFlash2 route. Use distinct builds for capture and serving, and the same target and public checkpoint paths used for the other 35B experiments.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/ranked-head-capture.patch"
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx --bin qwen4_selector_panel)
+"$SF_PY" "$BENCH/fit_ranked_head.py" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --parent "$PARENT" --target "$TARGET" --output head-capture
+"$SF_PY" "$BENCH/fit_ranked_head.py" fit --parent "$PARENT" \
+  --capture-dir head-capture --output head-fit
+git -C "$ENGINE" apply -R "$BENCH/ranked-head-capture.patch"
+git -C "$ENGINE" apply "$BENCH/ranked-head.patch"
+export AX_TENDEM_QWEN4_RANKED_CONFIG=$(jq -r '.artifacts.student.config' head-fit/fit.json)
+export AX_TENDEM_QWEN4_RANKED_WEIGHTS=$(jq -r '[.artifacts[].weights] | join(" ")' head-fit/fit.json)
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx \
+  --bin qwen4_35b_infer --bin qwen4_selector_panel --bin qwen4_paired_panel)
+"$RELEASE/qwen4_35b_infer" "$TARGET" --dflash2 head-fit/student < request.json
+"$SF_PY" "$BENCH/measure_ranked_head.py" --engine "$RELEASE/qwen4_selector_panel" \
+  --paired "$RELEASE/qwen4_paired_panel" --parent "$PARENT" --target "$TARGET" \
+  --fit head-fit --output ranked-timing
+```

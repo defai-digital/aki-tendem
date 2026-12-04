@@ -1,0 +1,206 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -43,7 +43,109 @@
+         .is_some_and(|previous| TAPS.contains(&previous))
+ }
+
+-pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>);
++pub(crate) struct CausalDrafter(Dflash2Weights, Option<Shortlist>, Option<RankedHead>);
++
++struct RankedHead {
++    basis: MlxArray,
++    coarse_t: MlxArray,
++}
++
++impl RankedHead {
++    fn new(basis: MlxArray, root: &Path, head: &QuantizedWeight) -> Result<Self, String> {
++        let index = std::fs::File::open(root.join("model.safetensors.index.json"))
++            .map_err(|e| e.to_string())?;
++        if DrafterArtifact::digest(&index)?
++            != "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d"
++            || basis.shape() != [2048, 512]
++            || basis.dtype() != MlxDtype::Bfloat16
++            || head.weight.shape() != [248320, 2048]
++            || head.weight.dtype() != MlxDtype::Bfloat16
++            || head.scales.is_some()
++            || head.linear_bias.is_some()
++            || head.biases.is_some()
++        {
++            return Err("ranked Qwen4 head requires the pinned dense BF16 target".into());
++        }
++        let coarse_t = transpose(&matmul(&head.weight, &basis, None), &[1, 0], None);
++        try_eval(&[&coarse_t])?;
++        Ok(Self { basis, coarse_t })
++    }
++
++    fn score(&self, hidden: &MlxArray, head: &MlxArray) -> (MlxArray, MlxArray) {
++        const SLOTS: i32 = 7;
++        const POOL: i32 = 1024;
++        const TOTAL: i32 = SLOTS * POOL;
++        let h = reshape(hidden, &[SLOTS, 2048], None);
++        let approx = matmul(&matmul(&h, &self.basis, None), &self.coarse_t, None);
++        let descending = negative(&astype(&approx, MlxDtype::Float32, None), None);
++        let partition = mlx_sys::argpartition_axis(&descending, POOL - 1, 1, None);
++        let pool = slice(&partition, &[0, 0], &[SLOTS, POOL], &[1, 1], None);
++        let flat = reshape(&pool, &[TOTAL], None);
++        let ids = take(&flat, &argsort_axis(&flat, 0, None), 0, None);
++        let last = slice(&ids, &[0], &[TOTAL - 1], &[1], None);
++        let next = slice(&ids, &[1], &[TOTAL], &[1], None);
++        let different = mlx_sys::not_equal(&last, &next, None);
++        let first = astype(&MlxArray::from_f32_slice(&[1.]), MlxDtype::Bool, None);
++        let valid = concatenate(&[&first, &different], 0, None);
++        let rows = take(head, &ids, 0, None);
++        let exact = matmul(&h, &transpose(&rows, &[1, 0], None), None);
++        let suppressed = mlx_sys::where_cond(
++            &valid,
++            &astype(&exact, MlxDtype::Float32, None),
++            &MlxArray::from_f32(f32::NEG_INFINITY),
++            None,
++        );
++        (reshape(&suppressed, &[1, SLOTS, TOTAL], None), ids)
++    }
++}
++
++#[cfg(test)]
++mod ranked_head_tests {
++    use super::*;
++
++    #[test]
++    fn tied_rows_and_overlapping_pools_match_dense_token_ids() {
++        if mlx_sys::gpu_device_architecture().is_err() {
++            return;
++        }
++        const VOCAB: i32 = 1039;
++        // All seven slots nominate the same tokens. Each score ties four rows.
++        let mut data = vec![0.0; VOCAB as usize * 2048];
++        for row in 0..VOCAB as usize {
++            data[row * 2048] = (row / 4) as f32;
++        }
++        let bf16 = |data: &[f32], shape: &[i32]| {
++            astype(
++                &reshape(&MlxArray::from_f32_slice(data), shape, None),
++                MlxDtype::Bfloat16,
++                None,
++            )
++        };
++        let weight = bf16(&data, &[VOCAB, 2048]);
++        let mut axis = vec![0.0; 2048];
++        axis[0] = 1.0;
++        let basis = bf16(&axis, &[2048, 1]);
++        let h = bf16(&axis.repeat(7), &[1, 7, 2048]);
++        let ranked = RankedHead {
++            coarse_t: transpose(&matmul(&weight, &basis, None), &[1, 0], None),
++            basis,
++        };
++        let (partial, ids) = ranked.score(&h, &weight);
++        let full = matmul(&h, &transpose(&weight, &[1, 0], None), None);
++        let top = |logits: &MlxArray| {
++            let order = argsort_axis(
++                &negative(&astype(logits, MlxDtype::Float32, None), None),
++                2,
++                None,
++            );
++            slice(&order, &[0, 0, 0], &[1, 7, 16], &[1, 1, 1], None)
++        };
++        let actual = mlx_sys::contiguous(&take(&ids, &top(&partial), 0, None), None);
++        let expected = mlx_sys::contiguous(&top(&full), None);
++        try_eval(&[&actual, &expected]).unwrap();
++        assert_eq!(actual.data_u32(), expected.data_u32());
++    }
++}
+
+ #[derive(serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+@@ -125,7 +227,10 @@
+
+ impl CausalDrafter {
+     pub(crate) fn open(dir: &Path) -> Result<Self, String> {
+-        Self::open_variant(dir, None)
++        Self::open_variant(dir, None, None)
++    }
++    pub(crate) fn open_for_target(dir: &Path, root: &Path, head: &QuantizedWeight) -> Result<Self, String> {
++        Self::open_variant(dir, None, Some((root, head)))
+     }
+     pub(crate) fn open_tendem(
+         dir: &Path,
+@@ -145,11 +250,12 @@
+         if spec.version != 1 || DrafterArtifact::digest(&index)? != spec.target_index_sha256 {
+             return Err("Tendem spec target or version differs".into());
+         }
+-        Self::open_variant(dir, Some((spec, head)))
++        Self::open_variant(dir, Some((spec, head)), None)
+     }
+     fn open_variant(
+         dir: &Path,
+         spec: Option<(TendemSpec, &QuantizedWeight)>,
++        ranked_target: Option<(&Path, &QuantizedWeight)>,
+     ) -> Result<Self, String> {
+         let path = dir.join("model.safetensors");
+         let open =
+@@ -171,7 +277,7 @@
+         mlx_sys::gpu_device_architecture()
+             .map_err(|e| format!("Qwen4 DFlash2 requires Metal: {e}"))?;
+         // Load from the same open descriptor that supplied the digest, including HF snapshot symlinks.
+-        let tensors = mlx_sys::io::load_safetensors_filtered_from_file(
++        let mut tensors = mlx_sys::io::load_safetensors_filtered_from_file(
+             &path,
+             &file,
+             mlx_sys::SafetensorsNameFilter::Exclude(&Default::default()),
+@@ -179,6 +285,11 @@
+         if modified()? != before {
+             return Err("Qwen4 DFlash2 weights changed during validation".into());
+         }
++        let ranked = if is_ranked_head(&identity) {
++            let basis = tensors.remove("tendem.readout_basis").ok_or("missing Qwen4 readout basis")?;
++            let (root, head) = ranked_target.ok_or("ranked readout requires its dense target")?;
++            Some(RankedHead::new(basis, root, head)?)
++        } else { None };
+         let mut model_config = pinned_config();
+         model_config.intermediate_size = widths.iter().sum::<i32>() / widths.len() as i32;
+         for (layer, &width) in widths.iter().enumerate() {
+@@ -217,6 +328,7 @@
+         Ok(Self(
+             Dflash2Weights::from_projections(tensors, model_config, identity, precision)?,
+             shortlist,
++            ranked,
+         ))
+     }
+
+@@ -258,6 +370,10 @@
+             Some(MlxDtype::Float16) => astype(&hidden, MlxDtype::Float16, None),
+             _ => hidden.clone(),
+         };
++        if let Some(ranked) = &self.2 {
++            let (logits, ids) = ranked.score(&head_input, &target.lm_head.weight);
++            return select_v1(&w.selector, &hidden, &logits, anchor, cfg.selector_top_k, Some(&ids));
++        }
+         let (head, mapping) = Shortlist::for_anchor(self.1.as_ref(), &target.lm_head, anchor);
+         let logits = qw(&head_input, head);
+         select_v1(
+@@ -418,7 +534,12 @@
+     }
+ }
+
++fn is_ranked_head(id: &DrafterArtifact) -> bool {
++    option_env!("AX_TENDEM_QWEN4_RANKED_WEIGHTS").is_some_and(|pins| pins.split_whitespace().any(|pin| pin == id.weights_sha256))
++        && Some(id.config_sha256.as_str()) == option_env!("AX_TENDEM_QWEN4_RANKED_CONFIG")
++}
+ fn verify_identity(identity: &DrafterArtifact) -> Result<(), String> {
++    if is_ranked_head(identity) { return Ok(()); }
+     if fitted_widths(identity).is_some() {
+         return Ok(());
+     }
+--- a/crates/ax-engine-mlx/src/qwen4_moe.rs
++++ b/crates/ax-engine-mlx/src/qwen4_moe.rs
+@@ -209,10 +209,9 @@
+
+     /// Opt in to the pinned local BF16 causal drafter for this text session.
+     pub fn open_with_dflash2(root: &Path, draft: &Path) -> Result<Self, String> {
+-        let drafter = crate::dflash2::causal_qwen4::CausalDrafter::open(draft)?;
+         let mut session = Self::open(root, false)?;
+-        session.drafter = Some(drafter);
++        session.drafter = Some(crate::dflash2::causal_qwen4::CausalDrafter::open_for_target(draft, root, &session.trunk.lm_head)?);
+         Ok(session)
+     }
+
+     /// Load the explicit Tendem draft configuration for this pinned target and draft.
