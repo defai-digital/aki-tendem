@@ -1,0 +1,52 @@
+--- a/python/sglang/srt/model_executor/runner/decode_cuda_graph_runner.py
++++ b/python/sglang/srt/model_executor/runner/decode_cuda_graph_runner.py
+@@ -29,6 +29,7 @@
+ import dataclasses
+ import inspect
+ import logging
++import os
+ from types import SimpleNamespace
+ from typing import TYPE_CHECKING, Callable, Optional, Union, cast
+
+@@ -1594,12 +1595,22 @@
+                     post_warmup_hook=post_warmup_hook,
+                     run_lm_head=True,
+                 )
+-                self.backend.capture_one(
+-                    shape_key,
+-                    run_once,
+-                    capture_inputs=None,
+-                    post_warmup_hook=post_warmup_hook,
+-                )
++                control = os.environ.get("AX_TENDEM_GRAPH_CONTROL")
++                if self.model_runner.is_draft_worker and control:
++                    from paired_graphs import PairedGraphs
++
++                    self._tendem_graphs = PairedGraphs(control)
++                    self._tendem_graphs.capture(
++                        self.model_runner.model, self.backend, shape_key,
++                        run_once, post_warmup_hook,
++                    )
++                else:
++                    self.backend.capture_one(
++                        shape_key,
++                        run_once,
++                        capture_inputs=None,
++                        post_warmup_hook=post_warmup_hook,
++                    )
+
+     def _set_dp_real_num_tokens(self, raw_num_token: int) -> None:
+         # An idle DP rank replays a fabricated batch whose count may not reach
+@@ -2178,7 +2189,11 @@
+             if shared_read_ends is SharedReadEnds.PRE_REPLAY:
+                 self._publish_read_done(in_graph=False)
+
+-            output = self.backend.replay(self._replay_graph_key, forward_batch)
++            key = self._replay_graph_key
++            study = getattr(self, "_tendem_graphs", None)
++            if study is not None:
++                key = study.select(key)
++            output = self.backend.replay(key, forward_batch)
+
+             if shared_read_ends is SharedReadEnds.IN_REPLAY:
+                 self._publish_read_done(in_graph=True)

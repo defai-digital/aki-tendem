@@ -35,7 +35,7 @@ def query(base, path, payload=None, timeout=1200):
         return response.read()
 
 
-def generate(base, case, cap=None):
+def generate(base, case, cap=None, *, ignore_eos=False):
     r = case["request"]
     payload = {
         "input_ids": r["token_ids"],
@@ -45,6 +45,8 @@ def generate(base, case, cap=None):
         },
         "return_logprob": False,
     }
+    if ignore_eos:
+        payload["sampling_params"]["ignore_eos"] = True
     start = time.perf_counter_ns()
     raw = query(base, "/generate", payload)
     elapsed = time.perf_counter_ns() - start
@@ -182,13 +184,28 @@ def run(args, label, cases):
         SGLANG_PLUGINS="benchmark-no-plugins",
         TOKENIZERS_PARALLELISM="false",
     )
-    env.pop("AX_TENDEM_CUDA_BASIS", None)
+    for name in (
+        "AX_TENDEM_CUDA_BASIS",
+        "AX_TENDEM_GRAPH_CONTROL",
+        "AX_TENDEM_COMPACT_PATH",
+    ):
+        env.pop(name, None)
     # An empty entry would put the working directory on the server's import path.
     env["PYTHONPATH"] = os.pathsep.join(
         filter(None, [str(Path(__file__).resolve().parent), env.get("PYTHONPATH")])
     )
     if lane == "ranked":
         env["AX_TENDEM_CUDA_BASIS"] = str(args.basis.resolve())
+    if args.paired_shortlist and lane == "ranked":
+        control = args.output / "graph-control.byte"
+        control.write_bytes(bytes([0, 255]))
+        env.update(
+            AX_TENDEM_GRAPH_CONTROL=str(control.resolve()),
+            AX_TENDEM_COMPACT_PATH=str(args.paired_shortlist.resolve()),
+        )
+        env["PYTHONPATH"] = os.pathsep.join(
+            [str(Path(__file__).resolve().parent / "paired"), env["PYTHONPATH"]]
+        )
     path = args.output / f"{label}.log"
     if port_in_use(args.port):
         raise RuntimeError(f"port {args.port} is already in use; stop that server")
@@ -211,12 +228,29 @@ def run(args, label, cases):
                 break
             else:
                 raise TimeoutError(label)
-            for i in (0, 2, 1):
-                generate(base, cases[i], 24)
-            # Compile kernels for every request shape before collecting latency.
-            for case in cases:
-                generate(base, case)
-            results = [generate(base, case) for case in cases]
+            if args.paired_shortlist:
+                from paired.measure import direct_repeats, measure_graphs
+
+                if lane == "direct":
+                    results = direct_repeats(base, cases, generate)
+                else:
+                    results = measure_graphs(
+                        base,
+                        cases,
+                        generate,
+                        control,
+                        path,
+                        null_output=None
+                        if args.fixed_length_control
+                        else args.output / "stock-null.json",
+                    )
+            else:
+                for i in (0, 2, 1):
+                    generate(base, cases[i], 24)
+                # Compile kernels for every request shape before collecting latency.
+                for case in cases:
+                    generate(base, case)
+                results = [generate(base, case) for case in cases]
             text = path.read_text()
             if EXPERT_SCHEME not in text:
                 raise RuntimeError(f"{label} did not log the FP4 Marlin expert scheme")
@@ -232,7 +266,19 @@ if __name__ == "__main__":
     for name in ("target", "parent", "basis", "plan", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--port", type=int, default=31465)
+    p.add_argument(
+        "--paired-shortlist",
+        type=Path,
+        help="run the paired graph study with the pinned learned shortlist",
+    )
+    p.add_argument(
+        "--fixed-length-control",
+        action="store_true",
+        help="balance both stock graphs and both Tendem heads at exactly 64 output tokens",
+    )
     args = p.parse_args()
+    if args.fixed_length_control and not args.paired_shortlist:
+        p.error("--fixed-length-control requires --paired-shortlist")
     for path, expected in (
         (args.basis, BASIS),
         (
@@ -272,5 +318,12 @@ if __name__ == "__main__":
         json.dumps({**runtime(args), "target_weight_shards_checked": shards}, indent=2)
         + "\n"
     )
-    for label in ("direct-1", "stock-1", "ranked-1", "ranked-2", "stock-2"):
+    labels = (
+        ("direct-paired", "ranked-paired")
+        if args.paired_shortlist
+        else ("direct-1", "stock-1", "ranked-1", "ranked-2", "stock-2")
+    )
+    if args.fixed_length_control:
+        labels = ("ranked-fixed",)
+    for label in labels:
         run(args, label, plan["cases"])

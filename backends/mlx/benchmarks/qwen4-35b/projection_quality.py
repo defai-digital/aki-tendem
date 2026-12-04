@@ -126,6 +126,7 @@ def main():
             domain: [
                 {
                     "id": r["id"],
+                    **({"sample_id": r["sample_id"]} if "sample_id" in r else {}),
                     "passed": score(domain, int(r["id"]), tuple(r["token_ids"])),
                 }
                 for r in panel["cases"]

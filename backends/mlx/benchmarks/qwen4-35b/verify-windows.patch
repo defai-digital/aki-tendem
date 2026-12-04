@@ -1,0 +1,293 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -363,6 +363,18 @@
+     Ok(ids.data_u32().to_vec())
+ }
+
++fn phase_timer() -> Option<std::time::Instant> {
++    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    ENABLED
++        .get_or_init(|| std::env::var_os("AX_TENDEM_PHASE_TIME").is_some())
++        .then(std::time::Instant::now)
++}
++fn end_phase(start: Option<std::time::Instant>, phase: &str, rows: usize) {
++    if let Some(start) = start {
++        eprintln!("TENDEM_PHASE {phase} {rows} {}", start.elapsed().as_nanos());
++    }
++}
++
+ struct VerifiedPrefix {
+     target: qwen4_exp::Qwen4ExpState,
+     context_kv: MlxArray,
+@@ -375,13 +387,21 @@
+         tokens: &[u32],
+         state: &qwen4_exp::Qwen4ExpState,
+     ) -> Result<(u32, VerifiedPrefix), String> {
++        let (ids, next) = self.target_rows(trunk, tokens, state, qwen4_exp::LogitRows::Last)?;
++        Ok((ids[0], next))
++    }
++
++    fn target_rows(
++        &self,
++        trunk: &Qwen4ExpWeights,
++        tokens: &[u32],
++        state: &qwen4_exp::Qwen4ExpState,
++        rows: qwen4_exp::LogitRows,
++    ) -> Result<(Vec<u32>, VerifiedPrefix), String> {
++        let timing = phase_timer();
+         let mut taps = Vec::with_capacity(TAPS.len());
+-        let output = qwen4_exp::forward_observing_attention_inputs(
+-            trunk,
+-            tokens,
+-            state,
+-            0,
+-            |index, hidden| {
++        let output =
++            qwen4_exp::forward_observing_rows(trunk, tokens, state, 0, rows, |index, hidden| {
+                 if is_tap_input(index) {
+                     if hidden.shape() != [1, tokens.len() as i32, self.0.cfg.hidden_size] {
+                         return Err(format!(
+@@ -394,10 +414,28 @@
+                     taps.push(hidden.clone());
+                 }
+                 Ok(())
+-            },
+-        )?;
+-        let next = crate::qwen4_moe::greedy_id(output.logits.data_f32())?;
++            })?;
++        end_phase(timing, "target", tokens.len());
++        let timing = phase_timer();
++        let vocab = self.0.cfg.vocab_size as usize;
++        let expected = if rows == qwen4_exp::LogitRows::Last {
++            1
++        } else {
++            tokens.len()
++        };
++        if output.logits.shape() != [expected as i32, vocab as i32] {
++            return Err("unexpected verification rows".into());
++        }
++        let next = output
++            .logits
++            .data_f32()
++            .chunks_exact(vocab)
++            .map(crate::qwen4_moe::greedy_id)
++            .collect::<Result<Vec<_>, _>>()?;
++        end_phase(timing, "greedy", expected);
++        let timing = phase_timer();
+         let context_kv = self.context(&taps)?;
++        end_phase(timing, "context", tokens.len());
+         Ok((
+             next,
+             VerifiedPrefix {
+@@ -417,6 +455,13 @@
+             self.target_step(trunk, prompt, &qwen4_exp::Qwen4ExpState::new(trunk, 0))?;
+         if std::env::var_os("AX_TENDEM_FEATURE_TRACE").is_some() {
+             eprintln!("TENDEM_PREFIX {}", serde_json::json!({"input_ids": prompt, "anchor": anchor}));
++        }
++        if let Ok(width) = std::env::var("AX_TENDEM_VERIFY_WIDTH") {
++            let width: usize = width.parse().map_err(|_| "invalid verification width")?;
++            if !(2..=BLOCK).contains(&width) {
++                return Err("verification width must be 2..8".into());
++            }
++            return self.verify_windows(trunk, prefix, anchor, limit, width);
+         }
+         verify_greedy(
+             prefix,
+@@ -430,6 +475,138 @@
+                 Ok(next)
+             },
+         )
++    }
++    // Each trial starts at an immutable prefix. Only a fully accepted window
++    // can publish its complete recurrent state. Otherwise replay the verified inputs.
++    fn verify_windows(
++        &self,
++        trunk: &Qwen4ExpWeights,
++        mut prefix: VerifiedPrefix,
++        mut anchor: u32,
++        limit: usize,
++        width: usize,
++    ) -> Result<(Vec<u32>, crate::qwen4_moe::Dflash2Stats), String> {
++        let eos = |id| matches!(id, 248044 | 248046);
++        let mut stats = crate::qwen4_moe::Dflash2Stats::default();
++        let mut output = Vec::new();
++        while !eos(anchor) && output.len() < limit {
++            output.push(anchor);
++            if output.len() == limit {
++                break;
++            }
++            let timing = phase_timer();
++            let proposals =
++                self.propose(trunk, &prefix.context_kv, prefix.target.position(), anchor)?;
++            end_phase(timing, "draft", proposals.len());
++            let n = (width - 1).min(limit - output.len()).min(proposals.len());
++            let mut window = vec![anchor];
++            for &id in &proposals[..n] {
++                if eos(id) || id > 248076 {
++                    break;
++                }
++                window.push(id);
++            }
++            stats.rounds += 1;
++            let (next, staged) =
++                self.target_rows(trunk, &window, &prefix.target, qwen4_exp::LogitRows::All)?;
++            if std::env::var_os("AX_TENDEM_MATCHED_WINDOWS").is_some() {
++                let observed = |t: &[u32], state: &qwen4_exp::Qwen4ExpState| {
++                    let mut layer_inputs = Vec::new();
++                    let o = qwen4_exp::forward_observing_rows(
++                        trunk,
++                        t,
++                        state,
++                        0,
++                        qwen4_exp::LogitRows::All,
++                        |_, h| {
++                            layer_inputs.push(mlx_sys::contiguous(
++                                &astype(h, MlxDtype::Float32, None),
++                                None,
++                            ));
++                            Ok(())
++                        },
++                    )?;
++                    let refs = layer_inputs.iter().collect::<Vec<_>>();
++                    try_eval(&refs)?;
++                    Ok::<_, String>((o, layer_inputs))
++                };
++                let (multi, mlayers) = observed(&window, &prefix.target)?;
++                let mut serial = prefix.target.clone();
++                let h = self.0.cfg.hidden_size as usize;
++                let vocab = self.0.cfg.vocab_size as usize;
++                for (j, &token) in window.iter().enumerate() {
++                    let (one, slayers) = observed(&[token], &serial)?;
++                    let mut first = None;
++                    let mut maxd = 0f32;
++                    for (k, (m, s)) in mlayers.iter().zip(&slayers).enumerate() {
++                        let md = m.data_f32();
++                        let sd = s.data_f32();
++                        let delta = md[j * h..(j + 1) * h]
++                            .iter()
++                            .zip(sd)
++                            .map(|(a, b)| (a - b).abs())
++                            .fold(0f32, f32::max);
++                        if delta > 0. && first.is_none() {
++                            first = Some(k);
++                        }
++                        maxd = maxd.max(delta);
++                    }
++                    let mv = &multi.logits.data_f32()[j * vocab..(j + 1) * vocab];
++                    let sv = one.logits.data_f32();
++                    let a = crate::qwen4_moe::greedy_id(mv)?;
++                    let b = crate::qwen4_moe::greedy_id(sv)?;
++                    let ld = mv
++                        .iter()
++                        .zip(sv)
++                        .map(|(a, b)| (a - b).abs())
++                        .fold(0f32, f32::max);
++                    eprintln!(
++                        "TENDEM_WINDOW {} {} {} {} {} {} {} {}",
++                        prefix.target.position(),
++                        j,
++                        first.map(|x| x as i32).unwrap_or(-1),
++                        maxd,
++                        ld,
++                        a,
++                        b,
++                        window.len()
++                    );
++                    serial = one.state;
++                }
++            }
++            let tested = window.len() - 1;
++            let accepted = window[1..]
++                .iter()
++                .zip(&next)
++                .take_while(|(a, b)| a == b)
++                .count();
++            stats.compared += accepted + usize::from(accepted < tested || tested < n);
++            if accepted == tested {
++                output.extend_from_slice(&window[1..]);
++                stats.accepted += accepted;
++                anchor = next[tested];
++                if tested < n && proposals[tested] == anchor && eos(anchor) {
++                    stats.accepted += 1;
++                }
++                prefix.context_kv = concatenate(&[&prefix.context_kv, &staged.context_kv], 1, None);
++                prefix.target = staged.target;
++            } else {
++                for j in 0..=accepted {
++                    let (correction, step) =
++                        self.target_step(trunk, &[window[j]], &prefix.target)?;
++                    prefix.context_kv =
++                        concatenate(&[&prefix.context_kv, &step.context_kv], 1, None);
++                    prefix.target = step.target;
++                    anchor = correction;
++                    if j == accepted || correction != window[j + 1] {
++                        break;
++                    }
++                    output.push(correction);
++                    stats.accepted += 1;
++                }
++            }
++        }
++        Ok((output, stats))
+     }
+ }
+
+@@ -449,7 +626,9 @@
+         if output.len() == limit {
+             break;
+         }
++        let timing = phase_timer();
+         let proposals = propose(&state, anchor)?;
++        end_phase(timing, "draft", proposals.len());
+         if proposals.len() != BLOCK - 1 {
+             return Err("Qwen4 DFlash2 requires seven proposal IDs".into());
+         }
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -906,13 +906,32 @@
+ }
+
+ /// Observe prepared attention inputs on the same text path as direct greedy decode.
+-pub(crate) fn forward_observing_attention_inputs(
++pub(crate) fn forward_observing_rows(
+     weights: &Qwen4ExpWeights,
+     tokens: &[u32],
+     state: &Qwen4ExpState,
+     owner: u64,
++    rows: LogitRows,
+     observe: impl FnMut(usize, &MlxArray) -> Result<(), String>,
+ ) -> Result<Qwen4ExpOutput, String> {
++    let mode = if rows == LogitRows::All && tokens.len() > 1 {
++        std::env::var("AX_TENDEM_VERIFY_ARITHMETIC").unwrap_or_default()
++    } else {
++        String::new()
++    };
++    if !matches!(mode.as_str(), "" | "all" | "verifier") {
++        return Err("invalid verification arithmetic".into());
++    }
++    let shared = if mode == "all" {
++        ProjectionBatchPolicy::RowExact
++    } else {
++        ProjectionBatchPolicy::Shared
++    };
++    let verifier = if matches!(mode.as_str(), "all" | "verifier") {
++        ProjectionBatchPolicy::RowExact
++    } else {
++        ProjectionBatchPolicy::Shared
++    };
+     let hidden = prepare_text_hidden(weights, tokens, state, owner)?;
+     let forward = PreparedForward::new(
+         weights,
+@@ -920,9 +939,9 @@
+         hidden,
+         state,
+         owner,
+-        ProjectionBatchPolicy::Shared,
+-        ProjectionBatchPolicy::Shared,
+-        LogitRows::Last,
++        shared,
++        verifier,
++        rows,
+     )?;
+     match forward.advance_observing(weights, owner, None, observe)? {
+         ForwardAdvance::Complete(output) => Ok(output),

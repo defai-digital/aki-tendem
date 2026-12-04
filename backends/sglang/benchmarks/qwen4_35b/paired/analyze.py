@@ -69,6 +69,10 @@ def summarize(rows, null, plan):
             sorted(r["rep"] for r in g[a]) != list(range(6)) for a in ARMS
         ):
             raise ValueError(f"unpaired or repeated samples for {key}")
+        for rep in range(6):
+            slots = [r["slot"] for arm in ARMS for r in g[arm] if r["rep"] == rep]
+            if sorted(slots) != list(range(len(ARMS))):
+                raise ValueError(f"invalid positions for {key} in pass {rep}")
         orders = [
             tuple(
                 r["arm"]
@@ -106,6 +110,27 @@ def summarize(rows, null, plan):
             report[arm]["tokens_per_second_by_pass"].append(1e9 * pn / pt)
         if arm != "stock":
             report[arm].update(estimate(groups, arm, "stock", 42))
+    # Conditioning on matching trajectories selects a subset of prompts.
+    # Report its coverage so it can be interpreted as a diagnostic.
+    same = []
+    for key, group in groups.items():
+        stock = {r["rep"]: r for r in group["stock"]}
+        same.extend(
+            (key, r, stock[r["rep"]])
+            for r in group["ranked"]
+            if r["token_ids"] == stock[r["rep"]]["token_ids"]
+        )
+    report["identical_ranked_stock_outputs"] = {
+        "pairs": len(same),
+        "distinct_prompts": len({key for key, _, _ in same}),
+        "total_pairs": len(groups) * 6,
+        "gain_percent": (
+            100
+            * (sum(s["ns"] for _, _, s in same) / sum(r["ns"] for _, r, _ in same) - 1)
+        )
+        if same
+        else None,
+    }
     report["independent_stock_graph"] = estimate(
         null_groups, "stock_repeat", "stock", 42
     )

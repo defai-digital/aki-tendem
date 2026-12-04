@@ -61,3 +61,57 @@ Use the `validation` split from `mlp-calibration.json` and `mlp-multilingual-cal
 ```sh
 python "$BENCH/profile_head.py" --target "$TARGET" --basis "$BASIS" --traces "$TRACES"
 ```
+
+## Same-server CUDA crossover
+
+A single SGLang process held the same target and public draft backbone throughout each panel. Four independently captured draft graphs selected the original DFlash2 head, the learned rank-512 head, a compact 67,258-row head, or a second copy of the original head. All used the same verification and sampling path. The 24-prompt confirmation and 36-prompt holdout are disjoint and use their existing frozen token IDs. Throughput includes prefill and localhost HTTP time at batch size one. The 95% intervals resample complete prompts within domains, with 20,000 draws, conditional on this host and server configuration.
+
+| Natural stop, six orders per prompt | Public DFlash2 | Ranked Tendem | Compact | Ranked gain vs public (95% interval) |
+| --- | ---: | ---: | ---: | ---: |
+| 24 prompts | 287.01 | 298.73 | 283.93 | +4.08% (+1.76%, +6.54%) |
+| 36 prompts | 279.96 | 284.99 | 278.90 | +1.80% (+0.38%, +3.22%) |
+
+These runs checked graph capture and first use. A one-pass comparison between the two public copies gave −2.63% and −0.58% respectively, with both intervals crossing zero. The same prompt and pass produced identical ranked and public token streams in 36/144 and 61/216 pairs. Within those selected pairs, ranked gains were 1.32% and 1.89%. The matched subset covers 12 and 17 distinct prompts and is a diagnostic.
+
+| Six natural-stop generations per prompt | Direct target | Public DFlash2 | Ranked Tendem |
+| --- | ---: | ---: | ---: |
+| 24 prompts, HumanEval / GSM8K / English count | 6/48 · 21/48 · 11/12 | 6/48 · 23/48 · 12/12 | 6/48 · 23/48 · 12/12 |
+| 36 prompts, HumanEval / GSM8K / English count | 6/72 · 39/72 · 18/18 | 6/72 · 40/72 · 18/18 | 6/72 · 40/72 · 18/18 |
+
+Repeats share the same questions. The code and math checks retain the original short caps. English checks cover only explicit item or sentence counts. Multilingual fluency and long-generation quality remain unmeasured. Ranked matched the separately generated direct token stream in 43/144 and 62/216 pairs, and public matched in 28/144 and 61/216.
+
+### Fixed-length control
+
+Each request emitted exactly 64 tokens, ignoring EOS. Each prompt used all four orders of a Williams design, rotating all four heads through each position and balancing preceding heads. The client checked each request's draft-graph acknowledgement. Post-EOS tokens contribute to timing only. The two public copies contribute equal numbers of observations to the pooled public control.
+
+| Panel | Public | Public copy | Ranked Tendem | Ranked vs pooled public (95% interval) |
+| --- | ---: | ---: | ---: | ---: |
+| 24 prompts | 240.42 | 238.16 | 244.65 | +2.24% (−0.65%, +5.15%) |
+| 36 prompts | 241.42 | 239.15 | 247.20 | +2.88% (+1.71%, +4.05%) |
+
+On the 36-prompt holdout, ranked averaged 3.366 output tokens per verification and 13.62 ms of end-to-end time per verification. The two public captures averaged 3.361 and 3.316 tokens and 13.92 and 13.87 ms. This separates the observed round count from round cost without attributing all elapsed time to a GPU kernel. The compact route averaged 242.67 tokens/s and its interval against pooled public included zero. [Per-panel results](paired/results.json) · [Raw measurements and trace instructions](https://github.com/defai-digital/ax-tendem/releases/download/v0.2.17/qwen4-35b-paired-evidence.tar.gz)
+
+### Greedy repeatability on the target
+
+Six identical direct requests were each replayed three times. Explicit greedy sampling parameters and seed, serial scheduling, disabling decode graphs, and disabling the Marlin atomic-add option individually left differences. SGLang's full deterministic mode stopped at the unsupported graph-safe QSA top-k path on this GPU.
+
+Forward hooks then captured **all prefill positions** at the first layer's expert module. For each of the six prompts, input activations, router logits, selected expert IDs and routing weights were bitwise equal across all three runs. The expert output changed in both repeats for every prompt. Maximum absolute output differences by prompt ranged from 0.001953125 to 0.0078125. This isolates one source of numerical variation inside the target's expert call before any new token is chosen. The particular kernel operation and its contribution to later token changes remain open. A separate last-position-only trace first detected the difference one layer later for one prompt. [All-position comparisons](paired/expert-inputs.json)
+
+### Reproduce the crossover
+
+After applying the readout patch above, apply the optional paired-graph patch to the same SGLang checkout. Use a new output directory for each run. Repeat with the 36-prompt `ranked-head-holdout.json` plan. Natural stopping and fixed length use separate runs. The published fixed-length experiment warmed and evaluated the two panels consecutively in one server. The command below runs the selected panel in a fresh server.
+
+```sh
+git -C "$SGLANG_SRC" apply "$BENCH/paired/paired-graphs.patch"
+SHORTLIST="$BENCH/../../../mlx/benchmarks/qwen4-35b/tendem-multilingual-shortlist.json"
+python "$BENCH/panel.py" --target "$TARGET" --parent "$DRAFT" --basis "$BASIS" \
+  --plan "$PLAN" --paired-shortlist "$SHORTLIST" --output ./natural
+python "$BENCH/paired/analyze.py" ./natural/ranked-paired.json ./natural/stock-null.json "$PLAN"
+python "$BENCH/paired/score_repeats.py" --target "$TARGET" --engine "$ENGINE" \
+  --plan "$PLAN" --direct ./natural/direct-paired.json --speculative ./natural/ranked-paired.json \
+  --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" \
+  --image sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+python "$BENCH/panel.py" --target "$TARGET" --parent "$DRAFT" --basis "$BASIS" \
+  --plan "$PLAN" --paired-shortlist "$SHORTLIST" --fixed-length-control --output ./fixed
+python "$BENCH/paired/analyze_fixed.py" ./fixed/ranked-fixed.json "$PLAN"
+```
