@@ -1,0 +1,162 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -1129,17 +1129,17 @@
+         self.absorb_with_policy(head, tokens, rows, ProjectionBatchPolicy::RowExact)
+     }
+ 
+-    pub(crate) fn proposal_logits(
++    pub(crate) fn proposal_output(
+         &self,
+         head: &Qwen4ExpMtpWeights,
+         state: &Qwen4ExpState,
+         primary: u32,
+-    ) -> Result<MlxArray, String> {
++    ) -> Result<Qwen4ExpOutput, String> {
+         if !self.aligned(state) {
+             return Err("misaligned teacher-forced draft history".into());
+         }
+         let hidden = self.stream_hidden.as_ref().ok_or("missing draft stream row")?;
+-        Ok(head_forward(head, hidden, &[primary], &self.draft_state, self.owner)?.logits)
++        head_forward(head, hidden, &[primary], &self.draft_state, self.owner)
+     }
+ 
+     pub(crate) fn absorb_with_policy(
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -102,6 +102,27 @@
+     /// Batch only the initial draft prompt projections.
+     pub fn share_prompt_projections(&mut self) {
+         self.shared_prompt_cache = true;
++    }
++
++    pub fn fit_draft_readout_scale(&mut self, path: &Path) -> Result<(), String> {
++        let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
++        use std::io::Read;
++        let mut bytes = Vec::new();
++        file.take(65_537).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
++        if bytes.len() > 65_536 { return Err("readout gain file exceeds 64 KiB".into()); }
++        let gain: Vec<f32> = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
++        if gain.len() != 2048 || gain.iter().any(|g| !(0.875..=1.125).contains(g)) {
++            return Err("expected 2048 bounded readout gains".into());
++        }
++        let readout = &mut self.head.graph.lm_head;
++        if readout.weight.shape() != [248320, 2048] || readout.weight.dtype() != MlxDtype::Bfloat16 || readout.scales.is_some() {
++            return Err("expected the dense draft readout before quantization".into());
++        }
++        let factors = mlx_sys::MlxArray::from_f32_slice(&gain);
++        let adjusted = astype(&mlx_sys::multiply(&readout.weight, &factors, None), MlxDtype::Bfloat16, None);
++        try_eval(&[&adjusted])?;
++        readout.weight = adjusted;
++        Ok(())
+     }
+ 
+     /// Pack the proposal projection once, leaving verification on the original target.
+@@ -202,6 +223,10 @@
+ 
+     /// Score every anchor of a direct greedy request. The draft never selects a target input.
+     pub fn score_prefixes(&self, request: &Qwen4MoeRequest) -> Result<serde_json::Value, String> {
++        self.score_prefixes_for_fit(request, None)
++    }
++
++    pub fn score_prefixes_for_fit(&self, request: &Qwen4MoeRequest, mut rows: Option<&mut dyn std::io::Write>) -> Result<serde_json::Value, String> {
+         request.validate()?;
+         if !request.media.is_empty() {
+             return Err("matched-prefix diagnostic expects text".into());
+@@ -226,14 +251,32 @@
+             let mut cursor = Qwen4ExpDraftCursor::new(&self.head, owner);
+             cursor.absorb_with_policy(&self.head, &request.token_ids, &output.stream_hidden, ProjectionBatchPolicy::Shared)?;
+             for _ in 1..request.max_new_tokens {
+-                let draft = cursor.proposal_logits(&self.head, &output.state, primary)?;
+-                let logits = astype(&draft, MlxDtype::Float32, None);
++                let draft = cursor.proposal_output(&self.head, &output.state, primary)?;
++                let logits = astype(&draft.logits, MlxDtype::Float32, None);
+                 output = forward(&[primary], &output.state)?;
+                 let gold = read_token(&output)?;
+                 try_eval(&[&logits])?;
+                 let values = logits.data_f32();
+                 let best = greedy_id(values)?;
+                 let score = values[gold as usize];
++                if let Some(writer) = rows.as_deref_mut() {
++                    let rival = if best == gold {
++                        let mut id = usize::from(gold == 0);
++                        for (i, &v) in values.iter().enumerate() {
++                            if i != gold as usize && v > values[id] { id = i; }
++                        }
++                        id
++                    } else { best as usize };
++                    let hidden = mlx_sys::contiguous(&astype(&draft.hidden, MlxDtype::Float32, None), None);
++                    try_eval(&[&hidden])?;
++                    if hidden.shape() != [1, 1, 2048] { return Err("unexpected draft readout input".into()); }
++                    let mut bytes = Vec::with_capacity(20 + 2048 * 4);
++                    for n in [primary, gold, rival as u32] { bytes.extend_from_slice(&n.to_le_bytes()); }
++                    for v in [score, values[rival]].iter().chain(hidden.data_f32()) {
++                        bytes.extend_from_slice(&v.to_le_bytes());
++                    }
++                    writer.write_all(&bytes).map_err(|e| e.to_string())?;
++                }
+                 let ahead = values.iter().enumerate().filter(|&(i, v)| *v > score || (*v == score && i < gold as usize)).count();
+                 let ties = values.iter().filter(|&&v| v == score).count();
+                 anchors.push([primary, gold, best, (ahead + 1) as u32, ties as u32]);
+--- a/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
+@@ -7,13 +7,20 @@
+ 
+ fn main() -> Result<(), String> {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+-    let (root, precision, bundle) = match args.as_slice() {
++    let (args, mut file) = match args.as_slice() {
++        [_, mode, _, output] if mode == "readout-capture" => {
++            let f = std::fs::File::create_new(output).map_err(|e| e.to_string())?;
++            (&args[..3], Some(std::io::BufWriter::new(f)))
++        }
++        _ => (args.as_slice(), None),
++    };
++    let (root, precision, bundle) = match args {
+         [root, precision] => (root, precision, None),
+         [root, precision, bundle] => (root, precision, Some(Path::new(bundle))),
+         _ => return Err("expected TARGET bf16|affine4 [COMPACT_BUNDLE]".into()),
+     };
+     let mut probe = match (precision.to_str(), bundle) {
+-        (Some("prepacked384-affine4"), Some(path)) => {
++        (Some("prepacked384-affine4" | "readout-capture"), Some(path)) => {
+             NativeMtpProbe::open_prepacked_width384(Path::new(root), path)?
+         }
+         (Some("fitted384-affine4"), Some(path)) => {
+@@ -26,7 +33,7 @@
+     match precision.to_str() {
+         Some("bf16") => (),
+         Some("affine4") => probe.quantize_draft_readout(4)?,
+-        Some("prepacked384-affine4" | "fitted384-affine4") if bundle.is_some() => {
++        Some("prepacked384-affine4" | "fitted384-affine4" | "readout-capture") if bundle.is_some() => {
+             probe.quantize_draft_readout(4)?;
+         }
+         _ => return Err("unknown readout precision or missing bundle".into()),
+@@ -41,7 +48,11 @@
+     }
+     let cases: Vec<Qwen4MoeRequest> = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+     for case in cases {
+-        println!("{}", probe.score_prefixes(&case)?);
++        let result = if let Some(f) = file.as_mut() {
++            probe.score_prefixes_for_fit(&case, Some(f))?
++        } else { probe.score_prefixes(&case)? };
++        println!("{result}");
+     }
++    if let Some(mut f) = file { std::io::Write::flush(&mut f).map_err(|e| e.to_string())?; }
+     Ok(())
+ }
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -20,6 +20,13 @@
+         [target, mode, bundle] if mode == "compact-q4-shared-prompt" => Session::Mtp(
+             NativeMtpProbe::open_released_compact(Path::new(target), Path::new(bundle))?,
+         ),
++        [target, mode, bundle, scale] if mode == "scaled384-prepacked" => {
++            let mut probe = NativeMtpProbe::open_prepacked_width384(Path::new(target), Path::new(bundle))?;
++            probe.fit_draft_readout_scale(Path::new(scale))?;
++            probe.quantize_draft_readout(4)?;
++            probe.share_prompt_projections();
++            Session::Mtp(probe)
++        }
+         [target, mode, bundle, threshold] if mode == "margin-verify" || mode == "margin-trace" => {
+             let threshold = threshold.to_str().ok_or("invalid threshold")?
+                 .parse::<f32>().map_err(|_| "invalid threshold")?;
