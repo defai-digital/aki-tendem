@@ -1,0 +1,521 @@
+{
+  "calibration": {
+    "meta": {
+      "engine": "140a72be20fbb23e24276d334e5e098f67b0d50cb0bcc98d5d2cab5a33fd52d5",
+      "weight": "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80",
+      "patch": "75182f43c134bc40fbb46bf1dfe2cfa7d6fc5beb523a41cd91f772bdfc255196"
+    },
+    "result": {
+      "selected": 0.5,
+      "verifier_us_across_two_passes": {
+        "0": 11968234,
+        "0.5": 11853294,
+        "1": 11868670,
+        "2": 11874974,
+        "4": 12213052,
+        "8": 12787430
+      },
+      "serial_proposals_per_pass": {
+        "0": {
+          "total": 0,
+          "accepted": 0
+        },
+        "0.5": {
+          "total": 25,
+          "accepted": 9
+        },
+        "1": {
+          "total": 49,
+          "accepted": 23
+        },
+        "2": {
+          "total": 77,
+          "accepted": 38
+        },
+        "4": {
+          "total": 115,
+          "accepted": 70
+        },
+        "8": {
+          "total": 163,
+          "accepted": 116
+        }
+      }
+    }
+  },
+  "short": {
+    "overall": {
+      "tokens_per_second": {
+        "direct": 41.69364669058647,
+        "control": 41.82057780333917,
+        "candidate": 41.987969386738484
+      },
+      "tokens_by_launch": [
+        768,
+        768
+      ],
+      "candidate_tps_by_launch": [
+        41.885224127478445,
+        42.09121995772662
+      ],
+      "control_tps_by_launch": [
+        41.564225607287995,
+        42.0801117874125
+      ],
+      "counts_by_launch": {
+        "accepted": [
+          311,
+          311
+        ],
+        "proposed": [
+          421,
+          421
+        ],
+        "rounds": [
+          433,
+          433
+        ]
+      },
+      "comparisons": {
+        "candidate_vs_control": {
+          "pct": 0.4002612880827927,
+          "paired_95_pct": [
+            -0.25357936060545816,
+            1.1912563998585226
+          ]
+        },
+        "candidate_vs_direct": {
+          "pct": 0.7059173747411052,
+          "paired_95_pct": [
+            -0.34379815463380786,
+            1.652705205319766
+          ]
+        }
+      }
+    },
+    "panels": {
+      "confirmation": {
+        "tokens_per_second": {
+          "direct": 39.779941822577854,
+          "control": 40.93071179886885,
+          "candidate": 40.89822940175721
+        },
+        "tokens_by_launch": [
+          384,
+          384
+        ],
+        "candidate_tps_by_launch": [
+          40.82934066161561,
+          40.96735099792934
+        ],
+        "control_tps_by_launch": [
+          40.71593744853536,
+          41.1477640107763
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            168,
+            168
+          ],
+          "proposed": [
+            200,
+            200
+          ],
+          "rounds": [
+            204,
+            204
+          ]
+        },
+        "comparisons": {
+          "candidate_vs_control": {
+            "pct": -0.07935947283607137,
+            "paired_95_pct": [
+              -0.7870437791719886,
+              0.5818810273735615
+            ]
+          },
+          "candidate_vs_direct": {
+            "pct": 2.8111845516693323,
+            "paired_95_pct": [
+              2.00603245877832,
+              3.6387836149451496
+            ]
+          }
+        }
+      },
+      "multilingual": {
+        "tokens_per_second": {
+          "direct": 43.800783312916685,
+          "control": 42.74999649408281,
+          "candidate": 43.137371682561756
+        },
+        "tokens_by_launch": [
+          384,
+          384
+        ],
+        "candidate_tps_by_launch": [
+          42.9971695991154,
+          43.278491078890575
+        ],
+        "control_tps_by_launch": [
+          42.4486128495381,
+          43.0556903674569
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            143,
+            143
+          ],
+          "proposed": [
+            221,
+            221
+          ],
+          "rounds": [
+            229,
+            229
+          ]
+        },
+        "comparisons": {
+          "candidate_vs_control": {
+            "pct": 0.9061408660760106,
+            "paired_95_pct": [
+              -0.18794925065627216,
+              2.365739846285643
+            ]
+          },
+          "candidate_vs_direct": {
+            "pct": -1.5146113383759818,
+            "paired_95_pct": [
+              -3.4673693423856227,
+              0.13676405297367905
+            ]
+          }
+        }
+      }
+    },
+    "verified_route_counts": {
+      "confirmation": {
+        "pair_accepted": 162,
+        "pair_rejected": 18,
+        "sequential_rejected": 14,
+        "sequential_accepted": 6
+      },
+      "multilingual": {
+        "pair_accepted": 137,
+        "pair_rejected": 50,
+        "sequential_rejected": 28,
+        "sequential_accepted": 6
+      }
+    }
+  },
+  "long": {
+    "overall": {
+      "tokens_per_second": {
+        "direct": 51.34782592783502,
+        "control": 48.115066531892616,
+        "candidate": 48.64559203336127
+      },
+      "tokens_by_launch": [
+        4374,
+        4374
+      ],
+      "candidate_tps_by_launch": [
+        48.503509969273516,
+        48.78850894926419
+      ],
+      "control_tps_by_launch": [
+        47.962678344894805,
+        48.268426148240046
+      ],
+      "counts_by_launch": {
+        "accepted": [
+          1537,
+          1537
+        ],
+        "proposed": [
+          2775,
+          2775
+        ],
+        "rounds": [
+          2798,
+          2798
+        ]
+      },
+      "comparisons": {
+        "candidate_vs_control": {
+          "pct": 1.1026182435329268,
+          "paired_95_pct": [
+            0.5916977718421085,
+            1.6116933561518754
+          ]
+        },
+        "candidate_vs_direct": {
+          "pct": -5.262606246020052,
+          "paired_95_pct": [
+            -6.004487083884232,
+            -4.550139577897071
+          ]
+        }
+      }
+    },
+    "panels": {
+      "multilingual-48": {
+        "tokens_per_second": {
+          "direct": 51.34782592783502,
+          "control": 48.115066531892616,
+          "candidate": 48.64559203336127
+        },
+        "tokens_by_launch": [
+          4374,
+          4374
+        ],
+        "candidate_tps_by_launch": [
+          48.503509969273516,
+          48.78850894926419
+        ],
+        "control_tps_by_launch": [
+          47.962678344894805,
+          48.268426148240046
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            1537,
+            1537
+          ],
+          "proposed": [
+            2775,
+            2775
+          ],
+          "rounds": [
+            2798,
+            2798
+          ]
+        },
+        "comparisons": {
+          "candidate_vs_control": {
+            "pct": 1.1026182435329268,
+            "paired_95_pct": [
+              0.5916977718421085,
+              1.6116933561518754
+            ]
+          },
+          "candidate_vs_direct": {
+            "pct": -5.262606246020052,
+            "paired_95_pct": [
+              -6.004487083884232,
+              -4.550139577897071
+            ]
+          }
+        }
+      }
+    },
+    "verified_route_counts": {
+      "multilingual-48": {
+        "pair_accepted": 1420,
+        "pair_rejected": 831,
+        "sequential_accepted": 117,
+        "sequential_rejected": 407
+      }
+    },
+    "topic_sensitivity": {
+      "candidate_vs_control": {
+        "scope": "Four semantic prompts, each repeated across 12 response languages. Whole-topic resampling keeps all languages and both timing passes together. The interval is descriptive for this small set of topics.",
+        "change_pct_per_topic": {
+          "0": -0.7795366040164398,
+          "1": 1.2000562152631344,
+          "2": 0.943732203510339,
+          "3": 2.7852155239532106
+        },
+        "change_pct_omitting_topic": {
+          "0": 1.6678117702055628,
+          "1": 1.0717719203389153,
+          "2": 1.1583497508125262,
+          "3": 0.4836683837533329
+        },
+        "topic_bootstrap_95_pct": [
+          -0.26950685924422846,
+          2.3368231776899506
+        ]
+      },
+      "candidate_vs_direct": {
+        "scope": "Four semantic prompts, each repeated across 12 response languages. Whole-topic resampling keeps all languages and both timing passes together. The interval is descriptive for this small set of topics.",
+        "change_pct_per_topic": {
+          "0": -3.5882500654895955,
+          "1": -4.649431610898991,
+          "2": -4.542669989638193,
+          "3": -7.943881048150847
+        },
+        "change_pct_omitting_topic": {
+          "0": -5.7653997732435736,
+          "1": -5.456721359803951,
+          "2": -5.5151339867058224,
+          "3": -4.276289031484481
+        },
+        "topic_bootstrap_95_pct": [
+          -7.115702487024245,
+          -3.861656872935526
+        ]
+      }
+    }
+  },
+  "host_margin": {
+    "meta": {
+      "engine": "140a72be20fbb23e24276d334e5e098f67b0d50cb0bcc98d5d2cab5a33fd52d5",
+      "weight": "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80",
+      "patch": "75182f43c134bc40fbb46bf1dfe2cfa7d6fc5beb523a41cd91f772bdfc255196",
+      "candidate": "28e7eb5331447812f9e0930c7e9bd014829b9177eea53bd62a9d5e29c9ec5a59",
+      "overlay": "d502c0ed5ec307c27ec9f0afb116ffb68bf493f49cc58325d7818e76e6f669f2",
+      "threshold": 0.5
+    },
+    "overall": {
+      "tokens_per_second": {
+        "direct": 41.9158222849751,
+        "control": 42.311761194220715,
+        "candidate": 42.526736137687756
+      },
+      "tokens_by_launch": [
+        768,
+        768
+      ],
+      "candidate_tps_by_launch": [
+        42.475489707260024,
+        42.578106374525625
+      ],
+      "control_tps_by_launch": [
+        42.32193432869917,
+        42.301592949301096
+      ],
+      "counts_by_launch": {
+        "accepted": [
+          311,
+          311
+        ],
+        "proposed": [
+          421,
+          421
+        ],
+        "rounds": [
+          433,
+          433
+        ]
+      },
+      "comparisons": {
+        "candidate_vs_control": {
+          "pct": 0.5080737303282179,
+          "paired_95_pct": [
+            0.4332986653580634,
+            0.5767018811475083
+          ]
+        },
+        "candidate_vs_direct": {
+          "pct": 1.4574779150441364,
+          "paired_95_pct": [
+            0.4049643744515774,
+            2.4230927579461117
+          ]
+        }
+      }
+    },
+    "panels": {
+      "confirmation": {
+        "tokens_per_second": {
+          "direct": 39.98617379325232,
+          "control": 41.23487174743451,
+          "candidate": 41.39536322357714
+        },
+        "tokens_by_launch": [
+          384,
+          384
+        ],
+        "candidate_tps_by_launch": [
+          41.375979203977714,
+          41.4147654139285
+        ],
+        "control_tps_by_launch": [
+          41.246754401249454,
+          41.22299593812398
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            168,
+            168
+          ],
+          "proposed": [
+            200,
+            200
+          ],
+          "rounds": [
+            204,
+            204
+          ]
+        },
+        "comparisons": {
+          "candidate_vs_control": {
+            "pct": 0.38921298731240395,
+            "paired_95_pct": [
+              0.30568676475272005,
+              0.4724756809983588
+            ]
+          },
+          "candidate_vs_direct": {
+            "pct": 3.5241917308993065,
+            "paired_95_pct": [
+              2.8596771518983317,
+              4.214995880431993
+            ]
+          }
+        }
+      },
+      "multilingual": {
+        "tokens_per_second": {
+          "direct": 44.04115565712802,
+          "control": 43.44640707268804,
+          "candidate": 43.72168966866943
+        },
+        "tokens_by_launch": [
+          384,
+          384
+        ],
+        "candidate_tps_by_launch": [
+          43.6350314588532,
+          43.80869276601041
+        ],
+        "control_tps_by_launch": [
+          43.45466798121609,
+          43.4381493044274
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            143,
+            143
+          ],
+          "proposed": [
+            221,
+            221
+          ],
+          "rounds": [
+            229,
+            229
+          ]
+        },
+        "comparisons": {
+          "candidate_vs_control": {
+            "pct": 0.6336141801572381,
+            "paired_95_pct": [
+              0.5097088452924786,
+              0.742074969184518
+            ]
+          },
+          "candidate_vs_direct": {
+            "pct": -0.7253805757181375,
+            "paired_95_pct": [
+              -2.6787652074940347,
+              1.0453608014069224
+            ]
+          }
+        }
+      }
+    }
+  },
+  "archive_sha256": "b341bf6fc9df9740bc4abe3fe9f3156291b407dbe6ad992a91ad6615ec5dd7f9"
+}

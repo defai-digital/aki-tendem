@@ -21,3 +21,18 @@ python "$BENCH/compact_margin_verify.py" --engine "$BIN" --target "$TARGET" --bu
 To count which proposals took each path, repeat a panel with `--trace-panel` and a separate output directory. This diagnostic includes logging and does not contribute to the published throughput.
 
 For the longer panel use `--panel long`, its archived serving directory and a fresh output directory. [Build instructions](compact-prepacked-model-card.md) · [Reference panels](compact-anchor-dispatch.md)
+
+## M2 Ultra results
+
+The selected threshold was 0.5 logit units. Calibration observed the same 206 proposal histories in all four runs. Of the 25 proposals below the threshold, 9 were accepted and 16 were rejected. Across all proposals, sequential verification averaged 18.19 ms on rejection and 36.54 ms on acceptance. The conditional pair averaged 25.13 and 30.21 ms respectively. Applying the selected threshold to those calibration times predicted a 0.96% reduction in verifier time, before charging the margin calculation.
+
+| Single-request greedy panel | Direct tok/s | Released order tok/s | Margin order tok/s | Margin vs released order, paired 95% interval |
+| --- | ---: | ---: | ---: | --- |
+| Short, 24 requests | 41.69 | 41.82 | 41.99 | +0.40% [−0.25%, +1.19%] |
+| Longer multilingual, 48 requests | 51.35 | 48.12 | 48.65 | +1.10% [+0.59%, +1.61%] |
+
+The longer panel contains four topics in twelve languages. Resampling whole topics gave −0.27% to +2.34% against the released verifier. One of the four topics slowed down. Against direct, the difference was −5.26% and all four topics favored direct. Each short pass reproduced 768 direct tokens and accepted 311 of 421 proposals. Each longer pass reproduced 4,374 direct tokens and accepted 1,537 of 2,775 proposals.
+
+On the longer panel the mean measured target time for a rejected proposal fell from 24.67 to 22.59 ms. Accepted proposals took 30.25 ms against 29.63 ms. Recorded draft time divided by total proposal count grew from 1.87 to 2.10 ms. The same target and draft weights produced identical speculation counts for every request. This comparison measures a scheduling change on one M2 Ultra. CPU-side compilation overlapped parts of the longer run. M5, CUDA, concurrency and cross-host timing have separate qualification requirements.
+
+A separate trace run found that 524 of the longer panel’s 2,775 proposals took the sequential path. The target rejected 407 of those 524 (77.7%). Among the 2,251 proposals sent through the conditional pair, it rejected 831 (36.9%). On the short panel 54 of 421 proposals took the sequential path and 42 of them were rejected. These counts measure how well the draft margin anticipated target rejection. The routing policy changes the cost of a decision and preserves the decision itself on these requests. [Metrics and topic sensitivity](compact-margin-verify-results.json) · [Timing and diagnostic traces](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.11/qwen4-35b-native-verifier-scheduling-measurements.tar.gz)

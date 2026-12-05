@@ -11,3 +11,7 @@ python "$BENCH/compact_host_margin.py" --control "$METAL" --candidate "$HOST" \
   --target "$TARGET" --bundle "$PREPACKED" --reference "$SHORT_SERVING" \
   --selection "$WORK/margin-calibration/summary.json" --output "$WORK/host-margin-short"
 ```
+
+## M2 Ultra result
+
+The host implementation matched all 206 calibration proposal IDs, margins and decisions. On the 24 short requests it reached **42.53 tokens/s**, compared with **42.31** using the Metal margin operation and **41.92** for direct decoding. The change from Metal was +0.51% (paired 95% interval +0.43% to +0.58%). The confirmation subset gained 0.39% and the multilingual subset gained 0.63%. Each launch reproduced 768 direct tokens and the 311/421 acceptance schedule. This comparison isolates the readout at the same frozen threshold. The longer 48-request scheduling experiment used the Metal readout, so these rate changes cannot be added together. [Metrics](compact-margin-verify-results.json) · [Timing and audit records](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.11/qwen4-35b-native-verifier-scheduling-measurements.tar.gz)
