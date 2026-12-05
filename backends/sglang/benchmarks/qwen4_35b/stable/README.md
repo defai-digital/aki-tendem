@@ -121,6 +121,8 @@ export AX_TENDEM_STABLE_NVFP4_ROUTES=1 AX_TENDEM_ORDERED_NVFP4_REDUCE=1 AX_TENDE
 export AX_TENDEM_CUDA_BASIS="$BASIS" AX_TENDEM_CUDA_NOMINATION=fp8
 ```
 
+As of v0.2.21, the FP8 loader packs at most 4,096 rows at a time using one scale for the whole vocabulary. On the RTX PRO 6000, attaching the readout to an already-loaded BF16 output head added a peak of **406.5 MiB** of live PyTorch allocations, down from **1,248.5 MiB** in v0.2.20. The corresponding incremental peak reserved by PyTorch fell from 1,270 MiB to 420 MiB. With a PyTorch allocation limit set 640 MiB above the initial reserved memory, v0.2.20 ran out of memory and v0.2.21 initialized successfully. Both produced the same packed table and scale with sufficient memory. These figures cover initialization on the pinned 248,320 × 512 table and exclude model loading, KV cache and graph capture.
+
 The single-head path logs `TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512` on initialization. For the four-head benchmark apply the parent's `paired/paired-graphs.patch` as well. The driver selects and checks its own controls. Set `PLANS` to the absolute path of `backends/mlx/benchmarks/qwen4-35b`.
 
 ```sh

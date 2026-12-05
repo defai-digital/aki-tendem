@@ -14,11 +14,21 @@ class FP8Ranked:
             raise ValueError("expected rank 256 or 512 on a single SM120 GPU")
         self.weight = ranked.weight
         self.basis = ranked.basis[:, -rank:].contiguous()
-        table = ranked.coarse[:, -rank:].contiguous()
-        self.scale_w = table.float().abs().max().clamp_min(1e-8) / 448
-        self.table = (
-            (table.float() / self.scale_w).clamp(-448, 448).to(torch.float8_e4m3fn).T
+        table = ranked.coarse[:, -rank:]
+        # BF16 extrema are exactly representable in FP32. Keep one scale for every row.
+        magnitude = torch.maximum(table.amax(), -table.amin()).float()
+        self.scale_w = magnitude.clamp_min(1e-8) / 448
+        packed = torch.empty(
+            table.shape, device=table.device, dtype=torch.float8_e4m3fn
         )
+        # Limit the FP32 workspace to 8 MiB at rank 512 during CUDA graph warmup.
+        for start in range(0, table.shape[0], 4096):
+            rows = table[start : start + 4096].float()
+            packed[start : start + 4096].copy_(
+                rows.div_(self.scale_w).clamp_(-448, 448)
+            )
+            del rows
+        self.table = packed.T
 
     def __call__(self, h):
         if h.shape != (7, 2048) or h.dtype != torch.bfloat16:
