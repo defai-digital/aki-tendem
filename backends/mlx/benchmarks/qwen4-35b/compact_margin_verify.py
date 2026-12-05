@@ -15,6 +15,22 @@ from native_pair import invoke, write
 THRESHOLDS = (0, 0.5, 1, 2, 4, 8)
 
 
+def validate_history(request, row, events):
+    """Bind every logged proposal to the emitted greedy prefix for this request."""
+    tokens = row["token_ids"]
+    consumed = 0
+    for pos, anchor, draft, _, accepted, _ in events:
+        if (
+            consumed >= len(tokens)
+            or pos != len(request["token_ids"]) + consumed
+            or anchor != tokens[consumed]
+            or bool(accepted)
+            != (consumed + 1 < len(tokens) and draft == tokens[consumed + 1])
+        ):
+            raise ValueError("proposal trace diverged from the committed token history")
+        consumed += 1 + accepted
+
+
 def capture(engine, target, bundle, prompts, serial):
     env = serving_env()
     env["AX_FLASH_NEXT_MTP_VERIFIER"] = "batched"
@@ -61,6 +77,7 @@ def capture(engine, target, bundle, prompts, serial):
             )
         ):
             raise ValueError("invalid timed proposal trace")
+        validate_history(request, row, chunk)
         offset += count
         traces.append(chunk)
     if offset != len(events):
@@ -85,6 +102,12 @@ def calibrate(engine, target, bundle, output):
                 raise ValueError("calibration diverged from direct")
         write(output / f"calibration-{i}.json", {"rows": rows, "events": traces})
         runs.append(traces)
+    return select_threshold(runs)
+
+
+def select_threshold(runs):
+    if len(runs) != 4 or not any(runs[0]):
+        raise ValueError("expected four calibration runs with observed proposals")
     costs = {t: 0 for t in THRESHOLDS}
     count = {t: {"total": 0, "accepted": 0} for t in THRESHOLDS}
     for aligned in zip(*runs, strict=True):
@@ -107,6 +130,30 @@ def calibrate(engine, target, bundle, output):
     }
 
 
+def load_threshold(path, meta):
+    selection = json.loads(path.read_bytes())
+    if selection["meta"] != meta:
+        raise ValueError("calibration engine, checkpoint or patch differs")
+    prompts = requests("validation")
+    runs = []
+    for i in range(4):
+        batch = json.loads((path.parent / f"calibration-{i}.json").read_bytes())
+        for request, row, events in zip(
+            prompts, batch["rows"], batch["events"], strict=True
+        ):
+            validate_history(request, row, events)
+        runs.append(batch["events"])
+    # JSON turns the numeric threshold keys in the summaries into strings.
+    result = json.loads(json.dumps(select_threshold(runs)))
+    if selection["result"] != result:
+        raise ValueError("calibration selection differs from the recorded timings")
+    if result["selected"] == 0:
+        raise ValueError(
+            "the released pair schedule won calibration; skip the timed trial"
+        )
+    return result["selected"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("engine", "target", "bundle", "output"):
@@ -122,16 +169,14 @@ if __name__ == "__main__":
     }
     if meta["weight"] != DISK_WEIGHT:
         raise ValueError("expected the released prepacked MTP")
-    args.output.mkdir(parents=True, exist_ok=False)
     if args.panel == "calibration":
+        args.output.mkdir(parents=True, exist_ok=False)
         result = calibrate(args.engine, args.target, args.bundle, args.output)
     else:
         if args.selection is None or args.reference is None:
             parser.error("timed panels require --selection and --reference")
-        selection = json.loads(args.selection.read_bytes())
-        threshold = selection["result"]["selected"]
-        if selection["meta"] != meta or threshold not in THRESHOLDS[1:]:
-            raise ValueError("missing qualified calibration on this binary")
+        threshold = load_threshold(args.selection, meta)
+        args.output.mkdir(parents=True, exist_ok=False)
         result = compare_schedules(
             args.engine,
             args.engine,
