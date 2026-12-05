@@ -38,11 +38,27 @@ def analyze(directory, plans, direct_dir=None, variant="weightonly"):
     direct = {}
     if direct_dir:
         for rep in range(2):
+            expected = {
+                (*case, mode)
+                for case in expected_cases
+                for mode in ("natural", "fixed64")
+            }
             for r in json.loads((direct_dir / f"direct-{rep}-stable.json").read_text()):
-                key = (rep, r["panel"], r["domain"], r["id"], r["mode"])
-                if key in direct or r["rep"] != rep or r["arm"] != "direct":
+                key = (r["panel"], r["domain"], r["id"], r["mode"])
+                if (
+                    key not in expected
+                    or r["rep"] != rep
+                    or r["arm"] != "direct"
+                    or r["ns"] <= 0
+                    or not r["token_ids"]
+                    or len(r["token_ids"]) != r["meta"]["completion_tokens"]
+                    or (r["mode"] == "fixed64" and len(r["token_ids"]) != 64)
+                ):
                     raise ValueError("invalid direct control")
-                direct[key] = r["token_ids"]
+                expected.remove(key)
+                direct[(rep, *key)] = r["token_ids"]
+            if expected:
+                raise ValueError("incomplete direct control")
     report = {}
     for (p, m), cases in groups.items():
         summary = estimate(cases, "ranked", "stock", 42)

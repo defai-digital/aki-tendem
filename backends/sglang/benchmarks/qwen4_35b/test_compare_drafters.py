@@ -147,3 +147,33 @@ class TestStandaloneDrafts(unittest.TestCase):
                                 quantized=quantized,
                             )
                         measure.assert_not_called()
+
+
+class TestDirectControl(unittest.TestCase):
+    def test_requested_direct_control_cannot_be_empty(self):
+        from stable.analyze_drafters import analyze
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            plan = base / "panel.json"
+            plan.write_text(json.dumps({"cases": [{"domain": "math", "id": "0"}]}))
+            for i, arm in enumerate(("ranked", "stock", "stock", "ranked")):
+                rows = []
+                for mode, length in (("natural", 1), ("fixed64", 64)):
+                    rows.append(
+                        {
+                            "arm": arm,
+                            "panel": plan.stem,
+                            "domain": "math",
+                            "id": "0",
+                            "mode": mode,
+                            "ns": 10,
+                            "token_ids": [1] * length,
+                            "meta": {"spec_verify_ct": 1, "completion_tokens": length},
+                        }
+                    )
+                (base / f"{arm}-{i}-combined.json").write_text(json.dumps(rows))
+            for rep in range(2):
+                (base / f"direct-{rep}-stable.json").write_text("[]")
+            with self.assertRaisesRegex(ValueError, "incomplete direct control"):
+                analyze(base, [plan], direct_dir=base, variant="combined")

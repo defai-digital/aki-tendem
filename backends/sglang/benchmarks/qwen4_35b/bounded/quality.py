@@ -14,13 +14,16 @@ from score import observed
 
 
 def launches(layout):
+    direct = {f"direct-{i}-stable": ("direct",) for i in range(2)}
+    if layout == "direct":
+        return direct
     if layout == "stable":
         return {
             **{
                 f"ranked-{i}-stable": ("stock", "ranked", "fp8_r512", "stock_repeat")
                 for i in range(2)
             },
-            **{f"direct-{i}-stable": ("direct",) for i in range(2)},
+            **direct,
         }
     if layout in ("weightonly", "fp8", "combined"):
         return {
@@ -127,7 +130,7 @@ if __name__ == "__main__":
     p.add_argument("--plans", type=Path, nargs=2, required=True)
     p.add_argument(
         "--layout",
-        choices=("bounded", "stable", "weightonly", "fp8", "combined"),
+        choices=("bounded", "stable", "weightonly", "fp8", "combined", "direct"),
         default="bounded",
     )
     p.add_argument("--image", required=True)

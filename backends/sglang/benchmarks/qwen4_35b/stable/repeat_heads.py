@@ -68,8 +68,13 @@ def measure(base, cases, control, log, *, rep):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("target", "parent", "basis", "paired-shortlist", "output"):
+    for name in ("target", "parent", "basis", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    layout = parser.add_mutually_exclusive_group(required=True)
+    layout.add_argument("--paired-shortlist", type=Path)
+    layout.add_argument(
+        "--direct-only", action="store_true", help="repeat only the direct control"
+    )
     parser.add_argument("--plans", type=Path, nargs=2, required=True)
     parser.add_argument("--port", type=int, default=31465)
     args = parser.parse_args()
@@ -95,7 +100,7 @@ def main():
         AX_TENDEM_GRAPH_THIRD_HEAD="fp8_r512",
     )
     os.environ.pop("AX_TENDEM_BOUNDED_QSA", None)
-    for lane in ("ranked", "direct"):
+    for lane in ("direct",) if args.direct_only else ("ranked", "direct"):
         for rep in (0, 1):
             panel.run(
                 args,
