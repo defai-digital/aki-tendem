@@ -26,7 +26,16 @@ REFERENCES = {
 
 
 def compare_schedules(
-    control, candidate, candidate_args, target, bundle, reference, panel, output
+    control,
+    candidate,
+    candidate_args,
+    target,
+    bundle,
+    reference,
+    panel,
+    output,
+    *,
+    control_args=None,
 ):
     protocol, direct_hash, native_name, native_hash = REFERENCES[panel]
     cases = archived(reference / "protocol.json", protocol)["plan"]
@@ -44,7 +53,7 @@ def compare_schedules(
             batch.reverse()
         command = {
             "direct": ["direct"],
-            "control": [DISK, bundle],
+            "control": [DISK, bundle] if control_args is None else control_args,
             "candidate": candidate_args,
         }[arm]
         rows = invoke(
