@@ -336,7 +336,7 @@
          Qwen4ExpTargetSchedule::CanonicalSingleton
 --- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
 +++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
-@@ -30,48 +30,24 @@
+@@ -30,48 +30,67 @@
      pub rejection_us: u64,
  }
 
@@ -350,9 +350,52 @@
 +        Self::open_selected(root, compact, false)
 +    }
 +    pub fn open_pair(root: &Path, mode: PairMode) -> Result<Self, String> {
-+        let mut probe = Self::open_selected(root, None, true)?;
++        Self::open_pair_with_bundle(root, None, mode)
++    }
++    pub fn open_pair_with_bundle(
++        root: &Path,
++        compact: Option<&Path>,
++        mode: PairMode,
++    ) -> Result<Self, String> {
++        let mut probe = Self::open_selected(root, compact, true)?;
 +        probe.trunk.pair_mode = Some(mode);
 +        Ok(probe)
++    }
++    /// Pack the proposal projection once, leaving verification on the original target.
++    pub fn quantize_draft_readout(&mut self, bits: i32) -> Result<(), String> {
++        let dense = &self.head.graph.lm_head;
++        if !matches!(bits, 4 | 8)
++            || dense.weight.dtype() != MlxDtype::Bfloat16
++            || dense.weight.shape() != [248320, 2048]
++            || dense.scales.is_some()
++            || dense.linear_bias.is_some()
++            || dense.decode_q2_weight.is_some()
++        {
++            return Err(
++                "expected the BF16 Qwen MTP vocabulary projection and affine 4 or 8 bits".into(),
++            );
++        }
++        let parts = mlx_sys::quantize(
++            &dense.weight,
++            Some(64),
++            Some(bits),
++            mlx_sys::MlxQuantizationMode::Affine,
++            None,
++            None,
++        );
++        let [weight, scales, biases] = parts.as_slice() else {
++            return Err("missing affine quantization components".into());
++        };
++        try_eval(&[weight, scales, biases])?;
++        let mut packed = crate::weights::QuantizedWeight::new(
++            weight.clone(),
++            Some(scales.clone()),
++            Some(biases.clone()),
++        );
++        packed.bits = bits;
++        packed.group_size = 64;
++        self.head.graph.lm_head = packed;
++        Ok(())
 +    }
 +    fn open_selected(root: &Path, compact: Option<&Path>, pair: bool) -> Result<Self, String> {
 +        use sha2::{Digest, Sha256};
@@ -396,7 +439,7 @@
          let head = if let Some(dir) = compact {
              let runtime =
                  std::fs::read(dir.join("mtplx_runtime.json")).map_err(|e| e.to_string())?;
-@@ -174,3 +150,66 @@
+@@ -174,3 +193,66 @@
          Ok((ids, stats))
      }
  }
