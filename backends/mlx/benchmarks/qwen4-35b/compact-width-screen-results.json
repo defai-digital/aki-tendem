@@ -1,0 +1,637 @@
+{
+  "device": "M2 Ultra",
+  "sampling": "greedy",
+  "concurrency": 1,
+  "capture_sha256": {
+    "train": "118a6b6db99bb66100d3be6eea0bfd44c3b3c26ad7101566b9e58b1348938303",
+    "validation": "52bdb4e56e669b32a01040207a727660538a896a4e40a41230310c4d45cc2a08"
+  },
+  "fitted_weight": "574815000fc611617d98d27225afd7d3a809c3c14ac93c24adb42c3ce635bb6c",
+  "initial": {
+    "passed": true,
+    "engine": "b85ceac07da2cec9dab04d42cdce135abe6082858ccd906ce22d1d22f0c75601",
+    "protocol_sha256": "acb61190836d0048e160c114487be05b86f29d12fdc26b990aa8f54b8748888e",
+    "launch_sha256": {
+      "0-direct.json": "6ac0a95e25ed6be841fd488a338569189c9587de6680cc23f334fc0e4e742827",
+      "1-compact-q4-shared-prompt.json": "83d024bd090c2f44508dc64d969bca2c6d0cd5ec27ad108441fe0e35a2a30487",
+      "2-compact-width384.json": "66de2336351ce1cb16e1b853d7104fd100ab5e3f0814226dc45bfd4c71e037f7",
+      "3-full-q4-shared-prompt.json": "38451ce4938f016ee610dda752d2648dc66a6c7dae0f8e4034307e5a43b73342",
+      "4-full-q4-shared-prompt.json": "6e5e25b524ce197565b10e7037d420ef55767075de29569270f17b728b7798d0",
+      "5-compact-width384.json": "f2eb5286bf649526577ba4f85df54fd0e6c5b336b94c13914117b0c2fdf14bcd",
+      "6-compact-q4-shared-prompt.json": "ac1df84f6c10c85ce652632f4f0656f6b8d04af34b8eef063e55c9c58461c727",
+      "7-direct.json": "1c3d451e73ea4e803993adb84ed42c31fd62a757feb4586609d23d3c79b30d13"
+    },
+    "panels": {
+      "confirmation": {
+        "arms": {
+          "direct": {
+            "tps_by_launch": [
+              40.04865842330453,
+              39.851448706155985
+            ],
+            "tokens_per_second": 39.949810187881745,
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ],
+            "counts_by_launch": {}
+          },
+          "compact-q4-shared-prompt": {
+            "tps_by_launch": [
+              40.063127432335946,
+              41.09690181961104
+            ],
+            "tokens_per_second": 40.57343078480417,
+            "counts_by_launch": {
+              "accepted": [
+                167,
+                167
+              ],
+              "proposed": [
+                201,
+                201
+              ],
+              "rounds": [
+                205,
+                205
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "compact-width384": {
+            "tps_by_launch": [
+              41.166895123655486,
+              41.26697807744953
+            ],
+            "tokens_per_second": 41.21687584520249,
+            "counts_by_launch": {
+              "accepted": [
+                168,
+                168
+              ],
+              "proposed": [
+                200,
+                200
+              ],
+              "rounds": [
+                204,
+                204
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "full-q4-shared-prompt": {
+            "tps_by_launch": [
+              40.94242860144236,
+              41.028223186837565
+            ],
+            "tokens_per_second": 40.98528099568714,
+            "counts_by_launch": {
+              "accepted": [
+                168,
+                168
+              ],
+              "proposed": [
+                198,
+                198
+              ],
+              "rounds": [
+                204,
+                204
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          }
+        },
+        "comparisons": {
+          "compact-q4-shared-prompt_vs_direct": {
+            "pct": 1.561010162475296,
+            "paired_95_pct": [
+              0.13563889746909866,
+              2.9670008408203192
+            ]
+          },
+          "compact-width384_vs_direct": {
+            "pct": 3.171643748397801,
+            "paired_95_pct": [
+              2.5261558409957585,
+              3.904307776191454
+            ]
+          },
+          "full-q4-shared-prompt_vs_direct": {
+            "pct": 2.5919292305411012,
+            "paired_95_pct": [
+              1.8858155415644173,
+              3.353122970394168
+            ]
+          },
+          "compact-width384_vs_compact-q4-shared-prompt": {
+            "pct": 1.5858778711888233,
+            "paired_95_pct": [
+              0.33008241136869737,
+              2.9019821818539033
+            ]
+          },
+          "full-q4-shared-prompt_vs_compact-q4-shared-prompt": {
+            "pct": 1.015073664998578,
+            "paired_95_pct": [
+              -0.328534914137385,
+              2.39307576992252
+            ]
+          }
+        }
+      },
+      "multilingual": {
+        "arms": {
+          "direct": {
+            "tps_by_launch": [
+              43.957953112946,
+              43.98905483124681
+            ],
+            "tokens_per_second": 43.9734984726661,
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ],
+            "counts_by_launch": {}
+          },
+          "compact-q4-shared-prompt": {
+            "tps_by_launch": [
+              42.093514170377766,
+              41.93287780531419
+            ],
+            "tokens_per_second": 42.01304244060223,
+            "counts_by_launch": {
+              "accepted": [
+                135,
+                135
+              ],
+              "proposed": [
+                227,
+                227
+              ],
+              "rounds": [
+                237,
+                237
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "compact-width384": {
+            "tps_by_launch": [
+              42.90798355472285,
+              42.81705006100674
+            ],
+            "tokens_per_second": 42.862468578660724,
+            "counts_by_launch": {
+              "accepted": [
+                143,
+                143
+              ],
+              "proposed": [
+                221,
+                221
+              ],
+              "rounds": [
+                229,
+                229
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "full-q4-shared-prompt": {
+            "tps_by_launch": [
+              43.11235621257475,
+              43.450200310068304
+            ],
+            "tokens_per_second": 43.280618977222275,
+            "counts_by_launch": {
+              "accepted": [
+                150,
+                150
+              ],
+              "proposed": [
+                215,
+                215
+              ],
+              "rounds": [
+                222,
+                222
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          }
+        },
+        "comparisons": {
+          "compact-q4-shared-prompt_vs_direct": {
+            "pct": -4.458267138518657,
+            "paired_95_pct": [
+              -7.297075021526834,
+              -1.5751669864117608
+            ]
+          },
+          "compact-width384_vs_direct": {
+            "pct": -2.5265897247088276,
+            "paired_95_pct": [
+              -5.737611762107587,
+              0.09871617027784715
+            ]
+          },
+          "full-q4-shared-prompt_vs_direct": {
+            "pct": -1.5756751668837943,
+            "paired_95_pct": [
+              -3.786719599513651,
+              0.40589226390857364
+            ]
+          },
+          "compact-width384_vs_compact-q4-shared-prompt": {
+            "pct": 2.021815342841249,
+            "paired_95_pct": [
+              0.3989138095441586,
+              3.7613307057872842
+            ]
+          },
+          "full-q4-shared-prompt_vs_compact-q4-shared-prompt": {
+            "pct": 3.017102459104559,
+            "paired_95_pct": [
+              1.3334248833581215,
+              4.712889046926465
+            ]
+          }
+        }
+      }
+    },
+    "checkpoint_bytes": {
+      "compact-q4-shared-prompt": 911946840,
+      "compact-width384": 1314600064,
+      "full-q4-shared-prompt": 1717253368
+    }
+  },
+  "width_checked": {
+    "passed": false,
+    "engine": "cb1274c896e32f29ee07e5d2aaca49d3141cb7bbfd4fdf83aadc17fa3098fd0e",
+    "protocol_sha256": "dacf81aecd2865005d41a4da4288d404d71564443b58257b238f3d27ea90580f",
+    "launch_sha256": {
+      "0-direct.json": "3cffc48d0eac7db2fa8cd268176447d6d186531059b15fa6cf2614c8e01a254f",
+      "1-compact-q4-shared-prompt.json": "c49389a04db6a196d945a3a652371b0b84d851fdd7d714cab3d17cec8ad45d89",
+      "2-compact-width384.json": "6867c978c60fd07514025d2a4d2aa2e26ba2d390bad5fa5ad4edfb21a5bbe2a8",
+      "3-full-q4-shared-prompt.json": "ddc954aec691b25346943f3df922c49c95402c459c11f64884958a5d9bb1d0ba",
+      "4-full-q4-shared-prompt.json": "064da650b109cc2d1dc6093d522a61f1633091b9d2e5747361c65931e346187b",
+      "5-compact-width384.json": "dd3f97df536e59a9890e43ce9070f28551ae948cde00e7f2e07d389e781990d3",
+      "6-compact-q4-shared-prompt.json": "ff136b7734ac964ea23038796b76421b107bdd4b3f2229cfdc71e52d9191e9e4",
+      "7-direct.json": "767dd12bae368899a8c8a452a071f58150cfb80582de9980ce3ee9ab1deae8dd"
+    },
+    "panels": {
+      "confirmation": {
+        "arms": {
+          "direct": {
+            "tps_by_launch": [
+              39.929045362676575,
+              39.84730561053945
+            ],
+            "tokens_per_second": 39.88813361087042,
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ],
+            "counts_by_launch": {}
+          },
+          "compact-q4-shared-prompt": {
+            "tps_by_launch": [
+              41.12367624953046,
+              40.846440008432914
+            ],
+            "tokens_per_second": 40.98458929999323,
+            "counts_by_launch": {
+              "accepted": [
+                167,
+                167
+              ],
+              "proposed": [
+                201,
+                201
+              ],
+              "rounds": [
+                205,
+                205
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "compact-width384": {
+            "tps_by_launch": [
+              40.93598131183844,
+              41.100698651670974
+            ],
+            "tokens_per_second": 41.01817461790738,
+            "counts_by_launch": {
+              "accepted": [
+                168,
+                168
+              ],
+              "proposed": [
+                200,
+                200
+              ],
+              "rounds": [
+                204,
+                204
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "full-q4-shared-prompt": {
+            "tps_by_launch": [
+              41.030136543400715,
+              41.0533533242452
+            ],
+            "tokens_per_second": 41.04174165046528,
+            "counts_by_launch": {
+              "accepted": [
+                168,
+                168
+              ],
+              "proposed": [
+                198,
+                198
+              ],
+              "rounds": [
+                204,
+                204
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          }
+        },
+        "comparisons": {
+          "compact-q4-shared-prompt_vs_direct": {
+            "pct": 2.748826755895162,
+            "paired_95_pct": [
+              1.6194010963479917,
+              3.8778317302844867
+            ]
+          },
+          "compact-width384_vs_direct": {
+            "pct": 2.8330255259900072,
+            "paired_95_pct": [
+              2.0418608482984846,
+              3.666748382920153
+            ]
+          },
+          "full-q4-shared-prompt_vs_direct": {
+            "pct": 2.8921083419167104,
+            "paired_95_pct": [
+              2.2723929686239726,
+              3.488432265319716
+            ]
+          },
+          "compact-width384_vs_compact-q4-shared-prompt": {
+            "pct": 0.0819462107289004,
+            "paired_95_pct": [
+              -0.47963978489882125,
+              0.6417786880330909
+            ]
+          },
+          "full-q4-shared-prompt_vs_compact-q4-shared-prompt": {
+            "pct": 0.1394483913299993,
+            "paired_95_pct": [
+              -0.8092493705775122,
+              1.2086884577868582
+            ]
+          }
+        }
+      },
+      "multilingual": {
+        "arms": {
+          "direct": {
+            "tps_by_launch": [
+              43.95185932245977,
+              43.93709515331465
+            ],
+            "tokens_per_second": 43.94447599779571,
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ],
+            "counts_by_launch": {}
+          },
+          "compact-q4-shared-prompt": {
+            "tps_by_launch": [
+              42.22691943135267,
+              41.9703742637136
+            ],
+            "tokens_per_second": 42.09825600704319,
+            "counts_by_launch": {
+              "accepted": [
+                135,
+                135
+              ],
+              "proposed": [
+                227,
+                227
+              ],
+              "rounds": [
+                237,
+                237
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "compact-width384": {
+            "tps_by_launch": [
+              42.683610670514206,
+              42.79156612883854
+            ],
+            "tokens_per_second": 42.737520225608655,
+            "counts_by_launch": {
+              "accepted": [
+                143,
+                143
+              ],
+              "proposed": [
+                221,
+                221
+              ],
+              "rounds": [
+                229,
+                229
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          },
+          "full-q4-shared-prompt": {
+            "tps_by_launch": [
+              43.31790117762124,
+              43.053062723895074
+            ],
+            "tokens_per_second": 43.18507591495976,
+            "counts_by_launch": {
+              "accepted": [
+                150,
+                150
+              ],
+              "proposed": [
+                215,
+                215
+              ],
+              "rounds": [
+                222,
+                222
+              ]
+            },
+            "exact_direct": [
+              12,
+              12
+            ],
+            "tokens_by_launch": [
+              384,
+              384
+            ]
+          }
+        },
+        "comparisons": {
+          "compact-q4-shared-prompt_vs_direct": {
+            "pct": -4.201256127949127,
+            "paired_95_pct": [
+              -6.9252714863617255,
+              -1.3582327816321516
+            ]
+          },
+          "compact-width384_vs_direct": {
+            "pct": -2.746547193434734,
+            "paired_95_pct": [
+              -5.967978677465179,
+              -0.0530312309576972
+            ]
+          },
+          "full-q4-shared-prompt_vs_direct": {
+            "pct": -1.728089971704394,
+            "paired_95_pct": [
+              -3.9703639824229553,
+              0.3197700571484267
+            ]
+          },
+          "compact-width384_vs_compact-q4-shared-prompt": {
+            "pct": 1.5185052284790945,
+            "paired_95_pct": [
+              -0.06632170947626163,
+              3.182118879839149
+            ]
+          },
+          "full-q4-shared-prompt_vs_compact-q4-shared-prompt": {
+            "pct": 2.5816269152212357,
+            "paired_95_pct": [
+              0.9171195388639081,
+              4.358869822982426
+            ]
+          }
+        }
+      }
+    },
+    "checkpoint_bytes": {
+      "compact-q4-shared-prompt": 911946840,
+      "compact-width384": 1314600064,
+      "full-q4-shared-prompt": 1717253368
+    }
+  },
+  "loader_negative_tests": {
+    "384_as_released": "Error: \"invalid compact MTP provenance or channel count\"",
+    "released_as_384": "Error: \"invalid compact MTP provenance or channel count\"",
+    "512_as_released": "Error: \"invalid compact MTP provenance or channel count\"",
+    "384_claims_released_width": "Error: \"expected the released fitted Qwen4 compact MTP checkpoint\"",
+    "256_bytes_claim_384": "Error: \"invalid layer tensor layout: qwen4_exp mtp: mtp.layers.0.mlp.experts.gate_up_proj shape [256, 512, 2048] disagrees with manifest geometry [256, 768, 2048]\""
+  }
+}
