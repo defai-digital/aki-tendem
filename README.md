@@ -16,8 +16,54 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 [Documentation](docs/README.md) · [Results record](docs/results.md) · [Qwen4 on CUDA](backends/sglang/benchmarks/qwen4_35b/stable/README.md) · [Qwen4 on MLX](backends/mlx/benchmarks/qwen4-35b/README.md)
 
+## Quick start
+
+Serve the published BF16 drafter on Linux. Use Python 3.11 or 3.12 and an NVIDIA GPU that [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang#supported-platforms) supports, with a CUDA 13 driver. The target pack is about 20.1 GB of weights and this drafter about 3.7 GB, plus the server's caches.
+
+The wheel below is ax-engine-sglang 0.6.4, the release the published numbers were taken on. It installs SGLang 0.5.23 with the add-on. Newer engine releases are on the [release page](https://github.com/defai-digital/ax-engine-sglang/releases).
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install \
+  https://github.com/defai-digital/ax-engine-sglang/releases/download/v0.6.4/ax_engine_sglang-0.6.4-py3-none-any.whl
+```
+
+The launcher accepts Hugging Face repository names, downloads what is missing, and fills the tree settings.
+
+```sh
+ax-engine-sglang serve RadixArk/Qwen3.8-27B-NVFP4 \
+  --speculative-algorithm FC1_DFLASH_TREE \
+  --speculative-draft-model-path AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2 \
+  --speculative-num-draft-tokens 16
+```
+
+The server speaks the OpenAI API on port 30000.
+
+```sh
+curl -s http://127.0.0.1:30000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "RadixArk/Qwen3.8-27B-NVFP4",
+    "temperature": 0,
+    "max_tokens": 256,
+    "chat_template_kwargs": {"enable_thinking": false},
+    "messages": [{"role": "user", "content": "Write a Python function that merges two sorted lists."}]
+  }'
+```
+
+Keep 16 draft tokens. The drafter was trained on 16-token blocks, and the `config.json` it shares with the public drafter says 8. The published numbers are greedy requests with thinking off. They were taken with the [explicit launch](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2#the-measured-launch) on ax-engine-sglang 0.6.4, which pins the target revision, two request slots, the context length and the CUTLASS FP4 backend. This launcher line is the engine's public-drafter command with the Tendem repository name in its place.
+
+| If you want | Start here |
+|---|---|
+| Published BF16 drafter | The commands above. [Model card](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2) |
+| Experimental 4-bit drafter | Same engine, plus the opt-in switch. Stock SGLang 0.5.23 does not load it. [Model card](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4#quick-start) |
+| The same BF16 file on Apple Silicon | AX Engine loads it in the public drafter's place. The recorded check is a development run on M2 Ultra. [Record](backends/mlx/benchmarks/results/ax-draft-scale/TENDEM-DFLASH2-MLX.md) |
+| This repository's source | [Prepare a workspace](#prepare-a-workspace) |
+
 ## Contents
 
+- [Quick start](#quick-start)
 - [How a token is chosen](#how-a-token-is-chosen)
 - [Drafters](#drafters)
 - [Measured throughput](#measured-throughput): [Qwen4 on RTX PRO 6000](#qwen4-35b-on-rtx-pro-6000) · [Qwen4 on M2 Ultra](#qwen4-35b-on-apple-m2-ultra) · [Earlier Qwen4 studies](#earlier-qwen4-studies) · [Published 27B drafter](#qwen38-27b-published-drafter) · [4-bit drafter](#a-4-bit-drafter) · [Tendem v2](#tendem-v2) · [MLX tree shape](#mlx-tree-shape) · [Native drafter](#native-drafter)

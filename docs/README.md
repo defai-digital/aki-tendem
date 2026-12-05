@@ -8,6 +8,26 @@ DFlash2 drafter on the same route, host and prompts.
 
 [README](../README.md) · [Results record](results.md) · [MLX lab notebook](../backends/mlx/benchmarks/results/ax-draft-scale/README.md)
 
+## Install
+
+The published drafter is served by [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang). Linux, Python 3.11 or 3.12, a CUDA 13 driver, and an NVIDIA GPU from the engine's supported list. The 0.6.4 wheel is the release the published numbers were taken on. It installs SGLang 0.5.23 with the add-on.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install \
+  https://github.com/defai-digital/ax-engine-sglang/releases/download/v0.6.4/ax_engine_sglang-0.6.4-py3-none-any.whl
+
+ax-engine-sglang serve RadixArk/Qwen3.8-27B-NVFP4 \
+  --speculative-algorithm FC1_DFLASH_TREE \
+  --speculative-draft-model-path AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2 \
+  --speculative-num-draft-tokens 16
+```
+
+Keep 16 draft tokens. The full request, the 4-bit drafter and the Apple Silicon note are in the [README quick start](../README.md#quick-start). The published timings used the explicit launch on the [model card](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2#the-measured-launch), which pins the target revision, two request slots, the context length and the CUTLASS FP4 backend.
+
+To build the overlays in this repository, follow [Prepare a workspace](../README.md#prepare-a-workspace).
+
 ## How to read a number
 
 Compare numbers inside one study. A tok/s from a four-head server does not
