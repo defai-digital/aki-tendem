@@ -4,13 +4,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from compact_depth import MODES, RELEASED, select as select_depth, validate_launches
-from compact_mtp import digest
 from compact_caps import paired_interaction
 from compact_conditional import audit_states
+from compact_depth import MODES, RELEASED, validate_launches
+from compact_depth import select as select_depth
+from compact_handoff import check_handoff
+from compact_mtp import digest
 from compact_pair import ARMS, launches, panel_metrics, validate
-from compact_readout import select
+from compact_prefix_attribution import replay
 from compact_prompt_cache import CANDIDATE, passes_length_screen
+from compact_readout import select
 
 
 class CompactPairTest(unittest.TestCase):
@@ -29,6 +32,32 @@ class CompactPairTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "two mirrored"):
             passes_length_screen(summary)
 
+    def test_handoff_counts_stop_forward_and_handles_a_binding_cap(self):
+        stats = {"rounds": 8, "proposed": 8, "accepted": 4, "direct_tail_steps": 3}
+        row = {"stats": stats, "token_ids": [1] * 16}
+        self.assertEqual(check_handoff(row, row, 16), 3)
+        row["token_ids"].pop()
+        self.assertEqual(check_handoff(row, row, 16), 3)
+        stats["direct_tail_steps"] = 2
+        with self.assertRaisesRegex(ValueError, "EOS"):
+            check_handoff(row, row, 16)
+        stats["accepted"] = 5
+        with self.assertRaisesRegex(ValueError, "threshold"):
+            check_handoff(row, row, 16)
+
+    def test_prefix_replay_accepts_one_proposal_then_commits_singleton_at_cap(self):
+        row = {
+            "first": 10,
+            "anchors": [[10, 20, 20, 1, 2], [20, 30, 8, 2, 1], [30, 40, 40, 1, 1]],
+        }
+        self.assertEqual(replay(row, [10, 20, 30, 40], 4), (2, 1, 1))
+        row["anchors"][-1] = [30, 248046, 248046, 1, 1]
+        self.assertEqual(replay(row, [10, 20, 30], 8), (2, 2, 1))
+        row["anchors"][1][0] = 10
+        with self.assertRaisesRegex(ValueError, "prefix"):
+            replay(row, [10, 20, 30], 8)
+        self.assertEqual(replay({"first": 248044, "anchors": []}, [], 2), (0, 0, 0))
+
     def test_depth_tie_favors_release(self):
         arms = {name: {"tokens_per_second": 41.0} for name in MODES}
         study = {"all_requests": {"arms": arms}}
@@ -40,14 +69,14 @@ class CompactPairTest(unittest.TestCase):
         with TemporaryDirectory() as temp:
             directory = Path(temp)
             path = directory / "0-compact-prefix0.json"
-            stats = dict(
-                rounds=3,
-                proposed=3,
-                accepted=1,
-                accepted_verify_us=3,
-                rejected_verify_us=7,
-                verify_us=9,
-            )
+            stats = {
+                "rounds": 3,
+                "proposed": 3,
+                "accepted": 1,
+                "accepted_verify_us": 3,
+                "rejected_verify_us": 7,
+                "verify_us": 9,
+            }
             path.write_text(json.dumps([{"stats": stats}]))
             study = {"raw_sha256": {path.name: digest(path)}}
             with self.assertRaisesRegex(ValueError, "schedule"):

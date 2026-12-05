@@ -1,8 +1,9 @@
+import json
 import unittest
 from unittest.mock import patch
 
 import torch
-from compact_mtp import fit_expert, requests, serving_env
+from compact_mtp import HERE, fit_expert, requests, serving_env
 from compact_mtp_bench import cases, validate_row
 
 
@@ -37,6 +38,20 @@ class CompactMtpTests(unittest.TestCase):
         ]
         prompts.extend(tuple(c["request"]["token_ids"]) for c in cases())
         self.assertEqual(len(set(prompts)), 48 + 12 + 52)
+
+    def test_mixed_fit_changes_only_training_and_excludes_serving(self):
+        from compact_pair import plan
+
+        original = {tuple(r["token_ids"]) for r in requests("train")}
+        mixed = {tuple(r["token_ids"]) for r in requests("train", mixed_train=True)}
+        valid = requests("validation", mixed_train=True)
+        self.assertEqual(valid, requests("validation"))
+        self.assertEqual((len(mixed), len(original & mixed)), (48, 24))
+        holdout = json.loads((HERE / "multilingual-holdout.json").read_bytes())["cases"]
+        excluded = {tuple(c["request"]["token_ids"]) for c in plan() + holdout}
+        self.assertTrue(
+            mixed.isdisjoint(excluded | {tuple(r["token_ids"]) for r in valid})
+        )
 
     def test_rejects_impossible_acceptance_count(self):
         with self.assertRaisesRegex(ValueError, "counters"):

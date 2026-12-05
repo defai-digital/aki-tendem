@@ -15,6 +15,7 @@ from safetensors.torch import load_file, save_file
 
 HERE = Path(__file__).resolve().parent
 PLAN = "e3586109ec7c012c2d289983bd10f1a246d8ef722d3ad647d4197f0a0008928b"
+MIXED_PLAN = "508da1e60fb1a2cfc0d96ccf96555c31a3677635df66631a16a790da99fcfc10"
 PARENT = "d010f6c531bdff3db48de090fdc9d41dcb75a546cec910bb927e62b556cb610b"
 INDEX = "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d"
 RUNTIME = "7da8fde052c125b5e242a493d6b142c080576d61bfde165ca8fa1b9616a9f567"
@@ -28,9 +29,17 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def requests(split):
-    path = HERE / "mlp-calibration.json"
-    if digest(path) != PLAN:
+def calibration(split, mixed_train):
+    if split not in ("train", "validation"):
+        raise ValueError("unknown capture split")
+    if split == "train" and mixed_train:
+        return HERE / "mlp-multilingual-calibration.json", MIXED_PLAN
+    return HERE / "mlp-calibration.json", PLAN
+
+
+def requests(split, *, mixed_train=False):
+    path, expected = calibration(split, mixed_train)
+    if digest(path) != expected:
         raise ValueError("unexpected calibration plan")
     return [dict(r, max_new_tokens=32) for r in json.loads(path.read_bytes())[split]]
 
@@ -55,7 +64,7 @@ def capture(args, work):
     for split in ("train", "validation"):
         path = work / f"{split}.bin"
         path.touch(exist_ok=False)
-        cases = requests(split)
+        cases = requests(split, mixed_train=args.mixed_train)
         result = subprocess.run(
             [args.engine, args.target, "mtp"],
             check=False,
@@ -77,7 +86,7 @@ def capture(args, work):
         (work / f"{split}.json").write_text(
             json.dumps(
                 {
-                    "plan": PLAN,
+                    "plan": calibration(split, args.mixed_train)[1],
                     "parent": PARENT,
                     "target_index": INDEX,
                     "engine": engine_sha,
@@ -90,19 +99,19 @@ def capture(args, work):
         )
 
 
-def read_capture(root, split):
+def read_capture(root, split, *, mixed_train=False):
     path = root / f"{split}.bin"
     info = json.loads((root / f"{split}.json").read_bytes())
     rows = np.memmap(path, mode="r", dtype=ROW)
     counts = info["rows_per_request"]
     if (
-        info["plan"] != PLAN
+        info["plan"] != calibration(split, mixed_train)[1]
         or info["parent"] != PARENT
         or info["target_index"] != INDEX
         or digest(path) != info["sha256"]
         or any(type(n) is not int or not 0 <= n <= 32 for n in counts)
         or len(rows) != sum(counts)
-        or len(counts) != len(requests(split))
+        or len(counts) != len(requests(split, mixed_train=mixed_train))
         or (rows["ids"] >= 256).any()
         or (np.diff(np.sort(rows["ids"], axis=1), axis=1) == 0).any()
         or not np.isfinite(rows["input"]).all()
@@ -156,7 +165,8 @@ def fit(args, work):
     teacher = args.target / "mtp.safetensors"
     validate_target(args.target)
     train, valid = [
-        read_capture(args.capture, split) for split in ("train", "validation")
+        read_capture(args.capture, split, mixed_train=args.mixed_train)
+        for split in ("train", "validation")
     ]
     receipts = [
         json.loads((args.capture / f"{split}.json").read_bytes())
@@ -193,11 +203,13 @@ def fit(args, work):
         error += losses
     if not np.isfinite(error).all() or error[0] <= 0:
         raise ValueError("invalid held-out expert reconstruction")
+    checkpoint_digests = {}
     for lane, proj in (("pruned", plain), ("fitted", fitted)):
         dest = work / lane
         dest.mkdir()
         checkpoint = dest / "mtp.safetensors"
         save_file({**weights, GATE_UP: packed, DOWN: proj}, checkpoint)
+        checkpoint_digests[lane] = digest(checkpoint)
         shutil.copyfile(args.target / "mtplx_runtime.json", dest / "mtplx_runtime.json")
         (dest / "compact-mtp.json").write_text(
             json.dumps(
@@ -206,7 +218,7 @@ def fit(args, work):
                     "ranked_channels": width,
                     "parent_sha256": PARENT,
                     "target_index_sha256": INDEX,
-                    "sha256": digest(checkpoint),
+                    "sha256": checkpoint_digests[lane],
                     "fit": lane,
                 },
                 indent=2,
@@ -216,6 +228,9 @@ def fit(args, work):
     (work / "fit-results.json").write_text(
         json.dumps(
             {
+                "checkpoints": checkpoint_digests,
+                "train_plan": receipts[0]["plan"],
+                "validation_plan": receipts[1]["plan"],
                 "train_rows": len(train),
                 "validation_rows": len(valid),
                 "rows_per_expert": counts,
@@ -240,6 +255,11 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="command", required=True)
     for name, extra in (("capture", "engine"), ("fit", "capture")):
         sub = commands.add_parser(name)
+        sub.add_argument(
+            "--mixed-train",
+            action="store_true",
+            help="replace half the training prompts and retain the original validation split",
+        )
         for key in ("target", "output", extra):
             sub.add_argument("--" + key, type=Path, required=True)
     args = parser.parse_args()

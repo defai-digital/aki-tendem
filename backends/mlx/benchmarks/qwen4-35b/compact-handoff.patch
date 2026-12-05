@@ -1,0 +1,56 @@
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -31,6 +31,7 @@
+     pub accepted_verify_us: u64,
+     pub rejected_verify_us: u64,
+     pub rejection_us: u64,
++    pub direct_tail_steps: usize,
+ }
+ 
+ pub use crate::model::qwen4_exp_mtp::PairMode;
+@@ -155,6 +156,16 @@
+         &self,
+         request: &Qwen4MoeRequest,
+     ) -> Result<(Vec<u32>, NativeMtpStats), String> {
++        self.generate_with_handoff(request, false)
++    }
++
++    /// Diagnostic policy for the published compact route. Count singleton tail steps,
++    /// including the last forward when it predicts a stop token.
++    pub fn generate_with_handoff(
++        &self,
++        request: &Qwen4MoeRequest,
++        handoff: bool,
++    ) -> Result<(Vec<u32>, NativeMtpStats), String> {
+         request.validate()?;
+         if !request.media.is_empty() {
+             return Err("native MTP benchmark accepts text only".into());
+@@ -230,6 +241,28 @@
+                 primary = token;
+             }
+             state = step.trunk_state;
++            if handoff && stats.proposed == 8 && stats.accepted < 5 {
++                while ids.len() < request.max_new_tokens {
++                    let output = qwen4_exp::forward_with_rows(
++                        &self.trunk,
++                        &[primary],
++                        &state,
++                        owner,
++                        ProjectionBatchPolicy::Shared,
++                        LogitRows::Last,
++                    )?;
++                    let logits = astype(&output.logits, MlxDtype::Float32, None);
++                    try_eval(&[&logits])?;
++                    stats.direct_tail_steps += 1;
++                    primary = greedy_id(logits.data_f32())?;
++                    if terminal.contains(&primary) {
++                        break;
++                    }
++                    ids.push(primary);
++                    state = output.state;
++                }
++                break;
++            }
+         }
+         Ok((ids, stats))
+     }

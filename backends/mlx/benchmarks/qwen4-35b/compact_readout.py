@@ -73,7 +73,15 @@ def stage(
         "plan": rows,
         "validation_sha256": parent,
         "comparator_weights": {
-            a: digest(path / "model.safetensors") for a, path in drafters.items()
+            a: digest(
+                path
+                / (
+                    "mtp.safetensors"
+                    if a.startswith("compact")
+                    else "model.safetensors"
+                )
+            )
+            for a, path in drafters.items()
         },
     }
     launches(engine, target, bundle, drafters, output, protocol)
@@ -125,6 +133,13 @@ def stage(
             (a, "compact-q4-conditional")
             for a in routes
             if a.startswith("compact-prefix") or a == "compact-q4-shared-prompt"
+        )
+    if (
+        "compact-q4-shared-prompt-mixed" in routes
+        and "compact-q4-shared-prompt" in routes
+    ):
+        comparisons.append(
+            ("compact-q4-shared-prompt-mixed", "compact-q4-shared-prompt")
         )
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]

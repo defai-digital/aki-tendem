@@ -1,0 +1,159 @@
+{
+  "release": "v0.3.7",
+  "device": "M2 Ultra",
+  "evidence_sha256": "3df587a8a30af7b6e1c6dd6944b28db1eccc9ac43ff4727a17428e4b56401fd8",
+  "handoff_promoted": false,
+  "mixed_promoted": false,
+  "mixed_weight": "48df9a15ce9f693524f78ae9146b123f549130b501baa3f9542d2432ce9d2ac0",
+  "matched_prefix": {
+    "engine": "4404e052381575e0b09bfed851e310dc0bfae8ecb886c256c002c3fc603b1dc2",
+    "registered": "5be0659c8410bb5f682f082c24f16999153a4baf78a5373f12e94862ff5ee713",
+    "serving_reference": "c2b9bd524d7d5b1be4d75e2c645f3b8bc9ce9a52c19b940295a348c8c2791616",
+    "mixed_weight": "48df9a15ce9f693524f78ae9146b123f549130b501baa3f9542d2432ce9d2ac0",
+    "raw_sha256": {
+      "full-bf16.json": "fd4e53bdd9f9d25748949e4d4432651d8b1312d91db8c7d74fea339b30aa3a9f",
+      "full-q4.json": "66bd19871a6fc4b478acff042b394a19edf362916200052658747ecc2c3e17e4",
+      "compact-bf16.json": "e2dbc5cf076d8c3eef941fc4d4b4317ddce4a688b36ba50c7af3416355590011",
+      "compact-q4.json": "9f8f685aeff1cedffa365a57d1773a522f16dfd759e5d82082c634dd3e73f517",
+      "mixed-q4.json": "068f0d8f36c13f4e4dcb9e4ed2204e9f74dc9258f4492f23c81fe5b00245cb3e"
+    },
+    "schedule_disagreements": {
+      "compact-q4": [],
+      "mixed-q4": []
+    },
+    "panels": {
+      "confirmation": {
+        "nonterminal_anchors": 372,
+        "heads": {
+          "full-bf16": {
+            "top1": 321,
+            "top8": 367,
+            "gold_logit_tied": 14
+          },
+          "full-q4": {
+            "top1": 318,
+            "top8": 369,
+            "gold_logit_tied": 15
+          },
+          "compact-bf16": {
+            "top1": 306,
+            "top8": 367,
+            "gold_logit_tied": 14
+          },
+          "compact-q4": {
+            "top1": 307,
+            "top8": 367,
+            "gold_logit_tied": 13
+          },
+          "mixed-q4": {
+            "top1": 302,
+            "top8": 367,
+            "gold_logit_tied": 9
+          }
+        },
+        "transitions": {
+          "full-bf16_to_full-q4": {
+            "both_correct": 314,
+            "lost": 7,
+            "recovered": 4,
+            "both_wrong": 47
+          },
+          "full-bf16_to_compact-bf16": {
+            "both_correct": 300,
+            "lost": 21,
+            "recovered": 6,
+            "both_wrong": 45
+          },
+          "compact-bf16_to_compact-q4": {
+            "both_correct": 301,
+            "lost": 5,
+            "recovered": 6,
+            "both_wrong": 60
+          },
+          "compact-q4_to_mixed-q4": {
+            "both_correct": 293,
+            "lost": 14,
+            "recovered": 9,
+            "both_wrong": 56
+          },
+          "compact-q4_to_full-bf16": {
+            "both_correct": 301,
+            "lost": 6,
+            "recovered": 20,
+            "both_wrong": 45
+          }
+        }
+      },
+      "multilingual": {
+        "nonterminal_anchors": 372,
+        "heads": {
+          "full-bf16": {
+            "top1": 261,
+            "top8": 349,
+            "gold_logit_tied": 30
+          },
+          "full-q4": {
+            "top1": 263,
+            "top8": 346,
+            "gold_logit_tied": 27
+          },
+          "compact-bf16": {
+            "top1": 218,
+            "top8": 324,
+            "gold_logit_tied": 42
+          },
+          "compact-q4": {
+            "top1": 222,
+            "top8": 323,
+            "gold_logit_tied": 47
+          },
+          "mixed-q4": {
+            "top1": 232,
+            "top8": 336,
+            "gold_logit_tied": 32
+          }
+        },
+        "transitions": {
+          "full-bf16_to_full-q4": {
+            "both_correct": 253,
+            "lost": 8,
+            "recovered": 10,
+            "both_wrong": 101
+          },
+          "full-bf16_to_compact-bf16": {
+            "both_correct": 205,
+            "lost": 56,
+            "recovered": 13,
+            "both_wrong": 98
+          },
+          "compact-bf16_to_compact-q4": {
+            "both_correct": 214,
+            "lost": 4,
+            "recovered": 8,
+            "both_wrong": 146
+          },
+          "compact-q4_to_mixed-q4": {
+            "both_correct": 193,
+            "lost": 29,
+            "recovered": 39,
+            "both_wrong": 111
+          },
+          "compact-q4_to_full-bf16": {
+            "both_correct": 207,
+            "lost": 15,
+            "recovered": 54,
+            "both_wrong": 96
+          }
+        }
+      }
+    }
+  },
+  "handoff_edges": {
+    "requests": 39,
+    "five_of_eight_stayed": 5
+  },
+  "stop_checks": {
+    "requests": 27,
+    "matched_eos": 25
+  }
+}

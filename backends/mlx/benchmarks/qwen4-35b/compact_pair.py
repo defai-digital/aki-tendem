@@ -43,6 +43,8 @@ PAIR_ARMS = (
     "compact-q8",
     "compact-q4-conditional",
     "compact-q4-shared-prompt",
+    "compact-handoff",
+    "compact-q4-shared-prompt-mixed",
     "compact-prefix0",
     "compact-prefix12",
     "compact-prefix24",
@@ -205,7 +207,10 @@ def run_order(engine, target, bundle, drafters, output, receipt):
         rev = i >= len(order) // 2
         panel = rows[::-1] if rev else rows
         args = [arm]
-        if arm.startswith("compact"):
+        if arm == "compact-q4-shared-prompt-mixed":
+            # Both fits run the identical released projection and verifier code.
+            args = ["compact-q4-shared-prompt", drafters[arm]]
+        elif arm.startswith("compact"):
             args.append(bundle)
         elif arm in ("public", "tendem"):
             args.append(drafters[arm])
