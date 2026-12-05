@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 from compact_anchor_dispatch import compare_schedules
@@ -28,6 +29,17 @@ def run(control, candidate, target, bundle, reference, output):
     write(output / "summary.json", result)
 
 
+def passed_screen(screen):
+    if set(screen["panels"]) != {"confirmation", "multilingual"}:
+        return False
+    key = "candidate_vs_control"
+    lower, upper = screen["overall"]["comparisons"][key]["paired_95_pct"]
+    gains = [p["comparisons"][key]["pct"] for p in screen["panels"].values()]
+    return lower <= upper and all(
+        math.isfinite(x) and x > 0 for x in (lower, upper, *gains)
+    )
+
+
 def confirm(control, candidate, target, bundle, reference, output, short):
     screen = json.loads(short.read_bytes())
     if screen["hashes"] != {
@@ -36,10 +48,7 @@ def confirm(control, candidate, target, bundle, reference, output, short):
         "overlay": digest(HERE / "compact-host-target.patch"),
     }:
         raise ValueError("short screen used different executables")
-    key = "candidate_vs_control"
-    if screen["overall"]["comparisons"][key]["paired_95_pct"][0] <= 0 or any(
-        p["comparisons"][key]["pct"] <= 0 for p in screen["panels"].values()
-    ):
+    if not passed_screen(screen):
         raise ValueError("short screen did not qualify for confirmation")
     validate_target(target)
     if digest(bundle / "mtp.safetensors") != ORIGINAL_PACKED:
