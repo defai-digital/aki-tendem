@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B Tendem development experiment
 
+On a held-out set of four topics in twelve languages, fitting the native Qwen MTP at 384 routed expert channels saved 125 verification rounds per pass relative to width 256. The wider checkpoint produced 47.42 tokens/s and direct decoding produced 48.85 on the M2 Ultra. [Width, precision and memory study](compact-width.md)
+
 Giving the independent drafter access to Qwen4's four pre-mixer residual streams reduced verifier rounds on all four short evaluation panels. On M2 Ultra it remained 6.19–8.32% slower than direct decoding. [Input ablation, timing and verifier cost](feature-streams.md)
 
 The independent 1.5 MiB feature drafter was retrained on 96 direct requests. The validation-selected student used 879 verifier rounds on the 36-prompt holdout, down from 910. On 16 Evolution prompts it used 415, down from 416. [Data coverage, output-basis ablation and paired serving](feature-basis.md)

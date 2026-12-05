@@ -10,12 +10,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import panel
 from bounded.crossover import measure
-from stable.compact_mtp_bundle import FILES, validate_bundle
+from stable.compact_mtp_bundle import expected_files, validate_bundle
 from stable.compare_drafters import check_draft_load, check_quantized_artifacts
 from stable.evolution_panel import PLAN
 
 NATIVE_MODEL = "Qwen4ExpForCausalLMMTP"
 TARGET_MODEL = "Qwen4ExpForConditionalGeneration"
+COMPACT_ARMS = {"compact1": "compact-mtp", "compact384": "compact-mtp-384"}
 
 
 def check_models(log, route, compact=None):
@@ -42,7 +43,9 @@ def check_models(log, route, compact=None):
         raise ValueError(f"unexpected loaded models for {route}: {lines}")
 
 
-def measure_route(base, cases, control, log, *, rep, route, compact=None):
+def measure_route(
+    base, cases, control, log, *, rep, route, compact=None, compact_label="compact-mtp"
+):
     check_models(log.read_text(), route, compact)
     if route in ("stock", "ranked"):
         check_draft_load(log, lane=route, quantized=route == "ranked")
@@ -50,7 +53,7 @@ def measure_route(base, cases, control, log, *, rep, route, compact=None):
     for row in rows:
         if (row["meta"].get("spec_verify_ct", 0) > 0) != (route != "direct"):
             raise ValueError("verification counter disagrees with the selected route")
-        row["arm"] = "compact-mtp" if compact is not None else route
+        row["arm"] = compact_label if compact is not None else route
         row["rep"] = rep
     return rows
 
@@ -65,7 +68,7 @@ def summarize_compact(output, cases, order):
     batches = {}
     hashes = {}
     for name in order:
-        route = "mtp" if name in ("mtp1", "compact1") else name
+        route = "mtp" if name == "mtp1" or name in COMPACT_ARMS else name
         batches[name] = []
         for rep in range(2):
             path = output / f"{route}-{rep}-{name}.json"
@@ -73,7 +76,8 @@ def summarize_compact(output, cases, order):
             keyed = {}
             for row in json.loads(path.read_bytes()):
                 key = (row["panel"], row["domain"], row["id"]), row["mode"]
-                arm = "compact-mtp" if name == "compact1" else route
+                arm = COMPACT_ARMS.get(name, route)
+                rounds = row["meta"].get("spec_verify_ct", 0)
                 if (
                     key not in expected
                     or key in keyed
@@ -81,6 +85,9 @@ def summarize_compact(output, cases, order):
                     or row["rep"] != rep
                     or type(row["ns"]) is not int
                     or row["ns"] <= 0
+                    or type(rounds) is not int
+                    or rounds < 0
+                    or (rounds > 0) != (route != "direct")
                     or len(row["token_ids"]) != row["meta"]["completion_tokens"]
                     or (row["mode"] == "fixed64" and len(row["token_ids"]) != 64)
                 ):
@@ -105,17 +112,23 @@ def summarize_compact(output, cases, order):
                 )
                 for rep, batch in enumerate(launches)
             ]
-            summary[mode][name] = dict(
-                requests=len(keys),
-                tokens_by_launch=tokens,
-                tokens_per_second=sum(tokens) * 1e9 / sum(times),
-                tps_by_launch=[n * 1e9 / t for n, t in zip(tokens, times, strict=True)],
-                exact_same_pass_direct=exact,
-                self_repeated=sum(
+            summary[mode][name] = {
+                "requests": len(keys),
+                "tokens_by_launch": tokens,
+                "tokens_per_second": sum(tokens) * 1e9 / sum(times),
+                "tps_by_launch": [
+                    n * 1e9 / t for n, t in zip(tokens, times, strict=True)
+                ],
+                "verify_rounds_by_launch": [
+                    sum(batch[k]["meta"].get("spec_verify_ct", 0) for k in keys)
+                    for batch in launches
+                ],
+                "exact_same_pass_direct": exact,
+                "self_repeated": sum(
                     launches[0][k]["token_ids"] == launches[1][k]["token_ids"]
                     for k in keys
                 ),
-            )
+            }
     return {"raw_sha256": hashes, "modes": summary}
 
 
@@ -133,20 +146,29 @@ def main():
         type=Path,
         help="compare a prepared 256-channel compact checkpoint with full MTP at one proposal",
     )
+    parser.add_argument(
+        "--wide-compact-draft",
+        type=Path,
+        help="include the pinned 384-channel fitted BF16 draft at one proposal",
+    )
     args = parser.parse_args()
-    if args.compact_draft is not None:
-        args.compact_draft = args.compact_draft.resolve()
-        validate_bundle(args.compact_draft)
+    compacts = {}
+    for name, width, path in (
+        ("compact1", 256, args.compact_draft),
+        ("compact384", 384, args.wide_compact_draft),
+    ):
+        if path is not None:
+            path = path.resolve()
+            validate_bundle(path, width)
+            compacts[name] = (width, path)
     controls = (args.parent, args.quantized, args.basis)
     if any(controls) and not all(controls):
         parser.error("the comparison arms require parent, quantized and basis together")
     if all(controls):
-        panel.validate_artifacts(args, published_target=args.compact_draft is not None)
+        panel.validate_artifacts(args, published_target=bool(compacts))
         check_quantized_artifacts(args.quantized)
     else:
-        panel.validate_target(
-            args.target, published_target=args.compact_draft is not None
-        )
+        panel.validate_target(args.target, published_target=bool(compacts))
     plan = json.loads(args.plan.read_bytes())
     if (
         panel.digest(args.plan) != PLAN
@@ -161,23 +183,30 @@ def main():
     order = ["direct", "mtp1", "mtp2", "mtp4"]
     if all(controls):
         order = ["direct", "stock", "mtp1", "mtp2", "mtp4", "ranked"]
-    if args.compact_draft is not None:
-        order = ["direct", "mtp1", "compact1"]
+    if compacts:
+        order = ["direct", "mtp1", *compacts]
         if all(controls):
-            order = ["direct", "stock", "mtp1", "compact1", "ranked"]
-        (args.output / "compact-checkpoint.json").write_text(
-            json.dumps(
-                {
-                    "path": str(args.compact_draft),
-                    "sha256": FILES,
-                    "target_manifest_sha256": panel.digest(
-                        args.target / "axquant_cuda_manifest.json"
-                    ),
-                },
-                indent=2,
+            order = ["direct", "stock", "mtp1", *compacts, "ranked"]
+        for name, (width, path) in compacts.items():
+            filename = (
+                "compact-checkpoint.json"
+                if name == "compact1"
+                else "compact384-checkpoint.json"
             )
-            + "\n"
-        )
+            (args.output / filename).write_text(
+                json.dumps(
+                    {
+                        "path": str(path),
+                        "channels": width,
+                        "sha256": expected_files(width),
+                        "target_manifest_sha256": panel.digest(
+                            args.target / "axquant_cuda_manifest.json"
+                        ),
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
     for key in (
         "TENDEM_DRAFT_CALIB",
         "AX_TENDEM_BOUNDED_QSA",
@@ -193,7 +222,7 @@ def main():
     )
     for rep in range(2):
         for name in reversed(order) if rep else order:
-            compact = args.compact_draft if name == "compact1" else None
+            compact = compacts[name][1] if name in compacts else None
             route = "mtp" if name.startswith("mtp") or compact is not None else name
             if route == "mtp":
                 args.mtp_steps = 1 if compact is not None else int(name[3:])
@@ -208,12 +237,16 @@ def main():
                 f"{route}-{rep}-{name}",
                 cases,
                 measurement=partial(
-                    measure_route, rep=rep, route=route, compact=compact
+                    measure_route,
+                    rep=rep,
+                    route=route,
+                    compact=compact,
+                    compact_label=COMPACT_ARMS.get(name),
                 ),
                 fp8_nomination=route == "ranked",
                 mtp_checkpoint=compact,
             )
-    if args.compact_draft is not None:
+    if compacts:
         (args.output / "compact-summary.json").write_text(
             json.dumps(summarize_compact(args.output, cases, order), indent=2) + "\n"
         )

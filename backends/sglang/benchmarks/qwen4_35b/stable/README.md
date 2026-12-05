@@ -222,3 +222,18 @@ python "$STUDY/native_mtp.py" --target "$TARGET" --plan "$PLAN" \
 ```
 
 Use the unquantized config at Qwen revision `849378c8db0d4537b7c6731738147378729d8920` and the unpacked v0.3.5 compact release directory, including its notice and license. The compact trial also accepts the public CUDA target from AutomatosX at revision `a54dabc6b3116125647acbcc3f1ad2dfe9736064` or `62609692d6ce2d0844912a4295d58276d97ff300`. Their manifests differ in the README entry only. The trial checks the target config, index and every declared weight shard and records the selected target manifest. Both the source config and compact checkpoint are hash-checked. The trial holds target arithmetic, rank count and one proposal per verification fixed; it warms and repeats direct, full MTP and compact MTP in reverse order. The existing optional public and released DFlash2 arguments add those controls. It records natural stops and fixed-64 results separately. The compact arm requires its exact path and the native MTP class in the server log; a skipped tensor warning invalidates the run. [Upstream Qwen config](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/config.json) · [Fitted checkpoint](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.5)
+
+The same crossover accepts the fitted 384-channel BF16 research checkpoint. Prepare it from the original MLX captures, then supply its two fitted files and the license and notice from the 256 release. Both widths come from the same Qwen revision and fitting procedure. The exporter checks separate hashes for the weight, provenance and config at each width. A cached export also verifies its source bundle. The native worker uses the CUDA target's vocabulary head, so the MLX timings do not predict the CUDA timings. [384-channel fit and MLX results](../../../../mlx/benchmarks/qwen4-35b/compact-width.md)
+
+Local preparation verified 33 target shard hashes and all 31 MTP tensor bindings. The 29 tensors outside the two routed expert tensors matched the target byte for byte. Both width mismatches were rejected. A local CLI rehearsal checked the real target, tokenizer, both bundles, launch order and one-step settings with the server calls substituted. Actual CUDA loading, output equivalence, memory and throughput are outstanding. [Preflight receipt and raw MLX results](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.8/qwen4-35b-native-width-measurements.tar.gz)
+
+```sh
+mkdir -p "$WORK/width384-source"
+cp "$WORK/width384/fitted/mtp.safetensors" "$WORK/width384/fitted/compact-mtp.json" "$WORK/width384-source/"
+cp "$RELEASED_COMPACT/LICENSE" "$RELEASED_COMPACT/NOTICE" "$WORK/width384-source/"
+python "$STUDY/compact_mtp_bundle.py" --channels 384 --config "$QWEN_BF16/config.json" \
+  --bundle "$WORK/width384-source" --output "$WORK/width384-nextn"
+python "$STUDY/native_mtp.py" --target "$TARGET" --plan "$PLAN" \
+  --compact-draft "$WORK/compact-nextn" --wide-compact-draft "$WORK/width384-nextn" \
+  --output "$WORK/native-width-crossover"
+```

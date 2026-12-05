@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stable.compact_mtp_bundle import validate_bundle
+from stable.compact_mtp_bundle import prepare, validate_bundle
 from stable.native_mtp import (
     NATIVE_MODEL,
     TARGET_MODEL,
@@ -65,11 +65,40 @@ class NativeMtpTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "contents"):
                     validate_bundle(root)
 
+    def test_cached_export_detects_changed_source_weights(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            output = root / "prepared"
+            output.mkdir()
+            config = root / "config.json"
+            config.write_text('{"text_config": {}}')
+            source = root / "mtp.safetensors"
+            source.write_bytes(b"different")
+            expected = hashlib.sha256(b"pinned").hexdigest()
+            (output / "model.safetensors").write_bytes(b"pinned")
+            with (
+                patch(
+                    "stable.compact_mtp_bundle.FILES", {"model.safetensors": expected}
+                ),
+                patch(
+                    "stable.compact_mtp_bundle.SOURCE_CONFIG",
+                    hashlib.sha256(config.read_bytes()).hexdigest(),
+                ),
+            ):
+                with self.assertRaisesRegex(ValueError, "mtp.safetensors"):
+                    prepare(config, root, output)
+                source.write_bytes(b"pinned")
+                prepare(config, root, output)
+
     def test_compact_trial_pairs_reordered_rows_and_detects_direct_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             case = dict(id="x", domain="chat", panel="panel")
-            for name, arm in (("direct", "direct"), ("compact1", "compact-mtp")):
+            for name, arm in (
+                ("direct", "direct"),
+                ("compact1", "compact-mtp"),
+                ("compact384", "compact-mtp-384"),
+            ):
                 for rep in range(2):
                     rows = []
                     for mode in ("natural", "fixed64"):
@@ -84,19 +113,29 @@ class NativeMtpTests(unittest.TestCase):
                                 mode=mode,
                                 ns=10,
                                 token_ids=ids,
-                                meta={"completion_tokens": len(ids)},
+                                meta={
+                                    "completion_tokens": len(ids),
+                                    "spec_verify_ct": 0 if name == "direct" else 2,
+                                },
                             )
                         )
                     label = "direct" if name == "direct" else "mtp"
                     (root / f"{label}-{rep}-{name}.json").write_text(
                         json.dumps(rows[::-1] if rep else rows)
                     )
-            out = summarize_compact(root, [case], ["direct", "compact1"])["modes"][
-                "natural"
-            ]
+            out = summarize_compact(root, [case], ["direct", "compact1", "compact384"])[
+                "modes"
+            ]["natural"]
             self.assertEqual(out["compact1"]["exact_same_pass_direct"], [1, 0])
             self.assertEqual(out["direct"]["self_repeated"], 0)
             self.assertEqual(out["compact1"]["self_repeated"], 1)
+            self.assertEqual(out["compact384"]["exact_same_pass_direct"], [1, 0])
+            self.assertEqual(out["compact384"]["verify_rounds_by_launch"], [2, 2])
+            (root / "mtp-0-compact384.json").write_bytes(
+                (root / "mtp-0-compact1.json").read_bytes()
+            )
+            with self.assertRaisesRegex(ValueError, "invalid compact trial row"):
+                summarize_compact(root, [case], ["direct", "compact1", "compact384"])
             (root / "mtp-1-compact1.json").write_text("[]")
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 summarize_compact(root, [case], ["direct", "compact1"])
