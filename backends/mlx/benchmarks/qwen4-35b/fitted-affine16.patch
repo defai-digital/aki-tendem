@@ -1,0 +1,19 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -574,8 +574,14 @@
+ const WIDE_CONFIG: &str = "4b46a49df70383f86f8de0edf61b6b29c2aaf18b2bed79d2a32f314d3a5c09dd";
+
+ fn is_affine_ranked(id: &DrafterArtifact) -> bool {
+-    (id.config_sha256 == "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e" || id.config_sha256 == WIDE_CONFIG)
+-        && id.weights_sha256 == "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6"
++    const NARROW_CONFIG: &str = "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e";
++    const RELEASE_WEIGHTS: &str = "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6";
++    match id.config_sha256.as_str() {
++        NARROW_CONFIG => id.weights_sha256 == RELEASE_WEIGHTS
++            || Some(id.weights_sha256.as_str()) == option_env!("AX_TENDEM_QWEN4_FITTED_AFFINE16_SHA"),
++        WIDE_CONFIG => id.weights_sha256 == RELEASE_WEIGHTS,
++        _ => false,
++    }
+ }
+
+ fn is_ranked_head(id: &DrafterArtifact) -> bool {

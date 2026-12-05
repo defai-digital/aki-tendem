@@ -5,3 +5,26 @@ Keep the released affine readout, 16 candidates, 7 slots and singleton verifier 
 Use the 48 training and 12 validation requests from `mlp-calibration.json`. Collect new traces from the released affine-8 drafter on both splits. Report covered decisions, recovered and lost choices, and unweighted-by-outcome conditional loss for each split. A first rejection supplies one label. Suffixes past that rejection have no label. Fixed-path replay estimates local choice changes. It cannot predict the number of live verification rounds.
 
 Test once on the 12 newly authored coding, arithmetic, multilingual and single-tool prompts in `selector-evolution-panel.json` (SHA-256 `85d27957e216b1d9bf57fcbf8b4a8adcedde46d969be61a8f07100bb826a2926`). Each request has a 64-token cap and natural stopping. Use four resident routes (direct, public DFlash2, released width 16 and fitted width 16) with the existing four-pass Williams square. Compare all token streams to direct. Record live rounds, throughput, domain-stratified paired prompt-bootstrap intervals and the existing terminal-number or exact-JSON scores. Advance only with fewer verification rounds, exact outputs, and a positive 95% lower throughput bound over the released selector. Default eligibility also requires the separate platform qualification in the [development plan](evolution-protocol.md).
+
+## Reproduce on MLX
+
+Use the engine, target, affine8 student and public drafter from the [width screen](evolution-protocol.md#reproduction). The capture binary needs the selector and projection trace patches from that setup. The fitted model keeps exactly the released width-16 configuration. The additional patch binds its new tensor digest at build time only for that configuration. The four-lane binary loads each specified checkpoint explicitly and reports an error if it cannot load one.
+
+```sh
+study="$BENCH/fit_evolution_selector.py"
+"$SF_PY" "$study" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --output selector-capture
+"$SF_PY" "$study" fit --capture selector-capture --output selector-fitted \
+  --target "$TARGET" --base "$BASE"
+git -C "$ENGINE" apply "$BENCH/fitted-affine16.patch"
+export AX_TENDEM_QWEN4_FITTED_AFFINE16_SHA="$(shasum -a 256 selector-fitted/model.safetensors | cut -d' ' -f1)"
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx \
+  --bin qwen4_four_lane --bin qwen4_selector_panel)
+"$SF_PY" "$study" benchmark --engine "$RELEASE/qwen4_four_lane" \
+  --target "$TARGET" --base "$BASE" --public "$PARENT" \
+  --fitted selector-fitted --output selector-test
+"$SF_PY" "$study" audit --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --fitted selector-fitted --output selector-audit
+```
+
+The separate validation audit loads the exported weights. It compares choices at common round starts and slots on equal target token streams. The candidate IDs, unary scores and target token must agree before comparing choices. Report both the decisions shared between trajectories and the complete verification counts for each route.

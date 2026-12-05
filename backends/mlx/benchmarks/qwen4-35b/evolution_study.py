@@ -100,7 +100,7 @@ def correct(text, expected):
     return bool(match and match[1] == str(expected))
 
 
-def mlx_rows(directory, cases):
+def mlx_rows(directory, cases, lanes=MLX_LANES):
     rows = {}
     for r in jsonl(directory / "four.jsonl"):
         i, p, lane, order = (r[k] for k in ("index", "pass", "lane", "order"))
@@ -111,7 +111,7 @@ def mlx_rows(directory, cases):
             and lane == ORDERS[(p + i) % 4][order]
         ):
             raise ValueError("invalid Williams order")
-        key = (i, p, MLX_LANES[lane])
+        key = (i, p, lanes[lane])
         if key in rows:
             raise ValueError("duplicate MLX timing")
         rows[key] = (r["token_ids"], r["elapsed_ns"], r["rounds"])
@@ -226,7 +226,7 @@ def summarize(rows, cases, lanes, passes, decode):
             v["ci95_pct"][0] > 0 for v in effects.values()
         )
         parity = (
-            lanes != MLX_LANES
+            lanes == CUDA_LANES
             or metrics[lane]["matches_to_direct"] == metrics[lane]["requests"]
         )
         screen[lane] = {
