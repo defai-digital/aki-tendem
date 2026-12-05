@@ -1,0 +1,9 @@
+# Compact MTP prompt cache preparation
+
+The compact MTP took 1,919 ms median on the three retrieval requests near 1,900 input tokens. Direct took 1,674 ms. The compact cursor consumes the target's existing prompt features and prepares its own cache before drafting. Its hidden, embedding and cache projections request singleton-aligned row execution. Examine that cost on M2 Ultra with the same published target, compact weights and 36-layer verifier. The earlier timing difference also includes decoding and cannot isolate cache preparation. [Context diagnostic](compact-context-protocol.md)
+
+Compare the released draft prompt cache policy with batched projections during initial draft prompt absorption only. Use the same executable, target prefill, draft decode projections, verification schedule, stop rules and input IDs. Candidate numerics may change draft proposals; count and report that difference. The target supplies the greedy reference for every emitted token.
+
+1. Screen on the frozen nine context-retrieval requests with direct / released / candidate and reverse route and request order. Require exact direct streams, exact expected identifiers, repeatable per-request speculative counts for each arm, and report both launches and each length separately. Report request latency including prefill.
+2. Advance to the frozen 88-request panel only if the candidate improves the longest band's total latency in both passes and retains direct token equivalence. Require archived direct streams on all 88. Report proposal counts, total throughput, p50/p95 and prompt-stratified intervals against the released route and direct.
+3. A result on these synthetic short answers supports this workload only. Before updating a released inference path, independently repeat with longer generated responses and new prompts. Keep conditional verifier and draft decode policy fixed throughout.
