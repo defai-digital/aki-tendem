@@ -168,6 +168,7 @@ def measure(
                 for a, runs in arms.items()
             },
             comparisons,
+            direct_ids=[direct[i]["token_ids"] for i in indices],
         )
     write(
         output / "summary.json",

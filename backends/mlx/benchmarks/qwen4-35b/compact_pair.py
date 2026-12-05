@@ -306,10 +306,18 @@ def load_runs(directory):
     return protocol, arms, hashes
 
 
-def panel_metrics(cases, arms, expected, decode, comparisons=None):
+def panel_metrics(cases, arms, expected, decode, comparisons=None, *, direct_ids=None):
     import numpy as np
 
-    ref = [r["token_ids"] for r in arms["direct"][0]]
+    if direct_ids is None and "direct" not in arms:
+        raise ValueError("a measured or archived direct stream is required")
+    ref = (
+        direct_ids
+        if direct_ids is not None
+        else [r["token_ids"] for r in arms["direct"][0]]
+    )
+    if len(ref) != len(cases):
+        raise ValueError("direct stream count differs from request count")
     labels = np.array([r["domain"] for r in cases])
     rng = np.random.default_rng(1701)
     strata = [np.flatnonzero(labels == label) for label in sorted(set(labels))]
@@ -382,10 +390,10 @@ def panel_metrics(cases, arms, expected, decode, comparisons=None):
     }
 
 
-def aggregate(cases, arms, comparisons=None):
+def aggregate(cases, arms, comparisons=None, *, direct_ids=None):
     # Resample within both panel and domain to preserve the measured request mix.
     strata = [dict(c, domain=(c["panel"] + "/" + c["domain"])) for c in cases]
-    return panel_metrics(strata, arms, None, None, comparisons)
+    return panel_metrics(strata, arms, None, None, comparisons, direct_ids=direct_ids)
 
 
 def scoring(tokenizer):

@@ -17,6 +17,18 @@ from compact_readout import select
 
 
 class CompactPairTest(unittest.TestCase):
+    def test_native_only_comparison_uses_archived_direct_ids(self):
+        cases = [{"domain": "code", "request": {"max_new_tokens": 2}}]
+        row = {"token_ids": [1], "elapsed_ns": 10, "stats": {"rounds": 1}}
+        arms = {"native": [[row]]}
+        result = panel_metrics(cases, arms, None, None, [], direct_ids=[[2]])
+        self.assertEqual(result["arms"]["native"]["exact_direct"], [0])
+        self.assertNotIn("direct", result["arms"])
+        with self.assertRaisesRegex(ValueError, "direct stream"):
+            panel_metrics(cases, arms, None, None, [])
+        with self.assertRaisesRegex(ValueError, "count"):
+            panel_metrics(cases, arms, None, None, [], direct_ids=[])
+
     def test_prompt_cache_screen_requires_two_independent_wins(self):
         released = {"tps_by_launch": [2.0, 3.0]}
         candidate = {"tps_by_launch": [2.1, 3.1]}
