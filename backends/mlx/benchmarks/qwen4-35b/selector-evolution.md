@@ -72,3 +72,9 @@ Evaluate on all covered rows of the earlier 36-prompt replication set and a new 
   --original ablation-original --extra ablation-extra --replication switch-replication \
   --fresh gap-fresh --output gap-results.json
 ```
+
+## Context-conditioned channel gains
+
+Fit one context-conditioned selector and a matched static selector using every covered decision on the same 96 training requests. Keep the released readout, 16 candidates, verified prefixes and per-prompt loss weights fixed. Center the 256-dimensional predecessor-weighted transition vectors using the training distribution, project onto the first eight training principal components, divide by their training standard deviations and apply tanh. Condition the 256 gains on these eight values with one linear layer and constrain each gain update to ±0.4 with tanh. Train from zero by prompt-weighted conditional cross-entropy with the existing penalty of one on the mean squared gain update. Use 65 LBFGS iterations with strong Wolfe line search for both models. The static arm uses the existing 256-parameter solver. The conditioned arm has 2,304 parameters. Also score the same fitted parameters with the eight inputs set to zero to isolate the contribution of the varying context.
+
+Score the previous 36- and 24-request panels plus 16 newly authored requests at the same 56-token cap. Advance the conditioned fit to live qualification only if on **each** panel it recovers at least one originally missed gold token with score gap above one, has positive net recoveries against released, exceeds the static and zero-context arms on net recoveries, and reduces loss relative to released. Count all recovered and lost decisions on the unchanged verifier paths. Only a separate live measurement can establish throughput.

@@ -1,0 +1,26 @@
+{
+  "coding": [
+    "Write a Python function that finds the longest consecutive stretch of equal drum sounds in a list of strings. Explain the empty-list case.",
+    "Sketch a SQL query returning the earliest successful kiln firing for each studio, breaking timestamp ties by firing ID.",
+    "Explain how you would test a JavaScript function that inserts a signpost between two adjacent trail markers without changing the input list.",
+    "In Rust, show a short iterator pipeline that counts only the brass keys whose labels start with an uppercase letter."
+  ],
+  "math": [
+    "A printmaker hangs 63 cards on lines with room for 8 on each. The first line already has 3 other cards. How many lines are needed, including the first?",
+    "Amira has 84 blue beads. She trades one third of them for twice as many yellow beads. How many beads does she own after the trade?",
+    "A rowboat travels 12 kilometers downstream in 80 minutes and returns in 120 minutes. Find its average speed for the round trip.",
+    "A clock gains four minutes every five hours. It was set correctly on Monday at noon. What time will its face show at noon on Wednesday?"
+  ],
+  "chat": [
+    "Write a short introduction for a sound walk that begins beside a stone arch and ends inside a quiet greenhouse.",
+    "Suggest a way to teach visitors how to turn the pages of a facsimile atlas while wearing cotton gloves.",
+    "Explain to a friend why an old sewing pattern might have two lines marked along the same sleeve.",
+    "Give an example of a polite message reminding a chamber group to number the loose pages of their scores."
+  ],
+  "multilingual": [
+    "用繁體中文解釋，為什麼整理舊照片時應該先在信封上寫日期，再把照片放進去。",
+    "Écris deux phrases pour guider un visiteur du vestiaire vers le balcon en passant par la galerie des portraits.",
+    "En español, explica cómo registrar en una libreta el día en que aparecen las primeras hojas de una higuera.",
+    "日本語で、地域の小さな博物館が雨の日に傘袋を用意している理由を二文で説明してください。"
+  ]
+}
