@@ -46,3 +46,5 @@ for fit in activation weight; do
     --target "$TARGET" --bundle "$PACKED4" --fitted "$WORK/$fit-fit" --output "$WORK/$fit-screen"
 done
 ```
+
+[Machine-readable audits and verifier results](native-precision-results.json) · [Raw per-request measurements](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.17/qwen4-35b-native-precision-and-task-measurements.tar.gz)

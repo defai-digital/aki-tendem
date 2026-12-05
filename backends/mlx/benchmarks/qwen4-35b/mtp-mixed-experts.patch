@@ -1,0 +1,130 @@
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -41,6 +41,8 @@
+ pub(crate) const PACKED384: &str = "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80";
+ pub(crate) const PACKED512: &str = "4667aa5557c984c92d032d7d4cf359d243c748959c65d1409c28f9952771aae1";
+ pub(crate) const PACKED512_Q4: &str = "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a";
++pub(crate) const MIXED_DOWN8: &str = "8be6a3a4e90f54232888a7181f4eec789f68e1695899761f6687c25749002fa4";
++pub(crate) const MIXED_GATE8: &str = "b1868994dfa0aaaf85117d2d88975798bf23880422c1fd3e1020dfcb84368e8e";
+ const MTP_HEADER_MAX_BYTES: u64 = 64 * 1024 * 1024;
+
+ pub(crate) struct Qwen4ExpMtpWeights {
+@@ -509,7 +511,7 @@
+     let norm_layout = read_norm_layout(root, &canonical_root, compact_bundle.is_some())?;
+     let mut geometry = MtpGeometry::from_manifest(manifest)?;
+     if let Some((_, sha, width)) = compact_bundle {
+-        let admitted_width = matches!(width, 256 | 384) || (width == 512 && matches!(sha, PACKED512 | PACKED512_Q4));
++        let admitted_width = matches!(width, 256 | 384) || (width == 512 && matches!(sha, PACKED512 | PACKED512_Q4 | MIXED_DOWN8 | MIXED_GATE8));
+         if !admitted_width || manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
+             return Err(invalid(
+                 "compact MTP requires the Qwen4-35B 512-wide teacher".into(),
+@@ -583,8 +585,10 @@
+         }
+     }
+     let packed_bits = compact_bundle.and_then(|(_, sha, width)| match (sha, width) {
+-        (PACKED384, 384) | (PACKED512, 512) => Some(8),
+-        (PACKED512_Q4, 512) => Some(4),
++        (PACKED384, 384) | (PACKED512, 512) => Some((8, 8)),
++        (PACKED512_Q4, 512) => Some((4, 4)),
++        (MIXED_DOWN8, 512) => Some((4, 8)),
++        (MIXED_GATE8, 512) => Some((8, 4)),
+         _ => None,
+     });
+     let specs = if let Some(bits) = packed_bits {
+@@ -1030,7 +1034,7 @@
+ /// Bind the two routed projections to the pinned affine precision and the remaining 29 tensors to the dense contract.
+ fn bind_prepacked(
+     expected: &[ExpectedTensor], declared: &[NativeTensorSpec], root: &Path,
+-    canonical_root: &Path, sidecar: &Path, bits: u32,
++    canonical_root: &Path, sidecar: &Path, precision: (u32, u32),
+ ) -> Result<Vec<NativeTensorSpec>, WeightLoadError> {
+     use NativeTensorRole::{FfnDownExps, FfnGateUpExpsPacked};
+     let (experts, dense): (Vec<_>, Vec<_>) = expected.iter().cloned()
+@@ -1038,6 +1042,7 @@
+     let mut remaining = declared.to_vec();
+     let mut packed = Vec::new();
+     for tensor in experts {
++        let bits = if tensor.role == FfnDownExps { precision.1 } else { precision.0 };
+         let [n, out, input] = tensor.shape.as_slice() else {
+             return Err(invalid(format!("invalid expert geometry for {}", tensor.name)));
+         };
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -69,6 +69,10 @@
+     }
+     pub fn open_original_affine4(root: &Path, bundle: &Path) -> Result<Self, String> {
+         Self::open_packed_pair(root, bundle, qwen4_exp_mtp::PACKED512_Q4, 512)
++    }
++    pub fn open_mixed_experts(root: &Path, bundle: &Path, wide_gate: bool) -> Result<Self, String> {
++        let digest = if wide_gate { qwen4_exp_mtp::MIXED_GATE8 } else { qwen4_exp_mtp::MIXED_DOWN8 };
++        Self::open_packed_pair(root, bundle, digest, 512)
+     }
+     fn open_packed_pair(root: &Path, bundle: &Path, sha: &str, width: u64) -> Result<Self, String> {
+         let mut probe = Self::open_selected(root, Some(bundle), true, Some(sha), width)?;
+@@ -178,16 +182,25 @@
+                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+             let width = meta["ranked_channels"].as_u64().ok_or("missing compact width")?;
+             let four_bit = released == Some(qwen4_exp_mtp::PACKED512_Q4);
+-            let original = four_bit || released == Some(qwen4_exp_mtp::PACKED512);
++            let mixed = match released {
++                Some(qwen4_exp_mtp::MIXED_DOWN8) => Some((4, 8)),
++                Some(qwen4_exp_mtp::MIXED_GATE8) => Some((8, 4)),
++                _ => None,
++            };
++            let original = mixed.is_some() || four_bit || released == Some(qwen4_exp_mtp::PACKED512);
+             let prepacked = original || released == Some(qwen4_exp_mtp::PACKED384);
+             let packed_source = if original {
+                 "d010f6c531bdff3db48de090fdc9d41dcb75a546cec910bb927e62b556cb610b"
+             } else {
+                 "574815000fc611617d98d27225afd7d3a809c3c14ac93c24adb42c3ce635bb6c"
+             };
+-            let schema = if four_bit { "ax-tendem.compact-mtp.affine4.v1" } else if prepacked { "ax-tendem.compact-mtp.affine8.v1" } else { "ax-tendem.compact-mtp.v1" };
++            if let Some((gate, down)) = mixed
++                && (meta["gate_up_bits"].as_u64() != Some(gate) || meta["down_bits"].as_u64() != Some(down)) {
++                return Err("invalid mixed MTP expert precision".into());
++            }
++            let schema = if mixed.is_some() { "ax-tendem.compact-mtp.mixed-affine.v1" } else if four_bit { "ax-tendem.compact-mtp.affine4.v1" } else if prepacked { "ax-tendem.compact-mtp.affine8.v1" } else { "ax-tendem.compact-mtp.v1" };
+             if meta["schema"] != schema
+-                || (matches!(meta["sha256"].as_str(), Some(qwen4_exp_mtp::PACKED384 | qwen4_exp_mtp::PACKED512 | qwen4_exp_mtp::PACKED512_Q4))) != prepacked
++                || (matches!(meta["sha256"].as_str(), Some(qwen4_exp_mtp::PACKED384 | qwen4_exp_mtp::PACKED512 | qwen4_exp_mtp::PACKED512_Q4 | qwen4_exp_mtp::MIXED_DOWN8 | qwen4_exp_mtp::MIXED_GATE8))) != prepacked
+                 || (prepacked && meta["source_sha256"] != packed_source)
+                 || width != expected_width
+                 || meta["parent_sha256"]
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -20,8 +20,12 @@
+         [target, mode, bundle] if mode == "compact-q4-shared-prompt" => Session::Mtp(
+             NativeMtpProbe::open_released_compact(Path::new(target), Path::new(bundle))?,
+         ),
+-        [target, mode, bundle] if mode == "original512-affine4" => {
+-            let mut probe = NativeMtpProbe::open_original_affine4(Path::new(target), Path::new(bundle))?;
++        [target, mode, bundle] if mode == "original512-affine4" || mode == "mixed-down8" || mode == "mixed-gate8" => {
++            let mut probe = if mode == "original512-affine4" {
++                NativeMtpProbe::open_original_affine4(Path::new(target), Path::new(bundle))?
++            } else {
++                NativeMtpProbe::open_mixed_experts(Path::new(target), Path::new(bundle), mode == "mixed-gate8")?
++            };
+             probe.quantize_draft_readout(4)?;
+             probe.share_prompt_projections();
+             Session::Mtp(probe)
+--- a/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
+@@ -23,6 +23,9 @@
+         (Some("prepacked384-affine4" | "readout-capture"), Some(path)) => {
+             NativeMtpProbe::open_prepacked_width384(Path::new(root), path)?
+         }
++        (Some(mode @ ("mixed-down8" | "mixed-gate8")), Some(path)) => {
++            NativeMtpProbe::open_mixed_experts(Path::new(root), path, mode == "mixed-gate8")?
++        }
+         (Some("four-bit-512"), Some(path)) => {
+             NativeMtpProbe::open_original_affine4(Path::new(root), path)?
+         }
+@@ -39,7 +42,7 @@
+     match precision.to_str() {
+         Some("bf16") => (),
+         Some("affine4") => probe.quantize_draft_readout(4)?,
+-        Some("prepacked384-affine4" | "prepacked512-affine4" | "four-bit-512" | "fitted384-affine4" | "readout-capture") if bundle.is_some() => {
++        Some("prepacked384-affine4" | "prepacked512-affine4" | "four-bit-512" | "mixed-down8" | "mixed-gate8" | "fitted384-affine4" | "readout-capture") if bundle.is_some() => {
+             probe.quantize_draft_readout(4)?;
+         }
+         _ => return Err("unknown readout precision or missing bundle".into()),

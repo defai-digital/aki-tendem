@@ -1,0 +1,14 @@
+[
+  {"id":"py-zip","domain":"code","prompt":"Evaluate this Python 3 code: a = [2, 4, 7]; b = [3, 1]; c = [x-y for x,y in zip(a,b)]; answer with a JSON object whose only key is c.","expected":{"c":[-1,3]}},
+  {"id":"py-order","domain":"code","prompt":"A Python dict is created with d = dict.fromkeys(['k','j','k','s']); del d['j']; d['j'] = 3. Give the final list(d) as a JSON array.","expected":["k","s","j"]},
+  {"id":"py-copy","domain":"code","prompt":"Python 3: a = [[2],[4]]; b = a.copy(); b[0].append(9); b[1] = [6]. Return the final arrays in a JSON object with keys a and b.","expected":{"a":[[2,9],[4]],"b":[[2,9],[6]]}},
+  {"id":"py-chunks","domain":"code","prompt":"For s = 'abacad', Python computes [s[i:i+2][::-1] for i in range(0,len(s),2)]. Return just the result as a JSON array.","expected":["ba","ca","da"]},
+  {"id":"choose-printer","domain":"tools","prompt":"A print agent has two tools, print_now(job) and ask_paper(job). Job P42 needs A3; the printer holds A4 only. If paper is unavailable ask for it. Return the selected call as JSON with keys tool and job.","expected":{"tool":"ask_paper","job":"P42"}},
+  {"id":"calendar-page","domain":"tools","prompt":"A calendar tool returned {\"events\":[],\"next\":\"p7\"}. You must read every page with list_events(cursor). Return the next invocation using JSON keys tool and cursor.","expected":{"tool":"list_events","cursor":"p7"}},
+  {"id":"stock-order","domain":"tools","prompt":"Resolve this inventory task. A customer needs 12 ink refills; 7 are on hand and 2 of these are reserved. The rest must be ordered. Give only a JSON object with sku equal to INK2 and order equal to the quantity to purchase.","expected":{"sku":"INK2","order":7}},
+  {"id":"book-return","domain":"tools","prompt":"A library assistant records the most recent event for each copy. Events: R6 loaned, R3 loaned, R6 returned, R8 returned. Return the sorted list of copies still loaned as a JSON array.","expected":["R3"]},
+  {"id":"zh-meeting","domain":"multilingual","prompt":"把這段社區會議紀錄整理成 JSON：星期四在北館開會，阿芳負責簽到，小林負責茶水。只輸出含 site、checkin、tea 三個欄位的物件，值請沿用原文。","expected":{"site":"北館","checkin":"阿芳","tea":"小林"}},
+  {"id":"fr-train","domain":"multilingual","prompt":"Le train de 09:20 est remplacé par celui de 10:05, voie 4. Réponds par un objet JSON contenant uniquement depart au format HH:MM et voie comme entier.","expected":{"depart":"10:05","voie":4}},
+  {"id":"ja-parcel","domain":"multilingual","prompt":"荷物Bは赤い箱、荷物Aは青い箱、荷物Cも赤い箱に入れた。赤い箱に入っている荷物の記号だけをアルファベット順に並べ、JSON配列で答えてください。","expected":["B","C"]},
+  {"id":"es-lunch","domain":"multilingual","prompt":"El pedido inicial era de tres sopas y cinco ensaladas. Se cancela una ensalada y se añaden dos sopas. Devuelve un objeto JSON con sopas y ensaladas como enteros.","expected":{"sopas":5,"ensaladas":4}}
+]
