@@ -1,6 +1,6 @@
 import unittest
 
-from compact_margin_verify import select_threshold, validate_history
+from compact_margin_verify import select_threshold, validate_history, validate_trace
 
 
 class ProposalHistoryTests(unittest.TestCase):
@@ -16,6 +16,38 @@ class ProposalHistoryTests(unittest.TestCase):
         for invalid in [(3, 10, 20, 2.0, 1, 100), (2, 10, 20, 2.0, 0, 100)]:
             with self.assertRaisesRegex(ValueError, "committed token history"):
                 validate_history(request, row, [invalid, *events[1:]])
+
+    def test_live_and_archived_records_reject_impossible_timings_and_counts(self):
+        request = {"token_ids": [1], "max_new_tokens": 3}
+        row = {
+            "token_ids": [10, 20, 30],
+            "elapsed_ns": 1000,
+            "stats": {
+                "rounds": 1,
+                "proposed": 1,
+                "accepted": 1,
+                "draft_us": 1,
+                "verify_us": 1,
+                "rejection_us": 0,
+            },
+        }
+        event = [1, 10, 20, 0.5, 1, 100]
+        validate_trace(request, row, [event])
+        for index, value in (
+            (2, 999999),
+            (3, float("nan")),
+            (3, True),
+            (4, True),
+            (5, 0),
+            (5, -10),
+            (5, 1.5),
+        ):
+            invalid = event.copy()
+            invalid[index] = value
+            with self.subTest(index=index, value=value), self.assertRaises(ValueError):
+                validate_trace(request, row, [invalid])
+        with self.assertRaisesRegex(ValueError, "serving counters"):
+            validate_trace(request, row, [])
 
     def test_minimum_cost_uses_both_passes_and_favors_smaller_threshold_at_tie(self):
         pair = [[(1, 5, 7, 0.3, 0, 30), (2, 4, 3, 1.5, 1, 20)]]

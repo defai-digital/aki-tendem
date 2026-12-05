@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import math
 import subprocess
 from pathlib import Path
 
@@ -29,6 +28,29 @@ def validate_history(request, row, events):
         ):
             raise ValueError("proposal trace diverged from the committed token history")
         consumed += 1 + accepted
+
+
+def validate_trace(request, row, events):
+    validate(row, DISK, request["max_new_tokens"])
+    for event in events:
+        if len(event) != 6:
+            raise ValueError("invalid timed proposal trace")
+        pos, anchor, draft, margin, accepted, us = event
+        if (
+            any(type(n) is not int for n in (pos, anchor, draft, accepted, us))
+            or not 0 <= draft <= 248076
+            or type(margin) not in (int, float)
+            or not 0 <= margin < 1e30
+            or accepted not in (0, 1)
+            or us <= 0
+        ):
+            raise ValueError("invalid timed proposal trace")
+    if (
+        len(events) != row["stats"]["proposed"]
+        or sum(v[4] for v in events) != row["stats"]["accepted"]
+    ):
+        raise ValueError("trace and serving counters disagree")
+    validate_history(request, row, events)
 
 
 def capture(engine, target, bundle, prompts, threshold):
@@ -61,23 +83,9 @@ def capture(engine, target, bundle, prompts, threshold):
     offset = 0
     traces = []
     for row, request in zip(rows, [warmup, *prompts], strict=True):
-        validate(row, DISK, request["max_new_tokens"])
         count = row["stats"]["proposed"]
         chunk = events[offset : offset + count]
-        if (
-            len(chunk) != count
-            or sum(v[4] for v in chunk) != row["stats"]["accepted"]
-            or any(
-                not math.isfinite(v[3])
-                or v[3] < 0
-                or v[3] >= 1e30
-                or v[4] not in (0, 1)
-                or v[5] <= 0
-                for v in chunk
-            )
-        ):
-            raise ValueError("invalid timed proposal trace")
-        validate_history(request, row, chunk)
+        validate_trace(request, row, chunk)
         offset += count
         traces.append(chunk)
     if offset != len(events):
@@ -145,7 +153,7 @@ def load_threshold(path, meta):
         for request, row, events in zip(
             prompts, batch["rows"], batch["events"], strict=True
         ):
-            validate_history(request, row, events)
+            validate_trace(request, row, events)
         runs.append(batch["events"])
     # JSON turns the numeric threshold keys in the summaries into strings.
     result = json.loads(json.dumps(select_threshold(runs)))
