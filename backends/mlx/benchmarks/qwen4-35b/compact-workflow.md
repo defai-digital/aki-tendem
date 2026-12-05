@@ -15,3 +15,5 @@ python "$BENCH/compact_workflow.py" --engine "$HOST_MARGIN" --compatible-engine 
   --target "$TARGET" --bundle "$PREPACKED" --public "$PUBLIC" --tendem "$AFFINE8" \
   --output "$WORK/workflow-fresh"
 ```
+
+The five rotations balance launch position. Routes have a fixed predecessor within each rotation, so thermal carryover between processes may still affect small timing differences. A fresh process resets model state, and every route runs every task in each rotation. The interval quantifies request variation on this host. It does not quantify between-host variation.

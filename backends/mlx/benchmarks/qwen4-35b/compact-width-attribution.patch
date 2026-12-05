@@ -1,0 +1,33 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
+@@ -12,15 +12,24 @@
+         [root, precision, bundle] => (root, precision, Some(Path::new(bundle))),
+         _ => return Err("expected TARGET bf16|affine4 [COMPACT_BUNDLE]".into()),
+     };
+-    let mut probe = NativeMtpProbe::open_pair_with_bundle(
+-        Path::new(root),
+-        bundle,
+-        PairMode::parse("conditional12")?,
+-    )?;
++    let mut probe = match (precision.to_str(), bundle) {
++        (Some("prepacked384-affine4"), Some(path)) => {
++            NativeMtpProbe::open_prepacked_width384(Path::new(root), path)?
++        }
++        (Some("fitted384-affine4"), Some(path)) => {
++            NativeMtpProbe::open_width384(Path::new(root), path)?
++        }
++        _ => NativeMtpProbe::open_pair_with_bundle(
++            Path::new(root), bundle, PairMode::parse("conditional12")?,
++        )?,
++    };
+     match precision.to_str() {
+         Some("bf16") => (),
+         Some("affine4") => probe.quantize_draft_readout(4)?,
+-        _ => return Err("unknown readout precision".into()),
++        Some("prepacked384-affine4" | "fitted384-affine4") if bundle.is_some() => {
++            probe.quantize_draft_readout(4)?;
++        }
++        _ => return Err("unknown readout precision or missing bundle".into()),
+     }
+     let mut bytes = Vec::new();
+     std::io::stdin()
