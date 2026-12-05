@@ -1,0 +1,93 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -340,6 +340,17 @@
+     let token = argmax(&row_logits, None);
+     try_eval(&[&token])?;
+     Ok(token.data_u32()[0])
++}
++
++/// Verify the last buffered token using the admitted singleton schedule.
++pub(crate) fn buffered_final_token(
++    trunk: &Qwen4ExpWeights,
++    state: &Qwen4ExpState,
++    owner: u64,
++    primary: u32,
++) -> Result<u32, String> {
++    let output = trunk_forward(trunk, &[primary], state, owner)?;
++    row_token_and_margin(&output.logits, 0).map(|(token, _)| token)
+ }
+
+ fn next_token(output: &Qwen4ExpOutput) -> Result<u32, String> {
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -17,6 +17,7 @@
+
+ pub struct NativeMtpProbe {
+     shared_prompt_cache: bool,
++    discard_final_state: bool,
+     trunk: Qwen4ExpWeights,
+     head: qwen4_exp_mtp::Qwen4ExpMtpWeights,
+ }
+@@ -62,6 +63,7 @@
+     }
+     pub fn open_prepacked_width384(root: &Path, bundle: &Path) -> Result<Self, String> {
+         let mut probe = Self::open_selected(root, Some(bundle), true, Some(qwen4_exp_mtp::PACKED384), 384)?;
++        probe.discard_final_state = true;
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         Ok(probe)
+     }
+@@ -172,6 +174,7 @@
+             trunk,
+             head,
+             shared_prompt_cache: false,
++            discard_final_state: false,
+         })
+     }
+
+@@ -205,19 +208,37 @@
+             return Ok((ids, stats));
+         }
+         let mut cursor = Qwen4ExpDraftCursor::new(&self.head, owner);
+-        if self.shared_prompt_cache {
+-            cursor.absorb_with_policy(
+-                &self.head,
+-                &request.token_ids,
+-                &prefill.stream_hidden,
+-                ProjectionBatchPolicy::Shared,
+-            )?;
+-        } else {
+-            cursor.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
++        // A two-token buffered request has no opportunity to propose a draft.
++        if !self.discard_final_state || request.max_new_tokens > 2 {
++            if self.shared_prompt_cache {
++                cursor.absorb_with_policy(
++                    &self.head,
++                    &request.token_ids,
++                    &prefill.stream_hidden,
++                    ProjectionBatchPolicy::Shared,
++                )?;
++            } else {
++                cursor.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
++            }
+         }
+         let mut state = prefill.state;
+         while ids.len() < request.max_new_tokens {
+             let remaining = request.max_new_tokens - ids.len();
++            if self.discard_final_state && remaining == 1 {
++                let started = std::time::Instant::now();
++                let token = crate::model::qwen4_exp_mtp::buffered_final_token(
++                    &self.trunk, &state, owner, primary,
++                )?;
++                stats.verify_us += started.elapsed().as_micros() as u64;
++                stats.rounds += 1;
++                if !terminal.contains(&token) {
++                    if token > 248076 {
++                        return Err("native MTP verifier returned an undefined token".into());
++                    }
++                    ids.push(token);
++                }
++                break;
++            }
+             let step = cursor.step(
+                 &self.trunk,
+                 &self.head,

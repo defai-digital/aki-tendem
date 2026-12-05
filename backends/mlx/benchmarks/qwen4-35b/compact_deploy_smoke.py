@@ -71,6 +71,14 @@ def run(engine, target, bundle, public, *, prepacked=False):
 
     check("native", request, ids, native, bundle)
     check("one_token", dict(request, max_new_tokens=1), ids[:1], native, bundle)
+    if prepacked:
+        check("two_tokens", dict(request, max_new_tokens=2), ids[:2], native, bundle)
+        if reports["two_tokens"]["counts"] != {
+            "rounds": 1,
+            "accepted": 0,
+            "proposed": 0,
+        }:
+            raise ValueError("the final buffered token requires one target-only round")
     check("explicit_batched", request, ids, native, bundle, override="batched")
     check(
         "explicit_canonical",

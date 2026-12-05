@@ -13,13 +13,13 @@ AX fitted 384 of the 512 routed expert channels using 785 captured rows from 48 
 
 ## Run on Apple Silicon
 
-Use the target, pinned engine checkout, environment and overlays from the 256-channel deployment instructions through `compact-prompt-cache.patch`. Set `BENCH` to the absolute path of this benchmark directory in the v0.3.9 Tendem checkout and `WORK` to your build directory. Run these commands from `WORK`. The standalone target trunk is sufficient. [Base setup and pinned revisions](https://github.com/defai-digital/ax-tendem/blob/v0.3.9/backends/mlx/benchmarks/qwen4-35b/compact-model-card.md)
+Use the target, pinned engine checkout, environment and overlays from the 256-channel deployment instructions through `compact-prompt-cache.patch`. Set `BENCH` to the absolute path of this benchmark directory in the v0.3.10 Tendem checkout and `WORK` to your build directory. Run these commands from `WORK`. The standalone target trunk is sufficient. [Base setup and pinned revisions](https://github.com/defai-digital/ax-tendem/blob/v0.3.9/backends/mlx/benchmarks/qwen4-35b/compact-model-card.md)
 
 ```sh
 gh release download v0.3.9 --repo defai-digital/ax-tendem --pattern qwen4-35b-native-mtp-384-affine8.tar.gz
 tar -xzf qwen4-35b-native-mtp-384-affine8.tar.gz
 cp "$BENCH/qwen4_expert_precision.rs" engine/crates/ax-engine-mlx/src/bin/
-for overlay in compact-width compact-expert-precision compact-prepacked compact-prepacked-cli; do
+for overlay in compact-width compact-expert-precision compact-prepacked compact-prepacked-cli compact-buffered-tail; do
   git -C engine apply "$BENCH/$overlay.patch"
 done
 (cd engine && cargo build --locked --release -p ax-engine-mlx --bin qwen4_35b_infer)
