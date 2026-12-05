@@ -1,0 +1,15 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -952,6 +952,12 @@
+         match left.advance(weights, owner, Some(tile))? {
+             ForwardAdvance::Pending(pending) => {
+                 let end = pending.layers_completed;
++                if matches!(weights.pair_mode, Some(super::qwen4_exp_mtp::PairMode::Conditional12)) {
++                    // The anchor is required on both acceptance and rejection. Submit it
++                    // while the host constructs the tentative proposal's next tile.
++                    mlx_sys::try_async_eval(&[&pending.hidden])
++                        .map_err(|e| format!("anchor tile ending at layer {end} failed: {e}"))?;
++                }
+                 right.next.layers[start..end].clone_from_slice(&pending.next.layers[start..end]);
+                 let ForwardAdvance::Pending(next_right) =
+                     right.advance(weights, owner, Some(tile))?
