@@ -160,3 +160,9 @@ For diagnostics, also replay the fitted readouts on their training positions and
   --answers multilingual-direct.jsonl --prior nomination-capture --capture state-capture \
   --output state-results.json
 ```
+
+## Why did state-based nominations miss the shortlist boundary?
+
+Freeze the existing state-to-codebook fit, its shifted-label and constant controls, and its original two nominations on the previously scored 24- and 12-prompt panels. On each ordinary verified token originally outside width 16 or 32, compare its fitted cosine score with the fitted score of the token occupying that exact released rank. Count strict wins, ties and losses and compute the verified token's rank in the complete ordinary vocabulary with the original lower-ID tie rule. Report unscorable special IDs separately. Count how often the verified token was one of the actual two nominations. Tabulate fixed-insertion recoveries and displacements and an optimistic ceiling that retains every original correct membership while admitting any nominated gold.
+
+For a deployable admission rule, test the frozen two nominees against the original candidates using released unary logits on the same draft hidden states. Keep the best K of the original K and the two nominees independently for K=16 and K=32. Keep incumbents on equal scores. Validate captured states and replayed unary scores against the original trace. Compare with the previous fixed insertion on each panel, including how often an accepted token is displaced. These panels have already been observed. This is a diagnostic on fixed paths. A new held-out live benchmark would be required to claim a speed gain.
