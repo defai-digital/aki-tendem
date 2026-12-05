@@ -58,20 +58,40 @@ def run(
     ):
         raise ValueError("unexpected packed weights")
     cases, direct, control = cases_and_references(workflow, multilingual, confirmation)
+    routes = ("direct", ORIGINAL, DISK) if confirmation else ARMS
+    commands = {
+        "direct": ["direct"],
+        DISK: [DISK, fitted],
+        ORIGINAL: [ORIGINAL, original],
+    }
+    measure(
+        engine,
+        target,
+        cases,
+        direct,
+        control,
+        routes,
+        commands,
+        [(ORIGINAL, DISK), (ORIGINAL, "direct")],
+        output,
+    )
+
+
+def measure(
+    engine, target, cases, direct, control, routes, commands, comparisons, output
+):
     output.mkdir(parents=True, exist_ok=False)
     write(output / "plan.json", cases)
-    arms = {a: [] for a in ARMS}
-    peaks = {a: [] for a in ARMS}
-    footprints = {a: [] for a in ARMS}
+    arms = {a: [] for a in routes}
+    peaks = {a: [] for a in routes}
+    footprints = {a: [] for a in routes}
     order = list(range(len(cases)))
     random.Random(512).shuffle(order)
-    routes = ("direct", ORIGINAL, DISK) if confirmation else ARMS
     for idx, arm in enumerate((*routes, *reversed(routes))):
-        perm = order if idx < len(ARMS) else order[::-1]
-        args = [engine, target, arm]
+        perm = order if idx < len(routes) else order[::-1]
+        args = [engine, target, *commands[arm]]
         env = serving_env()
         if arm != "direct":
-            args.append(fitted if arm == DISK else original)
             env["AX_FLASH_NEXT_MTP_VERIFIER"] = "batched"
         requests = [
             dict(cases[0]["request"], max_new_tokens=4),
@@ -100,9 +120,13 @@ def run(
         footprints[arm].append(int(footprint[0]))
         peaks[arm].append(int(rss[0]))
         warmup, *batch = map(json.loads, proc.stdout.splitlines())
+        rows = [r for _, r in sorted(zip(perm, batch, strict=True))]
+        if direct is None:
+            if arm != "direct":
+                raise ValueError("missing direct reference")
+            direct = rows
         if warmup["token_ids"] != direct[0]["token_ids"][:4]:
             raise ValueError("warmup differs from known direct tokens")
-        rows = [r for _, r in sorted(zip(perm, batch, strict=True))]
         for i, (case, row) in enumerate(zip(cases, rows, strict=True)):
             validate(
                 row,
@@ -111,7 +135,11 @@ def run(
             )
             if row["token_ids"] != direct[i]["token_ids"]:
                 raise ValueError(f"{arm} differs from direct on {case['id']}")
-            if arm == DISK and counts(row) != counts(control[i]):
+            if (
+                arm == DISK
+                and control is not None
+                and counts(row) != counts(control[i])
+            ):
                 raise ValueError("compact schedule differs from archived control")
             if arms[arm] and arm != "direct" and counts(row) != counts(arms[arm][0][i]):
                 raise ValueError("native schedule differs between repetitions")
@@ -127,7 +155,7 @@ def run(
                 a: [[batch[i] for i in indices] for batch in runs]
                 for a, runs in arms.items()
             },
-            [(ORIGINAL, DISK), (ORIGINAL, "direct")],
+            comparisons,
         )
     write(
         output / "summary.json",

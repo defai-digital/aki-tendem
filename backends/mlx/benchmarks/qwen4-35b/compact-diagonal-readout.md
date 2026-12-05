@@ -21,3 +21,12 @@ python "$BENCH/compact_diagonal_readout.py" --engine "$BINS/qwen4_expert_precisi
   --scorer "$BINS/qwen4_width_attribution" --target "$TARGET" \
   --bundle "$PACKED384" --out "$WORK/readout-fit"
 ```
+
+## New multilingual topics
+
+Use twelve original open-response tasks, one per language and one per topic. Tokenize with the same pinned chat template. Check disjoint tokenized prompts against training, validation, the earlier 18 workflow tasks and 48 translations. Each is capped at 96 tokens. Run direct, fitted 384 and original 512, plus each readout fit that passes the development screen, then reverse both process and within-process request order. Every launch gets its own warmup and every response must match the first direct launch token by token. Record end-to-end request time and process footprint. These requests measure greedy equivalence and timing. Their open answers have no separately graded quality score. [Frozen questions](native-distinct-topics.json)
+
+```sh
+python "$BENCH/native_distinct_topics.py" --engine "$BINS/qwen4_expert_precision" --target "$TARGET" \
+  --fitted "$PACKED384" --original "$PACKED512" --study "$WORK/readout-fit" --output "$WORK/distinct"
+```
