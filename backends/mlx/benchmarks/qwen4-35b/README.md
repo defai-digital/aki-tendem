@@ -574,3 +574,20 @@ git -C "$ENGINE" apply "$BENCH/ranked-head-affine8.patch"
   --paired "$RELEASE/qwen4_paired_panel" --parent "$PARENT" --target "$TARGET" \
   --fit head-fit --affine-student affine8-student --output affine8-holdout
 ```
+
+## First Native Evolution screen
+
+The frozen 16-prompt panel tested a single change to the learned MLX readout. Width 32 exposes an additional 16 exact-reranked unary candidates per slot to the existing transition weights. The CUDA control used the released width-16 FP8 readout on the same new prompts. [Plan, fallback behavior and reproduction](evolution-protocol.md) · [Per-prompt timings, task scores and trace counts](evolution-results.json)
+
+| Batch-one route | M2 Ultra, tokens/s | RTX PRO 6000 SM120, tokens/s |
+| --- | ---: | ---: |
+| Direct | 41.92 | 146.25 |
+| Public RadixArk DFlash2 | 38.44 | 311.80 |
+| Learned width 16 | 39.49 | 321.95 |
+| Learned width 32 | 39.30 | Unmeasured |
+
+On MLX, width 32 changed throughput by -0.49% (-1.05% to +0.05%) relative to width 16. All four lanes returned the same 1,151 tokens per pass. The three draft lanes used 238 verification rounds per pass. On the width-16 path, the correct token was already in the top 16 for 124 of 145 first rejections. Five more ranked 17–32 and 16 fell outside the top 32 of the reranked pool. In the separate live width-32 trace, the selector chose ranks 17–32 on just one verified decision. The target accepted that proposal. The next controlled experiment should train the selector on covered first rejections, while retaining examples of currently accepted proposals to measure regressions.
+
+On the stable CUDA target, FP8 gained +3.25% (+2.78% to +3.75%) against public DFlash2. It missed the 5% default-eligibility threshold. With 384 tokens available, the strict code-tracing checks passed on 4/4 direct responses and 2/4 responses from each drafter. Both missed draft responses contained the correct count in their explanation but did not end in the form accepted by the predeclared grader. Across all 16 cases, direct passed 8 and each speculative route passed 6. No response hit the extended cap. These are small, format-sensitive tasks, including single tool calls. Longer-context serving, concurrency, executable code, multi-step agents and independent hosts remain qualification work.
+
+The buffered MLX CLI served four tokens from the same prompt in four configurations. It reported Evolution with the learned checkpoint, public when Evolution was missing, and direct when both were missing or their roles were swapped. All four outputs matched direct decoding token for token.

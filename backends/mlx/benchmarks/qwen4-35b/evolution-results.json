@@ -1,0 +1,2639 @@
+{
+  "panel_sha256": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61",
+  "mlx": {
+    "metrics": {
+      "direct": {
+        "tps": 41.9155009117053,
+        "tps_by_pass": [
+          41.560378137478175,
+          41.98357995400213,
+          42.41951946065448,
+          41.708685062571796
+        ],
+        "rounds": 0,
+        "tokens": 4604,
+        "matches_to_direct": 64,
+        "requests": 64,
+        "task_passes": {
+          "coding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "math": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "multilingual": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "tool_json": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "public": {
+        "tps": 38.43933434824825,
+        "tps_by_pass": [
+          37.81504779972842,
+          38.65151145272588,
+          38.74357236909949,
+          38.561452619442946
+        ],
+        "rounds": 952,
+        "tokens": 4604,
+        "matches_to_direct": 64,
+        "requests": 64,
+        "task_passes": {
+          "coding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "math": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "multilingual": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "tool_json": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "affine16": {
+        "tps": 39.48990322776556,
+        "tps_by_pass": [
+          39.180120744668415,
+          39.81742327677009,
+          39.56739408452657,
+          39.4001742785273
+        ],
+        "rounds": 952,
+        "tokens": 4604,
+        "matches_to_direct": 64,
+        "requests": 64,
+        "task_passes": {
+          "coding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "math": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "multilingual": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "tool_json": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "affine32": {
+        "tps": 39.2981103836828,
+        "tps_by_pass": [
+          38.57755704566449,
+          39.582882281560806,
+          39.39775690889875,
+          39.65318409754398
+        ],
+        "rounds": 952,
+        "tokens": 4604,
+        "matches_to_direct": 64,
+        "requests": 64,
+        "task_passes": {
+          "coding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "math": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "multilingual": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "tool_json": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "comparisons": {
+      "affine16": {
+        "direct": {
+          "gain_pct": -5.786875096755361,
+          "ci95_pct": [
+            -6.617024013193515,
+            -4.878145506409599
+          ]
+        },
+        "public": {
+          "gain_pct": 2.7330568994756277,
+          "ci95_pct": [
+            2.067841413876247,
+            3.4279122294901003
+          ]
+        }
+      },
+      "affine32": {
+        "direct": {
+          "gain_pct": -6.244445303268642,
+          "ci95_pct": [
+            -6.954532567874179,
+            -5.572638171853392
+          ]
+        },
+        "public": {
+          "gain_pct": 2.2341074578823505,
+          "ci95_pct": [
+            1.4845173634391196,
+            2.9164732324084603
+          ]
+        },
+        "affine16": {
+          "gain_pct": -0.48567564973902577,
+          "ci95_pct": [
+            -1.0494671086633853,
+            0.0519800776273897
+          ]
+        }
+      }
+    },
+    "development_screen": {
+      "affine16": {
+        "speed_pass": false,
+        "scored_quality_pass": true,
+        "screen_pass": false
+      },
+      "affine32": {
+        "speed_pass": false,
+        "scored_quality_pass": true,
+        "screen_pass": false
+      }
+    },
+    "trace_by_width": {
+      "16": {
+        "coding": {
+          "compared": 355,
+          "accepted": 305,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 42,
+          "first_miss_17_32": 2,
+          "first_miss_outside32": 6
+        },
+        "math": {
+          "compared": 353,
+          "accepted": 298,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 49,
+          "first_miss_17_32": 3,
+          "first_miss_outside32": 3
+        },
+        "multilingual": {
+          "compared": 155,
+          "accepted": 127,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 21,
+          "first_miss_17_32": 0,
+          "first_miss_outside32": 7
+        },
+        "tool_json": {
+          "compared": 204,
+          "accepted": 192,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 12,
+          "first_miss_17_32": 0,
+          "first_miss_outside32": 0
+        }
+      },
+      "32": {
+        "coding": {
+          "compared": 355,
+          "accepted": 305,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 42,
+          "first_miss_17_32": 2,
+          "first_miss_outside32": 6
+        },
+        "math": {
+          "compared": 352,
+          "accepted": 298,
+          "proposals_from_17_32": 1,
+          "accepted_from_17_32": 1,
+          "first_miss_top16": 49,
+          "first_miss_17_32": 2,
+          "first_miss_outside32": 3
+        },
+        "multilingual": {
+          "compared": 155,
+          "accepted": 127,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 21,
+          "first_miss_17_32": 0,
+          "first_miss_outside32": 7
+        },
+        "tool_json": {
+          "compared": 204,
+          "accepted": 192,
+          "proposals_from_17_32": 0,
+          "accepted_from_17_32": 0,
+          "first_miss_top16": 12,
+          "first_miss_17_32": 0,
+          "first_miss_outside32": 0
+        }
+      }
+    },
+    "input_sha256": {
+      "four.jsonl": "f62ee15271fbd81465f8364fa3f2a282e6818615b6b8e2d9faaba04c41f75fe7",
+      "16.jsonl": "1705dad43eb57afe23459a06aa1301315f77386cc759a81bc62338daf8918e08",
+      "32.jsonl": "765d9e27cca1f45dcbc01464935362a6a6a3530fb8ba857987f2cc81e02670f8",
+      "16.trace": "6c4e5395360fc66ece01020b9c9d1ca54722e541d2f337267cd9c0f4e7813aa0",
+      "32.trace": "02e542d16f01c4105e57f04b60937801ee06d8496ea10bc7d2377a94706e31c7"
+    },
+    "prompt_observations": [
+      {
+        "id": "coding-1",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2324018500,
+              2135634791,
+              2161430667,
+              2112773042
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2273341916,
+              2109790750,
+              2305311834,
+              2322400333
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2230564667,
+              2231859375,
+              2080149042,
+              2254509375
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2385616084,
+              2261695459,
+              2268925292,
+              2060690584
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-1",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2145281500,
+              2132117916,
+              2010752917,
+              2142238917
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2468439000,
+              2327915083,
+              2375970208,
+              2299592500
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              17,
+              17,
+              17,
+              17
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2145478958,
+              2287154250,
+              2246206333,
+              2273182792
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              17,
+              17,
+              17,
+              17
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2288268041,
+              2229685458,
+              2268007250,
+              2266269541
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              17,
+              17,
+              17,
+              17
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-1",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1194307459,
+              1218969917,
+              1214300375,
+              1206131083
+            ],
+            "tokens": [
+              42,
+              42,
+              42,
+              42
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1298977000,
+              1299175125,
+              1271979958,
+              1322650000
+            ],
+            "tokens": [
+              42,
+              42,
+              42,
+              42
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1335823416,
+              1259494042,
+              1276495250,
+              1192265250
+            ],
+            "tokens": [
+              42,
+              42,
+              42,
+              42
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1245636250,
+              1280408917,
+              1283312417,
+              1271959042
+            ],
+            "tokens": [
+              42,
+              42,
+              42,
+              42
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-1",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1072820584,
+              1192446958,
+              1226086834,
+              1199898791
+            ],
+            "tokens": [
+              43,
+              43,
+              43,
+              43
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1282093042,
+              1234530250,
+              1260214042,
+              1348329708
+            ],
+            "tokens": [
+              43,
+              43,
+              43,
+              43
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1284019208,
+              1250267375,
+              1167124542,
+              1251380084
+            ],
+            "tokens": [
+              43,
+              43,
+              43,
+              43
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1339920125,
+              1261513208,
+              1323079333,
+              1105005959
+            ],
+            "tokens": [
+              43,
+              43,
+              43,
+              43
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-2",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2237268125,
+              2170708834,
+              2173608667,
+              2116959375
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2334512125,
+              2438337916,
+              2407459667,
+              2419545791
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              24,
+              24,
+              24,
+              24
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2349858875,
+              2258388708,
+              2337942916,
+              2340539583
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              24,
+              24,
+              24,
+              24
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2343527833,
+              2342510833,
+              2212539458,
+              2481978750
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              24,
+              24,
+              24,
+              24
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-2",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2065031084,
+              2091811958,
+              1985774208,
+              2090579333
+            ],
+            "tokens": [
+              91,
+              91,
+              91,
+              91
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2378506500,
+              2251234500,
+              2265669167,
+              2170243041
+            ],
+            "tokens": [
+              91,
+              91,
+              91,
+              91
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2122011709,
+              2184323292,
+              2204973250,
+              2252625208
+            ],
+            "tokens": [
+              91,
+              91,
+              91,
+              91
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2220369250,
+              2090781083,
+              2251793333,
+              2227446709
+            ],
+            "tokens": [
+              91,
+              91,
+              91,
+              91
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-2",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1476317250,
+              1538426833,
+              1480457541,
+              1504104209
+            ],
+            "tokens": [
+              59,
+              59,
+              59,
+              59
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1664950833,
+              1605796250,
+              1535474834,
+              1649512209
+            ],
+            "tokens": [
+              59,
+              59,
+              59,
+              59
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1691270875,
+              1656899208,
+              1617422875,
+              1470477541
+            ],
+            "tokens": [
+              59,
+              59,
+              59,
+              59
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1517194458,
+              1593693500,
+              1623043708,
+              1575601958
+            ],
+            "tokens": [
+              59,
+              59,
+              59,
+              59
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-2",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1285562750,
+              1402453500,
+              1408437875,
+              1452856208
+            ],
+            "tokens": [
+              54,
+              54,
+              54,
+              54
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1483979417,
+              1363291000,
+              1477379959,
+              1454672166
+            ],
+            "tokens": [
+              54,
+              54,
+              54,
+              54
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1474746250,
+              1463068666,
+              1411082584,
+              1500885042
+            ],
+            "tokens": [
+              54,
+              54,
+              54,
+              54
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1525225916,
+              1505876292,
+              1475820958,
+              1381106750
+            ],
+            "tokens": [
+              54,
+              54,
+              54,
+              54
+            ],
+            "rounds": [
+              7,
+              7,
+              7,
+              7
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-3",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2283492041,
+              2139879459,
+              2125495834,
+              2081255250
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2428405666,
+              2364612875,
+              2348266750,
+              2354004000
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21,
+              21,
+              21
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2275966458,
+              2209633541,
+              2308786500,
+              2285616709
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21,
+              21,
+              21
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2315671792,
+              2278574875,
+              2194984875,
+              2305735625
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21,
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-3",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2137612000,
+              2152334750,
+              2003095959,
+              2110958000
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2539057292,
+              2418910125,
+              2435145416,
+              2285190000
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              29,
+              29,
+              29,
+              29
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2316272916,
+              2338443666,
+              2344920875,
+              2336066250
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              29,
+              29,
+              29,
+              29
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2378114541,
+              2217223584,
+              2326638625,
+              2338867500
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              29,
+              29,
+              29,
+              29
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-3",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              994262709,
+              773952542,
+              916559667,
+              942032125
+            ],
+            "tokens": [
+              26,
+              26,
+              26,
+              26
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              968429958,
+              1091788000,
+              766095833,
+              958105208
+            ],
+            "tokens": [
+              26,
+              26,
+              26,
+              26
+            ],
+            "rounds": [
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1007136833,
+              812401792,
+              1099644000,
+              835194167
+            ],
+            "tokens": [
+              26,
+              26,
+              26,
+              26
+            ],
+            "rounds": [
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              909391292,
+              932454750,
+              925195041,
+              1062944917
+            ],
+            "tokens": [
+              26,
+              26,
+              26,
+              26
+            ],
+            "rounds": [
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-3",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1852625791,
+              1937914416,
+              1894621083,
+              1928584208
+            ],
+            "tokens": [
+              82,
+              82,
+              82,
+              82
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2047313291,
+              1982951833,
+              2165286834,
+              2079504708
+            ],
+            "tokens": [
+              82,
+              82,
+              82,
+              82
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2039581583,
+              2040089625,
+              1951342750,
+              2146221458
+            ],
+            "tokens": [
+              82,
+              82,
+              82,
+              82
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2178034208,
+              2013416333,
+              2042781500,
+              1880777916
+            ],
+            "tokens": [
+              82,
+              82,
+              82,
+              82
+            ],
+            "rounds": [
+              15,
+              15,
+              15,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-4",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2231009708,
+              2094478708,
+              2121894583,
+              2121528334
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2306218625,
+              2336500000,
+              2347215958,
+              2388978458
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19,
+              19,
+              19
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2284603875,
+              2170745834,
+              2299746209,
+              2283443750
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19,
+              19,
+              19
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2293447542,
+              2274740333,
+              2147402000,
+              2311151083
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19,
+              19,
+              19
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-4",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              2159469500,
+              2135006458,
+              2061574084,
+              2135505959
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              2413818875,
+              2360317750,
+              2345284375,
+              2235909083
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              2227479333,
+              2333567584,
+              2313046541,
+              2302735000
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              2287963500,
+              2279812083,
+              2276749125,
+              2268667750
+            ],
+            "tokens": [
+              96,
+              96,
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18,
+              18,
+              18
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-4",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1102324291,
+              1008294000,
+              1084109084,
+              1167574417
+            ],
+            "tokens": [
+              36,
+              36,
+              36,
+              36
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1185078208,
+              1372472833,
+              1045026792,
+              1198475875
+            ],
+            "tokens": [
+              36,
+              36,
+              36,
+              36
+            ],
+            "rounds": [
+              9,
+              9,
+              9,
+              9
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1195902084,
+              1093497792,
+              1137519709,
+              1128128417
+            ],
+            "tokens": [
+              36,
+              36,
+              36,
+              36
+            ],
+            "rounds": [
+              9,
+              9,
+              9,
+              9
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1153396917,
+              1143546000,
+              1247169959,
+              1164593375
+            ],
+            "tokens": [
+              36,
+              36,
+              36,
+              36
+            ],
+            "rounds": [
+              9,
+              9,
+              9,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-4",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              1133243667,
+              1291049042,
+              1265535625,
+              1283191625
+            ],
+            "tokens": [
+              46,
+              46,
+              46,
+              46
+            ],
+            "rounds": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              1364496792,
+              1221288791,
+              1356372000,
+              1361347541
+            ],
+            "tokens": [
+              46,
+              46,
+              46,
+              46
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          },
+          "affine16": {
+            "elapsed_ns": [
+              1396425708,
+              1317108625,
+              1293205041,
+              1359798125
+            ],
+            "tokens": [
+              46,
+              46,
+              46,
+              46
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          },
+          "affine32": {
+            "elapsed_ns": [
+              1454222458,
+              1372293375,
+              1347418334,
+              1323875334
+            ],
+            "tokens": [
+              46,
+              46,
+              46,
+              46
+            ],
+            "rounds": [
+              8,
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      }
+    ],
+    "plan_sha256": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61"
+  },
+  "cuda": {
+    "metrics": {
+      "direct": {
+        "tps": 146.24842904115158,
+        "tps_by_pass": [
+          146.05934031473979,
+          146.43800799152703
+        ],
+        "rounds": 0,
+        "tokens": 2342,
+        "matches_to_direct": 32,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            0,
+            0
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      },
+      "public": {
+        "tps": 311.80450362900194,
+        "tps_by_pass": [
+          312.53084815920005,
+          311.0815274261008
+        ],
+        "rounds": 496,
+        "tokens": 2342,
+        "matches_to_direct": 20,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            1,
+            1
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      },
+      "fp8": {
+        "tps": 321.95194722378045,
+        "tps_by_pass": [
+          321.32057318097895,
+          322.5858073695314
+        ],
+        "rounds": 496,
+        "tokens": 2342,
+        "matches_to_direct": 20,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            1,
+            1
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "comparisons": {
+      "fp8": {
+        "direct": {
+          "gain_pct": 120.14044823222628,
+          "ci95_pct": [
+            110.26788852363656,
+            130.90501115748668
+          ]
+        },
+        "public": {
+          "gain_pct": 3.254424960728719,
+          "ci95_pct": [
+            2.7799419282754982,
+            3.7508254735082422
+          ]
+        }
+      }
+    },
+    "development_screen": {
+      "fp8": {
+        "speed_pass": false,
+        "scored_quality_pass": true,
+        "screen_pass": false
+      }
+    },
+    "quality_at_384_tokens": {
+      "direct": {
+        "task_passes": {
+          "coding": 4,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      },
+      "public": {
+        "task_passes": {
+          "coding": 2,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      },
+      "fp8": {
+        "task_passes": {
+          "coding": 2,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      }
+    },
+    "followup_quality_matches_or_exceeds_direct": {
+      "public": false,
+      "fp8": false
+    },
+    "input_sha256": {
+      "direct-0.json": "c6760a5147ab6efbe0933fc3e6089ab077599a80e65c69fdee8daa49025be692",
+      "stock-1.json": "6730e3713080ee06435907aa6519629cbb71ffd24108422eb3867f112a4bcd61",
+      "ranked-2.json": "1e0bfcc03048a0bbbbdcd10521619829c869e054a87f736f181fb971adbe6d7c",
+      "ranked-3.json": "c107517ede4c9df67247aa960b02b86d8b7bc72186e37413f72c6fc1eb8c7878",
+      "stock-4.json": "0de96a843ce9280452ee2e4f83f5671c9ea7629156a820520c5b3a84433d1469",
+      "direct-5.json": "8bd465ca1147a7ee6881256b844ca473343bfd47ebb6ec6c2764f093a313897f"
+    },
+    "quality_input_sha256": {
+      "direct-0.json": "615ede2cd83468f9211bedca70d8e9285aa49c45ee24813292552467fcac2207",
+      "stock-1.json": "88d90f255e8c5b4f9ef84673ee402472d063fc47d51b0b5873e3b4c8b2572fc8",
+      "ranked-2.json": "9d7a35656cee3878ed587df3b3e7451c26b5a784aa312efbaea278690f3c9acb"
+    },
+    "prompt_observations": [
+      {
+        "id": "coding-1",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              635910209,
+              637463069
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              259994883,
+              263482102
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              254261317,
+              251223768
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-1",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              637588742,
+              639740942
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              292702713,
+              293961140
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              290497536,
+              282451246
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-1",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              231002847,
+              239948458
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              146487672,
+              143580144
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              7,
+              7
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              140731953,
+              138179676
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              7,
+              7
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-1",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              327029268,
+              320843649
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              134204782,
+              128234739
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              132341097,
+              125156421
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-2",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              640393280,
+              638594299
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              290148624,
+              291686691
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              284345996,
+              288320700
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-2",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              637546190,
+              636286251
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              313290472,
+              321573381
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              23,
+              23
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              305483834,
+              311938958
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              23,
+              23
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-2",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              640389263,
+              639988094
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              393926083,
+              395317496
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              31,
+              31
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              388296500,
+              380176701
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              31,
+              31
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-2",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              255872001,
+              255693579
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              133704948,
+              141407154
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              131070402,
+              130261515
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-3",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              641146035,
+              637709110
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              275071042,
+              277893295
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              263251683,
+              264393299
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-3",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638346635,
+              639130376
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              291782252,
+              290146310
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              286366152,
+              282504674
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-3",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              201774925,
+              202449385
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              112966247,
+              111118815
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              4,
+              4
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              108866740,
+              108479722
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-3",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              329015465,
+              324613172
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              133494810,
+              137517505
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              126917495,
+              131342791
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-4",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              641728469,
+              635296718
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              282034574,
+              287539294
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              20,
+              20
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              271303272,
+              275759884
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              20,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-4",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              639545756,
+              639960624
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              272266947,
+              271309220
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              261170238,
+              260953851
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-4",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              274557338,
+              272868770
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              175658009,
+              173238789
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              10,
+              10
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              168141055,
+              167755550
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-4",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              645442971,
+              635971338
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              239096077,
+              236280444
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              16,
+              16
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              231290318,
+              231143153
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ],
+    "plan_sha256": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61"
+  },
+  "cli_fallback": {
+    "validated_routes": [
+      "evolution",
+      "public",
+      "direct"
+    ],
+    "distinct_requests": 1,
+    "max_new_tokens": 4,
+    "all_match_direct": true,
+    "swapped_artifacts_served_by": "direct"
+  }
+}

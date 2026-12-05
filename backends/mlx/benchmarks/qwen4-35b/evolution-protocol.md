@@ -16,6 +16,8 @@ Hold back width 32 unless it matches direct outputs on this MLX panel, improves 
 
 After the 96-token CUDA runs, all four math cases in the FP8 lane exhausted the cap before a scorable final number. A separate follow-up repeats the same 16 prompts once per CUDA route at a 384-token cap, using the same predeclared answers. The follow-up reports task counts and length-limit hits independently of the frozen speed screen.
 
+The [first screen results](README.md#first-native-evolution-screen) include both platforms and the live selector trace.
+
 ## Reproduction
 
 Use the pinned MLX target, RadixArk snapshot, basis and affine8 runtime from the [ranked readout build](README.md#eight-bit-nomination-on-apple-m2-ultra). Set `BENCH`, `ENGINE`, `BASIS`, `PARENT`, `TARGET` and `RELEASE` as in that build. Apply the two experiment patches after the affine patch. The same weights with distinct pinned configs identify the width-16 and width-32 runs.
