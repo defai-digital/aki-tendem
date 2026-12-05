@@ -729,3 +729,16 @@ On the 12-prompt multilingual panel, the fitted scorer gave the verified token a
 The archived decisions matched at all 1,965 reached positions. The released unary head scored 150 of the 151 missed gold tokens below its rank-32 boundary on the 12-prompt panel. One tied the boundary. The median gold-minus-boundary logit was −2.3125. On that panel forced insertion recovered one correct top-32 membership and lost four. Admitting the same two nominees by released unary scores recovered zero and lost zero on both panels at both widths.
 
 A follow-up kept the first K−2 candidates and let the learned scorer choose the last two from the released unary top 128. Of the 151 top-32 misses on the 12 prompts, 63 had gold in positions 33–128. The bounded scorer recovered one and lost four at width 32, and recovered zero and lost seven at width 16. On the 24 prompts it recovered three and lost six at width 32. Both 16-wide runs displaced one originally accepted proposal. Keep the released model. A future training experiment can use the newly captured draft hidden states and real near-cutoff competitors to test a ranking objective. These retrospective counts measure shortlist coverage on two short panels. Live throughput and output quality require separate evaluation. [Protocol and reproduction](selector-evolution.md#why-did-state-based-nominations-miss-the-shortlist-boundary) · [Per-prompt results and capture hashes](nomination-boundary-results.json)
+
+### Does pairwise training improve membership near rank 16?
+
+On twelve new multilingual prompts, the pairwise reranker recovered one target token at width 16 and displaced seven. It changed the last two candidates at 495 of 637 reached positions. Of the 160 positions where the target token fell outside the original top 16, only 27 had an eligible target at ranks 17–32. Even perfect replacement within that range could recover at most those 27 positions. Keep the released selector.
+
+| M2 Ultra fixed-path panel | Reached positions | Recovered | Lost | Net | Previously accepted tokens displaced | Shifted-training control net |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 72 training prompts | 4,369 | 26 | 13 | +13 | 0 | +5 |
+| 24 earlier prompts | 1,312 | 6 | 11 | −5 | 1 | −2 |
+| 12 earlier prompts | 653 | 6 | 3 | +3 | 0 | +1 |
+| 12 fresh prompts | 637 | 1 | 7 | −6 | 0 | −2 |
+
+The fit used 5,864 comparisons from 345 eligible positions across 71 of the 72 training prompts. The gains did not transfer consistently across the evaluation panels. The fresh-panel loss measures candidate membership. The experiment did not time a modified inference route. [Frozen method and commands](selector-evolution.md#pairwise-training-at-the-width-16-boundary) · [Results by prompt](pairwise-boundary-results.json)

@@ -184,3 +184,15 @@ The feature capture uses the same pinned selector binary with the feature, selec
 Keep the released first 14 unary candidates. Consider the remaining 18 candidates from ranks 15–32 for the two final positions. Use the released BF16 unary score plus a bounded residual. Split the 2,048 draft hidden channels into 32 contiguous groups. Each feature sums the products of the group's FP32 hidden values and the corresponding candidate's target output-head row. Fit one shared gain per group, bounded to ±0.4 by tanh, initialized to zero. Train only on reached positions where the verified ID is one of those 18 candidates. Minimize the mean softplus of each competing score minus the verified score over the 17 competing IDs. Give each eligible training prompt equal total weight, and add the mean squared gain with coefficient one. Use LBFGS, at most 65 iterations and strong Wolfe line search. Keep the original order on score ties. Retain both incumbents when either is a special ID and exclude special challengers.
 
 Use the existing 72 multilingual training requests, the prior 24 and 12 for diagnosis, and the twelve new requests in `pairwise-boundary-prompts.json` once for confirmation. Record the released selector and verified output in each case. Compare with an identical fit that uses the previous reached slot's hidden vector, rolled within each training prompt, with unchanged candidate rows, unary scores and labels. Evaluate both learned sets of gains using the real hidden state. Count recoveries, losses and displacement of accepted proposals at width 16 over all reached positions. Advance to live measurement only for positive net recoveries and zero accepted displacements on each panel, and a higher net than the shifted-training control on the new prompts. These comparisons measure membership on fixed paths.
+
+The comparison checks the hidden capture against the stored selector and verifier event hashes, full output IDs and counters, including a separate ordinary trace of the fresh requests. Reconstruct rank-32 candidate IDs and compare the first 16 scores against each reached slot's original unary scores before using its hidden vector. Use the same binary, target and released affine drafter as the state-nomination experiment.
+
+```sh
+"$SF_PY" "$BENCH/pairwise_boundary.py" capture --target "$TARGET" --base "$BASE" \
+  --engine "$RELEASE/qwen4_selector_panel" --output pairwise-hidden
+"$SF_PY" "$BENCH/pairwise_boundary.py" trace --target "$TARGET" --base "$BASE" \
+  --engine "$RELEASE/qwen4_selector_panel" --output pairwise-fresh
+"$SF_PY" "$BENCH/pairwise_boundary.py" compare --target "$TARGET" --base "$BASE" \
+  --hidden pairwise-hidden --fresh-trace pairwise-fresh --state-capture state-capture \
+  --prior-capture nomination-capture --output pairwise-results.json
+```

@@ -1,0 +1,2088 @@
+{
+  "scope": "Width-16 candidate membership on verified M2 Ultra MLX paths, one fit and one fresh panel.",
+  "hidden_receipt_sha256": "c12ee5ee3ccf61e8ebd818854473267ffeb910b6498d673cfe9b5f4db08837cb",
+  "fresh_trace_sha256": "21a9c50e585294c87b46c488b18b3a37cd726cefeaa40f7e05061e8a93eabb1f",
+  "fits": {
+    "matched": {
+      "prompts": 71,
+      "pairs": 5864,
+      "iterations": 10
+    },
+    "shifted": {
+      "prompts": 71,
+      "pairs": 5864,
+      "iterations": 9
+    }
+  },
+  "gains": {
+    "matched": [
+      0.01392402034252882,
+      0.10248086601495743,
+      -0.06315090507268906,
+      0.13158667087554932,
+      -0.15657348930835724,
+      -0.16772542893886566,
+      0.06791620701551437,
+      -0.051022447645664215,
+      -0.09329932183027267,
+      -0.07548695057630539,
+      -0.00985455047339201,
+      -0.0007417232845909894,
+      0.006468529347330332,
+      -0.059909552335739136,
+      0.11541759222745895,
+      -0.07266116142272949,
+      -0.14269571006298065,
+      0.08168662339448929,
+      -0.026133377104997635,
+      -0.07990925014019012,
+      -0.08156510442495346,
+      -0.09517213702201843,
+      0.23888538777828217,
+      -0.038098979741334915,
+      -0.07526607811450958,
+      0.09752002358436584,
+      -0.027787694707512856,
+      0.19917303323745728,
+      -0.14672507345676422,
+      0.08581186085939407,
+      0.04012535884976387,
+      -0.08178932219743729
+    ],
+    "shifted": [
+      0.011261746287345886,
+      -0.16556109488010406,
+      -0.10447372496128082,
+      0.025066733360290527,
+      0.07568548619747162,
+      -0.10161476582288742,
+      0.03038857690989971,
+      -0.08216250687837601,
+      -0.08973222970962524,
+      0.003872544737532735,
+      0.09249348193407059,
+      -0.01571090705692768,
+      -0.005757651757448912,
+      0.08330856263637543,
+      0.07865150272846222,
+      -0.01963036321103573,
+      -0.08887593448162079,
+      0.07013814896345139,
+      -0.16356520354747772,
+      -0.07868120074272156,
+      -0.10983504354953766,
+      0.00929755438119173,
+      0.14089946448802948,
+      -0.15749028325080872,
+      0.05566781759262085,
+      0.08439748734235764,
+      0.013987015001475811,
+      0.15711162984371185,
+      -0.1957390010356903,
+      0.08875564485788345,
+      0.07970358431339264,
+      -0.09629107266664505
+    ]
+  },
+  "panels": {
+    "training": {
+      "prompts": 72,
+      "totals": {
+        "released": {
+          "reached": 4369,
+          "covered": 3000,
+          "accepted": 1782,
+          "eligible": 345,
+          "recoverable": 301,
+          "changed": 0,
+          "recovered": 0,
+          "lost": 0,
+          "net": 0,
+          "accepted_displaced": 0
+        },
+        "matched": {
+          "reached": 4369,
+          "covered": 3000,
+          "accepted": 1782,
+          "eligible": 345,
+          "recoverable": 301,
+          "changed": 3442,
+          "recovered": 26,
+          "lost": 13,
+          "net": 13,
+          "accepted_displaced": 0
+        },
+        "shifted": {
+          "reached": 4369,
+          "covered": 3000,
+          "accepted": 1782,
+          "eligible": 345,
+          "recoverable": 301,
+          "changed": 3304,
+          "recovered": 24,
+          "lost": 19,
+          "net": 5,
+          "accepted_displaced": 0
+        }
+      },
+      "requests_sha256": "0783f10423e2d3d59bc2d09fcf69df1431f0268973732751b44798c345349e1d"
+    },
+    "diagnostic24": {
+      "prompts": 24,
+      "totals": {
+        "released": {
+          "reached": 1312,
+          "covered": 899,
+          "accepted": 542,
+          "eligible": 89,
+          "recoverable": 71,
+          "changed": 0,
+          "recovered": 0,
+          "lost": 0,
+          "net": 0,
+          "accepted_displaced": 0
+        },
+        "matched": {
+          "reached": 1312,
+          "covered": 899,
+          "accepted": 542,
+          "eligible": 89,
+          "recoverable": 71,
+          "changed": 1015,
+          "recovered": 6,
+          "lost": 11,
+          "net": -5,
+          "accepted_displaced": 1
+        },
+        "shifted": {
+          "reached": 1312,
+          "covered": 899,
+          "accepted": 542,
+          "eligible": 89,
+          "recoverable": 71,
+          "changed": 972,
+          "recovered": 5,
+          "lost": 7,
+          "net": -2,
+          "accepted_displaced": 0
+        }
+      },
+      "requests_sha256": "2a14d436e3ced1bbecf92e59c5cf63d1696568103f334b4b795797d429daa16b",
+      "per_prompt": [
+        {
+          "released": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 21,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 21,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 46,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 21,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 35,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 26,
+            "accepted": 13,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 26,
+            "accepted": 13,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 45,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 26,
+            "accepted": 13,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 37,
+            "accepted": 18,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 37,
+            "accepted": 18,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 37,
+            "accepted": 18,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 39,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 29,
+            "accepted": 15,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 29,
+            "accepted": 15,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 29,
+            "accepted": 15,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 44,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 28,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 28,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 44,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 28,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 23,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 23,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 44,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 23,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 48,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 45,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 1
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 39,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 13,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 13,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 48,
+            "recovered": 0,
+            "lost": 2,
+            "net": -2,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 13,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 47,
+            "recovered": 0,
+            "lost": 2,
+            "net": -2,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 17,
+            "eligible": 2,
+            "recoverable": 0,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 17,
+            "eligible": 2,
+            "recoverable": 0,
+            "changed": 47,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 17,
+            "eligible": 2,
+            "recoverable": 0,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 53,
+            "covered": 47,
+            "accepted": 38,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 53,
+            "covered": 47,
+            "accepted": 38,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 35,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 53,
+            "covered": 47,
+            "accepted": 38,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 33,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 32,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 32,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 32,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 39,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 49,
+            "covered": 23,
+            "accepted": 10,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 49,
+            "covered": 23,
+            "accepted": 10,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 49,
+            "covered": 23,
+            "accepted": 10,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 39,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 17,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 17,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 45,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 17,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 37,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 23,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 23,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 32,
+            "accepted": 23,
+            "eligible": 6,
+            "recoverable": 4,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 24,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 24,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 24,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 43,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 25,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 46,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 27,
+            "eligible": 0,
+            "recoverable": 0,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 27,
+            "eligible": 0,
+            "recoverable": 0,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 27,
+            "eligible": 0,
+            "recoverable": 0,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 36,
+            "accepted": 21,
+            "eligible": 6,
+            "recoverable": 6,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 36,
+            "accepted": 21,
+            "eligible": 6,
+            "recoverable": 6,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 36,
+            "accepted": 21,
+            "eligible": 6,
+            "recoverable": 6,
+            "changed": 40,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 20,
+            "eligible": 6,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 20,
+            "eligible": 6,
+            "recoverable": 5,
+            "changed": 44,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 20,
+            "eligible": 6,
+            "recoverable": 5,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 41,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 35,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 29,
+            "eligible": 4,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 29,
+            "eligible": 4,
+            "recoverable": 2,
+            "changed": 44,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 29,
+            "eligible": 4,
+            "recoverable": 2,
+            "changed": 41,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        }
+      ]
+    },
+    "diagnostic12": {
+      "prompts": 12,
+      "totals": {
+        "released": {
+          "reached": 653,
+          "covered": 455,
+          "accepted": 283,
+          "eligible": 55,
+          "recoverable": 47,
+          "changed": 0,
+          "recovered": 0,
+          "lost": 0,
+          "net": 0,
+          "accepted_displaced": 0
+        },
+        "matched": {
+          "reached": 653,
+          "covered": 455,
+          "accepted": 283,
+          "eligible": 55,
+          "recoverable": 47,
+          "changed": 504,
+          "recovered": 6,
+          "lost": 3,
+          "net": 3,
+          "accepted_displaced": 0
+        },
+        "shifted": {
+          "reached": 653,
+          "covered": 455,
+          "accepted": 283,
+          "eligible": 55,
+          "recoverable": 47,
+          "changed": 481,
+          "recovered": 4,
+          "lost": 3,
+          "net": 1,
+          "accepted_displaced": 0
+        }
+      },
+      "requests_sha256": "b207b495f721376fcc08195ed0084377b5568b3bb7dde82a435c31cc83da1f3c",
+      "per_prompt": [
+        {
+          "released": {
+            "reached": 55,
+            "covered": 27,
+            "accepted": 14,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 27,
+            "accepted": 14,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 36,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 27,
+            "accepted": 14,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 34,
+            "accepted": 17,
+            "eligible": 8,
+            "recoverable": 6,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 34,
+            "accepted": 17,
+            "eligible": 8,
+            "recoverable": 6,
+            "changed": 41,
+            "recovered": 0,
+            "lost": 2,
+            "net": -2,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 34,
+            "accepted": 17,
+            "eligible": 8,
+            "recoverable": 6,
+            "changed": 39,
+            "recovered": 0,
+            "lost": 2,
+            "net": -2,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 29,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 29,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 48,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 29,
+            "eligible": 5,
+            "recoverable": 4,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 25,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 25,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 38,
+            "recovered": 2,
+            "lost": 0,
+            "net": 2,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 25,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 39,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 29,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 29,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 43,
+            "accepted": 29,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 42,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 19,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 19,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 41,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 19,
+            "eligible": 5,
+            "recoverable": 5,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 27,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 27,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 48,
+            "accepted": 27,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 54,
+            "covered": 41,
+            "accepted": 28,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 54,
+            "covered": 41,
+            "accepted": 28,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 54,
+            "covered": 41,
+            "accepted": 28,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 43,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 44,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 33,
+            "accepted": 27,
+            "eligible": 3,
+            "recoverable": 3,
+            "changed": 45,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 28,
+            "accepted": 14,
+            "eligible": 12,
+            "recoverable": 10,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 28,
+            "accepted": 14,
+            "eligible": 12,
+            "recoverable": 10,
+            "changed": 49,
+            "recovered": 1,
+            "lost": 1,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 28,
+            "accepted": 14,
+            "eligible": 12,
+            "recoverable": 10,
+            "changed": 34,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 8,
+            "recoverable": 7,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 8,
+            "recoverable": 7,
+            "changed": 42,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 28,
+            "eligible": 8,
+            "recoverable": 7,
+            "changed": 38,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 49,
+            "covered": 39,
+            "accepted": 26,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 49,
+            "covered": 39,
+            "accepted": 26,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 49,
+            "covered": 39,
+            "accepted": 26,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        }
+      ]
+    },
+    "fresh12": {
+      "prompts": 12,
+      "totals": {
+        "released": {
+          "reached": 637,
+          "covered": 477,
+          "accepted": 275,
+          "eligible": 38,
+          "recoverable": 27,
+          "changed": 0,
+          "recovered": 0,
+          "lost": 0,
+          "net": 0,
+          "accepted_displaced": 0
+        },
+        "matched": {
+          "reached": 637,
+          "covered": 477,
+          "accepted": 275,
+          "eligible": 38,
+          "recoverable": 27,
+          "changed": 495,
+          "recovered": 1,
+          "lost": 7,
+          "net": -6,
+          "accepted_displaced": 0
+        },
+        "shifted": {
+          "reached": 637,
+          "covered": 477,
+          "accepted": 275,
+          "eligible": 38,
+          "recoverable": 27,
+          "changed": 457,
+          "recovered": 1,
+          "lost": 3,
+          "net": -2,
+          "accepted_displaced": 0
+        }
+      },
+      "requests_sha256": "c689db9ef65cb673a76a82dad3dc677fb3f6d3ade46073af32d0e6239a9c9e39",
+      "per_prompt": [
+        {
+          "released": {
+            "reached": 43,
+            "covered": 33,
+            "accepted": 15,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 43,
+            "covered": 33,
+            "accepted": 15,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 34,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 43,
+            "covered": 33,
+            "accepted": 15,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 30,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 46,
+            "covered": 35,
+            "accepted": 19,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 46,
+            "covered": 35,
+            "accepted": 19,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 36,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 46,
+            "covered": 35,
+            "accepted": 19,
+            "eligible": 2,
+            "recoverable": 1,
+            "changed": 35,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 44,
+            "recovered": 0,
+            "lost": 2,
+            "net": -2,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 7,
+            "recoverable": 5,
+            "changed": 34,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 3,
+            "recoverable": 2,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 41,
+            "accepted": 25,
+            "eligible": 2,
+            "recoverable": 2,
+            "changed": 35,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 54,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 1,
+            "recoverable": 0,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 54,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 1,
+            "recoverable": 0,
+            "changed": 45,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 54,
+            "covered": 39,
+            "accepted": 24,
+            "eligible": 1,
+            "recoverable": 0,
+            "changed": 42,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 45,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 44,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 35,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 46,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 38,
+            "accepted": 23,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 44,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 26,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 26,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 46,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 40,
+            "accepted": 26,
+            "eligible": 1,
+            "recoverable": 1,
+            "changed": 46,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 47,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 35,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 4,
+            "changed": 44,
+            "recovered": 1,
+            "lost": 0,
+            "net": 1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 54,
+            "covered": 51,
+            "accepted": 34,
+            "eligible": 3,
+            "recoverable": 0,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 54,
+            "covered": 51,
+            "accepted": 34,
+            "eligible": 3,
+            "recoverable": 0,
+            "changed": 34,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 54,
+            "covered": 51,
+            "accepted": 34,
+            "eligible": 3,
+            "recoverable": 0,
+            "changed": 34,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          }
+        },
+        {
+          "released": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 0,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          },
+          "matched": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 40,
+            "recovered": 0,
+            "lost": 1,
+            "net": -1,
+            "accepted_displaced": 0
+          },
+          "shifted": {
+            "reached": 55,
+            "covered": 45,
+            "accepted": 20,
+            "eligible": 4,
+            "recoverable": 3,
+            "changed": 38,
+            "recovered": 0,
+            "lost": 0,
+            "net": 0,
+            "accepted_displaced": 0
+          }
+        }
+      ]
+    }
+  },
+  "advance": false
+}
