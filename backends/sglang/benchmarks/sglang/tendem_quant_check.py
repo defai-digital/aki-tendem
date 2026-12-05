@@ -1,33 +1,56 @@
-"""Fail a study lane when the server is not actually serving the NVFP4 drafter.
+"""Check the 27B SGLang drafter's quantization after the server becomes ready.
 
-Stock SGLang 0.5.23 loads the quantized DFlash2 drafter only through
-`draft_quant/sitecustomize.py` (`TENDEM_DRAFT_QUANT=1` reaching the server
-process). The hook prints one marker per server process and the weight load
-reports the quantization; the model card's launch check requires both lines.
-The Qwen4-35B harness asserts its marker; the 27B studies asserted nothing,
-so a lost environment variable or a renamed upstream module would only be
-caught by a human reading the log. Call `require` once the server is up.
+The local conversion records NVFP4 or W4A16_NVFP4 in the drafter config.
+The pinned SGLang loader emits a live hook marker and reports the loaded
+algorithm on the DFlash2 model's completed weight-load line.
 """
+import json
 import os
+import re
 from pathlib import Path
 
 LIVE_MARKER = "TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True"
-WEIGHT_MARKER = "type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=NVFP4"
-MARKERS = (LIVE_MARKER, WEIGHT_MARKER)
+WEIGHT_PREFIX = "type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo="
+WEIGHT_MARKER = WEIGHT_PREFIX + "NVFP4"
 
 
 def expected(server_env=None):
     """The lane serves the quantized drafter when the switch reaches the server.
 
     The documented launches export the switch on the driver command line
-    (inherited by the server) or pass it through `--server-env`; either counts.
+    (inherited by the server) or pass it through `--server-env`.
     """
     env = {**os.environ, **(server_env or {})}
     return env.get("TENDEM_DRAFT_QUANT") == "1"
 
 
-def require(log):
-    """Raise unless the server log proves the drafter runs in NVFP4."""
-    missing = [m for m in MARKERS if m not in Path(log).read_text(errors="replace")]
-    if missing:
-        raise RuntimeError(f"quantized drafter not confirmed in {log}: missing {missing}")
+def check_lane(log, draft, flags):
+    """Verify the format declared by the selected local drafter, even with no hook switch."""
+    config = json.loads((draft / "config.json").read_text())
+    quant = config.get("quantization_config") or {}
+    algo = quant.get("quant_algo")
+    if algo in ("NVFP4", "W4A16_NVFP4"):
+        require(log, algo)
+    elif expected(flags):
+        if algo:
+            raise ValueError(f"unsupported quantized drafter algorithm {algo!r} in {draft}")
+        require(log)
+
+
+def require(log, algo="NVFP4"):
+    """Check both the hook and the completed weight load for this drafter."""
+    marker = WEIGHT_PREFIX + algo
+    draft_load = re.compile(r"Load weight end\..*?\btype=DFlash2DraftModel(?=,|\s|$)")
+    weight = re.compile(re.escape(marker) + r"(?=,|\s|$)")
+    live_seen = weight_seen = False
+    with Path(log).open(errors="replace") as stream:
+        for line in stream:
+            live_seen |= line.rstrip().endswith(LIVE_MARKER)
+            if draft_load.search(line):
+                if not weight.search(line):
+                    raise RuntimeError(f"quantized drafter not confirmed in {log}: expected {marker}")
+                weight_seen = True
+    if live_seen and weight_seen:
+        return
+    missing = [text for text, seen in ((LIVE_MARKER, live_seen), (marker, weight_seen)) if not seen]
+    raise RuntimeError(f"quantized drafter not confirmed in {log}: missing {missing}")

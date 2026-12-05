@@ -256,8 +256,9 @@ def launch_servers(args, bench, plan, lane):
                                                 start_new_session=True))
         for process, entry in zip(servers, plan):
             bench.wait_for_server(process, f"http://127.0.0.1:{entry['port']}", entry["target"], entry["algorithm"])
-            if entry["algorithm"] is not None and quant_check.expected(entry["flags"]):
-                quant_check.require(args.log_dir / f"server-{lane}-gpu{entry['gpu']}.log")
+            if entry["algorithm"] is not None:
+                log = args.log_dir / f"server-{lane}-gpu{entry['gpu']}.log"
+                quant_check.check_lane(log, entry["draft"], entry["flags"])
     except BaseException:
         stop_servers(bench, servers)
         raise

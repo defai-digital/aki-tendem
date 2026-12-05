@@ -35,10 +35,15 @@ def run(args):
     import tree_width_study as study
 
     prompts = json.loads(args.ids.read_text())[:args.limit]
+    if not prompts or min(args.output_tokens, args.repeat, args.limit, *args.concurrency) < 1:
+        raise ValueError("exact run needs prompts and positive token, repeat, limit and concurrency counts")
     args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "exact.json").unlink(missing_ok=True)
     url = f"http://127.0.0.1:{args.port}"
-    for lane in args.lanes:
-        out = args.out / f"lane-{'' if lane == 'ar' else args.tag}{lane}"
+    lanes = {lane: args.out / f"lane-{'' if lane == 'ar' else args.tag}{lane}" for lane in args.lanes}
+    for out in lanes.values():
+        (out / "passes.json").unlink(missing_ok=True)
+    for lane, out in lanes.items():
         out.mkdir(parents=True, exist_ok=True)
         options = SimpleNamespace(
             target=args.models / "27b-nvfp4", draft=args.draft or args.models / "27b-dflash2", port=args.port,
@@ -53,8 +58,8 @@ def run(args):
                                                "draft": str(options.draft) if algorithm else None})
         process, _ = study.serve(bench, command, flags, algorithm, options.target, args.port, out / "server.log")
         try:
-            if algorithm is not None and quant_check.expected():
-                quant_check.require(out / "server.log")
+            if algorithm is not None:
+                quant_check.check_lane(out / "server.log", options.draft, flags)
             bench.run_pass(url, prompts[-8:], min(8, args.slots), 32, algorithm is not None)
             passes = []
             for concurrency in args.concurrency:
@@ -62,10 +67,10 @@ def run(args):
                     result = study.strip(bench.run_pass(url, prompts, concurrency, args.output_tokens,
                                                         algorithm is not None))
                     passes.append({**result, "repeat": repeat})
-                    bench.write_json(out / "passes.json", passes)
                     verify = f", {result['tokens_per_verify']:.2f} tokens/verify" if result["tokens_per_verify"] else ""
                     print(f"{out.name} C{concurrency} #{repeat}: "
                           f"{result['output_tokens'] / result['wall_s']:.1f} tok/s{verify}", flush=True)
+            bench.write_json(out / "passes.json", passes)
         finally:
             bench.stop_server(process)
 
@@ -88,12 +93,13 @@ def families(args):
 
 
 def compare(args):
+    (args.out / "exact.json").unlink(missing_ok=True)
     reference_passes = [entry for entry in json.loads((args.out / "lane-ar" / "passes.json").read_text())
                         if entry["concurrency"] == 1]
     if not reference_passes:
         raise SystemExit("lane-ar has no pass at concurrency 1 to serve as the reference")
     reference = [row["output_ids"] for row in reference_passes[0]["rows"]]
-    if not all(reference):
+    if not reference or not all(reference):
         raise SystemExit("the reference holds an empty stream")
     lanes, failed = {}, False
     for name in args.require:

@@ -109,8 +109,7 @@ def main():
                                                "output_tokens": args.output_tokens, "mode": args.mode})
         process, _ = study.serve(bench, command, flags, "FC1_DFLASH_TREE", options.target, args.port, out / "server.log")
         try:
-            if quant_check.expected(args.server_env):
-                quant_check.require(out / "server.log")
+            quant_check.check_lane(out / "server.log", options.draft, flags)
             bench.run_pass(url, groups["chat"][-8:], min(8, args.slots), 32, True)
             live.unlink(missing_ok=True)
             passes = []

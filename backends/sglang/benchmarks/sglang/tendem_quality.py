@@ -62,6 +62,7 @@ def run(args):
         args.server_env = {}
         options, command, flags = block_study.launch(args, ab, block, nodes, {})
         algorithm = "FC1_DFLASH_TREE"
+    (args.out / "quality.json").unlink(missing_ok=True)
     for task in args.tasks:      # a failed rerun must not leave the previous run's answers under this launch
         (out / f"samples-{task}.jsonl").unlink(missing_ok=True)
     bench.write_json(out / f"launch-{'-'.join(args.tasks)}.json",
@@ -71,8 +72,8 @@ def run(args):
     process, _ = study.serve(bench, command, flags, algorithm, options.target, args.port, log)
     address = f"127.0.0.1:{args.port}"
     try:
-        if args.lane != "ar" and quant_check.expected():
-            quant_check.require(log)
+        if algorithm is not None:
+            quant_check.check_lane(log, options.draft, flags)
         warm = onpolicy.prompt_ids(tokenizer, [{"role": "user", "content": "Say hello."}])
         onpolicy.plain_generate(address, warm, 32)
         for task in args.tasks:
@@ -127,6 +128,8 @@ def paired(reference, rows):
 
 
 def compare(args):
+    (args.out / "quality.json").unlink(missing_ok=True)
+
     def samples(lane, task):
         path = lane / f"samples-{task}.jsonl"
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else None
