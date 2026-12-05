@@ -591,3 +591,18 @@ On MLX, width 32 changed throughput by -0.49% (-1.05% to +0.05%) relative to wid
 On the stable CUDA target, FP8 gained +3.25% (+2.78% to +3.75%) against public DFlash2. It missed the 5% default-eligibility threshold. With 384 tokens available, the strict code-tracing checks passed on 4/4 direct responses and 2/4 responses from each drafter. Both missed draft responses contained the correct count in their explanation but did not end in the form accepted by the predeclared grader. Across all 16 cases, direct passed 8 and each speculative route passed 6. No response hit the extended cap. These are small, format-sensitive tasks, including single tool calls. Longer-context serving, concurrency, executable code, multi-step agents and independent hosts remain qualification work.
 
 The buffered MLX CLI served four tokens from the same prompt in four configurations. It reported Evolution with the learned checkpoint, public when Evolution was missing, and direct when both were missing or their roles were swapped. All four outputs matched direct decoding token for token.
+
+## Width-16 selector training result
+
+The fitted selector used 107 verification rounds per pass on 12 fresh prompts. The released selector used 103. Keep the released selector. [Training recipe and reproduction](selector-evolution.md) · [Per-prompt results and folded-weight audit](selector-evolution-results.json)
+
+| M2 Ultra route | Output tokens/s | Verification rounds per pass |
+| --- | ---: | ---: |
+| Direct | 36.95 | — |
+| Public DFlash2 | 35.06 | 103 |
+| Released affine width 16 | 35.48 | 103 |
+| Fitted affine width 16 | 34.87 | 107 |
+
+The fitted throughput change against released width 16 was -1.70% (paired prompt-bootstrap 95% interval -3.54% to +0.20%). All 192 timed outputs matched direct decoding, with 540 tokens per route per pass. All four routes passed the same 4/12 short-format task checks. All six coding and arithmetic responses reached the 64-token cap on every route. The task scores describe these truncated responses. The interval conditions on these prompts and this host.
+
+Fixed-path FP32 replay recovered 33 choices and lost 13 on the 48 training prompts. On the 12 validation prompts it recovered two and lost five. Reloading the BF16 export on validation, 582 decisions had the same round anchor and slot in both runs. Of these, 0 fitted choices differed from their FP32 replay. The folded selector recovered 1 and lost 4 choices at these matched inputs. Across complete validation runs, verification rounds went from 184 to 185. These counts separate rounding effects from performance on newly reached states. The next training experiment should use a separate, larger set of verified prefixes and test whether the update helps across prompt splits before spending time on a CUDA port.

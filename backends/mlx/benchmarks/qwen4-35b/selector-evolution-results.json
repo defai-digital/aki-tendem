@@ -1,0 +1,2028 @@
+{
+  "metrics": {
+    "direct": {
+      "tps": 36.94592118359502,
+      "tps_by_pass": [
+        37.43078013168734,
+        37.35642873528054,
+        37.069158342434086,
+        35.965258555274424
+      ],
+      "rounds": 0,
+      "tokens": 2160,
+      "matches_to_direct": 48,
+      "requests": 48,
+      "task_passes": {
+        "coding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "math": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "multilingual": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "tool_json": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "public": {
+      "tps": 35.055310383626804,
+      "tps_by_pass": [
+        33.93411804096074,
+        35.37885452891167,
+        35.7405029995233,
+        35.22169131313854
+      ],
+      "rounds": 412,
+      "tokens": 2160,
+      "matches_to_direct": 48,
+      "requests": 48,
+      "task_passes": {
+        "coding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "math": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "multilingual": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "tool_json": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "released16": {
+      "tps": 35.47661861685399,
+      "tps_by_pass": [
+        34.80983145920716,
+        34.18993660312391,
+        36.31751678331197,
+        36.71138505747922
+      ],
+      "rounds": 412,
+      "tokens": 2160,
+      "matches_to_direct": 48,
+      "requests": 48,
+      "task_passes": {
+        "coding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "math": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "multilingual": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "tool_json": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "fitted16": {
+      "tps": 34.874813523809,
+      "tps_by_pass": [
+        34.93654260615569,
+        34.373437940090405,
+        34.960730141040806,
+        35.23996030025305
+      ],
+      "rounds": 428,
+      "tokens": 2160,
+      "matches_to_direct": 48,
+      "requests": 48,
+      "task_passes": {
+        "coding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "math": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "multilingual": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "tool_json": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "comparisons": {
+    "released16": {
+      "direct": {
+        "gain_pct": -3.9769006149275254,
+        "ci95_pct": [
+          -5.444847568311117,
+          -2.33482329027499
+        ]
+      },
+      "public": {
+        "gain_pct": 1.2018385477595706,
+        "ci95_pct": [
+          -0.5506585275965986,
+          3.1794921228696538
+        ]
+      }
+    },
+    "fitted16": {
+      "direct": {
+        "gain_pct": -5.605781621993078,
+        "ci95_pct": [
+          -8.01150134089904,
+          -3.0335824392559996
+        ]
+      },
+      "public": {
+        "gain_pct": -0.5148916322307184,
+        "ci95_pct": [
+          -1.7172101643104565,
+          0.8026370248840786
+        ]
+      },
+      "released16": {
+        "gain_pct": -1.6963428773876577,
+        "ci95_pct": [
+          -3.5435308467125504,
+          0.1952944746829388
+        ]
+      }
+    }
+  },
+  "development_screen": {
+    "released16": {
+      "speed_pass": false,
+      "scored_quality_pass": true,
+      "screen_pass": false
+    },
+    "fitted16": {
+      "speed_pass": false,
+      "scored_quality_pass": true,
+      "screen_pass": false
+    }
+  },
+  "advance_selector": false,
+  "panel_sha256": "85d27957e216b1d9bf57fcbf8b4a8adcedde46d969be61a8f07100bb826a2926",
+  "engine_sha256": "7bb9bdac459f13a1052f30df34fc522e9d2634f4cad674d68a10a32846b8f6b0",
+  "raw_timing_sha256": "27f7ffe28682015504d9c73903a314dd01334d0663f227d4f3c0ab2806d4dec1",
+  "fit": {
+    "capture": {
+      "engine_sha256": "10036b7ff822b5e4138602ee7688aff1a261997fe6c61967296bd07b89279062",
+      "split_sha256": "e3586109ec7c012c2d289983bd10f1a246d8ef722d3ad647d4197f0a0008928b",
+      "train": [
+        "59bf2dc3416a137bd889708ca26f55b86d0a9414075370430427636fa9260854",
+        "fc70333f0f0fd04b9352b5c3cbd7632005830ac43f4bea36004e19d06a9a05e5"
+      ],
+      "validation": [
+        "e7c6caa2c44e386c7aa2d076a9bb1bc916c24ee892189df9f167715c7e8fe7c0",
+        "b09b3be3507afe125602bfa506bc4882d3d8a22b68ea9d64af8917deb566c995"
+      ]
+    },
+    "parent_weights": "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6",
+    "weights": "3a890c5b8af7e8a13b873ffbc8906ac1030190886e6e449500195a50999804b2",
+    "config": "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e",
+    "scores": {
+      "train": {
+        "verified": 2508,
+        "baseline": {
+          "covered_decisions": 2332,
+          "conditional_nll": 0.6263898611068726,
+          "recovered": 0,
+          "lost": 0,
+          "relative_edge_reconstruction_error": 0.0016831918619573116
+        },
+        "fitted_replay": {
+          "covered_decisions": 2332,
+          "conditional_nll": 0.5980647802352905,
+          "recovered": 33,
+          "lost": 13,
+          "relative_edge_reconstruction_error": 0.0016831918619573116
+        }
+      },
+      "validation": {
+        "verified": 632,
+        "baseline": {
+          "covered_decisions": 602,
+          "conditional_nll": 0.5794525742530823,
+          "recovered": 0,
+          "lost": 0,
+          "relative_edge_reconstruction_error": 0.0016195878852158785
+        },
+        "fitted_replay": {
+          "covered_decisions": 602,
+          "conditional_nll": 0.5826079845428467,
+          "recovered": 2,
+          "lost": 5,
+          "relative_edge_reconstruction_error": 0.0016195878852158785
+        }
+      }
+    },
+    "changed_bf16_elements": 517582
+  },
+  "observations": [
+    {
+      "index": 0,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1562059708,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1678794375,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1685966333,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1663385916,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1631425917,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1627430041,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1512705583,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1909874417,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1576644750,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1552702834,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1637831000,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1484567042,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1858249000,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1523670500,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1562006334,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 0,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1767702042,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1571897792,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1700233417,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1790906375,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1662571375,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1555526833,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1619863041,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1743402583,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1661129458,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1444743292,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1746554708,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1708464042,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1660821209,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1419543333,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1747174875,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1593175583,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 1,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1581764417,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 38,
+      "elapsed_ns": 1133172125,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 38,
+      "elapsed_ns": 1209043583,
+      "rounds": 11,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 38,
+      "elapsed_ns": 1223628667,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 38,
+      "elapsed_ns": 1258834625,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 38,
+      "elapsed_ns": 1057865833,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 38,
+      "elapsed_ns": 1192190959,
+      "rounds": 11,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 38,
+      "elapsed_ns": 1214001834,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 38,
+      "elapsed_ns": 1297445709,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 38,
+      "elapsed_ns": 1123223292,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 38,
+      "elapsed_ns": 1279325334,
+      "rounds": 11,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 38,
+      "elapsed_ns": 1150785000,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 38,
+      "elapsed_ns": 1197489292,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 38,
+      "elapsed_ns": 1179873875,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 38,
+      "elapsed_ns": 1237455000,
+      "rounds": 11,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 38,
+      "elapsed_ns": 1196396291,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 2,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 38,
+      "elapsed_ns": 1049197250,
+      "rounds": 9,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 29,
+      "elapsed_ns": 824711959,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 29,
+      "elapsed_ns": 1119026750,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 29,
+      "elapsed_ns": 1195822125,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 29,
+      "elapsed_ns": 895071417,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 29,
+      "elapsed_ns": 943234042,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 29,
+      "elapsed_ns": 960163500,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 29,
+      "elapsed_ns": 860473334,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 29,
+      "elapsed_ns": 1202335000,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 29,
+      "elapsed_ns": 938112500,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 29,
+      "elapsed_ns": 1072840917,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 29,
+      "elapsed_ns": 1015881583,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 29,
+      "elapsed_ns": 861842750,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 29,
+      "elapsed_ns": 1138067375,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 29,
+      "elapsed_ns": 832092083,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 29,
+      "elapsed_ns": 901118042,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 3,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 29,
+      "elapsed_ns": 985517166,
+      "rounds": 5,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1663120500,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1680276709,
+      "rounds": 15,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1698105375,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1664575542,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1553054000,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1713834709,
+      "rounds": 15,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1763683375,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1532676917,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1519687417,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1643602375,
+      "rounds": 15,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1738498042,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1655493083,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1403720709,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1751044083,
+      "rounds": 15,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1691635167,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 4,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1666141959,
+      "rounds": 14,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1559401709,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1662746833,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1759104167,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1541992417,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1563354834,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1651577458,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1700703584,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1659978250,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1427708375,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1639286041,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1681853541,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1670453709,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1549543709,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1689867208,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1555396625,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 5,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1624511417,
+      "rounds": 10,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 383502584,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 293799750,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 384610666,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 522139750,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 284533083,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 497384416,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 385243625,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 397194250,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 473519000,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 358972334,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 294589125,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 364919041,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 344606458,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 381316250,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 485614083,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 6,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 293869542,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 43,
+      "elapsed_ns": 1074981416,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 43,
+      "elapsed_ns": 1238054958,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 43,
+      "elapsed_ns": 1152873959,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 43,
+      "elapsed_ns": 1305233583,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 43,
+      "elapsed_ns": 1184216916,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 43,
+      "elapsed_ns": 1291159041,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 43,
+      "elapsed_ns": 1127787000,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 43,
+      "elapsed_ns": 1116384042,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 43,
+      "elapsed_ns": 1124356458,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 43,
+      "elapsed_ns": 1235304500,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 43,
+      "elapsed_ns": 1140216792,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 43,
+      "elapsed_ns": 1111273625,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 43,
+      "elapsed_ns": 1069289500,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 43,
+      "elapsed_ns": 1107045542,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 43,
+      "elapsed_ns": 1225845250,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 7,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 43,
+      "elapsed_ns": 1106408750,
+      "rounds": 6,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1564172750,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1763134584,
+      "rounds": 13,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1709059708,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1664670083,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1614599584,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1673533125,
+      "rounds": 13,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1687457042,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1831429292,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1622696709,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1681496042,
+      "rounds": 13,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1603080625,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1791326959,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1758681084,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1611731083,
+      "rounds": 13,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1773797917,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 8,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1595317667,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1583954250,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1692381792,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1731464292,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1645921333,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1577690917,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1619939167,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1744790833,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1620766625,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1668021666,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1739261416,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1718222542,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1611046250,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 64,
+      "elapsed_ns": 1612883750,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 64,
+      "elapsed_ns": 1653800833,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 64,
+      "elapsed_ns": 1696747792,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 9,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 64,
+      "elapsed_ns": 1654998750,
+      "rounds": 12,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 445334166,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 291448209,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 390654375,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 479560667,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 283701792,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 454608458,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 378235500,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 379323791,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 532095583,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 346174667,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 292500625,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 341788583,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 2,
+      "elapsed_ns": 333815292,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 2,
+      "elapsed_ns": 373779917,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 2,
+      "elapsed_ns": 501935209,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 10,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 2,
+      "elapsed_ns": 290716750,
+      "rounds": 1,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 0,
+      "lane": "direct",
+      "tokens": 42,
+      "elapsed_ns": 1060320625,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 0,
+      "lane": "fitted16",
+      "tokens": 42,
+      "elapsed_ns": 1127654333,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 0,
+      "lane": "public",
+      "tokens": 42,
+      "elapsed_ns": 1190991958,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 0,
+      "lane": "released16",
+      "tokens": 42,
+      "elapsed_ns": 1208902084,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 1,
+      "lane": "direct",
+      "tokens": 42,
+      "elapsed_ns": 1206139500,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 1,
+      "lane": "fitted16",
+      "tokens": 42,
+      "elapsed_ns": 1408120875,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 1,
+      "lane": "public",
+      "tokens": 42,
+      "elapsed_ns": 1144870250,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 1,
+      "lane": "released16",
+      "tokens": 42,
+      "elapsed_ns": 1185583375,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 2,
+      "lane": "direct",
+      "tokens": 42,
+      "elapsed_ns": 1116557042,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 2,
+      "lane": "fitted16",
+      "tokens": 42,
+      "elapsed_ns": 1150380500,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 2,
+      "lane": "public",
+      "tokens": 42,
+      "elapsed_ns": 1126985875,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 2,
+      "lane": "released16",
+      "tokens": 42,
+      "elapsed_ns": 1117836458,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 3,
+      "lane": "direct",
+      "tokens": 42,
+      "elapsed_ns": 1346215500,
+      "rounds": null,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 3,
+      "lane": "fitted16",
+      "tokens": 42,
+      "elapsed_ns": 1414535916,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 3,
+      "lane": "public",
+      "tokens": 42,
+      "elapsed_ns": 1147793084,
+      "rounds": 7,
+      "matches_direct": true
+    },
+    {
+      "index": 11,
+      "pass_index": 3,
+      "lane": "released16",
+      "tokens": 42,
+      "elapsed_ns": 1093187625,
+      "rounds": 7,
+      "matches_direct": true
+    }
+  ],
+  "scope": "Apple M2 Ultra, four resident MLX sessions, short single requests. CUDA, M5 and concurrent serving require separate measurements.",
+  "validation_audit": {
+    "trace_engine_sha256": "44eee9b4f4137c320020a4008d3dc81dd95b1a0c57d81f6473f85a1c8d97215c",
+    "validation_prompts": 12,
+    "matched_committed_positions": {
+      "compared_by_both": 629,
+      "recovered": 5,
+      "lost": 7
+    },
+    "common_decisions": 582,
+    "changed_choices": 7,
+    "recovered": 1,
+    "lost": 4,
+    "folded_vs_fp32_replay_disagreements": 0,
+    "live": {
+      "released": {
+        "compared": 632,
+        "accepted": 485,
+        "rounds": 184
+      },
+      "fitted": {
+        "compared": 633,
+        "accepted": 484,
+        "rounds": 185
+      }
+    }
+  }
+}
