@@ -32,3 +32,29 @@ python "$BENCH/native_distinct_topics.py" --engine "$BINS/qwen4_expert_precision
 ```
 
 Separately replay identity, linear and quantization-aware heads on all 72 training prompts with the real affine4 model. Compare their committed outputs to the captured singleton reference and compare identity rounds with the original schedule. This checks whether better margins on a fixed pair survive competition with the entire vocabulary and the changed sequence of attempted positions.
+
+## Development screen
+
+The capture produced 1,229 nonterminal proposals from the released schedule, involving 1,363 distinct target or rival vocabulary rows. Both fits increased the number of strictly positive margins on their fixed training pairs from 926 to 985. After actual affine4 folding, neither fit passed the live development screen.
+
+| 12-request panel | Existing rounds | Linear fit | Quantization-aware fit |
+| --- | ---: | ---: | ---: |
+| Original validation | 213 | 214 | 214 |
+| Multilingual validation | 229 | 228 | 230 |
+| Combined | 442 | 442 | 444 |
+
+The identity gain reproduced every control schedule. All five routes, including direct, emitted identical tokens. The linear fit exchanged one round between panels; the quantization-aware fit added two. The measured result supports keeping the existing draft readout. Only the original models advanced to the new-topic timing comparison.
+
+On the 72 training requests the real deployment head used 1,271 rounds with identity gains, 1,256 with linear gains and 1,251 with quantization-aware gains. Accepted proposals rose from 931 to 946 and 951 respectively. The 15- and 20-round reductions survived full-vocabulary competition on these training prompts. They did not carry over to the two development panels. This narrows the next training question to generalization. It also shows why improved fixed-pair margins cannot be counted as saved verifier rounds.
+
+## Results on twelve different topics
+
+| Route | Pass 1 tok/s | Pass 2 tok/s | Pooled tok/s | Rounds per pass | Accepted / proposed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 44.73 | 48.71 | 46.63 | — | — |
+| Fitted 384 | 43.99 | 45.91 | 44.93 | 729 | 411 / 721 |
+| Original 512 | 46.60 | 47.33 | 46.96 | 695 | 445 / 685 |
+
+Each route returned the same 1,152 tokens per pass. All twelve responses reached the 96-token cap. Across both passes the full-width model was faster than fitted 384 on each request. Its pooled gain was 4.52% (paired request-bootstrap 95% interval +3.00% to +6.09%). Against direct it gained 0.70% (−3.18% to +4.39%), and the faster route changed between passes. Direct varied from 44.73 to 48.71 tok/s between launches. These results extend the 512 versus 384 finding to twelve additional topics. They do not establish a general speed advantage over direct on M2 Ultra.
+
+[Detailed metrics](compact-diagonal-readout-results.json) · [Capture, learned gains and per-request outputs](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.14/qwen4-35b-native-readout-and-multilingual-measurements.tar.gz)

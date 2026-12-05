@@ -1,0 +1,315 @@
+{
+  "training_audit": {
+    "engine": "9cd025fa85ea129136d2635bc2a7f53df73ce3667713645121c00b887e2274a5",
+    "rounds_proposed_accepted": {
+      "identity": [
+        1271,
+        1230,
+        931
+      ],
+      "linear": [
+        1256,
+        1215,
+        946
+      ],
+      "aware": [
+        1251,
+        1208,
+        951
+      ]
+    }
+  },
+  "fit": {
+    "linear": {
+      "positions": 1229,
+      "unique_vocab_rows": 1363,
+      "before_pairwise_positive": 926,
+      "after_pairwise_positive": 985,
+      "gain_min": 0.875,
+      "gain_max": 1.125,
+      "gain_sha256": "88b999e1930bffe16d63ac3c262856e355a56fb5373ff4717ab33715133189b9"
+    },
+    "aware": {
+      "positions": 1229,
+      "unique_vocab_rows": 1363,
+      "before_pairwise_positive": 926,
+      "after_pairwise_positive": 985,
+      "gain_min": 0.875,
+      "gain_max": 1.125,
+      "gain_sha256": "c8b4fd4e51ca53a4ce3ebd45eefc871b40c50a6858c754d920c31d638bc3dfa9"
+    }
+  },
+  "screen": {
+    "panels": {
+      "validation": {
+        "control": [
+          213,
+          206,
+          159
+        ],
+        "linear": [
+          214,
+          207,
+          158
+        ],
+        "aware": [
+          214,
+          206,
+          158
+        ]
+      },
+      "multilingual": {
+        "control": [
+          229,
+          221,
+          143
+        ],
+        "linear": [
+          228,
+          221,
+          144
+        ],
+        "aware": [
+          230,
+          223,
+          142
+        ]
+      }
+    },
+    "candidates": {
+      "linear": {
+        "passed": false,
+        "rounds_saved": 0
+      },
+      "aware": {
+        "passed": false,
+        "rounds_saved": -2
+      }
+    },
+    "control_rounds": 442
+  },
+  "capture": {
+    "scorer": "e7871942f6b73c498bdfc5435e5df66ae995139098c18ff6e0480ab9e04a39b3",
+    "engine": "6528c6c15db5e5daa3a4b4fcc5e6c64730f5ebd18309cfd43e9fb55cefea657d",
+    "binary": "97f68b92f3ce9eb0e7aaa206cecb6751cf43726a43b6066fffba24ebf4dee8e7",
+    "rows": "b392ffc3af82181fc773e4721c71343ee05f26271d35d04161d3ed8faf462d9c",
+    "weight": "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80"
+  },
+  "distinct": {
+    "engine": "9cd025fa85ea129136d2635bc2a7f53df73ce3667713645121c00b887e2274a5",
+    "launch_order": [
+      "direct",
+      "compact-width384-prepacked",
+      "original512-prepacked",
+      "original512-prepacked",
+      "compact-width384-prepacked",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25424412672,
+        25424199680
+      ],
+      "compact-width384-prepacked": [
+        25424363520,
+        25423937536
+      ],
+      "original512-prepacked": [
+        25424265216,
+        25424543744
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        22717087392,
+        22861250232
+      ],
+      "compact-width384-prepacked": [
+        24301633760,
+        24440521072
+      ],
+      "original512-prepacked": [
+        24658739712,
+        24800068024
+      ]
+    },
+    "panels": {
+      "distinct": {
+        "prompts": 12,
+        "direct_stream_sha256": "aba74a2f2f706e330d79e61e4975d973a1f8b4d692db75fbedc293ff0097d44d",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 46.63445200310076,
+            "tps_by_launch": [
+              44.72890505342923,
+              48.70958440044338
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              1994.9586035,
+              2280.4726874499997
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ]
+          },
+          "compact-width384-prepacked": {
+            "tokens_per_second": 44.9326666718928,
+            "tps_by_launch": [
+              43.9921324406188,
+              45.914295992640426
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              2121.3708125000003,
+              2387.5924911999996
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                411,
+                411
+              ],
+              "accepted_verify_us": [
+                12183123,
+                12227449
+              ],
+              "draft_us": [
+                1340982,
+                1359205
+              ],
+              "proposed": [
+                721,
+                721
+              ],
+              "rejected_verify_us": [
+                8839450,
+                7682056
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                729,
+                729
+              ],
+              "verify_us": [
+                21166319,
+                20054257
+              ]
+            }
+          },
+          "original512-prepacked": {
+            "tokens_per_second": 46.96231964777317,
+            "tps_by_launch": [
+              46.59546685507013,
+              47.33499485043782
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              2009.1555205,
+              2226.296108
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                445,
+                445
+              ],
+              "accepted_verify_us": [
+                13239028,
+                13221672
+              ],
+              "draft_us": [
+                1319392,
+                1304868
+              ],
+              "proposed": [
+                685,
+                685
+              ],
+              "rejected_verify_us": [
+                6321709,
+                5947114
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                695,
+                695
+              ],
+              "verify_us": [
+                19741479,
+                19349458
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-prepacked_vs_compact-width384-prepacked": {
+            "pct": 4.517098864176705,
+            "paired_95_pct": [
+              3.004584501965255,
+              6.090356984248087
+            ]
+          },
+          "original512-prepacked_vs_direct": {
+            "pct": 0.7030588558231798,
+            "paired_95_pct": [
+              -3.177564808694978,
+              4.386588685206332
+            ]
+          },
+          "compact-width384-prepacked_vs_direct": {
+            "pct": -3.649201948582592,
+            "paired_95_pct": [
+              -7.904235034232846,
+              0.6006447806703683
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "d330e21ea9d64e0e86364d3ae527f627162c181253b7c41932b116a3092696d6",
+      "1-compact-width384-prepacked.json": "48b09559fd84decccdb122cd6b6ad5a44ff214bdd57f4a9335167a903b3295d8",
+      "2-original512-prepacked.json": "7f0ee57d843bea930ab37f7bf748dea366ef010fc80daa4788d2f6e665484e0e",
+      "3-original512-prepacked.json": "516a7a71e5ec4729ced69fe0927e56bb6c2cef03d56bf09a730752a84837024a",
+      "4-compact-width384-prepacked.json": "c7588b7ac12e439433b8cf2bd2d064139c0256f6e2b1360c1d358366fc75c1af",
+      "5-direct.json": "36cee290bab2ba247dcd3d4cf9c1682ba272e86267254e5f92e4d75b14b10a98",
+      "plan.json": "9f7482bdbd02815a8d477deeba485146b6783bf28bb430444fefdcc748bb8b35"
+    }
+  },
+  "archive_sha256": "a3716bc2cb697b267948f626678610047fc1a63a7b1f8b8c0def0ff29e009d77"
+}
