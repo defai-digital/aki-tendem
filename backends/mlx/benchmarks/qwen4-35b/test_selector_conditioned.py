@@ -238,12 +238,75 @@ class ConditionedTests(unittest.TestCase):
         self.assertEqual({f["fold"] for f in folds}, {0, 1, 2, 3})
         for fold in folds:
             self.assertEqual(fold["validation_prompts"], 2)
-            for arm in ("released", "static", "penalty_1", "penalty_10"):
+            for arm in (
+                "released",
+                "static",
+                "static_penalty_1",
+                "static_penalty_10",
+                "penalty_1",
+                "penalty_10",
+            ):
                 self.assertIn(arm, fold)
                 self.assertEqual(fold[arm]["covered"], 6)
+            # The unsuffixed static arm stays the penalty-1 fit.
+            self.assertEqual(fold["static"], fold["static_penalty_1"])
+            for arm in ("static_1", "static_10", "conditioned_1", "conditioned_10"):
+                telemetry = fold["optimizer"][arm]
+                self.assertGreaterEqual(telemetry["n_iter"], 1)
+                self.assertLessEqual(telemetry["n_iter"], 65)
+                self.assertGreaterEqual(telemetry["func_evals"], telemetry["n_iter"])
         # The penalty sweep must reach the solver: the two conditioned arms
         # cannot produce identical held-out scores on every fold.
         self.assertTrue(any(f["penalty_1"] != f["penalty_10"] for f in folds))
+        # The protocol sweeps the static selector at penalty 1 and 10 too.
+        self.assertTrue(
+            any(f["static_penalty_1"] != f["static_penalty_10"] for f in folds)
+        )
+
+    def test_cross_validation_fits_each_labeled_penalty(self):
+        book, runs = synthetic_runs(8, 3, seed=31)
+        fitted = {"static": [], "conditioned": []}
+        real_solve, real_train = solve, train
+
+        def spy_solve(data, penalty, telemetry=None):
+            fitted["static"].append(penalty)
+            return real_solve(data, penalty, telemetry)
+
+        def spy_train(data, coords, penalty=1.0, telemetry=None):
+            fitted["conditioned"].append(penalty)
+            return real_train(data, coords, penalty, telemetry)
+
+        with (
+            patch("selector_conditioned.solve", spy_solve),
+            patch("selector_conditioned.train", spy_train),
+        ):
+            cross_validate(runs, book)
+        # Fold after fold, each arm fits penalty 1 and then penalty 10 in the
+        # order the keys are written; a swapped or collapsed sweep mislabels
+        # the held-out scores.
+        self.assertEqual(fitted["static"], [1, 10] * 4)
+        self.assertEqual(fitted["conditioned"], [1, 10] * 4)
+
+    def test_solvers_report_optimizer_telemetry(self):
+        book, runs = synthetic_runs(6, 4, seed=29)
+        data, states = dataset(runs, book)
+        coords = coordinates(states, pca_basis(states, data[3]))
+        fits = (
+            lambda t: solve(data, 1.0, t),
+            lambda t: train(data, coords, 1.0, t),
+        )
+        for fit in fits:
+            telemetry = {}
+            with patch(
+                "torch.nn.functional.cross_entropy",
+                wraps=torch.nn.functional.cross_entropy,
+            ) as evaluations:
+                fit(telemetry)
+            self.assertGreaterEqual(telemetry["n_iter"], 1)
+            self.assertLessEqual(telemetry["n_iter"], 65)
+            # func_evals is the optimizer's real objective-evaluation count,
+            # not a stub or a copy of n_iter.
+            self.assertEqual(telemetry["func_evals"], evaluations.call_count)
 
 
 if __name__ == "__main__":

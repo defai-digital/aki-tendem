@@ -43,6 +43,7 @@ def run(args):
     import eval_quality
     import tendem_block_study as block_study
     import tendem_onpolicy as onpolicy
+    import tendem_quant_check as quant_check
     import tree_width_study as study
 
     tokenizer, _ = onpolicy.tokenizer_of(args.models)
@@ -66,10 +67,12 @@ def run(args):
     bench.write_json(out / f"launch-{'-'.join(args.tasks)}.json",
                      {"command": command, "flags": flags, "draft": str(options.draft) if options.draft else None,
                       "concurrency": args.concurrency, "max_tokens": args.max_tokens})
-    process, _ = study.serve(bench, command, flags, algorithm, options.target, args.port,
-                             out / f"server-{'-'.join(args.tasks)}.log")
+    log = out / f"server-{'-'.join(args.tasks)}.log"
+    process, _ = study.serve(bench, command, flags, algorithm, options.target, args.port, log)
     address = f"127.0.0.1:{args.port}"
     try:
+        if args.lane != "ar" and quant_check.expected():
+            quant_check.require(log)
         warm = onpolicy.prompt_ids(tokenizer, [{"role": "user", "content": "Say hello."}])
         onpolicy.plain_generate(address, warm, 32)
         for task in args.tasks:

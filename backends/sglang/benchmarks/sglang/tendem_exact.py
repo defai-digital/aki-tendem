@@ -31,6 +31,7 @@ from types import SimpleNamespace
 def run(args):
     sys.path.insert(0, str(args.source / "benchmarks/sglang"))
     import bench_27b_nvfp4 as bench
+    import tendem_quant_check as quant_check
     import tree_width_study as study
 
     prompts = json.loads(args.ids.read_text())[:args.limit]
@@ -52,6 +53,8 @@ def run(args):
                                                "draft": str(options.draft) if algorithm else None})
         process, _ = study.serve(bench, command, flags, algorithm, options.target, args.port, out / "server.log")
         try:
+            if algorithm is not None and quant_check.expected():
+                quant_check.require(out / "server.log")
             bench.run_pass(url, prompts[-8:], min(8, args.slots), 32, algorithm is not None)
             passes = []
             for concurrency in args.concurrency:

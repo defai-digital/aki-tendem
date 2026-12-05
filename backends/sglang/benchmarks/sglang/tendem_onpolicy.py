@@ -244,6 +244,7 @@ def server_plan(args, lane):
 
 
 def launch_servers(args, bench, plan, lane):
+    import tendem_quant_check as quant_check
     signal.signal(signal.SIGTERM, stop_on_signal)    # so that `finally` stops the servers, which lead their own sessions
     servers = []
     try:
@@ -255,6 +256,8 @@ def launch_servers(args, bench, plan, lane):
                                                 start_new_session=True))
         for process, entry in zip(servers, plan):
             bench.wait_for_server(process, f"http://127.0.0.1:{entry['port']}", entry["target"], entry["algorithm"])
+            if entry["algorithm"] is not None and quant_check.expected(entry["flags"]):
+                quant_check.require(args.log_dir / f"server-{lane}-gpu{entry['gpu']}.log")
     except BaseException:
         stop_servers(bench, servers)
         raise

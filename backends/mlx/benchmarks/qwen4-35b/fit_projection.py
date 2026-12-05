@@ -52,7 +52,7 @@ def evaluate(examples, delta):
     }
 
 
-def solve(examples, penalty):
+def solve(examples, penalty, telemetry=None):
     features, logits, gold, weights, _ = examples
     raw = torch.zeros(features.shape[-1], requires_grad=True)
     # Center at the public projection. The bounded residual folds into its rows.
@@ -67,6 +67,11 @@ def solve(examples, penalty):
         return objective
 
     optimizer.step(closure)
+    if telemetry is not None:
+        state = optimizer.state[raw]
+        telemetry.update(
+            n_iter=int(state["n_iter"]), func_evals=int(state["func_evals"])
+        )
     return 0.4 * raw.detach().tanh()
 
 

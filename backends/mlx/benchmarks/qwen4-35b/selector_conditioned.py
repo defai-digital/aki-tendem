@@ -80,7 +80,7 @@ def correction(features, coords, bias, mixing):
     return torch.bmm(features, gains.unsqueeze(-1)).squeeze(-1), gains
 
 
-def train(data, coords, penalty=1.0):
+def train(data, coords, penalty=1.0, telemetry=None):
     features, logits, gold, weights, _ = data
     bias = torch.zeros(features.shape[-1], requires_grad=True)
     mixing = torch.zeros(coords.shape[-1], features.shape[-1], requires_grad=True)
@@ -97,6 +97,11 @@ def train(data, coords, penalty=1.0):
         return objective
 
     opt.step(closure)
+    if telemetry is not None:
+        state = opt.state[bias]
+        telemetry.update(
+            n_iter=int(state["n_iter"]), func_evals=int(state["func_evals"])
+        )
     return bias.detach(), mixing.detach()
 
 
@@ -157,12 +162,21 @@ def cross_validate(train_runs, book):
             "fold": fold,
             "validation_prompts": len(validation),
             "released": metrics(val, base),
-            "static": metrics(val, base + features @ solve(fit, 1.0)),
         }
+        optimizer = {}
         for penalty in (1, 10):
-            params = train(fit, coords, penalty)
+            telemetry = {}
+            static = solve(fit, penalty, telemetry)
+            scores[f"static_penalty_{penalty}"] = metrics(val, base + features @ static)
+            optimizer[f"static_{penalty}"] = telemetry
+        scores["static"] = scores["static_penalty_1"]
+        for penalty in (1, 10):
+            telemetry = {}
+            params = train(fit, coords, penalty, telemetry)
             update, _ = correction(features, held_coords, *params)
             scores[f"penalty_{penalty}"] = metrics(val, base + update)
+            optimizer[f"conditioned_{penalty}"] = telemetry
+        scores["optimizer"] = optimizer
         folds.append(scores)
     return folds
 
@@ -181,8 +195,9 @@ def compare(args):
     fit, states = dataset(train_runs, book)
     basis = pca_basis(states, fit[3])
     coords = coordinates(states, basis)
-    static = solve(fit, 1.0)
-    params = train(fit, coords)
+    optimizer = {"static": {}, "conditioned": {}}
+    static = solve(fit, 1.0, optimizer["static"])
+    params = train(fit, coords, 1.0, optimizer["conditioned"])
     scores = {}
     for name, runs in panels.items():
         data, states = dataset(runs, book)
@@ -191,6 +206,7 @@ def compare(args):
         "scope": "Qwen4 width-16 FP32 replay, single M2 Ultra, covered decisions on the released verifier paths.",
         "receipts": [*receipts, receipt],
         "training": replay(fit, coords, static, params),
+        "optimizer": optimizer,
         "panels": scores,
         "advance": all(advances(v) for v in scores.values()),
         "training_only_cross_validation": cross_validate(train_runs, book),
