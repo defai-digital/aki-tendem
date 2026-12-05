@@ -9,7 +9,7 @@ from pathlib import Path
 from compact_anchor_dispatch import REFERENCES, compare_schedules
 from compact_mtp import HERE, digest, requests, serving_env
 from compact_pair import validate
-from compact_prepacked_study import DISK, DISK_WEIGHT
+from compact_prepacked_study import DISK, DISK_WEIGHT, archived
 from native_pair import invoke, write
 
 THRESHOLDS = (0, 0.5, 1, 2, 4, 8)
@@ -31,12 +31,12 @@ def validate_history(request, row, events):
         consumed += 1 + accepted
 
 
-def capture(engine, target, bundle, prompts, serial):
+def capture(engine, target, bundle, prompts, threshold):
     env = serving_env()
     env["AX_FLASH_NEXT_MTP_VERIFIER"] = "batched"
     warmup = dict(prompts[0], max_new_tokens=4)
     proc = subprocess.run(
-        [engine, target, "margin-trace", bundle, "1e30" if serial else "0"],
+        [engine, target, "margin-trace", bundle, str(threshold)],
         input=json.dumps([warmup, *prompts]),
         text=True,
         env=env,
@@ -92,7 +92,11 @@ def calibrate(engine, target, bundle, output):
     for i, serial in enumerate((False, True, True, False)):
         reversed_order = i >= 2
         rows, traces = capture(
-            engine, target, bundle, prompts[::-1] if reversed_order else prompts, serial
+            engine,
+            target,
+            bundle,
+            prompts[::-1] if reversed_order else prompts,
+            1e30 if serial else 0,
         )
         if reversed_order:
             rows.reverse()
@@ -154,6 +158,34 @@ def load_threshold(path, meta):
     return result["selected"]
 
 
+def check_route_mix(engine, target, bundle, reference, panel, threshold, output):
+    protocol, direct_hash, native_name, native_hash = REFERENCES[panel]
+    cases = archived(reference / "protocol.json", protocol)["plan"]
+    direct = archived(reference / "0-direct.json", direct_hash)
+    native = archived(reference / native_name, native_hash)
+    rows, traces = capture(
+        engine, target, bundle, [c["request"] for c in cases], threshold
+    )
+    mix = {}
+    for case, row, trace, ref, old in zip(
+        cases, rows, traces, direct, native, strict=True
+    ):
+        if row["token_ids"] != ref["token_ids"] or any(
+            row["stats"][key] != old["stats"][key]
+            for key in ("rounds", "proposed", "accepted")
+        ):
+            raise ValueError("diagnostic rerun changed the serving trajectory")
+        for _, _, _, margin, accepted, _ in trace:
+            key = ("sequential" if margin < threshold else "pair") + (
+                "_accepted" if accepted else "_rejected"
+            )
+            totals = mix.setdefault(case["panel"], {})
+            totals[key] = totals.get(key, 0) + 1
+    write(output / "rows.json", rows)
+    write(output / "traces.json", traces)
+    return mix
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("engine", "target", "bundle", "output"):
@@ -161,6 +193,11 @@ if __name__ == "__main__":
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--panel", choices=("calibration", *REFERENCES), required=True)
     parser.add_argument("--selection", type=Path)
+    parser.add_argument(
+        "--trace-panel",
+        action="store_true",
+        help="Report route counts in a separate diagnostic launch",
+    )
     args = parser.parse_args()
     meta = {
         "engine": digest(args.engine),
@@ -177,14 +214,25 @@ if __name__ == "__main__":
             parser.error("timed panels require --selection and --reference")
         threshold = load_threshold(args.selection, meta)
         args.output.mkdir(parents=True, exist_ok=False)
-        result = compare_schedules(
-            args.engine,
-            args.engine,
-            ["margin-verify", args.bundle, str(threshold)],
-            args.target,
-            args.bundle,
-            args.reference,
-            args.panel,
-            args.output,
-        )
+        if args.trace_panel:
+            result = check_route_mix(
+                args.engine,
+                args.target,
+                args.bundle,
+                args.reference,
+                args.panel,
+                threshold,
+                args.output,
+            )
+        else:
+            result = compare_schedules(
+                args.engine,
+                args.engine,
+                ["margin-verify", args.bundle, str(threshold)],
+                args.target,
+                args.bundle,
+                args.reference,
+                args.panel,
+                args.output,
+            )
     write(args.output / "summary.json", {"meta": meta, "result": result})

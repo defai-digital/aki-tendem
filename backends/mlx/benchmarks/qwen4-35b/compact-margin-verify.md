@@ -18,4 +18,6 @@ python "$BENCH/compact_margin_verify.py" --engine "$BIN" --target "$TARGET" --bu
   --output "$WORK/margin-short"
 ```
 
+To count which proposals took each path, repeat a panel with `--trace-panel` and a separate output directory. This diagnostic includes logging and does not contribute to the published throughput.
+
 For the longer panel use `--panel long`, its archived serving directory and a fresh output directory. [Build instructions](compact-prepacked-model-card.md) · [Reference panels](compact-anchor-dispatch.md)
