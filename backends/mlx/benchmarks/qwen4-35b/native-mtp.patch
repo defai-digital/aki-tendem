@@ -21,11 +21,23 @@
      mode: crate::expert_stream::StreamExpertsMode,
 --- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
 +++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
-@@ -474,9 +474,9 @@
+@@ -474,9 +474,21 @@
      manifest: &NativeModelManifest,
      trunk: &Qwen4ExpWeights,
  ) -> Result<Qwen4ExpMtpWeights, WeightLoadError> {
 -    if manifest.model_family != "qwen4_exp" {
++    load_sidecar(root, manifest, trunk, None)
++}
++
++// A separately exported student uses the target's graph and an independently
++// validated sidecar directory. The teacher loader retains its full-width contract.
++pub(crate) fn load_sidecar(
++    target: &Path,
++    manifest: &NativeModelManifest,
++    trunk: &Qwen4ExpWeights,
++    compact_bundle: Option<&Path>,
++) -> Result<Qwen4ExpMtpWeights, WeightLoadError> {
++    let root = compact_bundle.unwrap_or(target);
 +    if !matches!(manifest.model_family.as_str(), "qwen4_exp" | "qwen4_moe") {
          return Err(invalid(format!(
 -            "requires model_family qwen4_exp, got {:?}",
@@ -33,3 +45,42 @@
              manifest.model_family
          )));
      }
+@@ -491,8 +503,15 @@
+         WeightLoadError::FileMissing(format!("cannot resolve root {}: {e}", root.display()))
+     })?;
+     let norm_layout = read_norm_layout(root, &canonical_root)?;
+-    let expected = MtpGeometry::from_manifest(manifest)?.expected()?;
+-    let head_config = MtpHeadConfig::read(root)?.resolve(
++    let mut geometry = MtpGeometry::from_manifest(manifest)?;
++    if compact_bundle.is_some() {
++        if manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
++            return Err(invalid("compact MTP requires the Qwen4-35B 512-wide teacher".into()));
++        }
++        geometry.expert_intermediate = 256;
++    }
++    let expected = geometry.expected()?;
++    let head_config = MtpHeadConfig::read(target)?.resolve(
+         u64::from(require_u32(manifest.moe.expert_count, "moe.expert_count")?),
+         u64::from(require_u32(
+             manifest.moe.experts_per_token,
+@@ -508,7 +527,7 @@
+         .collect();
+     let (declared, source) = read_sidecar_header_specs(&sidecar)?;
+     let index = read_weight_index(root, &canonical_root)?;
+-    if !manifest_specs.is_empty() {
++    if compact_bundle.is_none() && !manifest_specs.is_empty() {
+         let bound_manifest = bind_declared_specs(
+             &expected,
+             &manifest_specs,
+@@ -652,10 +671,7 @@
+         0,
+         hidden,
+         config_usize(manifest.moe.expert_count, "moe.expert_count")?,
+-        config_usize(
+-            manifest.moe.expert_intermediate_size,
+-            "moe.expert_intermediate_size",
+-        )?,
++        as_usize_u64(geometry.expert_intermediate, "MTP routed expert intermediate size")?,
+         as_usize_u64(head_config.experts_per_token, "mtp_num_experts_per_tok")?,
+         manifest.moe_norm_topk_prob,
+         None,

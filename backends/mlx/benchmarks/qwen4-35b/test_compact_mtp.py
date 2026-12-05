@@ -1,0 +1,64 @@
+import unittest
+from unittest.mock import patch
+
+import torch
+from compact_mtp import fit_expert, requests, serving_env
+from compact_mtp_bench import cases, validate_row
+
+
+class CompactMtpTests(unittest.TestCase):
+    def test_correlated_pruned_channels_can_be_reconstructed(self):
+        # Both channels have the same activation. Their teacher contributions add.
+        gate_up = torch.tensor([[1.0], [1.0], [2.0], [2.0]])
+        down = torch.tensor([[2.0, 1.0]])
+        train = torch.tensor([[0.5], [1.0], [1.5]])
+        held = torch.tensor([[0.7], [1.2]])
+        ids, plain, fitted, losses = fit_expert(gate_up, down, train, held, 1)
+        self.assertEqual(ids.tolist(), [0])
+        self.assertEqual(plain.dtype, torch.bfloat16)
+        self.assertGreater(fitted.item(), plain.item())
+        self.assertLess(losses[2], losses[1])
+        # Selection and training must be independent of validation features.
+        changed = fit_expert(gate_up, down, train, -held, 1)
+        for a, b in zip((ids, plain, fitted), changed[:3], strict=True):
+            self.assertTrue(torch.equal(a, b))
+
+    def test_unseen_expert_uses_weight_only_pruning(self):
+        data = torch.ones(4, 1)
+        _, plain, fitted, losses = fit_expert(
+            data, torch.ones(1, 2), torch.empty(0, 1), data, 1
+        )
+        self.assertTrue(torch.equal(plain, fitted))
+        self.assertEqual(losses[1], losses[2])
+
+    def test_pinned_splits_are_disjoint(self):
+        prompts = [
+            tuple(r["token_ids"]) for s in ("train", "validation") for r in requests(s)
+        ]
+        prompts.extend(tuple(c["request"]["token_ids"]) for c in cases())
+        self.assertEqual(len(set(prompts)), 48 + 12 + 52)
+
+    def test_rejects_impossible_acceptance_count(self):
+        with self.assertRaisesRegex(ValueError, "counters"):
+            validate_row(
+                {
+                    "elapsed_ns": 1,
+                    "token_ids": [0],
+                    "mtp": {"rounds": 1, "proposed": 1, "accepted": 2},
+                },
+                "fitted",
+            )
+
+    def test_filters_ambient_runtime_flags(self):
+        with patch.dict(
+            "os.environ",
+            {
+                "AX_TENDEM_MTP_CAPTURE": "unexpected",
+                "TENDEM_TEST": "1",
+                "MLX_LIB_DIR": "/mlx",
+            },
+        ):
+            env = serving_env()
+            self.assertNotIn("AX_TENDEM_MTP_CAPTURE", env)
+            self.assertNotIn("TENDEM_TEST", env)
+            self.assertEqual(env["MLX_LIB_DIR"], "/mlx")

@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Tendem development experiment
 
-Qwen4 native MTP now has a DFlash2-independent CUDA and MLX baseline. On the M2 Ultra it matched all 506 direct output tokens on 16 short prompts and ran 7.83% slower. [Native MTP measurements and compact student protocol](native-mtp.md)
+The Qwen4 native MTP student uses a 46.9% smaller dedicated checkpoint. On M2 Ultra it matched all 1,635 direct output tokens in each pass over 52 prompts and delivered essentially the same throughput as full native MTP. [Independent MTP benchmarks and reproduction](native-mtp.md)
 
 
 The parent is the 395,158,784-parameter BF16 DFlash2 drafter for Qwen4-35B-A3B. Its 81 tensors omit the embedding and output head, which come from the target. The block has one anchor and seven proposals. The draft uses causal attention, hidden size 2,048, mask ID 248077 and target layers 19, 23, 27, 31 and 35. In the pinned AX runtime, tap *k* reads the prepared attention input of layer *k+1* after the target's PLE and HC operations. The 27B training preset uses a different width, mask ID, tap list and within-block visibility. [RadixArk model card](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/README.md) · [35B canonical training preset](../../../sglang/training/tendem/qwen4-35b-dflash2.yaml)

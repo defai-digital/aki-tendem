@@ -32,6 +32,10 @@ pub struct NativeMtpStats {
 
 impl NativeMtpProbe {
     pub fn open(root: &Path) -> Result<Self, String> {
+        Self::open_with_bundle(root, None)
+    }
+
+    pub fn open_with_bundle(root: &Path, compact: Option<&Path>) -> Result<Self, String> {
         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
         use crate::expert_stream::ExpertQuantizationMode;
         use sha2::{Digest, Sha256};
@@ -68,8 +72,38 @@ impl NativeMtpProbe {
                 trunk.target_schedule
             ));
         }
-        let head =
-            qwen4_exp_mtp::load(root, artifacts.manifest(), &trunk).map_err(|e| e.to_string())?;
+        let head = if let Some(dir) = compact {
+            let runtime =
+                std::fs::read(dir.join("mtplx_runtime.json")).map_err(|e| e.to_string())?;
+            if format!("{:x}", Sha256::digest(runtime))
+                != "7da8fde052c125b5e242a493d6b142c080576d61bfde165ca8fa1b9616a9f567"
+            {
+                return Err("unexpected compact MTP normalization layout".into());
+            }
+            let bytes = std::fs::read(dir.join("compact-mtp.json")).map_err(|e| e.to_string())?;
+            let meta: serde_json::Value =
+                serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+            if meta["schema"] != "ax-tendem.compact-mtp.v1"
+                || meta["ranked_channels"] != 256
+                || meta["parent_sha256"]
+                    != "d010f6c531bdff3db48de090fdc9d41dcb75a546cec910bb927e62b556cb610b"
+                || meta["target_index_sha256"]
+                    != "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d"
+            {
+                return Err("invalid compact MTP provenance or channel count".into());
+            }
+            let mut sha = Sha256::new();
+            let mut file =
+                std::fs::File::open(dir.join("mtp.safetensors")).map_err(|e| e.to_string())?;
+            std::io::copy(&mut file, &mut sha).map_err(|e| e.to_string())?;
+            if meta["sha256"] != format!("{:x}", sha.finalize()) {
+                return Err("compact MTP sidecar hash differs from export".into());
+            }
+            qwen4_exp_mtp::load_sidecar(root, artifacts.manifest(), &trunk, Some(dir))
+        } else {
+            qwen4_exp_mtp::load(root, artifacts.manifest(), &trunk)
+        }
+        .map_err(|e| e.to_string())?;
         Ok(Self { trunk, head })
     }
 

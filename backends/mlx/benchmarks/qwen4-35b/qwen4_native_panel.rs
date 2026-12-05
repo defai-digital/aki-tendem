@@ -7,17 +7,20 @@ use std::{io::Read, path::Path, time::Instant};
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let [root, mode] = args.as_slice() else {
-        return Err("usage: qwen4_native_panel TARGET direct|mtp".into());
-    };
     enum Lane {
         Direct(Qwen4MoeSession),
         Mtp(NativeMtpProbe),
     }
-    let mut lane = match mode.to_str() {
-        Some("direct") => Lane::Direct(Qwen4MoeSession::open(Path::new(root), false)?),
-        Some("mtp") => Lane::Mtp(NativeMtpProbe::open(Path::new(root))?),
-        _ => return Err("expected direct or mtp".into()),
+    let mut lane = match args.as_slice() {
+        [root, mode] if mode == "direct" => {
+            Lane::Direct(Qwen4MoeSession::open(Path::new(root), false)?)
+        }
+        [root, mode] if mode == "mtp" => Lane::Mtp(NativeMtpProbe::open(Path::new(root))?),
+        [root, mode, bundle] if mode == "compact" => Lane::Mtp(NativeMtpProbe::open_with_bundle(
+            Path::new(root),
+            Some(Path::new(bundle)),
+        )?),
+        _ => return Err("usage: qwen4_native_panel TARGET direct|mtp|compact [BUNDLE]".into()),
     };
     let mut input = Vec::new();
     std::io::stdin()

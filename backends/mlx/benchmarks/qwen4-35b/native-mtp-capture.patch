@@ -1,0 +1,39 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -1337,6 +1337,9 @@
+             let skip_moe = profiling::skip_stage("moe");
+             #[cfg(not(test))]
+             let skip_moe = false;
++            if weights.layers.len() == 1 {
++                layer.moe.capture_mtp_input(read.branch_input(), policy)?;
++            }
+             let delta = if skip_moe {
+                 mlx_sys::subtract(read.branch_input(), read.branch_input(), None)
+             } else if policy == verifier_policy {
+--- a/crates/ax-engine-mlx/src/model/shared/qwen4_exp_moe.rs
++++ b/crates/ax-engine-mlx/src/model/shared/qwen4_exp_moe.rs
+@@ -670,6 +670,24 @@
+             &[&routing.indices, &routing.weights],
+         );
+         self.forward_routed(input, policy, verifier_policy, experts, &routing)
++    }
++
++    // Calibration binary only. Store the exact input and expert IDs seen by the native head.
++    pub(crate) fn capture_mtp_input(&self, input: &MlxArray, policy: ProjectionBatchPolicy) -> Result<(), String> {
++        use std::io::Write;
++        let Some(path) = std::env::var_os("AX_TENDEM_MTP_CAPTURE") else { return Ok(()); };
++        if input.shape() != [1, 1, 2048] || self.top_k != 8 {
++            return Err("expected a singleton MTP input with eight routed experts".into());
++        }
++        let routing = self.route(input, policy);
++        let ids = contiguous(&astype(&routing.indices, MlxDtype::Uint32, None), None);
++        let values = contiguous(&astype(input, MlxDtype::Float32, None), None);
++        try_eval(&[&ids, &values]).map_err(|e| e.to_string())?;
++        let mut bytes = Vec::with_capacity(32 + 8192);
++        for &v in ids.data_u32() { bytes.extend_from_slice(&v.to_le_bytes()); }
++        for &v in values.data_f32() { bytes.extend_from_slice(&v.to_le_bytes()); }
++        std::fs::OpenOptions::new().append(true).open(path)
++            .and_then(|mut f| f.write_all(&bytes)).map_err(|e| e.to_string())
+     }
+
+     fn route(&self, input: &MlxArray, policy: ProjectionBatchPolicy) -> Routing {

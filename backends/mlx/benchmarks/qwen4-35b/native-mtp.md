@@ -1,6 +1,6 @@
 # Qwen4-35B independent drafter experiments
 
-The first independent baseline uses Qwen's native MTP module and the deployed quantized target. It can run from the target pack alone on the benchmark CUDA and MLX paths. Neither runtime loads a DFlash2 checkpoint for this route. The compact student and the independently initialized feature-conditioned student still need training and serving evaluation. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920) · [Recorded measurements](native-mtp-results.json)
+The first independent baseline uses Qwen's native MTP module and the deployed quantized target. It can run from the target pack alone on the benchmark CUDA and MLX paths. Neither runtime loads a DFlash2 checkpoint for this route. The first compact student has been fitted and evaluated on MLX. The independently initialized feature-conditioned student is a separate planned experiment. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920) · [Recorded measurements](native-mtp-results.json)
 
 ## What actually loaded
 
@@ -31,6 +31,42 @@ for launch in 0-direct 1-mtp 2-mtp 3-direct; do
 done
 ```
 
+## Half-width MTP student on M2 Ultra
+
+The compact student keeps the native MTP router, attention, shared expert, target embedding and vocabulary head. It retains 256 of 512 intermediate channels in each of 256 routed experts, with eight experts active per proposal. This reduces dedicated BF16 parameters from 858,624,768 to 455,971,584. The sidecar file shrinks from 1,717,253,368 to 911,946,840 bytes (46.9%). These are checkpoint bytes. Peak device memory was not measured.
+
+The training set consisted of 48 frozen requests on the MXFP4 target. We captured 785 singleton proposal inputs and their routed expert IDs. Within each expert, we ranked channels by mean squared activation times the squared norm of the corresponding output weights. The pruning control keeps those channels and their original output weights. The fitted student uses the same channels and fits a ridge correction to the teacher expert output, then exports the corrected weights in BF16. Twenty experts had no training rows and used weight-only selection. Fifty-nine had no validation rows. On 204 rows from 12 distinct validation requests, relative summed squared expert output error fell from 0.2307 to 0.1970. This metric weights observed expert outputs by their squared energy and provides no estimate for experts absent from validation. Training used native teacher trajectories and one proposal at a time.
+
+The live comparison used two separate panels, both disjoint from calibration by exact prompt token IDs. Each arm ran twice from a fresh process in the order direct, native, pruned, fitted, fitted, pruned, native, direct. Each process warmed on one four-token request. The second half reversed the timed request order. Rates use total emitted tokens divided by total request time, including prefill. Each request used greedy natural stopping with a 32-token cap. The confidence intervals resample prompts within domains and keep both launches paired. They describe this host and prompt set.
+
+| M2 Ultra route | Evolution, 16 prompts (tokens/s) | Holdout, 36 prompts (tokens/s) | Accepted / proposed per pass, both panels |
+| --- | ---: | ---: | ---: |
+| Direct | 40.47 | 36.63 | — |
+| Full native MTP | 37.39 | 36.40 | 724 / 830 |
+| Half-width, pruned | 37.41 | 36.23 | 706 / 854 |
+| Half-width, fitted | 37.39 | 36.39 | 704 / 853 |
+
+All three MTP routes reproduced every direct output in both passes (1,635 tokens per pass). Compared with the full sidecar, the fitted student's speed changed by −0.01% on Evolution (paired 95% interval −0.21% to +0.18%) and −0.02% on the holdout (−0.25% to +0.22%). Its 882 verification rounds per pass compare with 862 for the full sidecar. The smaller checkpoint retained the measured throughput while accepting fewer proposals. Neither panel establishes an end-to-end speed improvement from fitting. [Checkpoint hashes, expert coverage and per-launch results](compact-mtp-results.json)
+
+Against direct, the fitted student was 7.62% slower on Evolution. The holdout direct baseline moved from 33.98 to 39.71 tokens/s between launches, reversing the ordering against the student. Prompt resampling does not capture host or launch drift. Additional alternating launches would be necessary to resolve the direct comparison on that panel. CUDA, M5, longer outputs and concurrent traffic remain untested for the compact student. The next training comparison should target early token rejection on deployed student trajectories and keep this smaller student as the control. The current evidence supports its use as a research checkpoint.
+
+### Reproduce the compact student
+
+Start with the working native MTP benchmark described above. The optional capture patch records routed expert inputs. Remove it before timing so that the benchmark uses the regular inference path. Use Python with PyTorch, NumPy and safetensors. Set `BENCH`, `ENGINE`, `TARGET` and `WORK` to absolute paths. Set `BIN` to the release binary produced by this Cargo build.
+
+```sh
+mkdir -p "$WORK"
+git -C "$ENGINE" apply "$BENCH/native-mtp-capture.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_native_panel)
+cp "$BIN" "$WORK/capture-panel"
+python "$BENCH/compact_mtp.py" capture --engine "$WORK/capture-panel" --target "$TARGET" --output "$WORK/rows"
+python "$BENCH/compact_mtp.py" fit --capture "$WORK/rows" --target "$TARGET" --output "$WORK/students"
+git -C "$ENGINE" apply -R "$BENCH/native-mtp-capture.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_native_panel)
+python "$BENCH/compact_mtp_bench.py" run --engine "$BIN" --target "$TARGET" --students "$WORK/students" --output "$WORK/bench"
+python "$BENCH/compact_mtp_bench.py" summarize "$WORK/bench"
+```
+
 ## CUDA correctness before speed
 
 On the RTX PRO 6000, all three native routes loaded the Qwen target and its native MTP class from the same AXQ pack. We forced 64 output tokens on each of the 16 prompts. The server reported the following verification counters.
@@ -47,7 +83,7 @@ From the CUDA benchmark directory run `stable/native_prefix.py --target "$TARGET
 
 ## Two student prototypes
 
-1. **Compact MTP.** Freeze the deployment target and use native MTP as teacher. Begin with single proposals and one compact student. Measure the bytes and latency of feature fusion, expert layers and the shared readout independently. Compare teacher-forced and student-induced prefixes with matched training and teacher-generation budgets. Re-evaluate the actual history after every mismatch before assigning a teacher target. Use direct greedy agreement, accepted prefixes, request latency and peak memory to decide whether to test two and four steps.
+1. **Compact MTP.** Freeze the deployment target and use native MTP as teacher. The first single-proposal student establishes a runnable half-width control. Measure the bytes and latency of feature fusion, expert layers and the shared readout independently. Compare teacher-forced and student-induced prefixes with matched training and teacher-generation budgets. Re-evaluate the actual history after every mismatch before assigning a teacher target. Use direct greedy agreement, accepted prefixes, request latency and peak memory to decide whether to test two and four steps.
 2. **Feature-conditioned student.** Start with independent weights, the last verified token embedding and features the target already exposes at that prefix. Begin with the final target features. Compare an additional intermediate layer only after measuring the cost of exporting it. Keep the readout, teacher, data split and GPU-hour budget matched to the compact MTP study. Evaluate short chains before tree verification. Multi-level feature fusion, recurrent drafting and multi-step training have prior art. Attribute any AX contribution to an ablation on the deployed quantized target. [EAGLE-3](https://arxiv.org/abs/2503.01840) · [Apple ReDrafter](https://machinelearning.apple.com/research/recurrent-drafter)
 
 Select checkpoints using committed tokens divided by total elapsed time. Track data generation, training and hyperparameter search separately. Hold out problem families, translations and tool workflows. Log teacher probability outside any shortlist. For deployment, compare direct, public DFlash2, opt-in Tendem and the independent student on the same target. Keep the existing per-platform quality, speed, long-context, concurrency and fallback gates. [Qualification protocol](evolution-protocol.md)
