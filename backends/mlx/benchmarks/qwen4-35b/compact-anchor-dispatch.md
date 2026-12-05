@@ -18,3 +18,9 @@ python "$BENCH/compact_anchor_dispatch.py" --control "$CONTROL" --candidate "$CA
   --audit "$AUDIT" --target "$TARGET" --bundle "$PREPACKED" --reference "$SHORT_SERVING" \
   --panel short --output "$WORK/anchor-short"
 ```
+
+## M2 Ultra result
+
+The candidate reached 41.63 tokens/s and v0.3.10 reached 41.70 across 24 prompts. The paired throughput change was −0.17% (95% interval −0.40% to +0.06%). Confirmation changed −0.35% and multilingual changed +0.01%. Per attempt, rejected verification averaged 24.85 ms on both builds. Accepted verification averaged 29.89 ms on the control and 29.94 ms with early submission.
+
+Each pass reproduced all 768 direct tokens and accepted the same 311 of 421 proposals. All 48 forced acceptances and 48 forced rejections reproduced their respective 4,368 cached array pairs, history and resumed logits. The earlier submission passed correctness and missed the speed gate. The released scheduling policy remains in use. The 48-prompt timing stage was skipped according to the selection rule. [Metrics and file digests](compact-anchor-dispatch-results.json)
