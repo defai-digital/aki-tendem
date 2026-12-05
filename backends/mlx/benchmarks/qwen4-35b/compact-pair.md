@@ -137,3 +137,25 @@ python "$BENCH/compact_conditional.py" --engine "$AX_BIN/qwen4_conditional_pair"
   --audit "$AX_BIN/qwen4_pair_panel" --canonical "$CANONICAL" --target "$TARGET" \
   --bundle "$BUNDLE" --reference "$WORK/readout/serving" --output "$WORK/conditional"
 ```
+
+
+## Replication on the projection panel
+
+The Qwen-derived native drafter delivered **49.67 tokens/s** against 48.84 direct, 43.22 public DFlash2 and 44.74 released AX affine8 on a separate 36-prompt M2 Ultra panel. All four emitted the same 3,890 tokens in both passes. Inputs were 33–285 tokens with a 128-token output limit. These historical HumanEval, GSM8K and English chat prompts are disjoint from compact-MTP fitting, precision selection and the previous 88 requests. The experiment used fresh processes for direct, public, released AX and compact, then reversed the process and prompt order. All 3,890 direct tokens also reproduced the archived output from the earlier projection study. Timings include prefill and exclude model loading. Some CPU builds, packaging and QA overlapped the runs. Direct rose from 47.84 to 49.88 tokens/s across launches, while compact rose from 49.38 to 49.97. The compact advantage over direct was 3.23% on the first pass and 0.18% on the second. The larger advantage over both speculative controls held on each pass.
+
+| Comparator | Tokens/s | Native compact change, paired 95% interval |
+| --- | ---: | ---: |
+| Direct | 48.84 | +1.72% [+0.53, +2.87] |
+| Public DFlash2 | 43.22 | +14.92% [+13.92, +15.88] |
+| Released AX affine8 | 44.74 | +11.03% [+10.10, +11.92] |
+
+All routes passed 2/12 executable HumanEval tests and 4/12 GSM8K numeric checks. English chat outputs were compared token by token. The narrow context, single device and single-request workload limit deployment conclusions. The intervals resample prompts within domains and retain both launches. The new CLI also reproduced direct tokens using a target directory without the original MTP sidecar and the independently unpacked checkpoint. Tests exercised fallback to public and direct, invalid weights, conflicting configuration, a direct image request and invalid input. [Timings, scores and CLI checks](compact-deployment-results.json) · [Per-request evidence](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.5) · [Checkpoint and runnable example](compact-model-card.md)
+
+To reproduce the panel, prepare it with `projection_panel.py prepare` using the pinned HumanEval and GSM8K test files, or use `projection/plan.json` from the evidence archive. Use the compact conditional benchmark executable, the fitted bundle and the same comparators as the verifier study.
+
+```sh
+python "$BENCH/compact_replication.py" --engine "$AX_BIN/qwen4_conditional_pair" \
+  --target "$TARGET" --bundle "$BUNDLE" --public "$PUBLIC" --tendem "$TENDEM" \
+  --panel "$PLAN" --output "$WORK/replication" --humaneval "$HUMANEVAL" \
+  --gsm8k "$GSM8K" --image "$IMAGE_ID"
+```

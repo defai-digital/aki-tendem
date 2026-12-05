@@ -1,0 +1,709 @@
+{
+  "hardware": "Apple M2 Ultra",
+  "timing": {
+    "protocol_sha256": "ac55d8bcf9d7544fd2b9eff78a6dfb1bdad2a136634e1ab8ee310b63e89520f8",
+    "engine": "2f49668e64fabfe8bb9729779b5c17de8f31e1f7b4ebdcf9ec31b8de8bd39581",
+    "raw_sha256": {
+      "0-direct.json": "bdc0d0751459e5ec4f58c9f585ef1c68c169f6e9d8a73d6e424042dcabb4f2c9",
+      "1-public.json": "e6d2c8ea4c71cdf63daff9f00eb1e4113a029aa3af8ee7249e987954351295a6",
+      "2-tendem.json": "02f3e248805453b034520a16f91d8acb4a1c1e6cd3e424ac7479590bfd35a28b",
+      "3-compact-q4-conditional.json": "bd171e7b50cd71e2693de56c1b92e71905fc4c352056da30ffc933419fe0d900",
+      "4-compact-q4-conditional.json": "e7f4d427fc632575d1fc2b2caaa203534a0123fee8edbeec90e1250e545b5539",
+      "5-tendem.json": "8448341dcc5d63e6476c5b2c435cae757ba8ee403a8042b5fda60ac0ef80be54",
+      "6-public.json": "0de2e025d1b151e603d515d78b450dd627151e5d4e466991b7912b7529749d58",
+      "7-direct.json": "b6474cb3362f74a07e555bdb94ced301fcb94f1957f43146502d081172cee502"
+    },
+    "panels": {
+      "projection-36": {
+        "prompts": 36,
+        "direct_stream_sha256": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 48.83538684002057,
+            "tps_by_launch": [
+              47.83725764928039,
+              49.876055758300275
+            ],
+            "tokens_by_launch": [
+              3890,
+              3890
+            ],
+            "p50_p95_request_ms": [
+              2483.8003955000004,
+              2700.0198978
+            ],
+            "exact_direct": [
+              36,
+              36
+            ],
+            "at_cap": [
+              22,
+              22
+            ]
+          },
+          "public": {
+            "tokens_per_second": 43.22391173591167,
+            "tps_by_launch": [
+              43.355811089134626,
+              43.09281249100454
+            ],
+            "tokens_by_launch": [
+              3890,
+              3890
+            ],
+            "p50_p95_request_ms": [
+              2747.6244585,
+              3076.5429288
+            ],
+            "exact_direct": [
+              36,
+              36
+            ],
+            "at_cap": [
+              22,
+              22
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                2865,
+                2865
+              ],
+              "compared": [
+                3644,
+                3644
+              ],
+              "rounds": [
+                1036,
+                1036
+              ]
+            }
+          },
+          "tendem": {
+            "tokens_per_second": 44.73749066115758,
+            "tps_by_launch": [
+              44.84467636915717,
+              44.63081611222764
+            ],
+            "tokens_by_launch": [
+              3890,
+              3890
+            ],
+            "p50_p95_request_ms": [
+              2694.018125,
+              2897.21575015
+            ],
+            "exact_direct": [
+              36,
+              36
+            ],
+            "at_cap": [
+              22,
+              22
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                2865,
+                2865
+              ],
+              "compared": [
+                3644,
+                3644
+              ],
+              "rounds": [
+                1036,
+                1036
+              ]
+            }
+          },
+          "compact-q4-conditional": {
+            "tokens_per_second": 49.67309218220747,
+            "tps_by_launch": [
+              49.38176738408407,
+              49.96787468547798
+            ],
+            "tokens_by_launch": [
+              3890,
+              3890
+            ],
+            "p50_p95_request_ms": [
+              2371.9705830000003,
+              2666.1314917
+            ],
+            "exact_direct": [
+              36,
+              36
+            ],
+            "at_cap": [
+              22,
+              22
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                1737,
+                1737
+              ],
+              "accepted_verify_us": [
+                53807335,
+                53502837
+              ],
+              "draft_us": [
+                4502071,
+                4500902
+              ],
+              "proposed": [
+                2115,
+                2115
+              ],
+              "rejected_verify_us": [
+                10279788,
+                9689432
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                2131,
+                2131
+              ],
+              "verify_us": [
+                64376650,
+                63481070
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "compact-q4-conditional_vs_direct": {
+            "pct": 1.7153654273921015,
+            "paired_95_pct": [
+              0.5330420065521679,
+              2.8661865605593766
+            ]
+          },
+          "compact-q4-conditional_vs_public": {
+            "pct": 14.920399814109441,
+            "paired_95_pct": [
+              13.919496437278687,
+              15.884700612346455
+            ]
+          },
+          "compact-q4-conditional_vs_tendem": {
+            "pct": 11.032361109460087,
+            "paired_95_pct": [
+              10.10063501614469,
+              11.921318973408495
+            ]
+          }
+        }
+      }
+    },
+    "all_requests": {
+      "prompts": 36,
+      "direct_stream_sha256": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "arms": {
+        "direct": {
+          "tokens_per_second": 48.83538684002057,
+          "tps_by_launch": [
+            47.83725764928039,
+            49.876055758300275
+          ],
+          "tokens_by_launch": [
+            3890,
+            3890
+          ],
+          "p50_p95_request_ms": [
+            2483.8003955000004,
+            2700.0198978
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            22,
+            22
+          ]
+        },
+        "public": {
+          "tokens_per_second": 43.22391173591167,
+          "tps_by_launch": [
+            43.355811089134626,
+            43.09281249100454
+          ],
+          "tokens_by_launch": [
+            3890,
+            3890
+          ],
+          "p50_p95_request_ms": [
+            2747.6244585,
+            3076.5429288
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            22,
+            22
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              2865,
+              2865
+            ],
+            "compared": [
+              3644,
+              3644
+            ],
+            "rounds": [
+              1036,
+              1036
+            ]
+          }
+        },
+        "tendem": {
+          "tokens_per_second": 44.73749066115758,
+          "tps_by_launch": [
+            44.84467636915717,
+            44.63081611222764
+          ],
+          "tokens_by_launch": [
+            3890,
+            3890
+          ],
+          "p50_p95_request_ms": [
+            2694.018125,
+            2897.21575015
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            22,
+            22
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              2865,
+              2865
+            ],
+            "compared": [
+              3644,
+              3644
+            ],
+            "rounds": [
+              1036,
+              1036
+            ]
+          }
+        },
+        "compact-q4-conditional": {
+          "tokens_per_second": 49.67309218220747,
+          "tps_by_launch": [
+            49.38176738408407,
+            49.96787468547798
+          ],
+          "tokens_by_launch": [
+            3890,
+            3890
+          ],
+          "p50_p95_request_ms": [
+            2371.9705830000003,
+            2666.1314917
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            22,
+            22
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              1737,
+              1737
+            ],
+            "accepted_verify_us": [
+              53807335,
+              53502837
+            ],
+            "draft_us": [
+              4502071,
+              4500902
+            ],
+            "proposed": [
+              2115,
+              2115
+            ],
+            "rejected_verify_us": [
+              10279788,
+              9689432
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              2131,
+              2131
+            ],
+            "verify_us": [
+              64376650,
+              63481070
+            ]
+          }
+        }
+      },
+      "comparisons": {
+        "compact-q4-conditional_vs_direct": {
+          "pct": 1.7153654273921015,
+          "paired_95_pct": [
+            0.5330420065521679,
+            2.8661865605593766
+          ]
+        },
+        "compact-q4-conditional_vs_public": {
+          "pct": 14.920399814109441,
+          "paired_95_pct": [
+            13.919496437278687,
+            15.884700612346455
+          ]
+        },
+        "compact-q4-conditional_vs_tendem": {
+          "pct": 11.032361109460087,
+          "paired_95_pct": [
+            10.10063501614469,
+            11.921318973408495
+          ]
+        }
+      }
+    }
+  },
+  "quality": {
+    "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "humaneval_sha256": "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6",
+    "gsm8k_sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+    "scores_by_stream": {
+      "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd": {
+        "coding": [
+          {
+            "id": "27",
+            "passed": true
+          },
+          {
+            "id": "118",
+            "passed": false
+          },
+          {
+            "id": "126",
+            "passed": false
+          },
+          {
+            "id": "162",
+            "passed": true
+          },
+          {
+            "id": "96",
+            "passed": false
+          },
+          {
+            "id": "110",
+            "passed": false
+          },
+          {
+            "id": "75",
+            "passed": false
+          },
+          {
+            "id": "116",
+            "passed": false
+          },
+          {
+            "id": "154",
+            "passed": false
+          },
+          {
+            "id": "71",
+            "passed": false
+          },
+          {
+            "id": "142",
+            "passed": false
+          },
+          {
+            "id": "86",
+            "passed": false
+          }
+        ],
+        "math": [
+          {
+            "id": "548",
+            "passed": false
+          },
+          {
+            "id": "1116",
+            "passed": false
+          },
+          {
+            "id": "156",
+            "passed": true
+          },
+          {
+            "id": "165",
+            "passed": false
+          },
+          {
+            "id": "20",
+            "passed": false
+          },
+          {
+            "id": "1170",
+            "passed": false
+          },
+          {
+            "id": "154",
+            "passed": true
+          },
+          {
+            "id": "1183",
+            "passed": false
+          },
+          {
+            "id": "900",
+            "passed": false
+          },
+          {
+            "id": "436",
+            "passed": false
+          },
+          {
+            "id": "412",
+            "passed": true
+          },
+          {
+            "id": "55",
+            "passed": true
+          }
+        ]
+      }
+    },
+    "stream_by_launch": {
+      "0-direct.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "1-public.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "2-tendem.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "3-compact-q4-conditional.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "4-compact-q4-conditional.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "5-tendem.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "6-public.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd",
+      "7-direct.json": "b325d194fca85f1ac1ab3b144e85c0ecc60790574766e77d023292af607b0abd"
+    }
+  },
+  "deployment": {
+    "engine": "d3f2b9fa7474e98070d11ccc469dd9451b7d3995b9398ec917143294af646a4e",
+    "weights": "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2",
+    "cases": {
+      "native": {
+        "route": "compact-mtp",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ],
+        "counts": {
+          "rounds": 8,
+          "accepted": 7,
+          "proposed": 8
+        }
+      },
+      "one_token": {
+        "route": "compact-mtp",
+        "token_ids": [
+          550
+        ],
+        "counts": {
+          "rounds": 0,
+          "accepted": 0,
+          "proposed": 0
+        }
+      },
+      "explicit_batched": {
+        "route": "compact-mtp",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ],
+        "counts": {
+          "rounds": 8,
+          "accepted": 7,
+          "proposed": 8
+        }
+      },
+      "explicit_canonical": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "missing_native": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "public_fallback": {
+        "route": "public",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "missing_both": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "wrong_weight_bytes": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "wrong_fit": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "image": {
+        "route": "direct",
+        "token_ids": [
+          332,
+          8046
+        ]
+      }
+    },
+    "invalid_input_rejected": true
+  },
+  "checkpoint_archive_sha256": "41ce763bc5cceb34ad2cfa38fd69995287d7401dfc35a7edd7420765fd6351b1",
+  "evidence_sha256": "28d0b72670267c299956fc45700329cecd0c607f3360886a3e40d7ed3b94e22b"
+}
