@@ -27,3 +27,18 @@ python "$BENCH/compact_width_attribution.py" \
   --target "$TARGET" --packed "$PREPACKED" --fitted "$FITTED_384" \
   --workflow "$WORK/workflow-fresh" --multilingual "$MULTILINGUAL_SERVING" --output "$WORK/width-ranks"
 ```
+
+## M2 Ultra results
+
+All four heads saw the same 2,006 target anchors across the 30 requests. The 384-channel packed head reproduced all 30 live proposal, acceptance and round counts. The following table uses the subset of attempted nonterminal positions.
+
+| Correct next-token rank | Workflow top 1 / 462 | Workflow top 2 / 462 | Multilingual top 1 / 710 | Multilingual top 2 / 710 |
+| --- | ---: | ---: | ---: | ---: |
+| Packed 384, affine4 readout | 420 | 447 | 401 | 482 |
+| Fitted BF16 384, affine4 readout | 418 | 447 | 398 | 485 |
+| Original 512, affine4 readout | 422 | 447 | 451 | 532 |
+| Original 512, BF16 readout | 427 | 448 | 460 | 530 |
+
+Using BF16 for the same fitted experts recovered one multilingual miss and lost four. Restoring the full 512-channel experts at the same affine4 readout recovered 72 and lost 19 versus fitted BF16. On the workflow panel that same change recovered nine and lost five. Restoring width and the original expert weights helped most on the multilingual subset.
+
+Of 309 multilingual misses by the packed model, 235 remained wrong with the full BF16 head. That head recovered 74 but introduced 15 misses previously predicted correctly. On the workflow panel the corresponding counts were 30 shared misses, 12 recovered and five introduced. These observations support testing preservation of the full teacher's correct multilingual predictions during compression. The shared errors require a separate training or candidate-generation experiment. These counts alone do not establish a live benefit for the larger head or predict the effect of collecting more data. [All ranks and transitions](compact-workflow-results.json) · [Raw target prefixes and head outputs](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.12/qwen4-35b-native-workflow-measurements.tar.gz)
