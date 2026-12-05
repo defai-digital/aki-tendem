@@ -1,0 +1,235 @@
+{
+  "scope": "Six prior M2 Ultra development prompts, public drafter, one resident traversal per lane. Zero-replay rate removes recorded target, greedy and context replay phases from the same elapsed time; state capture and restore are not implemented or timed.",
+  "plan_sha256": "5e8f589c87310947972819f50c6fed1540250e0a523469a456a89bdaecff5af0",
+  "engine_sha256": "78054989eddbef3e0d5ca97ac8dc415b3ff3d724bdc60e2d1c92bed55da51f43",
+  "passes": [
+    {
+      "direct_before": {
+        "tokens": 363,
+        "elapsed_ns": 8913498124,
+        "tokens_s": 40.72475193803047,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1336693166,
+          1332618750,
+          1506481625,
+          1568688833,
+          1647106750,
+          1521909000
+        ],
+        "equal_direct": 6
+      },
+      "public_singleton": {
+        "tokens": 363,
+        "elapsed_ns": 8913048958,
+        "tokens_s": 40.72680422945344,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1428157000,
+          1262971334,
+          1631303125,
+          1453119333,
+          1582525958,
+          1554972208
+        ],
+        "equal_direct": 6
+      },
+      "public_window4": {
+        "tokens": 363,
+        "elapsed_ns": 13791942083,
+        "tokens_s": 26.319716093314746,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          2939561125,
+          1356795125,
+          3395603209,
+          1476867375,
+          1791606208,
+          2831509041
+        ],
+        "equal_direct": 6,
+        "per_case": [
+          {
+            "rounds": 15,
+            "tokens": 57,
+            "elapsed_ns": 2939561125,
+            "replay_ns": 1616831208,
+            "replayed_rounds": 1,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 15,
+            "tokens": 50,
+            "elapsed_ns": 1356795125,
+            "replay_ns": 54434168,
+            "replayed_rounds": 3,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 33,
+            "tokens": 64,
+            "elapsed_ns": 3395603209,
+            "replay_ns": 740168328,
+            "replayed_rounds": 27,
+            "replayed_rows": 41
+          },
+          {
+            "rounds": 17,
+            "tokens": 64,
+            "elapsed_ns": 1476867375,
+            "replay_ns": 54021790,
+            "replayed_rounds": 2,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 19,
+            "tokens": 64,
+            "elapsed_ns": 1791606208,
+            "replay_ns": 144080002,
+            "replayed_rounds": 5,
+            "replayed_rows": 8
+          },
+          {
+            "rounds": 28,
+            "tokens": 64,
+            "elapsed_ns": 2831509041,
+            "replay_ns": 595783129,
+            "replayed_rounds": 20,
+            "replayed_rows": 33
+          }
+        ],
+        "replay_ns": 3205318625,
+        "zero_replay_cost_tokens_s": 34.28855304433177
+      },
+      "direct_after": {
+        "tokens": 363,
+        "elapsed_ns": 7810645792,
+        "tokens_s": 46.475030319746445,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1315302375,
+          1154693250,
+          1287404708,
+          1369514875,
+          1399593750,
+          1284136834
+        ],
+        "equal_direct": 6
+      }
+    },
+    {
+      "direct_before": {
+        "tokens": 363,
+        "elapsed_ns": 7826836500,
+        "tokens_s": 46.37889139500998,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1316174958,
+          1152837417,
+          1297934750,
+          1354970167,
+          1413852792,
+          1291066416
+        ],
+        "equal_direct": 6
+      },
+      "public_singleton": {
+        "tokens": 363,
+        "elapsed_ns": 8965336209,
+        "tokens_s": 40.489279100943975,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1440022500,
+          1273701500,
+          1637670709,
+          1480357584,
+          1585448125,
+          1548135791
+        ],
+        "equal_direct": 6
+      },
+      "public_window4": {
+        "tokens": 363,
+        "elapsed_ns": 13581064460,
+        "tokens_s": 26.728390920250444,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          2990226584,
+          1340052959,
+          3171409375,
+          1473772792,
+          1845187333,
+          2760415417
+        ],
+        "equal_direct": 6,
+        "per_case": [
+          {
+            "rounds": 15,
+            "tokens": 57,
+            "elapsed_ns": 2990226584,
+            "replay_ns": 1658025624,
+            "replayed_rounds": 1,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 15,
+            "tokens": 50,
+            "elapsed_ns": 1340052959,
+            "replay_ns": 54215875,
+            "replayed_rounds": 3,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 33,
+            "tokens": 64,
+            "elapsed_ns": 3171409375,
+            "replay_ns": 740079375,
+            "replayed_rounds": 27,
+            "replayed_rows": 41
+          },
+          {
+            "rounds": 17,
+            "tokens": 64,
+            "elapsed_ns": 1473772792,
+            "replay_ns": 54368626,
+            "replayed_rounds": 2,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 19,
+            "tokens": 64,
+            "elapsed_ns": 1845187333,
+            "replay_ns": 152962792,
+            "replayed_rounds": 5,
+            "replayed_rows": 8
+          },
+          {
+            "rounds": 28,
+            "tokens": 64,
+            "elapsed_ns": 2760415417,
+            "replay_ns": 609465664,
+            "replayed_rounds": 20,
+            "replayed_rows": 33
+          }
+        ],
+        "replay_ns": 3269117956,
+        "zero_replay_cost_tokens_s": 35.20188936775345
+      },
+      "direct_after": {
+        "tokens": 363,
+        "elapsed_ns": 7962955916,
+        "tokens_s": 45.58608685383057,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1331058917,
+          1177275250,
+          1297119375,
+          1386600458,
+          1473429000,
+          1297472916
+        ],
+        "equal_direct": 6
+      }
+    }
+  ]
+}
