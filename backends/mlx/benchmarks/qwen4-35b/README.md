@@ -677,3 +677,16 @@ Cells count additional correct choices relative to the released width-16 selecto
 Keep the released selector. None of the four panels passed the promotion criteria for mixed 192. The learning curve covers fixed verifier paths where the correct token was already in the top 16. Live throughput was outside this screen.
 
 A separate exploratory count on the same new panel located the gold token at each of 476 first rejections. In 304 cases it was already in the top 16, in 39 it ranked 17–32 and in 133 it fell outside the first 32. On the six multilingual prompts alone, 77 of 177 first rejections fell outside the first 32. Coding showed a different pattern, with the correct token inside the first 16 on 64 of 88 first rejections. These counts motivate separate tests of multilingual candidate recall and of the signals used to choose among existing coding candidates. [Frozen protocol and reproduction](selector-evolution.md#independent-source-training-learning-curve) · [Per-prompt counts and capture hashes](selector-scale-results.json)
+
+## Does the public full head recover the ranked readout's outside-32 misses?
+
+The public DFlash2 full-vocabulary head recovered **0 of 133** of the released readout's outside-32 gold tokens into its own top 32 on the 24-prompt selector-scale holdout. All 24 emitted token streams matched. The paths shared all 1,301 verified positions, including all 476 first rejections. The predecessor-weighted selector transition and verified gold matched at every compared position.
+
+| Domain | First rejections | Gold outside released top 32 | Also outside public top 32 |
+| --- | ---: | ---: | ---: |
+| Coding | 88 | 16 | 16 |
+| Math | 74 | 10 | 10 |
+| Chat | 137 | 30 | 30 |
+| Multilingual | 177 | 77 | 77 |
+
+For these misses, both heads ranked the correct next token below 32. Restoring the public head alone offers no recall improvement at that cutoff on these requests. On coding prompts, the released selector corrected 34 wrong unary first choices and displaced 11 correct ones. Keep that selector as a control. A subsequent candidate-generation experiment should test whether conditioning the draft's token scores on verified multilingual continuations raises gold-token ranks on separate prompts. The panel has six prompts per domain and this comparison measures ranks and choices on recorded paths. [Method and reproduction](selector-evolution.md#compare-first-rejections-with-the-public-full-head) · [Per-request counts and capture identities](selector-head-audit-results.json)

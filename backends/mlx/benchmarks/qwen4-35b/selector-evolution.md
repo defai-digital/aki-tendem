@@ -113,3 +113,14 @@ jq -r '.[] | [.repository, .revision, .file] | @tsv' "$BENCH/selector-scale-sour
   --fresh gap-fresh --new conditioned-new --sources scale-sources --scale scale-capture \
   --output scale-results.json
 ```
+
+## Compare first rejections with the public full head
+
+On the 24-prompt selector-scale holdout, capture the public DFlash2 drafter using the same target, executable, tokenizer, and token limit as the released affine readout. Compare gold-token ranks at the same request, round-start output position and verified slot. Verify equal emitted token streams, gold IDs and predecessor-weighted selector transitions at the common positions. Count all released outside-32 misses and report how many have a matching public row. On matched rows, divide those misses into public ranks 1–16, 17–32, and outside 32. Report the number of unmatched positions in each direction. This diagnostic reuses observed prompts and does not qualify a model for deployment.
+
+```sh
+"$SF_PY" "$BENCH/selector_head_audit.py" capture --base "$BASE" --target "$TARGET" \
+  --engine "$RELEASE/qwen4_selector_panel" --public "$PARENT" --output public-head-capture
+"$SF_PY" "$BENCH/selector_head_audit.py" compare --base "$BASE" --target "$TARGET" \
+  --scale scale-capture --stock public-head-capture --output head-audit-results.json
+```
