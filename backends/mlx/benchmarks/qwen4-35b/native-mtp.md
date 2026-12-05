@@ -50,6 +50,8 @@ All three MTP routes reproduced every direct output in both passes (1,635 tokens
 
 Against direct, the fitted student was 7.62% slower on Evolution. The holdout direct baseline moved from 33.98 to 39.71 tokens/s between launches, reversing the ordering against the student. Prompt resampling does not capture host or launch drift. Additional alternating launches would be necessary to resolve the direct comparison on that panel. CUDA, M5, longer outputs and concurrent traffic remain untested for the compact student. The next training comparison should target early token rejection on deployed student trajectories and keep this smaller student as the control. The current evidence supports its use as a research checkpoint.
 
+The [recoverable compact MTP study](compact-pair.md) compares the same fitted and full checkpoints under two verification schedules, with public DFlash2 and direct decoding on 88 requests.
+
 ### Reproduce the compact student
 
 Start with the working native MTP benchmark described above. The optional capture patch records routed expert inputs. Remove it before timing so that the benchmark uses the regular inference path. Use Python with PyTorch, NumPy and safetensors. Set `BENCH`, `ENGINE`, `TARGET` and `WORK` to absolute paths. Set `BIN` to the release binary produced by this Cargo build.

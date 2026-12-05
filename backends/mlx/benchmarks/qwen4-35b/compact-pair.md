@@ -2,9 +2,50 @@
 
 AX fitted 256 of the original 512 intermediate channels per routed expert in Qwen4's native MTP. Both the full and compact sidecars use the same Qwen attention, router, embeddings and target. The compact MTP runs independently of DFlash2. The comparison uses the AX Engine benchmark on one M2 Ultra, greedy decoding, one request at a time and natural stopping.
 
+## M2 Ultra results
+
+On validation, the BF16, affine8 and affine4 draft heads delivered 38.25, 38.93, 39.20 tokens/s, respectively. Affine4 advanced to serving under the predeclared total-time rule. All three retained the complete output vocabulary.
+
+| Serving panel | Direct | Public DFlash2 | Released AX affine8 | Compact MTP BF16 | Selected compact MTP | Selected vs direct, paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Confirmation (12) | 39.88 | 35.02 | 36.27 | 38.57 | 39.52 | -0.90% [-2.29, +0.37] |
+| Evolution (16) | 40.36 | 36.68 | 37.49 | 40.09 | 40.61 | +0.63% [-1.84, +2.89] |
+| Holdout (36) | 39.52 | 35.03 | 36.13 | 37.61 | 38.42 | -2.79% [-3.92, -1.51] |
+| Multilingual (12) | 43.63 | 34.66 | 36.91 | 38.96 | 39.26 | -10.00% [-13.71, -6.06] |
+| Extended output (12) | 47.20 | 43.07 | 44.03 | 47.95 | 48.94 | +3.68% [+2.69, +4.68] |
+| All requests (88) | 41.91 | 37.00 | 38.21 | 40.52 | 41.27 | -1.52% [-2.34, -0.67] |
+
+Cells give emitted tokens/s including prefill. The selected route emitted 3,225 direct-reference tokens in each pass. It accepted 1,398/1,710 proposals, compared with 1,397/1,709 for the BF16 compact head. Against released AX affine8 the selected route measured +8.01% [+7.29, +8.74]. On the two answer-scored panels, direct passed 1/16 and 5/12. The selected route passed 1/16 and 5/12.
+
+| Matched verifier study | Full singleton | Full pair | Compact singleton | Compact pair | Compact pair vs compact singleton |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Confirmation | 36.48 | 39.11 | 36.80 | 38.46 | +4.51% [+3.19, +5.78] |
+| Evolution | 37.04 | 40.04 | 37.23 | 40.13 | +7.79% [+5.31, +9.93] |
+| Holdout | 36.24 | 37.61 | 36.36 | 37.72 | +3.74% [+2.52, +5.05] |
+| Multilingual | 40.07 | 39.86 | 39.72 | 37.93 | -4.52% [-7.61, -0.92] |
+| Extended output | 43.04 | 47.65 | 43.12 | 46.63 | +8.16% [+6.90, +9.41] |
+| All requests | 38.38 | 40.64 | 38.48 | 40.18 | +4.40% [+3.60, +5.25] |
+
+The compact model with BF16 readout accepted 136/227 multilingual proposals and 392/427 on the extended panel. Each attempted pair spends target work on both rows. When the second row is frequently rejected, fewer of those target evaluations contribute an emitted token.
+
+| Process measurement, median of two launches per arm | Peak footprint, GiB | Open and exit, seconds |
+| --- | ---: | ---: |
+| Full MTP BF16 | 22.740 | 3.47 |
+| Compact MTP BF16 | 21.490 | 5.92 |
+| Compact MTP BF16, precision study | 21.490 | 5.93 |
+| Selected compact MTP Affine4 | 21.756 | 5.97 |
+
+Peak footprint covers a fresh Darwin process opening the model and generating two requests. Open-and-exit time comes from separate fresh processes on an empty panel. Model files were already in the OS cache. All timing measurements are from one development host. Several baseline lanes overlapped with CPU-side build or QA work. The precision comparison ran after those builds. Intervals condition on the two timed launches. [Timing, quality, phase counters and artifact digests](compact-pair-results.json)
+
+## Task results on the 36-prompt holdout
+
+The 32-token direct outputs passed 0/12 isolated HumanEval tests, 1/12 GSM8K final-answer checks and 1/2 descriptive English chat checks. All five serving routes returned exactly the same answers in both launches. Each distinct token stream was scored once. The two chat checks cover sentence count and reservation details. They were added after examining the prompt set. The short outputs limit the absolute task scores. Long-context, production agent tasks, concurrency, M5 and CUDA need separate evaluation.
+
+[Calibration activations and capture metadata](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.3/qwen4-35b-compact-mtp-calibration.tar.gz) · [Per-request raw evidence](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.3/qwen4-35b-m2-compact-readout-evidence.tar.gz)
+
 ## What the comparisons measure
 
-One executable runs direct decoding, public DFlash2, and both MTP models with singleton or recoverable two-token verification. The recoverable verifier interleaves 12 target layers at a time. A rejected proposal retains the target state after the anchor. Comparing each model against its own singleton verifier measures the effect of that schedule. Comparing compact with full MTP on the same schedule measures the effect of the fitted sidecar. Public DFlash2 uses its own block and verification path.
+The first verifier comparison uses one executable for direct decoding, public DFlash2, and both MTP models with singleton or recoverable two-token verification. The recoverable verifier interleaves 12 target layers at a time. A rejected proposal retains the target state after the anchor. Comparing each model against its own singleton verifier measures the effect of that schedule. Comparing compact with full MTP on the same schedule measures the effect of the fitted sidecar. Public DFlash2 uses its own block and verification path. The separate precision study uses a second build that also accepts the released AX readout and the draft-only quantization modes. Speed comparisons within each study use its own direct and BF16 controls. Both binary digests are recorded.
 
 The 88 distinct prompts contain 33–317 input tokens and exclude the requests used to fit the compact MTP or validate its readout precision. Four panels cap output at 32 tokens. A fifth allows 128 output tokens on 12 different requests. A longer output cap and longer input context are separate workload dimensions. Each lane uses two fresh processes, a four-token warmup and reversed launch and prompt order on the second pass. Throughput divides total emitted tokens by total generation time, including prefill. Generation timings exclude model loading and warmup. Confidence intervals resample matched prompts within each panel's domains, keeping their two launches together. They describe prompt variation on this host. Tail latency uses individual warmed requests.
 
@@ -37,7 +78,7 @@ python "$BENCH/compact_readout.py" --engine "$BIN" --target "$TARGET" --bundle "
 python "$BENCH/compact_quality.py" --directory "$WORK/readout/serving" --target "$TARGET" --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" --image "$IMAGE_ID"
 ```
 
-`TENDEM` is the reconstructed [released affine8 width-16 checkpoint](README.md#reproduce-the-ranked-readout). Set `BIN` to the newly built executable and `CAPTURE` to the directory containing the four native capture files. The [native MTP capture instructions](native-mtp.md#reproduce-the-compact-student) also generate these files locally. On the measured software stack the fitted sidecar SHA-256 is `8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2`. The original teacher sidecar and target are required to reconstruct it.
+`TENDEM` is the reconstructed [released affine8 width-16 checkpoint](README.md#reproduce-the-ranked-readout). Set `BIN` to the newly built executable and `CAPTURE` to the directory containing the four native capture files. The [native MTP capture instructions](native-mtp.md#reproduce-the-compact-student) also generate these files locally. A fresh fit from the release calibration archive reproduced the measured sidecar byte-for-byte. Its SHA-256 is `8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2`. The original teacher sidecar and target are required to reconstruct it.
 
 
 For a single opt-in greedy request, the benchmark accepts the target's token IDs. Choose the compact route recorded in the validation summary. Set the pair verifier mode before starting this process.
