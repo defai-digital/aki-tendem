@@ -31,16 +31,17 @@ fn main() -> Result<(), String> {
             NativeMtpProbe::open_with_bundle(Path::new(root), Some(Path::new(bundle)))?,
         ),
         [root, mode, bundle] => {
-            let precision = match mode.to_str() {
-                Some("compact-pair") => None,
-                Some("compact-q4") => Some(4),
-                Some("compact-q8") => Some(8),
+            let (precision, verifier) = match mode.to_str() {
+                Some("compact-pair") => (None, "tiles12"),
+                Some("compact-q4") => (Some(4), "tiles12"),
+                Some("compact-q4-conditional") => (Some(4), "conditional12"),
+                Some("compact-q8") => (Some(8), "tiles12"),
                 _ => return Err("unknown compact MTP route".into()),
             };
             let mut probe = NativeMtpProbe::open_pair_with_bundle(
                 Path::new(root),
                 Some(Path::new(bundle)),
-                PairMode::parse("tiles12")?,
+                PairMode::parse(verifier)?,
             )?;
             if let Some(bits) = precision {
                 probe.quantize_draft_readout(bits)?;

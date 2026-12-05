@@ -43,6 +43,25 @@ The 32-token direct outputs passed 0/12 isolated HumanEval tests, 1/12 GSM8K fin
 
 [Calibration activations and capture metadata](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.3/qwen4-35b-compact-mtp-calibration.tar.gz) · [Per-request raw evidence](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.3/qwen4-35b-m2-compact-readout-evidence.tar.gz)
 
+## Output length on the same 36 requests
+
+Each holdout request ran at both limits using the v0.3.3 binary and the same input tokens. Limit order alternated between prompts. The second pass reversed both prompt and route order. Every route reproduced all 1,129 short and 4,050 long reference tokens per pass. The first 32 tokens of each long stream, or its complete output on earlier EOS, also matched the released short reference.
+
+| Output limit | Hit limit | Direct tok/s | Compact affine4 tok/s | Relative to direct, paired 95% interval | Accepted / proposed | HumanEval | GSM8K |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 34/36 | 39.58 | 38.50 | −2.73% [−3.81, −1.50] | 478/597 | 0/12 | 1/12 |
+| 128 | 26/36 | 50.06 | 49.58 | −0.96% [−2.17, +0.40] | 1,815/2,191 | 1/12 | 2/12 |
+
+The relative throughput difference improved by 1.77 percentage points [0.59, 3.00]. The interval resamples the same prompt at both limits, keeping its routes and repetitions together within each domain. The direct advantage at 32 tokens narrowed. At 128 tokens the interval includes parity. The separate 12-request extended panel measured a win, so request mix also matters. The descriptive chat checks passed 1/2 and 2/2, respectively. Twenty-six requests still exhausted the larger limit. [Scores, counters and hashes](compact-cap-results.json)
+
+Run both limits against the reproduced compact readout reference using the same executable that produced it.
+
+```sh
+python "$BENCH/compact_caps.py" --engine "$BIN" --target "$TARGET" --bundle "$BUNDLE" \
+  --reference "$WORK/readout/serving" --output "$WORK/cap-control" \
+  --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" --image "$IMAGE_ID"
+```
+
 ## What the comparisons measure
 
 The first verifier comparison uses one executable for direct decoding, public DFlash2, and both MTP models with singleton or recoverable two-token verification. The recoverable verifier interleaves 12 target layers at a time. A rejected proposal retains the target state after the anchor. Comparing each model against its own singleton verifier measures the effect of that schedule. Comparing compact with full MTP on the same schedule measures the effect of the fitted sidecar. Public DFlash2 uses its own block and verification path. The separate precision study uses a second build that also accepts the released AX readout and the draft-only quantization modes. Speed comparisons within each study use its own direct and BF16 controls. Both binary digests are recorded.
@@ -64,8 +83,8 @@ Start from the pinned target, public drafter, and AX Engine with the native MTP 
 ```sh
 git -C "$ENGINE" apply "$BENCH/native-pair.patch"
 cp "$BENCH/pair_probe.rs" "$ENGINE/crates/ax-engine-mlx/src/"
-for overlay in qwen4-tendem mlp-width ranked-head ranked-head-affine8; do
-  git -C "$ENGINE" apply "$BENCH/$overlay.patch"
+for overlay in selector-trace feature-trace projection-trace qwen4-tendem mlp-width ranked-head ranked-head-affine8; do
+  git -C "$ENGINE" apply --exclude='*/src/bin/*' "$BENCH/$overlay.patch"
 done
 cp "$BENCH/qwen4_compact_pair.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/"
 (cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_compact_pair)
@@ -87,4 +106,22 @@ For a single opt-in greedy request, the benchmark accepts the target's token IDs
 ROUTE=$(jq -r .selected "$WORK/readout/validation/summary.json")
 jq '[.cases[0].request | .max_new_tokens=32]' "$BENCH/evolution-panel.json" |
   AX_FLASH_NEXT_MTP_VERIFIER=batched "$BIN" "$TARGET" "$ROUTE" "$BUNDLE"
+```
+
+## Conditional final verification tile
+
+On Qwen4's 40-layer target, the 12-layer tile schedule reaches the decision with four proposal layers and the proposal vocabulary projection still available to defer. The experimental verifier retains the fully evaluated anchor state and its authoritative target prediction. On acceptance it finishes the proposal and reads the bonus token. On rejection it discards the staged proposal state. The accepted path introduces a synchronization point before the final tile. Whole-request timing measures the tradeoff.
+
+The audit invokes the serving decision with a known correct proposal and a deliberately wrong proposal on the same committed prefix. It checks committed IDs, the next token, full-vocabulary logits, cache contents, layout, history and resumed decoding. The timed comparison uses the same program for direct, eager affine4 and conditional affine4. Each speculative request must reproduce the released round, proposal and acceptance counts. The phase counters attribute verification time separately to accepted and rejected attempts; final singleton rounds contribute only to the overall verifier time.
+
+Starting from the compact readout build above, keep the original executable for the output-limit experiment. Apply the extra overlay to the checkout with both pair probe sources installed. Use the existing singleton reference executable in `CANONICAL`.
+
+```sh
+cp "$BENCH/qwen4_pair_panel.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/"
+git -C "$ENGINE" apply "$BENCH/conditional-pair.patch"
+cp "$BENCH/qwen4_compact_pair.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_conditional_pair.rs"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_conditional_pair --bin qwen4_pair_panel)
+python "$BENCH/compact_conditional.py" --engine "$AX_BIN/qwen4_conditional_pair" \
+  --audit "$AX_BIN/qwen4_pair_panel" --canonical "$CANONICAL" --target "$TARGET" \
+  --bundle "$BUNDLE" --reference "$WORK/readout/serving" --output "$WORK/conditional"
 ```

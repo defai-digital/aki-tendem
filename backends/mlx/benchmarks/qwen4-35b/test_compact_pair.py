@@ -4,11 +4,52 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from compact_caps import paired_interaction
+from compact_conditional import audit_states
 from compact_pair import ARMS, launches, panel_metrics, validate
 from compact_readout import select
 
 
 class CompactPairTest(unittest.TestCase):
+    def test_cap_interaction_resamples_both_lengths_together(self):
+        rows = [
+            {"domain": "coding", "id": i, "panel": f"cap{cap}"}
+            for i in (1, 2)
+            for cap in (32, 128)
+        ]
+        direct = [{"elapsed_ns": n} for n in (100, 200, 30, 60)]
+        draft = [{"elapsed_ns": n} for n in (120, 240, 20, 40)]
+        interaction = paired_interaction(
+            rows, {"direct": [direct] * 2, "compact-q4": [draft] * 2}
+        )
+        self.assertEqual(interaction["cap128_minus_cap32_pp"], 0.0)
+        self.assertEqual(interaction["paired_95_pp"], [0.0, 0.0])
+        rows[-1]["id"] = 1
+        with self.assertRaisesRegex(ValueError, "unpaired"):
+            paired_interaction(
+                rows, {"direct": [direct] * 2, "compact-q4": [draft] * 2}
+            )
+
+    def test_forced_rejection_detects_hidden_state_divergence_with_matching_tokens(
+        self,
+    ):
+        row = {"target": 42, "observed": 42, "max_abs_logits": 0.0}
+        state = {
+            "arrays": 2,
+            "same_layout": True,
+            "same_text_history": True,
+            "unequal_arrays": 0,
+        }
+        probe = {k: row for k in ("row0", "row1", "resumed", "rejected_resume")}
+        probe.update(
+            accepted_state=state,
+            rollback_state={**state, "unequal_arrays": 1},
+            serial_ns=1000,
+            pair_ns=900,
+        )
+        with self.assertRaisesRegex(ValueError, "rollback_state"):
+            audit_states([[probe]])
+
     def test_pair_rejects_unaccounted_replay(self):
         stats = {
             "proposed": 2,

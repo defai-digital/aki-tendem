@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from calibrate import CONFIG, PARENT
-from compact_mtp import INDEX, digest, requests
+from compact_mtp import HERE, INDEX, digest, requests
 from compact_pair import (
     FITTED,
     aggregate,
@@ -16,11 +16,47 @@ from compact_pair import (
     panel_metrics,
     plan,
     scoring,
+    stream_digest,
     validate_bundle,
 )
 from feature_student import HEAD
 from fit_ranked_head import AFFINE_CONFIG, RELEASE_ARTIFACT
 from native_pair import write
+
+
+def released_control(directory, arm):
+    """Check the frozen behaviour of a released arm, allowing fresh timing samples."""
+    filename = {"direct": "0-direct.json", "compact-q4": "4-compact-q4.json"}[arm]
+    summary = json.loads((directory / "summary.json").read_bytes())
+    protocol = json.loads((directory / "protocol.json").read_bytes())
+    if (
+        protocol["plan"] != plan()
+        or summary["protocol_sha256"] != digest(directory / "protocol.json")
+        or summary["raw_sha256"][filename] != digest(directory / filename)
+    ):
+        raise ValueError("unbound compact readout control")
+    batch = json.loads((directory / filename).read_bytes())
+    checked(batch, arm, protocol["plan"])
+    released = json.loads((HERE / "compact-pair-results.json").read_bytes())[
+        "readout_serving"
+    ]
+    if (
+        stream_digest([r["token_ids"] for r in batch])
+        != released["all_requests"]["direct_stream_sha256"]
+    ):
+        raise ValueError("reference outputs differ from the released benchmark")
+    if arm == "compact-q4":
+        counts = [
+            [r["stats"][k] for k in ("rounds", "proposed", "accepted")] for r in batch
+        ]
+        if (
+            stream_digest(counts)
+            != "2f07da07441fec0281e785a06cf3a25fbc510e464e715dd3e0deb716bc079152"
+        ):
+            raise ValueError(
+                "reference proposal schedule differs from the released benchmark"
+            )
+    return batch
 
 
 def stage(
@@ -82,6 +118,8 @@ def stage(
         a for a in ("direct", "compact-pair", "public", "tendem") if a in routes
     ]
     comparisons = [(a, b) for a in routes if a not in controls for b in controls]
+    if "compact-q4-conditional" in routes and "compact-q4" in routes:
+        comparisons.append(("compact-q4-conditional", "compact-q4"))
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]
     for panel in dict.fromkeys(r["panel"] for r in rows):

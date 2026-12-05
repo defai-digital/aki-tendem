@@ -1,0 +1,240 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -910,6 +910,24 @@
+     owner: u64,
+     tile: NonZeroUsize,
+ ) -> Result<(Qwen4ExpOutput, Qwen4ExpOutput), String> {
++    let (anchor, finish_draft) = stage_pair_tiles(weights, tokens, state, owner, tile)?;
++    Ok((anchor, finish_draft()?))
++}
++
++/// The returned graph owns the staged proposal state. Dropping it retains only the anchor.
++pub(super) fn stage_pair_tiles<'a>(
++    weights: &'a Qwen4ExpWeights,
++    tokens: &[u32; 2],
++    state: &Qwen4ExpState,
++    owner: u64,
++    tile: NonZeroUsize,
++) -> Result<
++    (
++        Qwen4ExpOutput,
++        impl FnOnce() -> Result<Qwen4ExpOutput, String> + use<'a>,
++    ),
++    String,
++> {
+     let make = |token: u32, state: &Qwen4ExpState| {
+         let hidden = prepare_text_hidden(weights, &[token], state, owner)?;
+         let mut staged = PreparedForward::new(
+@@ -948,11 +966,11 @@
+             }
+             ForwardAdvance::Complete(anchor) => {
+                 right.next.layers[start..].clone_from_slice(&anchor.state.layers[start..]);
+-                let ForwardAdvance::Complete(draft) = right.advance(weights, owner, Some(tile))?
+-                else {
+-                    return Err("incomplete final verification tile".into());
++                let finish_draft = move || match right.advance(weights, owner, Some(tile))? {
++                    ForwardAdvance::Complete(draft) => Ok(draft),
++                    ForwardAdvance::Pending(_) => Err("incomplete final verification tile".into()),
+                 };
+-                return Ok((anchor, draft));
++                return Ok((anchor, finish_draft));
+             }
+         }
+     }
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -192,11 +192,13 @@
+     EagerMixed,
+     Tiles3,
+     Tiles12,
++    Conditional12,
+ }
+ impl PairMode {
+     pub fn parse(s: &str) -> Result<Self, String> {
+         match s {
+             "tiles3" => Ok(Self::Tiles3),
++            "conditional12" => Ok(Self::Conditional12),
+             "tiles12" => Ok(Self::Tiles12),
+             "mixed" => Ok(Self::Mixed),
+             "exact" => Ok(Self::Exact),
+@@ -208,7 +210,7 @@
+     pub(crate) fn tile(self) -> Option<std::num::NonZeroUsize> {
+         std::num::NonZeroUsize::new(match self {
+             Self::Tiles3 => 3,
+-            Self::Tiles12 => 12,
++            Self::Tiles12 | Self::Conditional12 => 12,
+             _ => 0,
+         })
+     }
+@@ -619,16 +621,32 @@
+         && let Some(tile) = trunk.pair_mode.and_then(|mode| mode.tile())
+     {
+         let started = Instant::now();
+-        let (after_primary, after_draft) =
+-            qwen4_exp::forward_pair_tiles(trunk, &[primary, draft], state, owner, tile)?;
+-        let (correction, correction_margin) = row_token_and_margin(&after_primary.logits, 0)?;
+-        let accepted = correction == draft
+-            && !terminal_ids.contains(&correction)
+-            && !terminal_ids.contains(&primary);
+-        let (next_primary, bonus_margin) = if accepted {
+-            bonus_token_and_margin(&after_draft.logits)?
+-        } else {
+-            (correction, 0.0)
++        let (after_primary, finish_draft) =
++            qwen4_exp::stage_pair_tiles(trunk, &[primary, draft], state, owner, tile)?;
++        let decision = || {
++            let (token, margin) = row_token_and_margin(&after_primary.logits, 0)?;
++            let accept = token == draft
++                && !terminal_ids.contains(&token)
++                && !terminal_ids.contains(&primary);
++            Ok::<_, String>((token, margin, accept))
++        };
++        let (correction, correction_margin, after_draft) =
++            if matches!(trunk.pair_mode, Some(PairMode::Conditional12)) {
++                let (token, margin, accept) = decision()?;
++                (
++                    token,
++                    margin,
++                    if accept { Some(finish_draft()?) } else { None },
++                )
++            } else {
++                let completed = finish_draft()?;
++                let (token, margin, accept) = decision()?;
++                (token, margin, accept.then_some(completed))
++            };
++        let accepted = after_draft.is_some();
++        let (next_primary, bonus_margin) = match &after_draft {
++            Some(output) => bonus_token_and_margin(&output.logits)?,
++            None => (correction, 0.0),
+         };
+         return Ok(VerifiedStep {
+             #[cfg(test)]
+@@ -642,7 +660,7 @@
+             },
+             accepted,
+             after_primary,
+-            after_draft: accepted.then_some(after_draft),
++            after_draft,
+             next_primary,
+             correction_wall_us: elapsed_us(started),
+             bonus_wall_us: 0,
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -27,6 +27,8 @@
+     pub accepted: usize,
+     pub draft_us: u64,
+     pub verify_us: u64,
++    pub accepted_verify_us: u64,
++    pub rejected_verify_us: u64,
+     pub rejection_us: u64,
+ }
+
+@@ -177,6 +179,13 @@
+             stats.accepted += step.accepted_drafts;
+             stats.draft_us += u64::from(step.draft_wall_us);
+             stats.verify_us += u64::from(step.verify_wall_us);
++            if step.drafted == 1 {
++                if step.accepted_drafts == 1 {
++                    stats.accepted_verify_us += u64::from(step.verify_wall_us);
++                } else {
++                    stats.rejected_verify_us += u64::from(step.verify_wall_us);
++                }
++            }
+             stats.rejection_us += u64::from(step.rejection_wall_us);
+             for token in step.emitted {
+                 if terminal.contains(&token) {
+@@ -248,11 +257,12 @@
+         })
+     }
+     pub fn matched_pair(
+-        &self,
++        &mut self,
+         request: &Qwen4MoeRequest,
+         mode: PairMode,
+         audit: bool,
+     ) -> Result<serde_json::Value, String> {
++        self.trunk.pair_mode = Some(mode);
+         crate::pair_probe::matched(&self.trunk, request, mode, audit)
+     }
+ }
+--- a/crates/ax-engine-mlx/src/pair_probe.rs
++++ b/crates/ax-engine-mlx/src/pair_probe.rs
+@@ -78,6 +78,27 @@
+         let bonus = greedy_id(second.logits.data_f32())?;
+         let run_pair = |second_id| {
+             let pair = [primary, second_id];
++            if matches!(mode, PairMode::Conditional12) {
++                let verified = crate::model::qwen4_exp_mtp::verify_one(
++                    trunk,
++                    &state,
++                    0,
++                    primary,
++                    second_id,
++                    2,
++                    &[248044, 248046],
++                )?;
++                if !verified.accepted
++                    || verified.committed != pair
++                    || verified.next_primary != bonus
++                {
++                    return Err("forced acceptance did not reproduce the singleton decision".into());
++                }
++                return Ok((
++                    Some(verified.after_primary),
++                    verified.after_draft.ok_or("missing accepted state")?,
++                ));
++            }
+             if let Some(tile) = mode.tile() {
+                 let (first, last) = qwen4_exp::forward_pair_tiles(trunk, &pair, &state, 0, tile)?;
+                 Ok::<_, String>((Some(first), last))
+@@ -109,8 +130,28 @@
+         let mut rollback_state = Value::Null;
+         let rejected_resume = if midpoint.is_some() {
+             let wrong = if draft == 1 { 2 } else { 1 };
+-            let (saved, _) = run_pair(wrong)?;
+-            let saved = saved.ok_or("missing rollback checkpoint")?;
++            let saved = if matches!(mode, PairMode::Conditional12) {
++                let rejected = crate::model::qwen4_exp_mtp::verify_one(
++                    trunk,
++                    &state,
++                    0,
++                    primary,
++                    wrong,
++                    2,
++                    &[248044, 248046],
++                )?;
++                if rejected.accepted
++                    || rejected.after_draft.is_some()
++                    || rejected.committed != [primary]
++                    || rejected.next_primary != draft
++                    || rejected.rejection_wall_us != 0
++                {
++                    return Err("wrong proposal committed or replayed a state".into());
++                }
++                rejected.after_primary
++            } else {
++                run_pair(wrong)?.0.ok_or("missing rollback checkpoint")?
++            };
+             if audit {
+                 rollback_state = compare_state(&saved.state, &first.state)?;
+             }
+--- a/crates/ax-engine-mlx/src/bin/qwen4_pair_panel.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_pair_panel.rs
+@@ -10,7 +10,7 @@
+         Native(NativeMtpProbe),
+         Feature(ax_engine_mlx::feature_student_probe::FeatureStudent),
+     }
+-    let probe = match args.as_slice() {
++    let mut probe = match args.as_slice() {
+         [target, action, mode] if action == "matched" || action == "audit" => {
+             let mode = PairMode::parse(mode)?;
+             Probe::Matched(
+@@ -49,7 +49,7 @@
+         serde_json::from_slice(&input).map_err(|e| e.to_string())?;
+     for request in requests {
+         let start = Instant::now();
+-        let (ids, stats) = match &probe {
++        let (ids, stats) = match &mut probe {
+             Probe::Matched(session, mode, audit) => {
+                 println!("{}", session.matched_pair(&request, *mode, *audit)?);
+                 continue;

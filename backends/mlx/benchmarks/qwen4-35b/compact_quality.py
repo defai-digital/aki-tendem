@@ -14,6 +14,54 @@ from compact_pair import checked, plan, stream_digest
 from native_pair import write
 
 
+def score_cases(path, cases, engine, target, humaneval, gsm8k, image, decode):
+    write(
+        path,
+        {
+            "target_index_sha256": INDEX,
+            "plan_sha256": PANELS["ranked-head-holdout"],
+            "engine_sha256": engine,
+            "cases": cases,
+        },
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            HERE / "projection_quality.py",
+            "--target",
+            target,
+            "--humaneval",
+            humaneval,
+            "--gsm8k",
+            gsm8k,
+            "--image",
+            image,
+            "--direct",
+            path,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    results = json.loads(proc.stdout)["cases"]["direct"]
+    # Two descriptive chat checks on prompts with explicit, verifiable requirements.
+    text = {
+        c["id"]: decode(c["token_ids"]).strip() for c in cases if c["domain"] == "chat"
+    }
+    results["chat_checks"] = {
+        "train_description_two_complete_sentences": len(
+            re.findall(r"[.!?]+(?=\s|$)", text["1"])
+        )
+        == 2
+        and text["1"].endswith((".", "!", "?")),
+        "reservation_mentions_table_or_reservation_and_four": bool(
+            re.search(r"\b(?:reservation|table)\b", text["3"], re.IGNORECASE)
+            and re.search(r"\b(?:four|4)\b", text["3"], re.IGNORECASE)
+        ),
+    }
+    return results
+
+
 def grade(directory, target, humaneval, gsm8k, image):
     from tokenizers import Tokenizer
 
@@ -55,55 +103,16 @@ def grade(directory, target, humaneval, gsm8k, image):
             ]
             key = stream_digest([c["token_ids"] for c in cases])
             if key not in unique:
-                write(
+                unique[key] = score_cases(
                     path,
-                    {
-                        "target_index_sha256": INDEX,
-                        "plan_sha256": PANELS[dataset],
-                        "engine_sha256": protocol["engine"],
-                        "cases": cases,
-                    },
+                    cases,
+                    protocol["engine"],
+                    target,
+                    humaneval,
+                    gsm8k,
+                    image,
+                    decode,
                 )
-                proc = subprocess.run(
-                    [
-                        sys.executable,
-                        HERE / "projection_quality.py",
-                        "--target",
-                        target,
-                        "--humaneval",
-                        humaneval,
-                        "--gsm8k",
-                        gsm8k,
-                        "--image",
-                        image,
-                        "--direct",
-                        path,
-                    ],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
-                results = json.loads(proc.stdout)["cases"]["direct"]
-                # Two descriptive chat checks on prompts with explicit, verifiable requirements.
-                text = {
-                    c["id"]: decode(c["token_ids"]).strip()
-                    for c in cases
-                    if c["domain"] == "chat"
-                }
-                results["chat_checks"] = {
-                    "train_description_two_complete_sentences": len(
-                        re.findall(r"[.!?]+(?=\s|$)", text["1"])
-                    )
-                    == 2
-                    and text["1"].endswith((".", "!", "?")),
-                    "reservation_mentions_table_or_reservation_and_four": bool(
-                        re.search(
-                            r"\b(?:reservation|table)\b", text["3"], re.IGNORECASE
-                        )
-                        and re.search(r"\b(?:four|4)\b", text["3"], re.IGNORECASE)
-                    ),
-                }
-                unique[key] = results
             by_arm.setdefault(arm, []).append(key)
     return {
         "panel": dataset,

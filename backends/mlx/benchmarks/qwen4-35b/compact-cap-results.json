@@ -1,0 +1,416 @@
+{
+  "protocol_sha256": "db077908ac13e34836d9b50cb31f1fbcb7411e70302b5fe2cd48dcd6d116a0b4",
+  "engine": "e81b7e4709a35726e34a5693bd9993611afbe2cf25b43b38596f4fd0891e60e0",
+  "raw_sha256": {
+    "0-direct.json": "cee3fd4f9a0b16d4f80f029d6e9cbd7457481087f7f4fd65127ddc81d1759844",
+    "1-compact-q4.json": "734fc6680730c07ac57390290299572311f1e0c49baac734a7d9cedc6b481d33",
+    "2-compact-q4.json": "fe2738729e1edaf20f20c390eb10e6158af917ba0232cb9421395d2f3832893f",
+    "3-direct.json": "dc296e8e2839d438000d3e2cdc3d571cf1dc572a993c763bde36051cc976fe43"
+  },
+  "panels": {
+    "cap32": {
+      "prompts": 36,
+      "direct_stream_sha256": "c3bfc9a1358159eb1e71882adc4f7abeb97b6d26412ad65b4df4a5fb201bb3b4",
+      "arms": {
+        "direct": {
+          "tokens_per_second": 39.58449911925718,
+          "tps_by_launch": [
+            39.55554071496757,
+            39.61349995520317
+          ],
+          "tokens_by_launch": [
+            1129,
+            1129
+          ],
+          "p50_p95_request_ms": [
+            782.3053535,
+            942.3959894
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            34,
+            34
+          ]
+        },
+        "compact-q4": {
+          "tokens_per_second": 38.50348446103646,
+          "tps_by_launch": [
+            38.45749480413527,
+            38.549584243720716
+          ],
+          "tokens_by_launch": [
+            1129,
+            1129
+          ],
+          "p50_p95_request_ms": [
+            847.0378125,
+            926.91753095
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            34,
+            34
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              478,
+              478
+            ],
+            "draft_us": [
+              1283589,
+              1266614
+            ],
+            "proposed": [
+              597,
+              597
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              617,
+              617
+            ],
+            "verify_us": [
+              18572219,
+              18524374
+            ]
+          }
+        }
+      },
+      "comparisons": {
+        "compact-q4_vs_direct": {
+          "pct": -2.7309039706778226,
+          "paired_95_pct": [
+            -3.813916017578297,
+            -1.50373786506488
+          ]
+        }
+      }
+    },
+    "cap128": {
+      "prompts": 36,
+      "direct_stream_sha256": "a8d973bc66e2b66460ae7b71972d6c99d79195927d54329e8a603d79f736d380",
+      "arms": {
+        "direct": {
+          "tokens_per_second": 50.055389390868186,
+          "tps_by_launch": [
+            49.702611048894845,
+            50.41321141999259
+          ],
+          "tokens_by_launch": [
+            4050,
+            4050
+          ],
+          "p50_p95_request_ms": [
+            2477.2097085,
+            2626.11884155
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            26,
+            26
+          ]
+        },
+        "compact-q4": {
+          "tokens_per_second": 49.575354801248565,
+          "tps_by_launch": [
+            49.16409359440183,
+            49.99355450877204
+          ],
+          "tokens_by_launch": [
+            4050,
+            4050
+          ],
+          "p50_p95_request_ms": [
+            2439.5810625000004,
+            2877.7134231000005
+          ],
+          "exact_direct": [
+            36,
+            36
+          ],
+          "at_cap": [
+            26,
+            26
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              1815,
+              1815
+            ],
+            "draft_us": [
+              4690441,
+              4602368
+            ],
+            "proposed": [
+              2191,
+              2191
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              2209,
+              2209
+            ],
+            "verify_us": [
+              68058833,
+              66831978
+            ]
+          }
+        }
+      },
+      "comparisons": {
+        "compact-q4_vs_direct": {
+          "pct": -0.9590068031859023,
+          "paired_95_pct": [
+            -2.1714119275719828,
+            0.4009784456227041
+          ]
+        }
+      }
+    }
+  },
+  "interaction": {
+    "cap128_minus_cap32_pp": 1.7718971674919426,
+    "paired_95_pp": [
+      0.5904563005960864,
+      3.0016947376423713
+    ]
+  },
+  "quality": {
+    "cap32": {
+      "stream_sha256": "c3bfc9a1358159eb1e71882adc4f7abeb97b6d26412ad65b4df4a5fb201bb3b4",
+      "scores": {
+        "coding": [
+          {
+            "id": "143",
+            "passed": false
+          },
+          {
+            "id": "106",
+            "passed": false
+          },
+          {
+            "id": "79",
+            "passed": false
+          },
+          {
+            "id": "123",
+            "passed": false
+          },
+          {
+            "id": "16",
+            "passed": false
+          },
+          {
+            "id": "135",
+            "passed": false
+          },
+          {
+            "id": "39",
+            "passed": false
+          },
+          {
+            "id": "97",
+            "passed": false
+          },
+          {
+            "id": "120",
+            "passed": false
+          },
+          {
+            "id": "76",
+            "passed": false
+          },
+          {
+            "id": "153",
+            "passed": false
+          },
+          {
+            "id": "132",
+            "passed": false
+          }
+        ],
+        "math": [
+          {
+            "id": "642",
+            "passed": false
+          },
+          {
+            "id": "121",
+            "passed": false
+          },
+          {
+            "id": "270",
+            "passed": false
+          },
+          {
+            "id": "681",
+            "passed": false
+          },
+          {
+            "id": "669",
+            "passed": false
+          },
+          {
+            "id": "352",
+            "passed": false
+          },
+          {
+            "id": "1293",
+            "passed": false
+          },
+          {
+            "id": "806",
+            "passed": false
+          },
+          {
+            "id": "328",
+            "passed": false
+          },
+          {
+            "id": "708",
+            "passed": true
+          },
+          {
+            "id": "593",
+            "passed": false
+          },
+          {
+            "id": "142",
+            "passed": false
+          }
+        ],
+        "chat_checks": {
+          "train_description_two_complete_sentences": false,
+          "reservation_mentions_table_or_reservation_and_four": true
+        }
+      }
+    },
+    "cap128": {
+      "stream_sha256": "a8d973bc66e2b66460ae7b71972d6c99d79195927d54329e8a603d79f736d380",
+      "scores": {
+        "coding": [
+          {
+            "id": "143",
+            "passed": false
+          },
+          {
+            "id": "106",
+            "passed": false
+          },
+          {
+            "id": "79",
+            "passed": false
+          },
+          {
+            "id": "123",
+            "passed": false
+          },
+          {
+            "id": "16",
+            "passed": true
+          },
+          {
+            "id": "135",
+            "passed": false
+          },
+          {
+            "id": "39",
+            "passed": false
+          },
+          {
+            "id": "97",
+            "passed": false
+          },
+          {
+            "id": "120",
+            "passed": false
+          },
+          {
+            "id": "76",
+            "passed": false
+          },
+          {
+            "id": "153",
+            "passed": false
+          },
+          {
+            "id": "132",
+            "passed": false
+          }
+        ],
+        "math": [
+          {
+            "id": "642",
+            "passed": false
+          },
+          {
+            "id": "121",
+            "passed": false
+          },
+          {
+            "id": "270",
+            "passed": true
+          },
+          {
+            "id": "681",
+            "passed": false
+          },
+          {
+            "id": "669",
+            "passed": false
+          },
+          {
+            "id": "352",
+            "passed": false
+          },
+          {
+            "id": "1293",
+            "passed": false
+          },
+          {
+            "id": "806",
+            "passed": false
+          },
+          {
+            "id": "328",
+            "passed": false
+          },
+          {
+            "id": "708",
+            "passed": true
+          },
+          {
+            "id": "593",
+            "passed": false
+          },
+          {
+            "id": "142",
+            "passed": false
+          }
+        ],
+        "chat_checks": {
+          "train_description_two_complete_sentences": true,
+          "reservation_mentions_table_or_reservation_and_four": true
+        }
+      }
+    }
+  },
+  "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "humaneval_sha256": "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6",
+  "gsm8k_sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59"
+}

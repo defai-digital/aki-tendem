@@ -36,6 +36,13 @@ ARMS = (
     "compact-pair",
 )
 ORDER = (*ARMS, *reversed(ARMS))
+PAIR_ARMS = (
+    "compact-pair",
+    "full-pair",
+    "compact-q4",
+    "compact-q8",
+    "compact-q4-conditional",
+)
 FITTED = "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2"
 LONG_PANEL = "85d27957e216b1d9bf57fcbf8b4a8adcedde46d969be61a8f07100bb826a2926"
 
@@ -119,10 +126,7 @@ def validate(row, arm, cap):
         )
     ):
         raise ValueError("invalid verifier timing or round count")
-    if (
-        arm in ("compact-pair", "full-pair", "compact-q4", "compact-q8")
-        and stats["rejection_us"] != 0
-    ):
+    if arm in PAIR_ARMS and stats["rejection_us"] != 0:
         raise ValueError("recoverable verifier unexpectedly replayed a rejection")
 
 
@@ -209,7 +213,7 @@ def run_order(engine, target, bundle, drafters, output, receipt):
                 dict(rows[0]["request"], max_new_tokens=4),
                 *[c["request"] for c in panel],
             ],
-            arm in ("compact-pair", "full-pair", "compact-q4", "compact-q8"),
+            arm in PAIR_ARMS,
         )[1:]
         if rev:
             result.reverse()
