@@ -114,7 +114,19 @@ On Qwen4's 40-layer target, the 12-layer tile schedule reaches the decision with
 
 The audit invokes the serving decision with a known correct proposal and a deliberately wrong proposal on the same committed prefix. It checks committed IDs, the next token, full-vocabulary logits, cache contents, layout, history and resumed decoding. The timed comparison uses the same program for direct, eager affine4 and conditional affine4. Each speculative request must reproduce the released round, proposal and acceptance counts. The phase counters attribute verification time separately to accepted and rejected attempts; final singleton rounds contribute only to the overall verifier time.
 
-Starting from the compact readout build above, keep the original executable for the output-limit experiment. Apply the extra overlay to the checkout with both pair probe sources installed. Use the existing singleton reference executable in `CANONICAL`.
+
+| Request set | Direct tok/s | Eager tok/s | Conditional tok/s | Conditional vs eager (95%) | Conditional vs direct (95%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| confirmation (12) | 39.88 | 39.93 | 39.94 | +0.02% [-0.68, +0.75] | +0.15% [-0.68, +0.99] |
+| evolution-panel (16) | 40.47 | 40.89 | 41.45 | +1.38% [+0.68, +2.13] | +2.42% [+0.67, +4.04] |
+| ranked-head-holdout (36) | 39.68 | 38.88 | 39.48 | +1.55% [+0.90, +2.23] | -0.51% [-1.34, +0.39] |
+| multilingual (12) | 43.75 | 39.91 | 41.64 | +4.34% [+3.33, +5.35] | -4.81% [-7.74, -1.75] |
+| extended (12) | 47.31 | 49.14 | 49.80 | +1.34% [+0.76, +1.97] | +5.24% [+4.57, +5.89] |
+| All (88) | 42.03 | 41.68 | 42.35 | +1.62% [+1.27, +1.98] | +0.77% [+0.18, +1.39] |
+
+Across both passes, verification time per rejected proposal averaged 29.67 ms eager and 25.16 ms conditional. Accepted proposals averaged 30.10 and 30.20 ms. Each pass produced 3,225 matching direct tokens, with 1,398 accepted proposals out of 1,710 attempts in both speculative arms. The 48 forced acceptances and 48 forced rejections matched the singleton state in 4,368 array pairs per branch. All four sets of 48 full-vocabulary comparisons were identical. A clean build reproduced the reference on 5 requests spanning all five panels. The workload was greedy with one request at a time on one M2 Ultra. Some launches overlapped CPU-side builds or review tools. The intervals resample prompts and retain both launch measurements. M5 and CUDA qualification remain open. [Measurements and digests](conditional-pair-results.json) · [Raw per-request evidence](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.4/qwen4-35b-m2-conditional-verifier-evidence.tar.gz)
+
+Starting from the compact readout build above, keep the original executable for the output-limit experiment. Apply the extra overlay to the checkout with both pair probe sources installed. Set `AX_BIN` to the Cargo release binary directory and `CANONICAL` to the existing singleton reference executable.
 
 ```sh
 cp "$BENCH/qwen4_pair_panel.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/"
