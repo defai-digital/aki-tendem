@@ -13,12 +13,16 @@ from bounded.crossover import measure
 
 
 def measure_draft(base, cases, control, log, *, rep, lane, quantized):
-    if (
-        quantized
-        and lane == "ranked"
-        and "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod" not in log.read_text()
+    header = log.read_text()
+    expected = quantized and lane == "ranked"
+    for marker in (
+        "TENDEM_DRAFT_QUANT live:",
+        "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod",
     ):
-        raise RuntimeError("the drafter did not load five NVFP4A16 MLPs")
+        if (marker in header) != expected:
+            raise RuntimeError(f"unexpected drafter quantization in {lane}: {marker}")
+    if "TENDEM_DRAFT_CALIB live:" in header:
+        raise RuntimeError("draft calibration was active during timing")
     rows = measure(base, cases, control, log, rep)
     for row in rows:
         row["arm"] = lane
@@ -29,17 +33,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("target", "parent", "basis", "output"):
         p.add_argument("--" + name, type=Path, required=True)
-    variant = p.add_mutually_exclusive_group(required=True)
-    variant.add_argument(
-        "--quantized", type=Path, help="W4A16 draft with BF16 nomination"
-    )
-    variant.add_argument(
-        "--fp8-head", action="store_true", help="public draft with FP8 nomination"
+    p.add_argument("--quantized", type=Path, help="W4A16 draft in the Tendem lane")
+    p.add_argument(
+        "--fp8-head", action="store_true", help="FP8 nomination in the Tendem lane"
     )
     p.add_argument("--plans", type=Path, nargs=2, required=True)
     p.add_argument("--port", type=int, default=31465)
     p.add_argument("--stable-target", action="store_true")
     args = p.parse_args()
+    if not (args.quantized or args.fp8_head):
+        p.error("select --quantized, --fp8-head, or both")
     panel.validate_artifacts(args)
     if args.quantized and (
         panel.digest(args.quantized / "model.safetensors")
@@ -47,10 +50,10 @@ def main():
         or panel.digest(args.quantized / "config.json") != QUANT_CONFIG
     ):
         raise ValueError("unexpected weight-only drafter")
-    stock = args.parent
     args.paired_shortlist = None
     args.output.mkdir()
     os.environ.pop("AX_TENDEM_BOUNDED_QSA", None)
+    os.environ.pop("TENDEM_DRAFT_CALIB", None)
     for key in (
         "AX_TENDEM_STABLE_HC",
         "AX_TENDEM_STABLE_NVFP4_ROUTES",
@@ -74,17 +77,21 @@ def main():
         for c in cases
     ):
         raise ValueError("duplicate request or request exceeds the tested context")
+    suffix = "fp8" if args.fp8_head else "weightonly"
+    if args.quantized and args.fp8_head:
+        suffix = "combined"
     for rep, lane in enumerate(("ranked", "stock", "stock", "ranked")):
         os.environ.pop("TENDEM_DRAFT_QUANT", None)
         os.environ.pop("TENDEM_DRAFT_CHECK_QWEN35", None)
         if args.quantized and lane == "ranked":
             os.environ["TENDEM_DRAFT_QUANT"] = "1"
             os.environ["TENDEM_DRAFT_CHECK_QWEN35"] = "1"
-        args.parent = args.quantized if args.quantized and lane == "ranked" else stock
-        suffix = "fp8" if args.fp8_head else "weightonly"
         label = f"{lane}-{rep}-{suffix}"
+        launch_args = argparse.Namespace(**vars(args))
+        if args.quantized and lane == "ranked":
+            launch_args.parent = args.quantized
         panel.run(
-            args,
+            launch_args,
             label,
             cases,
             measurement=partial(

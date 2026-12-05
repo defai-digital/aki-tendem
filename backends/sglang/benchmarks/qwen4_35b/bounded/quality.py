@@ -22,7 +22,7 @@ def launches(layout):
             },
             **{f"direct-{i}-stable": ("direct",) for i in range(2)},
         }
-    if layout in ("weightonly", "fp8"):
+    if layout in ("weightonly", "fp8", "combined"):
         return {
             f"{arm}-{i}-{layout}": (arm,)
             for i, arm in enumerate(("ranked", "stock", "stock", "ranked"))
@@ -126,7 +126,9 @@ if __name__ == "__main__":
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--plans", type=Path, nargs=2, required=True)
     p.add_argument(
-        "--layout", choices=("bounded", "stable", "weightonly", "fp8"), default="bounded"
+        "--layout",
+        choices=("bounded", "stable", "weightonly", "fp8", "combined"),
+        default="bounded",
     )
     p.add_argument("--image", required=True)
     print(json.dumps(score(p.parse_args()), indent=2))

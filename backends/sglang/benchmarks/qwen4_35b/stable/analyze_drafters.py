@@ -34,7 +34,7 @@ def analyze(directory, plans, direct_dir=None, variant="weightonly"):
                 raise ValueError("invalid measured request")
             groups[r["panel"], r["mode"]][r["domain"], r["id"]][lane].append(r)
         if expected:
-            raise ValueError("incomplete weight-only launch")
+            raise ValueError("incomplete draft launch")
     direct = {}
     if direct_dir:
         for rep in range(2):
@@ -85,7 +85,9 @@ if __name__ == "__main__":
     cli.add_argument("directory", type=Path)
     cli.add_argument("plans", type=Path, nargs=2)
     cli.add_argument("--stable-direct", type=Path)
-    cli.add_argument("--variant", choices=("weightonly", "fp8"), default="weightonly")
+    cli.add_argument(
+        "--variant", choices=("weightonly", "fp8", "combined"), default="weightonly"
+    )
     args = cli.parse_args()
     print(
         json.dumps(

@@ -1,0 +1,149 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from stable import compare_drafters as runner
+
+
+class TestStandaloneDrafts(unittest.TestCase):
+    def test_lane_checkpoints_and_switches(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ):
+            root = Path(tmp)
+            plans = [root / (name + ".json") for name in ("confirmation", "holdout")]
+            case = {
+                "id": "1",
+                "domain": "math",
+                "request": {"token_ids": [2], "max_new_tokens": 64},
+            }
+            for path in plans:
+                path.write_text(
+                    json.dumps({"tokenizer_sha256": "tokenizer", "cases": [case]})
+                )
+            digests = {
+                "tokenizer.json": "tokenizer",
+                "config.json": runner.QUANT_CONFIG,
+                "model.safetensors": "9fdd116be15fa7caf7e6d0aa813147a770ad3f437ff642e27b5de42a8fe5bd49",
+            }
+            calls = []
+
+            def capture(args, label, cases, *, measurement, fp8_nomination):
+                switches = tuple(
+                    os.getenv(k)
+                    for k in (
+                        "TENDEM_DRAFT_QUANT",
+                        "TENDEM_DRAFT_CHECK_QWEN35",
+                        "TENDEM_DRAFT_CALIB",
+                    )
+                )
+                calls.append((label, args.parent.name, fp8_nomination, *switches))
+
+            for variant, quant, fp8 in (
+                ("combined", True, True),
+                ("weightonly", True, False),
+                ("fp8", False, True),
+            ):
+                with self.subTest(variant=variant):
+                    calls.clear()
+                    argv = [
+                        "drafts",
+                        "--target",
+                        "target",
+                        "--basis",
+                        "basis",
+                        "--parent",
+                        "public",
+                        "--output",
+                        str(root / variant),
+                        "--plans",
+                        *map(str, plans),
+                    ]
+                    if quant:
+                        argv.extend(["--quantized", "w4a16"])
+                    if fp8:
+                        argv.append("--fp8-head")
+                    os.environ.update(
+                        TENDEM_DRAFT_QUANT="1",
+                        TENDEM_DRAFT_CHECK_QWEN35="1",
+                        TENDEM_DRAFT_CALIB="unexpected",
+                    )
+                    with (
+                        patch.object(sys, "argv", argv),
+                        patch.object(runner.panel, "validate_artifacts") as validate,
+                        patch.object(
+                            runner.panel,
+                            "digest",
+                            side_effect=lambda path: digests[path.name],
+                        ),
+                        patch.object(runner.panel, "run", side_effect=capture),
+                    ):
+                        runner.main()
+                    self.assertEqual(validate.call_args.args[0].parent, Path("public"))
+                    for i, (call, lane) in enumerate(
+                        zip(calls, ("ranked", "stock", "stock", "ranked"), strict=True)
+                    ):
+                        w4 = quant and lane == "ranked"
+                        self.assertEqual(
+                            call,
+                            (
+                                f"{lane}-{i}-{variant}",
+                                "w4a16" if w4 else "public",
+                                fp8 and lane == "ranked",
+                                "1" if w4 else None,
+                                "1" if w4 else None,
+                                None,
+                            ),
+                        )
+
+    def test_quantization_must_match_each_lane_before_timing(self):
+        live = "TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True"
+        mlp = "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod"
+        calib = "TENDEM_DRAFT_CALIB live: unexpected"
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(runner, "measure") as measure,
+        ):
+            log = Path(tmp) / "server.log"
+            for lane, quantized, lines, valid in (
+                ("stock", True, [], True),
+                ("ranked", False, [], True),
+                ("ranked", True, [live, mlp], True),
+                ("stock", True, [live], False),
+                ("stock", True, [mlp], False),
+                ("ranked", False, [live, mlp], False),
+                ("ranked", True, [live], False),
+                ("ranked", True, [mlp], False),
+                ("stock", False, [calib], False),
+            ):
+                with self.subTest(lane=lane, lines=lines):
+                    log.write_text("\n".join(lines))
+                    measure.reset_mock()
+                    if valid:
+                        measure.return_value = [{}]
+                        self.assertEqual(
+                            runner.measure_draft(
+                                None,
+                                [],
+                                None,
+                                log,
+                                rep=1,
+                                lane=lane,
+                                quantized=quantized,
+                            ),
+                            [{"arm": lane}],
+                        )
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            runner.measure_draft(
+                                None,
+                                [],
+                                None,
+                                log,
+                                rep=1,
+                                lane=lane,
+                                quantized=quantized,
+                            )
+                        measure.assert_not_called()

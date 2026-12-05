@@ -157,3 +157,10 @@ python "$BENCH/stable/analyze_drafters.py" ./cuda-weightonly \
 Removing `--stable-target` reproduces the original-target experiment. Both experiments alternate independent Tendem, public, public and Tendem launches, with one resident drafter per server. Each measured request uses the same prompts and caps as the four-head experiment.
 
 For a standalone FP8 crossover, pass `--fp8-head` in place of `--quantized ./qwen35-w4a16`, choose a fresh output directory, and select `--variant fp8` when running `analyze_drafters.py`. Each Tendem server verifies the rank-512 FP8 activation marker. The public controls use the original full head. Score natural stops with the parent quality command and `bounded/quality.py --layout fp8`; `--layout stable` selects the four-head data and `--layout weightonly` selects the W4A16 data.
+
+
+### W4A16 drafter with FP8 nomination
+
+Run the standalone comparison above with both `--quantized ./qwen35-w4a16` and `--fp8-head` and choose a new output directory. Use `--variant combined` in the analyzer and `--layout combined` in the task scorer. Keep the experimental hook on the server's Python path as for the weight-only run. The combined lane must report both its five W4A16 MLPs and its rank-512 FP8 readout. Each public control uses the pinned public weights and the stock head.
+
+Use the same stable target, 24- and 36-prompt plans, natural stopping and fixed-64 controls, and candidate–public–public–candidate order as the earlier standalone comparisons. Report both launch pairs and the paired interval for each panel. Compare the combined route with the public drafter on this host. Estimating the marginal contribution of either component requires a same-host component control.
