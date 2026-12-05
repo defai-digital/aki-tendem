@@ -30,3 +30,5 @@ Use twelve original open-response tasks, one per language and one per topic. Tok
 python "$BENCH/native_distinct_topics.py" --engine "$BINS/qwen4_expert_precision" --target "$TARGET" \
   --fitted "$PACKED384" --original "$PACKED512" --study "$WORK/readout-fit" --output "$WORK/distinct"
 ```
+
+Separately replay identity, linear and quantization-aware heads on all 72 training prompts with the real affine4 model. Compare their committed outputs to the captured singleton reference and compare identity rounds with the original schedule. This checks whether better margins on a fixed pair survive competition with the entire vocabulary and the changed sequence of attempted positions.

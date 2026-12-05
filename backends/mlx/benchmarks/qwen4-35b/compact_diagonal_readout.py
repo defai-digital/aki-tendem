@@ -241,6 +241,35 @@ def screen(engine, target, bundle, out):
     )
 
 
+def audit_training(engine, target, bundle, out):
+    rows = json.loads((out / "train.json").read_bytes())
+    receipt = json.loads((out / "capture.json").read_bytes())
+    if (
+        digest(out / "train.json") != receipt["rows"]
+        or digest(bundle / "mtp.safetensors") != receipt["weight"]
+    ):
+        raise ValueError("training replay reference changed")
+    reqs = panels()["train"]
+    totals = {}
+    for arm in ("identity", "linear", "aware"):
+        path = out / ("identity.json" if arm == "identity" else arm + "-gain.json")
+        batch = invoke(engine, target, [SCALED, bundle, path], reqs, True)
+        for request, baseline, row in zip(reqs, rows, batch, strict=True):
+            cap = request["max_new_tokens"]
+            validate(row, DISK, cap)
+            reference = replay(baseline, row["token_ids"], cap)
+            if arm == "identity" and counts(row) != reference:
+                raise ValueError("identity gain changed the training schedule")
+        write(out / (arm + "-train.json"), batch)
+        totals[arm] = [
+            sum(z) for z in zip(*(counts(row) for row in batch), strict=True)
+        ]
+    write(
+        out / "train-audit.json",
+        {"engine": digest(engine), "rounds_proposed_accepted": totals},
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("engine", "scorer", "target", "bundle", "out"):
@@ -249,3 +278,4 @@ if __name__ == "__main__":
     capture(**vars(args))
     fit(args.target, args.out)
     screen(args.engine, args.target, args.bundle, args.out)
+    audit_training(args.engine, args.target, args.bundle, args.out)
