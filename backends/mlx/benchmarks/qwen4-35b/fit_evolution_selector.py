@@ -89,13 +89,15 @@ def capture(args):
     (args.output / "receipt.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
-def reached(directory, split, count):
+def reached(directory, split, requests):
     chunks = (directory / (split + ".trace")).read_text().split("TENDEM_CASE ")[1:]
     outputs = jsonl(directory / (split + ".jsonl"))
-    if len(chunks) != count:
+    if len(chunks) != len(requests):
         raise ValueError("trace count differs from input panel")
     runs = []
-    for i, (chunk, result) in enumerate(zip(chunks, outputs, strict=True)):
+    for i, (chunk, result, request) in enumerate(
+        zip(chunks, outputs, requests, strict=True)
+    ):
         idx, _, raw = chunk.partition("\n")
         rows = decisions(raw)
         counters = result["dflash2"]
@@ -105,18 +107,20 @@ def reached(directory, split, count):
             sum(r["proposal"] == r["gold"] for r in rows),
         ) != (counters["compared"], counters["rounds"], counters["accepted"]):
             raise ValueError("trace order or verification counters disagree")
-        runs.append({"decisions": rows})
+        run = {"decisions": rows}
+        aligned_run(run, result["token_ids"], request["max_new_tokens"])
+        runs.append(run)
     return runs
 
 
-def fit_weights(runs):
+def fit_weights(runs, miss_weight=2):
     parts = []
     for run in runs:
         rows = [r for r in run["decisions"] if r["gold"] in r["ids"]]
         if not rows:
             raise ValueError("each training prompt needs a covered verifier decision")
         factors = torch.tensor(
-            [1.0 if r["proposal"] == r["gold"] else 2.0 for r in rows]
+            [1.0 if r["proposal"] == r["gold"] else float(miss_weight) for r in rows]
         )
         parts.append(factors / (len(runs) * factors.sum()))
     if not parts:
@@ -140,7 +144,7 @@ def fit(args):
     for split in ("train", "validation"):
         for ext, sha in zip(("trace", "jsonl"), receipt[split], strict=True):
             check(args.capture / f"{split}.{ext}", sha)
-        runs = reached(args.capture, split, len(splits[split]))
+        runs = reached(args.capture, split, splits[split])
         data = examples(runs, state["candidate_selector.successor_codebook"])
         if split == "train":
             weighted = (*data[:3], fit_weights(runs), data[-1])
@@ -238,24 +242,41 @@ def benchmark(args):
     )
 
 
-def aligned_run(run, tokens):
-    """Index reached decisions by round anchor and slot in the committed stream."""
+def aligned_run(run, tokens, limit):
+    """Replay the Rust singleton verifier's reached slots against its committed output."""
+    eos = (248044, 248046)
+    if not 0 <= len(tokens) <= limit or any(t in eos for t in tokens):
+        raise ValueError("invalid committed stream length or EOS")
     result = {}
-    next_anchor = 0
+    anchor = slot = 0
+    stopped = False
     for row in run["decisions"]:
-        slot = row["slot"]
-        if slot == 0:
-            anchor = next_anchor
-            next_anchor = anchor + 1
+        if stopped or row["slot"] != slot or anchor >= len(tokens):
+            raise ValueError("unexpected verification after stop or at wrong slot")
         position = anchor + slot + 1
         gold = row["gold"]
         if position < len(tokens):
             if gold != tokens[position]:
                 raise ValueError("verifier label disagrees with committed stream")
-        elif position != len(tokens) or gold not in (248044, 248046):
+        elif position != len(tokens) or gold not in eos or position == limit:
             raise ValueError("unexpected verification past the committed stream")
         result[anchor, slot] = row
-        next_anchor += int(gold == row["proposal"])
+        stopped = gold in eos
+        if row["proposal"] != gold:
+            anchor, slot = position, 0
+        elif slot == 6:
+            # After seven matches the target supplies an untraced bonus anchor.
+            anchor, slot = position + 1, 0
+        else:
+            slot += 1
+
+    if not stopped:
+        # A full block may finish at an untraced bonus EOS. Otherwise only the
+        # request cap can end a partial block or the subsequent anchor emission.
+        if slot == 0 and anchor == len(tokens):
+            return result
+        if len(tokens) != limit or anchor + slot + 1 != len(tokens):
+            raise ValueError("trace ends before the committed stream or stop")
     return result
 
 
@@ -274,15 +295,18 @@ def audit(args):
     data = {}
     for lane, draft in (("released", args.base), ("fitted", args.fitted)):
         trace(args, lane, splits["validation"], draft)
-        runs = reached(args.output, lane, len(splits["validation"]))
+        runs = reached(args.output, lane, splits["validation"])
         data[lane] = [
             (
-                aligned_run(run, output["token_ids"]),
+                aligned_run(run, output["token_ids"], request["max_new_tokens"]),
                 output["token_ids"],
                 output["dflash2"],
             )
-            for run, output in zip(
-                runs, jsonl(args.output / (lane + ".jsonl")), strict=True
+            for run, output, request in zip(
+                runs,
+                jsonl(args.output / (lane + ".jsonl")),
+                splits["validation"],
+                strict=True,
             )
         ]
     common = recovered = lost = different = changes = 0
