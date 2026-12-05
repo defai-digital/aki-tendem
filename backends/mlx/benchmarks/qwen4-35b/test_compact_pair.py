@@ -41,6 +41,20 @@ class CompactPairTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "replayed"):
             validate(row, "compact-q4", 4)
 
+    def test_two_runners_cannot_interleave_an_experiment(self):
+        with TemporaryDirectory() as tmp:
+            args = (Path("bin"), Path("target"), Path("fitted"), {}, Path(tmp), {})
+
+            def contend(*unused):
+                with self.assertRaisesRegex(ValueError, "active runner"):
+                    launches(*args)
+
+            with patch("compact_pair.run_order", side_effect=contend):
+                launches(*args)
+            with patch("compact_pair.run_order") as after:
+                launches(*args)
+                after.assert_called_once()
+
     def test_tied_selection_preserves_bf16(self):
         arms = {
             arm: {"tokens_per_second": 40.0}
@@ -89,7 +103,9 @@ class CompactPairTest(unittest.TestCase):
                 Path(work),
                 receipt,
             )
+            (Path(work) / "protocol.tmp").write_text("{")
             launches(*args)
+            self.assertFalse((Path(work) / "protocol.tmp").exists())
             self.assertEqual(
                 [req["token_ids"] for req in invoke.call_args_list[1].args[3][1:]],
                 [[102], [101]],

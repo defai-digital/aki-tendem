@@ -1,8 +1,10 @@
 """Compare fitted and full Qwen MTP on identical target schedules and public controls."""
 
 import argparse
+import fcntl
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -161,18 +163,32 @@ def run(engine, target, bundle, public, output):
 
 
 def launches(engine, target, bundle, drafters, output, receipt):
+    output.mkdir(exist_ok=True)
+    fd = os.open(output, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError("this benchmark directory has an active runner") from exc
+        run_order(engine, target, bundle, drafters, output, receipt)
+    finally:
+        os.close(fd)
+
+
+def run_order(engine, target, bundle, drafters, output, receipt):
     rows = receipt["plan"]
     order = receipt["order"]
     # Finished launches are immutable and reusable if a later process fails.
-    output.mkdir(exist_ok=True)
     conf = output / "protocol.json"
     if conf.exists():
         if json.loads(conf.read_bytes()) != json.loads(json.dumps(receipt)):
             raise ValueError("incompatible existing study")
     else:
-        if any(output.iterdir()):
+        tmp = conf.with_suffix(".tmp")
+        if any(path != tmp for path in output.iterdir()):
             raise ValueError("pre-existing unbound files")
-        write(conf, receipt)
+        write(tmp, receipt)
+        tmp.replace(conf)
     for i, arm in enumerate(order):
         dest = output / f"{i}-{arm}.json"
         if dest.exists():

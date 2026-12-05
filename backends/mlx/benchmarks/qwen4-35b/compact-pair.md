@@ -18,7 +18,7 @@ Twelve calibration-validation requests select among BF16, affine8 and affine4 us
 
 ## Reproduce
 
-Start from the pinned target, public drafter, and AX Engine with the native MTP and feature-student benchmark overlays used by the [two-token study](native-pair.md#reproduce). Apply the current native pair patch once and copy its support module. The compact fitting recipe uses PyTorch, NumPy and safetensors. The results analyzer also needs tokenizers. Use absolute paths for the variables below.
+Start from the pinned target, public drafter, and AX Engine with the native MTP and feature-student benchmark overlays used by the [two-token study](native-pair.md#reproduce). Apply the current native pair patch once and copy its support module. The compact fitting recipe uses PyTorch, NumPy and safetensors. The results analyzer also needs tokenizers. HumanEval scoring uses the pinned Python container from the existing projection quality study. Set `HUMANEVAL` and `GSM8K` to the two pinned test parquet files. Use absolute paths for the variables below.
 
 ```sh
 git -C "$ENGINE" apply "$BENCH/native-pair.patch"
@@ -34,6 +34,7 @@ python "$BENCH/compact_pair.py" run --engine "$BIN" --target "$TARGET" --bundle 
 python "$BENCH/compact_pair.py" summarize "$WORK/live" --tokenizer "$TARGET/tokenizer.json"
 python "$BENCH/compact_pair.py" footprint "$WORK/live" --engine "$BIN" --target "$TARGET" --bundle "$BUNDLE"
 python "$BENCH/compact_readout.py" --engine "$BIN" --target "$TARGET" --bundle "$BUNDLE" --reference "$WORK/live" --output "$WORK/readout" --public "$PUBLIC" --tendem "$TENDEM"
+python "$BENCH/compact_quality.py" --directory "$WORK/readout/serving" --target "$TARGET" --humaneval "$HUMANEVAL" --gsm8k "$GSM8K" --image "$IMAGE_ID"
 ```
 
 `TENDEM` is the reconstructed [released affine8 width-16 checkpoint](README.md#reproduce-the-ranked-readout). Set `BIN` to the newly built executable and `CAPTURE` to the directory containing the four native capture files. The [native MTP capture instructions](native-mtp.md#reproduce-the-compact-student) also generate these files locally. On the measured software stack the fitted sidecar SHA-256 is `8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2`. The original teacher sidecar and target are required to reconstruct it.
