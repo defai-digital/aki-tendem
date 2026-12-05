@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 import torch
 from calibrate import digest
@@ -70,6 +71,7 @@ def compare_run(rows, book, delta, half_deltas=()):
     old = before.argmax(-1).tolist()
     new = after.argmax(-1).tolist()
     events = []
+    miss_gaps = []
     accepted = covered = 0
     for i, (r, a, b) in enumerate(zip(rows, old, new, strict=True)):
         parent, fitted = r["ids"][a], r["ids"][b]
@@ -78,6 +80,8 @@ def compare_run(rows, book, delta, half_deltas=()):
         gold = r["gold"]
         accepted += gold == parent
         covered += gold in r["ids"]
+        if gold != parent and gold in r["ids"]:
+            miss_gaps.append(float(before[i, a] - before[i, r["ids"].index(gold)]))
         if a == b:
             continue
         events.append(
@@ -101,18 +105,20 @@ def compare_run(rows, book, delta, half_deltas=()):
                 "unary_parent_minus_fitted": float(unary[i, a] - unary[i, b]),
             }
         )
-    return events, accepted, covered
+    return events, accepted, covered, miss_gaps
 
 
 def summarize(runs, cases, book, delta, tokenizer, halves):
     events = []
     counts = Counter()
+    miss_gaps = []
     for i, (run, c) in enumerate(zip(runs, cases, strict=True)):
         rows = run["decisions"]
         counts["reached"] += len(rows)
         if not rows:
             continue
-        flips, accepted, covered = compare_run(rows, book, delta, halves)
+        flips, accepted, covered, gaps = compare_run(rows, book, delta, halves)
+        miss_gaps.extend(gaps)
         counts["parent_accepted"] += accepted
         counts["covered"] += covered
         for flip in flips:
@@ -124,7 +130,17 @@ def summarize(runs, cases, book, delta, tokenizer, halves):
             events.append(
                 {"prompt_index": i, "domain": c["domain"], "pieces": pieces, **flip}
             )
-    return {"prompts": len(cases), "counts": dict(counts), "events": events}
+    return {
+        "prompts": len(cases),
+        "counts": dict(counts),
+        "covered_miss_parent_gold_gap": {
+            "total": len(miss_gaps),
+            "median": median(miss_gaps) if miss_gaps else None,
+            "at_most_0_25": sum(gap <= 0.25 for gap in miss_gaps),
+            "above_1": sum(gap > 1 for gap in miss_gaps),
+        },
+        "events": events,
+    }
 
 
 def analyze(args):

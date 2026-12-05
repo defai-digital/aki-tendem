@@ -1,0 +1,525 @@
+{
+  "scope": "M2 Ultra released width-16 verifier trajectories. Fixed-path FP32 choices from the 96-prompt equal-weight fit.",
+  "ablation_results_sha256": "b7fe2a885631f2978180c448465e1033c2518a0ee1b17a029cdb9c99de751ecf",
+  "replication_capture": {
+    "engine_sha256": "44eee9b4f4137c320020a4008d3dc81dd95b1a0c57d81f6473f85a1c8d97215c",
+    "split_sha256": "acf9e788230755b2f9461269918b5f589bf18ae556955bf363bc82fd4efdf062",
+    "replication": [
+      "54168e0ea01504a17b435426d2cae35b1a6c123a08be7c3ff47985bd162a3594",
+      "d5d9c88f9126c6334215b18f164154f9448b22f72b2f9f6b8540eef5833393ab"
+    ]
+  },
+  "confirmation": {
+    "prompts": 12,
+    "counts": {
+      "reached": 638,
+      "parent_accepted": 466,
+      "covered": 595,
+      "recovered": 2,
+      "lost": 2,
+      "both_wrong": 2
+    },
+    "covered_miss_parent_gold_gap": {
+      "total": 129,
+      "median": 1.6875,
+      "at_most_0_25": 14,
+      "above_1": 82
+    },
+    "events": [
+      {
+        "prompt_index": 5,
+        "domain": "chat",
+        "pieces": {
+          "parent": "**",
+          "fitted": " of",
+          "gold": " of"
+        },
+        "reached_index": 24,
+        "slot": 0,
+        "gold": 314,
+        "parent": 332,
+        "fitted": 314,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 1,
+        "gold_covered": true,
+        "half_fit_choices": [
+          314,
+          314
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.0576171875,
+        "parent_minus_fitted_after": -0.0570220947265625,
+        "unary_parent_minus_fitted": -1.5
+      },
+      {
+        "prompt_index": 8,
+        "domain": "chat",
+        "pieces": {
+          "parent": "5",
+          "fitted": "2",
+          "gold": "5"
+        },
+        "reached_index": 10,
+        "slot": 1,
+        "gold": 20,
+        "parent": 20,
+        "fitted": 17,
+        "parent_unary_rank": 3,
+        "fitted_unary_rank": 5,
+        "gold_covered": true,
+        "half_fit_choices": [
+          17,
+          20
+        ],
+        "outcome": "lost",
+        "parent_minus_fitted_before": 0.0,
+        "parent_minus_fitted_after": -0.022520065307617188,
+        "unary_parent_minus_fitted": 1.625
+      },
+      {
+        "prompt_index": 8,
+        "domain": "chat",
+        "pieces": {
+          "parent": "5",
+          "fitted": " ",
+          "gold": "Page"
+        },
+        "reached_index": 13,
+        "slot": 4,
+        "gold": 2578,
+        "parent": 20,
+        "fitted": 220,
+        "parent_unary_rank": 5,
+        "fitted_unary_rank": 13,
+        "gold_covered": false,
+        "half_fit_choices": [
+          220,
+          220
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.140625,
+        "parent_minus_fitted_after": -0.09714317321777344,
+        "unary_parent_minus_fitted": 1.8125
+      },
+      {
+        "prompt_index": 8,
+        "domain": "chat",
+        "pieces": {
+          "parent": ":**",
+          "fitted": " on",
+          "gold": " on"
+        },
+        "reached_index": 27,
+        "slot": 1,
+        "gold": 383,
+        "parent": 64700,
+        "fitted": 383,
+        "parent_unary_rank": 1,
+        "fitted_unary_rank": 2,
+        "gold_covered": true,
+        "half_fit_choices": [
+          383,
+          383
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.125,
+        "parent_minus_fitted_after": -0.020709991455078125,
+        "unary_parent_minus_fitted": 0.5
+      },
+      {
+        "prompt_index": 9,
+        "domain": "code",
+        "pieces": {
+          "parent": " list",
+          "fitted": " set",
+          "gold": " dictionary"
+        },
+        "reached_index": 35,
+        "slot": 2,
+        "gold": 10675,
+        "parent": 1103,
+        "fitted": 716,
+        "parent_unary_rank": 5,
+        "fitted_unary_rank": 10,
+        "gold_covered": false,
+        "half_fit_choices": [
+          716,
+          716
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.0,
+        "parent_minus_fitted_after": -0.22344017028808594,
+        "unary_parent_minus_fitted": 0.5
+      },
+      {
+        "prompt_index": 10,
+        "domain": "math",
+        "pieces": {
+          "parent": ":",
+          "fitted": " was",
+          "gold": ":"
+        },
+        "reached_index": 20,
+        "slot": 6,
+        "gold": 25,
+        "parent": 25,
+        "fitted": 557,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 3,
+        "gold_covered": true,
+        "half_fit_choices": [
+          557,
+          557
+        ],
+        "outcome": "lost",
+        "parent_minus_fitted_before": 0.1875,
+        "parent_minus_fitted_after": -0.08961296081542969,
+        "unary_parent_minus_fitted": 0.0
+      }
+    ]
+  },
+  "replication": {
+    "prompts": 36,
+    "counts": {
+      "reached": 1827,
+      "parent_accepted": 1367,
+      "covered": 1659,
+      "lost": 2,
+      "recovered": 4,
+      "both_wrong": 7
+    },
+    "covered_miss_parent_gold_gap": {
+      "total": 292,
+      "median": 1.5966796875,
+      "at_most_0_25": 27,
+      "above_1": 196
+    },
+    "events": [
+      {
+        "prompt_index": 1,
+        "domain": "math",
+        "pieces": {
+          "parent": " Costs",
+          "fitted": " Cost",
+          "gold": " Costs"
+        },
+        "reached_index": 3,
+        "slot": 2,
+        "gold": 60915,
+        "parent": 60915,
+        "fitted": 10869,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 1,
+        "gold_covered": true,
+        "half_fit_choices": [
+          10869,
+          60915
+        ],
+        "outcome": "lost",
+        "parent_minus_fitted_before": 0.109375,
+        "parent_minus_fitted_after": -0.03194999694824219,
+        "unary_parent_minus_fitted": 0.0
+      },
+      {
+        "prompt_index": 7,
+        "domain": "math",
+        "pieces": {
+          "parent": "\n",
+          "fitted": "\n\n",
+          "gold": "\n\n"
+        },
+        "reached_index": 10,
+        "slot": 3,
+        "gold": 271,
+        "parent": 198,
+        "fitted": 271,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 3,
+        "gold_covered": true,
+        "half_fit_choices": [
+          198,
+          271
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.0,
+        "parent_minus_fitted_after": -0.03897666931152344,
+        "unary_parent_minus_fitted": 0.625
+      },
+      {
+        "prompt_index": 10,
+        "domain": "math",
+        "pieces": {
+          "parent": "Step",
+          "fitted": "Given",
+          "gold": "Setting"
+        },
+        "reached_index": 23,
+        "slot": 4,
+        "gold": 14951,
+        "parent": 8046,
+        "fitted": 21365,
+        "parent_unary_rank": 1,
+        "fitted_unary_rank": 2,
+        "gold_covered": true,
+        "half_fit_choices": [
+          21365,
+          21365
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.078125,
+        "parent_minus_fitted_after": -0.044933319091796875,
+        "unary_parent_minus_fitted": 0.0
+      },
+      {
+        "prompt_index": 11,
+        "domain": "chat",
+        "pieces": {
+          "parent": "Thank",
+          "fitted": "We",
+          "gold": "Just"
+        },
+        "reached_index": 10,
+        "slot": 4,
+        "gold": 9658,
+        "parent": 12684,
+        "fitted": 1596,
+        "parent_unary_rank": 4,
+        "fitted_unary_rank": 3,
+        "gold_covered": false,
+        "half_fit_choices": [
+          1596,
+          1596
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.0625,
+        "parent_minus_fitted_after": -0.04678916931152344,
+        "unary_parent_minus_fitted": -0.25
+      },
+      {
+        "prompt_index": 11,
+        "domain": "chat",
+        "pieces": {
+          "parent": " and",
+          "fitted": " —",
+          "gold": " —"
+        },
+        "reached_index": 40,
+        "slot": 2,
+        "gold": 1892,
+        "parent": 321,
+        "fitted": 1892,
+        "parent_unary_rank": 1,
+        "fitted_unary_rank": 2,
+        "gold_covered": true,
+        "half_fit_choices": [
+          1892,
+          321
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.1875,
+        "parent_minus_fitted_after": -0.06022071838378906,
+        "unary_parent_minus_fitted": 1.0
+      },
+      {
+        "prompt_index": 19,
+        "domain": "math",
+        "pieces": {
+          "parent": " then",
+          "fitted": " the",
+          "gold": " multiply"
+        },
+        "reached_index": 21,
+        "slot": 2,
+        "gold": 29283,
+        "parent": 1179,
+        "fitted": 279,
+        "parent_unary_rank": 1,
+        "fitted_unary_rank": 2,
+        "gold_covered": true,
+        "half_fit_choices": [
+          279,
+          1179
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.0625,
+        "parent_minus_fitted_after": -0.094512939453125,
+        "unary_parent_minus_fitted": 1.25
+      },
+      {
+        "prompt_index": 21,
+        "domain": "coding",
+        "pieces": {
+          "parent": "\n",
+          "fitted": "Complete",
+          "gold": "Complete"
+        },
+        "reached_index": 10,
+        "slot": 3,
+        "gold": 12188,
+        "parent": 198,
+        "fitted": 12188,
+        "parent_unary_rank": 15,
+        "fitted_unary_rank": 1,
+        "gold_covered": true,
+        "half_fit_choices": [
+          12188,
+          12188
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.0625,
+        "parent_minus_fitted_after": -0.12787628173828125,
+        "unary_parent_minus_fitted": -4.4375
+      },
+      {
+        "prompt_index": 23,
+        "domain": "multilingual",
+        "pieces": {
+          "parent": "一起",
+          "fitted": "齊",
+          "gold": "空"
+        },
+        "reached_index": 44,
+        "slot": 0,
+        "gold": 96292,
+        "parent": 97321,
+        "fitted": 107740,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 1,
+        "gold_covered": false,
+        "half_fit_choices": [
+          107740,
+          107740
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.0546875,
+        "parent_minus_fitted_after": -0.05316638946533203,
+        "unary_parent_minus_fitted": -0.0625
+      },
+      {
+        "prompt_index": 26,
+        "domain": "multilingual",
+        "pieces": {
+          "parent": " rou",
+          "fitted": " ram",
+          "gold": " serpent"
+        },
+        "reached_index": 2,
+        "slot": 0,
+        "gold": 88675,
+        "parent": 27442,
+        "fitted": 17292,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 4,
+        "gold_covered": false,
+        "half_fit_choices": [
+          27442,
+          17292
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.015625,
+        "parent_minus_fitted_after": -0.04880046844482422,
+        "unary_parent_minus_fitted": 0.625
+      },
+      {
+        "prompt_index": 27,
+        "domain": "coding",
+        "pieces": {
+          "parent": " x",
+          "fitted": " is",
+          "gold": " x"
+        },
+        "reached_index": 24,
+        "slot": 4,
+        "gold": 830,
+        "parent": 830,
+        "fitted": 369,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 1,
+        "gold_covered": true,
+        "half_fit_choices": [
+          369,
+          369
+        ],
+        "outcome": "lost",
+        "parent_minus_fitted_before": 0.01171875,
+        "parent_minus_fitted_after": -0.13522911071777344,
+        "unary_parent_minus_fitted": -6.875
+      },
+      {
+        "prompt_index": 31,
+        "domain": "math",
+        "pieces": {
+          "parent": " (",
+          "fitted": "\n",
+          "gold": "\n"
+        },
+        "reached_index": 51,
+        "slot": 3,
+        "gold": 198,
+        "parent": 318,
+        "fitted": 198,
+        "parent_unary_rank": 3,
+        "fitted_unary_rank": 2,
+        "gold_covered": true,
+        "half_fit_choices": [
+          198,
+          198
+        ],
+        "outcome": "recovered",
+        "parent_minus_fitted_before": 0.0625,
+        "parent_minus_fitted_after": -0.08338737487792969,
+        "unary_parent_minus_fitted": -0.25
+      },
+      {
+        "prompt_index": 32,
+        "domain": "multilingual",
+        "pieces": {
+          "parent": ":",
+          "fitted": " ein",
+          "gold": " der"
+        },
+        "reached_index": 29,
+        "slot": 1,
+        "gold": 2607,
+        "parent": 25,
+        "fitted": 4227,
+        "parent_unary_rank": 2,
+        "fitted_unary_rank": 11,
+        "gold_covered": false,
+        "half_fit_choices": [
+          4227,
+          4227
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.0234375,
+        "parent_minus_fitted_after": -0.11648845672607422,
+        "unary_parent_minus_fitted": 2.3125
+      },
+      {
+        "prompt_index": 35,
+        "domain": "multilingual",
+        "pieces": {
+          "parent": " el",
+          "fitted": " la",
+          "gold": " cubrir"
+        },
+        "reached_index": 53,
+        "slot": 1,
+        "gold": 206240,
+        "parent": 637,
+        "fitted": 1147,
+        "parent_unary_rank": 3,
+        "fitted_unary_rank": 1,
+        "gold_covered": false,
+        "half_fit_choices": [
+          637,
+          1147
+        ],
+        "outcome": "both_wrong",
+        "parent_minus_fitted_before": 0.02392578125,
+        "parent_minus_fitted_after": -0.021880149841308594,
+        "unary_parent_minus_fitted": -0.5
+      }
+    ]
+  }
+}

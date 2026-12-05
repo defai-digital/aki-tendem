@@ -16,7 +16,7 @@ class SwitchTests(unittest.TestCase):
             "proposal": 0,
         }
         rows = [dict(toy, gold=g) for g in (0, 1, 2, 9)]
-        events, accepted, covered = compare_run(
+        events, accepted, covered, gaps = compare_run(
             rows,
             torch.tensor([[0.0], [1.0], [0.0]]),
             torch.tensor([1.0]),
@@ -27,6 +27,7 @@ class SwitchTests(unittest.TestCase):
             ["lost", "recovered", "both_wrong", "both_wrong"],
         )
         self.assertEqual((accepted, covered), (1, 3))
+        self.assertEqual(gaps, [0.0, 1.0])
         for e in events:
             self.assertEqual(e["half_fit_choices"], [1, 0])
             self.assertEqual(e["parent_minus_fitted_before"], 0)

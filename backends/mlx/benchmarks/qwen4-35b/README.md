@@ -621,3 +621,16 @@ The original 48 training and 12 validation requests reproduced the prior traces 
 | 96 | 2× | 1 − 3 = -2 | 5 − 5 = +0 |
 
 Equal weighting with 96 prompts reduced conditional loss on both splits and tied the released selector on confirmation choices. All four fits missed the predeclared requirement for positive net recoveries on both splits. Keep the released selector. This screen measured model choices on recorded prefixes, so it supplies no new throughput estimate. [Protocol and reproduction](selector-evolution.md#training-size-and-rejection-weight) · [Counts, losses and capture hashes](selector-ablation-results.json)
+
+## Which selector choices changed?
+
+On the original 12 confirmation prompts the 96-prompt equal-weight fit switched six proposals. It recovered two chat tokens (from Markdown punctuation to “ of” and “ on”), lost two previously correct tokens, and switched between two incorrect tokens twice. The first loss was “5” to “2” at an exact tie in the released scores. The second was “:” to “ was” with the original colon ahead by 0.1875. Fitting separate selectors to the two 48-prompt halves reproduced both recoveries and the colon loss in both half-fits. The halves disagreed about the digit change.
+
+| Released width-16 paths | Reached | Gold present but missed | Recovered | Lost | Changed, both wrong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Confirmation, 12 prompts | 638 | 129 | 2 | 2 | 2 |
+| Replication, 36 prompts | 1,827 | 292 | 4 | 2 | 7 |
+
+On replication, 196 of the 292 covered misses had a score gap above 1 between the released choice and the target token. Only 27 had a gap of 0.25 or less. All four recovered tokens had gaps of at most 0.1875. The halves agreed with the full fit on two of the four recoveries and one of the two losses. This gives little basis for a rule that keeps only changes agreed on by both halves.
+
+Keep the released selector. A follow-up training experiment could sample by the released-to-gold score gap, include currently accepted examples, and measure recoveries and regressions by gap on fresh prompts. A change on these recorded prefixes can alter later live proposals, so the net gain of two local choices supplies no throughput estimate. [Per-choice token IDs, scores and split-half results](selector-switch-results.json) · [Capture and replay commands](selector-evolution.md#audit-of-changed-choices)
