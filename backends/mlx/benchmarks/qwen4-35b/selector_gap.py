@@ -18,11 +18,10 @@ PROMPTS_SHA = "56ef597971af8089cd487ff00a3a3f0f3fd1f4261e0df626d5d06fde710eeb20"
 SEEDS = (17, 29, 43)
 
 
-def fresh_requests(target):
+def tokenize_panel(target, path, expected_sha, previous_requests=()):
     from transformers import AutoTokenizer
 
-    path = HERE / "selector-gap-prompts.json"
-    check(path, PROMPTS_SHA)
+    check(path, expected_sha)
     domains = json.loads(path.read_text())
     tok = AutoTokenizer.from_pretrained(target, local_files_only=True)
     splits, timing = plans()
@@ -32,6 +31,7 @@ def fresh_requests(target):
         for r in rs
     }
     used.update(tuple(c["request"]["token_ids"]) for c in timing + replication_cases())
+    used.update(tuple(r["token_ids"]) for r in previous_requests)
     requests = []
     for group in zip(*domains.values(), strict=True):
         for prompt in group:
@@ -49,6 +49,10 @@ def fresh_requests(target):
             used.add(ids)
             requests.append({"token_ids": list(ids), "max_new_tokens": 56})
     return requests
+
+
+def fresh_requests(target):
+    return tokenize_panel(target, HERE / "selector-gap-prompts.json", PROMPTS_SHA)
 
 
 def request_digest(requests):
@@ -125,7 +129,7 @@ def score(data, delta):
     return metrics
 
 
-def compare(args):
+def matched_captures(args):
     plans_base, _ = plans()
     base, first = checked_runs(args.original, {"train": plans_base["train"]}, SPLIT_SHA)
     extra, second = checked_runs(
@@ -148,15 +152,21 @@ def compare(args):
         or len({r["engine_sha256"] for r in (first, second, third, fourth)}) != 1
     ):
         raise ValueError("unmatched capture inputs")
+    return (
+        base["train"] + extra["extra_train"],
+        {"prior36": prior["replication"], "fresh24": fresh["fresh"]},
+        [first, second, third, fourth],
+    )
+
+
+def compare(args):
+    train_runs, panels, receipts = matched_captures(args)
     with safe_open(args.base / "model.safetensors", framework="pt") as f:
         book = f.get_tensor("candidate_selector.successor_codebook")
-    evaluations = {
-        k: examples(runs, book)
-        for k, runs in (("prior36", prior["replication"]), ("fresh24", fresh["fresh"]))
-    }
+    evaluations = {k: examples(runs, book) for k, runs in panels.items()}
     trials = []
     for seed in SEEDS:
-        arms, counts = matched_samples(base["train"] + extra["extra_train"], seed)
+        arms, counts = matched_samples(train_runs, seed)
         trial = {"seed": seed, "training": counts}
         for name, runs in arms.items():
             delta = solve(examples(runs, book), 1.0)
@@ -174,7 +184,7 @@ def compare(args):
         }
     report = {
         "scope": "M2 Ultra width-16 released paths. Six FP32 bounded selector fits on matched training rows.",
-        "receipts": [first, second, third, fourth],
+        "receipts": receipts,
         "baseline": {
             k: score(d, torch.zeros(book.shape[1])) for k, d in evaluations.items()
         },

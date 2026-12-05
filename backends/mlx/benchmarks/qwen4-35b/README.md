@@ -645,3 +645,16 @@ Six fits used the same released selector traces from 96 training requests. Per s
 | Fresh 24 prompts | 206 | 0 | −1 | −3 |
 
 On the new prompts the enriched fits had 7 recoveries and 7 losses, 10 and 11, and 5 and 12 for seeds 17, 29 and 43 respectively. Every recovery in both arms came from the smaller-gap misses. Keep the released selector. The data support moving on from this sampling change for the tested bounded projection. An offline comparison with a more expressive selector on identical candidate sets would help distinguish limits of the update from limits of the input features. This screen measured fixed-path choices on M2 Ultra and supplies no end-to-end speed estimate. [Per-seed measurements](selector-gap-results.json) · [Method and commands](selector-evolution.md#sampling-by-target-score-gap)
+
+## Can the current transition state tell the selector when to change its gains?
+
+Allowing 256 gains to depend on eight components of the transition state recovered **44 of 647** high-gap misses on the 96 training prompts. It recovered **one of 533** across the three held-out panels. Both fits used all 4,765 covered training decisions and the same 16 candidates from the released drafter. The net counts below subtract previously correct choices lost from previously wrong choices recovered.
+
+| Prompts | Conditioned recoveries / losses | Conditioned net | Static net | Same fitted weights with context zeroed, net | High-gap recoveries / misses, conditioned |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Training, 96 | 204 / 16 | +188 | +10 | −11 | 44 / 647 |
+| Earlier panel, 36 | 12 / 18 | −6 | +2 | −4 | 1 / 196 |
+| Earlier panel, 24 | 17 / 19 | −2 | −3 | −2 | 0 / 206 |
+| New panel, 16 | 12 / 15 | −3 | −2 | 0 | 0 / 131 |
+
+The conditioned selector increased conditional loss relative to the released selector on all three evaluation panels. Keep the released width-16 model. A training-only four-fold check (72 training and 24 held-out prompts per fold) found 82 recoveries and 92 losses at penalty 1. Increasing the penalty to 10 reduced these to 9 and 13, and high-gap recoveries fell from four to zero. Stronger regularization reduced the number of changes without producing a net gain. These FP32 comparisons on released verifier paths measure generalization of the selector. The study did not advance to BF16 export or live speed qualification. [Protocol and commands](selector-evolution.md#context-conditioned-channel-gains) · [Full results and capture identities](selector-conditioned-results.json)
