@@ -1,0 +1,1440 @@
+{
+  "hardware": "RTX PRO 6000 Blackwell Server Edition, 600 W limit, batch one",
+  "driver": "595.112.07",
+  "cuda_compiler": "13.2.86",
+  "torch": "2.14.1+cu130",
+  "sglang_revision": "cd1dc2840977f9a39c731442f09fcee9cabd2225",
+  "sglang_distribution": "0.5.24.dev1+gcd1dc28",
+  "scope": "Stable target, context limit 1024. Frozen 16-prompt speed/384-token quality and separate 24/36-prompt combined W4A16+FP8 comparison. Paired prompt intervals condition on the recorded launches.",
+  "plans": {
+    "evolution-panel": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61",
+    "ranked-head-confirmation": "3135a5818b349a620fa619ba3420f726aaf7801d9b9e13846893d622cbc054d4",
+    "ranked-head-holdout": "acf9e788230755b2f9461269918b5f589bf18ae556955bf363bc82fd4efdf062"
+  },
+  "evolution": {
+    "metrics": {
+      "direct": {
+        "tps": 146.40263901566365,
+        "tps_by_pass": [
+          146.18408634246137,
+          146.62184616214827
+        ],
+        "rounds": 0,
+        "tokens": 2342,
+        "matches_to_direct": 32,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            0,
+            0
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      },
+      "public": {
+        "tps": 315.9085627214886,
+        "tps_by_pass": [
+          315.2792549518807,
+          316.54038775367627
+        ],
+        "rounds": 496,
+        "tokens": 2342,
+        "matches_to_direct": 20,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            1,
+            1
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      },
+      "fp8": {
+        "tps": 323.88762142725676,
+        "tps_by_pass": [
+          326.221822046882,
+          321.5865870998726
+        ],
+        "rounds": 496,
+        "tokens": 2342,
+        "matches_to_direct": 20,
+        "requests": 32,
+        "task_passes": {
+          "coding": [
+            1,
+            1
+          ],
+          "math": [
+            0,
+            0
+          ],
+          "multilingual": [
+            2,
+            2
+          ],
+          "tool_json": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "comparisons": {
+      "fp8": {
+        "direct": {
+          "gain_pct": 121.23072617058766,
+          "ci95_pct": [
+            112.16146991686863,
+            131.13787151595113
+          ]
+        },
+        "public": {
+          "gain_pct": 2.5257494247798107,
+          "ci95_pct": [
+            1.5177730140446177,
+            3.439548103194644
+          ]
+        }
+      }
+    },
+    "development_screen": {
+      "fp8": {
+        "speed_pass": false,
+        "scored_quality_pass": true,
+        "screen_pass": false
+      }
+    },
+    "quality_at_384_tokens": {
+      "direct": {
+        "task_passes": {
+          "coding": 4,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      },
+      "public": {
+        "task_passes": {
+          "coding": 2,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      },
+      "fp8": {
+        "task_passes": {
+          "coding": 2,
+          "math": 1,
+          "multilingual": 2,
+          "tool_json": 1
+        },
+        "at_token_cap": {
+          "coding": 0,
+          "math": 0,
+          "multilingual": 0,
+          "tool_json": 0
+        }
+      }
+    },
+    "followup_quality_matches_or_exceeds_direct": {
+      "public": false,
+      "fp8": false
+    },
+    "input_sha256": {
+      "direct-0.json": "7bdeac1e49c6dbe95a323f0633aa303f3a1413a0eddfe1b3a821946b174fca98",
+      "stock-1.json": "de0280756cf94237f3d72ecfd7d5b5ca56e44a90fdea4a3a1766771f12497d66",
+      "ranked-2.json": "92b89319b5051b6028c1cc8b2d28eea27a9706f2ef993f43eb5978b451b0c4ad",
+      "ranked-3.json": "3dad084d77d1138c8c28aa279cd9eb5eb588432784d9b7b7b4f21ba7b264086d",
+      "stock-4.json": "2f82c313ee857ccf67fd6a55e6cd55203423a420e96e32d11c04dc99f1dee92a",
+      "direct-5.json": "08ba58652e44f41fefaf0b53fc4010cd0c96d9d8b925338f8c7e253cd2f7e128"
+    },
+    "quality_input_sha256": {
+      "direct-0.json": "e85da61f1a3e6a5ac32ccd38678cdc6877c1a9ee8efe1caa5c025b942dbe292d",
+      "stock-1.json": "3abc42cef007deabde20148402165c711071a7c8011b6a837428ec70e7163bc3",
+      "ranked-2.json": "876d61cea1085595c9391645b755019084ec313e31381603fae9040cc237e57f"
+    },
+    "prompt_observations": [
+      {
+        "id": "coding-1",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              633813696,
+              636858780
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              257495172,
+              259477532
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              251068443,
+              251438743
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              18,
+              18
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-1",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638311168,
+              640049632
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              290736138,
+              297114005
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              282153473,
+              283139085
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-1",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              232623641,
+              233973186
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              141442844,
+              140748891
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              7,
+              7
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              136537136,
+              135730480
+            ],
+            "tokens": [
+              29,
+              29
+            ],
+            "rounds": [
+              7,
+              7
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-1",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              324550748,
+              321535196
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              130351619,
+              124234996
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              126715423,
+              125529354
+            ],
+            "tokens": [
+              44,
+              44
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-2",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638686415,
+              638241171
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              291134749,
+              287564827
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              278209656,
+              278822184
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-2",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              637691509,
+              637843240
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              320494991,
+              318570729
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              23,
+              23
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              297163519,
+              302393653
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              23,
+              23
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-2",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638769288,
+              637563175
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              393601944,
+              396688296
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              31,
+              31
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              376160159,
+              377953527
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              31,
+              31
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-2",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              257117315,
+              254800367
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              131511779,
+              130567153
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              132129020,
+              128192413
+            ],
+            "tokens": [
+              33,
+              33
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-3",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              640120783,
+              636154897
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              268319962,
+              267085562
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              266439554,
+              263614775
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-3",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              637956973,
+              637586479
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              289471663,
+              286443024
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              281731508,
+              286317667
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              21,
+              21
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-3",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              202422519,
+              203728742
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              110636879,
+              107397991
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              4,
+              4
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              107132116,
+              115603327
+            ],
+            "tokens": [
+              24,
+              24
+            ],
+            "rounds": [
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-3",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              337877317,
+              327318861
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              130209308,
+              130042526
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              126392495,
+              142251889
+            ],
+            "tokens": [
+              45,
+              45
+            ],
+            "rounds": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "id": "coding-4",
+        "domain": "coding",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638840614,
+              635773131
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              279608279,
+              277982319
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              20,
+              20
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              270052691,
+              285259138
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              20,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "id": "math-4",
+        "domain": "math",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              637484191,
+              638466254
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              269745055,
+              267921521
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              260425677,
+              261538938
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              19,
+              19
+            ]
+          }
+        }
+      },
+      {
+        "id": "multilingual-4",
+        "domain": "multilingual",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              276011573,
+              272989355
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              171312511,
+              170630697
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              10,
+              10
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              167760862,
+              170068193
+            ],
+            "tokens": [
+              36,
+              36
+            ],
+            "rounds": [
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "id": "tool_json-4",
+        "domain": "tool_json",
+        "lanes": {
+          "direct": {
+            "elapsed_ns": [
+              638170099,
+              633649082
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              null,
+              null
+            ]
+          },
+          "public": {
+            "elapsed_ns": [
+              238094727,
+              236899886
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              16,
+              16
+            ]
+          },
+          "fp8": {
+            "elapsed_ns": [
+              229510328,
+              233467656
+            ],
+            "tokens": [
+              96,
+              96
+            ],
+            "rounds": [
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ],
+    "plan_sha256": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61"
+  },
+  "combined": {
+    "ranked-head-holdout": {
+      "natural": {
+        "gain_percent": 3.5541589957309716,
+        "prompt_bootstrap_95_percent": [
+          1.0296953644141515,
+          6.060567683923179
+        ],
+        "metrics": {
+          "ranked": {
+            "tokens": 7070,
+            "tps": 288.37191197870067,
+            "rounds": 1984,
+            "tokens_per_round": 3.563508064516129,
+            "equal_streams_across_launches": 36,
+            "exact_direct_matches": 30,
+            "requests": 72
+          },
+          "stock": {
+            "tokens": 7050,
+            "tps": 278.47448598427496,
+            "rounds": 1960,
+            "tokens_per_round": 3.5969387755102042,
+            "equal_streams_across_launches": 36,
+            "exact_direct_matches": 28,
+            "requests": 72
+          }
+        },
+        "gain_by_launch_pair_percent": [
+          3.095880546304919,
+          4.013858698271111
+        ]
+      },
+      "fixed64": {
+        "gain_percent": 3.471288516180593,
+        "prompt_bootstrap_95_percent": [
+          -0.9877805620138513,
+          8.112283709366764
+        ],
+        "metrics": {
+          "ranked": {
+            "tokens": 4608,
+            "tps": 248.74323520889408,
+            "rounds": 1380,
+            "tokens_per_round": 3.3391304347826085,
+            "equal_streams_across_launches": 36,
+            "exact_direct_matches": 32,
+            "requests": 72
+          },
+          "stock": {
+            "tokens": 4608,
+            "tps": 240.39831607006246,
+            "rounds": 1374,
+            "tokens_per_round": 3.353711790393013,
+            "equal_streams_across_launches": 36,
+            "exact_direct_matches": 32,
+            "requests": 72
+          }
+        },
+        "gain_by_launch_pair_percent": [
+          3.5890304831792896,
+          3.3537813550934104
+        ]
+      }
+    },
+    "ranked-head-confirmation": {
+      "natural": {
+        "gain_percent": 8.700324891884105,
+        "prompt_bootstrap_95_percent": [
+          6.799216821197174,
+          10.857425330154214
+        ],
+        "metrics": {
+          "ranked": {
+            "tokens": 4104,
+            "tps": 317.47049082817796,
+            "rounds": 970,
+            "tokens_per_round": 4.2309278350515465,
+            "equal_streams_across_launches": 24,
+            "exact_direct_matches": 22,
+            "requests": 48
+          },
+          "stock": {
+            "tokens": 4182,
+            "tps": 292.06029618029345,
+            "rounds": 1062,
+            "tokens_per_round": 3.937853107344633,
+            "equal_streams_across_launches": 24,
+            "exact_direct_matches": 24,
+            "requests": 48
+          }
+        },
+        "gain_by_launch_pair_percent": [
+          8.779582078261438,
+          8.6212951798458
+        ]
+      },
+      "fixed64": {
+        "gain_percent": 6.345246892881828,
+        "prompt_bootstrap_95_percent": [
+          3.4538621148398896,
+          9.326811387153345
+        ],
+        "metrics": {
+          "ranked": {
+            "tokens": 3072,
+            "tps": 253.6163588381985,
+            "rounds": 898,
+            "tokens_per_round": 3.420935412026726,
+            "equal_streams_across_launches": 24,
+            "exact_direct_matches": 24,
+            "requests": 48
+          },
+          "stock": {
+            "tokens": 3072,
+            "tps": 238.48396261062626,
+            "rounds": 928,
+            "tokens_per_round": 3.310344827586207,
+            "equal_streams_across_launches": 24,
+            "exact_direct_matches": 24,
+            "requests": 48
+          }
+        },
+        "gain_by_launch_pair_percent": [
+          6.313945457352932,
+          6.376432662530029
+        ]
+      }
+    }
+  },
+  "natural_task_counts": {
+    "combined": {
+      "ranked-head-confirmation": {
+        "ranked-0-combined/ranked": {
+          "coding": [
+            1,
+            8
+          ],
+          "math": [
+            3,
+            8
+          ],
+          "chat": [
+            2,
+            2
+          ]
+        },
+        "stock-1-combined/stock": {
+          "coding": [
+            1,
+            8
+          ],
+          "math": [
+            3,
+            8
+          ],
+          "chat": [
+            2,
+            2
+          ]
+        },
+        "stock-2-combined/stock": {
+          "math": [
+            3,
+            8
+          ],
+          "coding": [
+            1,
+            8
+          ],
+          "chat": [
+            2,
+            2
+          ]
+        },
+        "ranked-3-combined/ranked": {
+          "math": [
+            3,
+            8
+          ],
+          "chat": [
+            2,
+            2
+          ],
+          "coding": [
+            1,
+            8
+          ]
+        }
+      },
+      "ranked-head-holdout": {
+        "ranked-0-combined/ranked": {
+          "coding": [
+            1,
+            12
+          ],
+          "math": [
+            6,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ]
+        },
+        "stock-1-combined/stock": {
+          "math": [
+            7,
+            12
+          ],
+          "coding": [
+            1,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ]
+        },
+        "stock-2-combined/stock": {
+          "math": [
+            7,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ],
+          "coding": [
+            1,
+            12
+          ]
+        },
+        "ranked-3-combined/ranked": {
+          "coding": [
+            1,
+            12
+          ],
+          "math": [
+            6,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "direct": {
+      "ranked-head-confirmation": {
+        "direct-0-stable/direct": {
+          "chat": [
+            2,
+            2
+          ],
+          "math": [
+            3,
+            8
+          ],
+          "coding": [
+            1,
+            8
+          ]
+        },
+        "direct-1-stable/direct": {
+          "math": [
+            3,
+            8
+          ],
+          "coding": [
+            1,
+            8
+          ],
+          "chat": [
+            2,
+            2
+          ]
+        }
+      },
+      "ranked-head-holdout": {
+        "direct-0-stable/direct": {
+          "coding": [
+            1,
+            12
+          ],
+          "math": [
+            6,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ]
+        },
+        "direct-1-stable/direct": {
+          "math": [
+            6,
+            12
+          ],
+          "coding": [
+            1,
+            12
+          ],
+          "chat": [
+            3,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "combined_launches": {
+    "ranked-0-combined": {
+      "rows_sha256": "e2c59ef8b900d29e4e3ad12af3a432f38b263d7722897c89599c7a1d33440635",
+      "logged_draft_load_GB": 1.04
+    },
+    "stock-1-combined": {
+      "rows_sha256": "fc93667eaed2448b8a9c1174673994e57e47e09249f06003cbc1fe5b2e7acf84",
+      "logged_draft_load_GB": 1.28
+    },
+    "stock-2-combined": {
+      "rows_sha256": "5654beb8c87195ab8a4492c740c17562bc4e4f92173b9417807cc6971b65b8ae",
+      "logged_draft_load_GB": 1.28
+    },
+    "ranked-3-combined": {
+      "rows_sha256": "bd0755856b5fe21ea3460bce586b77c20edbbaaf1919945715a6887ca2dc33dd",
+      "logged_draft_load_GB": 1.04
+    }
+  },
+  "direct_control_sha256": {
+    "direct-0-stable": "959e8d00ecd8af311f9218934b56e1c7c40fbbaeb1530daa1509477f004dfc1d",
+    "direct-1-stable": "18ebbd53c7c1053220b4449d7705232eb50a1e180dbcad3cba21d08073296d11"
+  },
+  "combined_natural_totals_by_domain": {
+    "ranked-head-holdout": {
+      "chat": {
+        "ranked": {
+          "tokens": 1192,
+          "elapsed_ns": 5718094367,
+          "verification_rounds": 500
+        },
+        "stock": {
+          "tokens": 1218,
+          "elapsed_ns": 6093683220,
+          "verification_rounds": 512
+        }
+      },
+      "coding": {
+        "ranked": {
+          "tokens": 2512,
+          "elapsed_ns": 6091922137,
+          "verification_rounds": 436
+        },
+        "stock": {
+          "tokens": 2512,
+          "elapsed_ns": 6378920566,
+          "verification_rounds": 444
+        }
+      },
+      "multilingual": {
+        "ranked": {
+          "tokens": 1068,
+          "elapsed_ns": 6593299289,
+          "verification_rounds": 600
+        },
+        "stock": {
+          "tokens": 1036,
+          "elapsed_ns": 6615463822,
+          "verification_rounds": 568
+        }
+      },
+      "math": {
+        "ranked": {
+          "tokens": 2298,
+          "elapsed_ns": 6113635083,
+          "verification_rounds": 448
+        },
+        "stock": {
+          "tokens": 2284,
+          "elapsed_ns": 6228434818,
+          "verification_rounds": 436
+        }
+      }
+    },
+    "ranked-head-confirmation": {
+      "coding": {
+        "ranked": {
+          "tokens": 1792,
+          "elapsed_ns": 3734628373,
+          "verification_rounds": 262
+        },
+        "stock": {
+          "tokens": 1792,
+          "elapsed_ns": 3992926016,
+          "verification_rounds": 274
+        }
+      },
+      "math": {
+        "ranked": {
+          "tokens": 1370,
+          "elapsed_ns": 4063322963,
+          "verification_rounds": 296
+        },
+        "stock": {
+          "tokens": 1368,
+          "elapsed_ns": 4309846966,
+          "verification_rounds": 306
+        }
+      },
+      "chat": {
+        "ranked": {
+          "tokens": 570,
+          "elapsed_ns": 2782032004,
+          "verification_rounds": 226
+        },
+        "stock": {
+          "tokens": 580,
+          "elapsed_ns": 2903575779,
+          "verification_rounds": 230
+        }
+      },
+      "multilingual": {
+        "ranked": {
+          "tokens": 372,
+          "elapsed_ns": 2347202394,
+          "verification_rounds": 186
+        },
+        "stock": {
+          "tokens": 442,
+          "elapsed_ns": 3112612271,
+          "verification_rounds": 252
+        }
+      }
+    }
+  },
+  "direct_totals_by_panel_and_mode": {
+    "ranked-head-holdout": {
+      "natural": {
+        "tokens": 7112,
+        "elapsed_ns": 47788143533,
+        "tokens_per_second": 148.82352554852488
+      },
+      "fixed64": {
+        "tokens": 4608,
+        "elapsed_ns": 32737790739,
+        "tokens_per_second": 140.75476371441778
+      }
+    },
+    "ranked-head-confirmation": {
+      "fixed64": {
+        "tokens": 3072,
+        "elapsed_ns": 21866680286,
+        "tokens_per_second": 140.48771737732994
+      },
+      "natural": {
+        "tokens": 4128,
+        "elapsed_ns": 28194193329,
+        "tokens_per_second": 146.41312669705005
+      }
+    }
+  },
+  "comparison_to_archived_stable_w4a16_bf16_nomination": [
+    {
+      "repeat": 0,
+      "prior_stable_w4a16_sha256": "d50ef8d93df040185091b8075417e0ba44a66d06658d0e718c69c4c80c44e92c",
+      "responses": 120,
+      "identical_output_ids": 120,
+      "identical_verification_counts": 120
+    },
+    {
+      "repeat": 3,
+      "prior_stable_w4a16_sha256": "b05831ea563434b3474f87654ae277fa9bf88ab613b814dcbec6c43b8e4a1404",
+      "responses": 120,
+      "identical_output_ids": 120,
+      "identical_verification_counts": 120
+    }
+  ]
+}

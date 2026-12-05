@@ -137,7 +137,7 @@ python "$BENCH/stable/analyze_heads.py" ./cuda-four-heads \
 
 The weight-only experiment packs all 15 gate, up and down projection matrices in the public drafter's five MLPs using AX Quant W4A16. The learned readout uses BF16 nomination in this experiment. The safetensors file shrank from 790,326,352 to 519,011,720 bytes (34.33%). Conversion on two hosts produced the same SHA-256, `9fdd116be15fa7caf7e6d0aa813147a770ad3f437ff642e27b5de42a8fe5bd49`. The target pack is identical between arms.
 
-On the stable target, W4A16 served 314.26 vs 291.39 tokens/s on the 24 natural-stop prompts (+7.85%, 95% interval +5.52% to +10.52%). On the 36-prompt panel it served 285.09 vs 278.13 (+2.50%, −0.01% to +5.01%). The fixed-64 differences were +5.04% (+2.05% to +8.11%) and +2.43% (−2.19% to +7.24%). All its outputs repeated. Its holdout math score was 6/12, compared with public's 7/12 and direct's 6/12. On the original target its natural-stop gains were +3.19% and +7.80%, with a one-answer change between repeats on each math panel. These results support W4A16 as a smaller optional draft artifact. The benchmark pairs W4A16 weights with BF16 nomination. Combining W4A16 and FP8 nomination remains unmeasured.
+On the stable target, W4A16 served 314.26 vs 291.39 tokens/s on the 24 natural-stop prompts (+7.85%, 95% interval +5.52% to +10.52%). On the 36-prompt panel it served 285.09 vs 278.13 (+2.50%, −0.01% to +5.01%). The fixed-64 differences were +5.04% (+2.05% to +8.11%) and +2.43% (−2.19% to +7.24%). All its outputs repeated. Its holdout math score was 6/12, compared with public's 7/12 and direct's 6/12. On the original target its natural-stop gains were +3.19% and +7.80%, with a one-answer change between repeats on each math panel. These results support W4A16 as a smaller optional draft artifact. The benchmark pairs W4A16 weights with BF16 nomination. The combined W4A16 and FP8 experiment is reported below.
 
 Use AX Quant revision `cbdeb5c7fa0f439f7e6ebf5f17ec29ef4b8d5beb`. Set `AXQUANT` to that checkout. The runner requires the import hook in the converter's `draft_quant` directory for the pinned SGLang version. It verifies the draft artifact and the quantization method of every fused MLP.
 
@@ -158,7 +158,6 @@ Removing `--stable-target` reproduces the original-target experiment. Both exper
 
 For a standalone FP8 crossover, pass `--fp8-head` in place of `--quantized ./qwen35-w4a16`, choose a fresh output directory, and select `--variant fp8` when running `analyze_drafters.py`. Each Tendem server verifies the rank-512 FP8 activation marker. The public controls use the original full head. Score natural stops with the parent quality command and `bounded/quality.py --layout fp8`; `--layout stable` selects the four-head data and `--layout weightonly` selects the W4A16 data.
 
-
 ### W4A16 drafter with FP8 nomination
 
 Run the standalone comparison above with both `--quantized ./qwen35-w4a16` and `--fp8-head` and choose a new output directory. Use `--variant combined` in the analyzer and `--layout combined` in the task scorer. Keep the experimental hook on the server's Python path as for the weight-only run. The combined lane must report both its five W4A16 MLPs and its rank-512 FP8 readout. Each public control uses the pinned public weights and the stock head.
@@ -166,3 +165,21 @@ Run the standalone comparison above with both `--quantized ./qwen35-w4a16` and `
 Use the same stable target, 24- and 36-prompt plans, natural stopping and fixed-64 controls, and candidate–public–public–candidate order as the earlier standalone comparisons. Report both launch pairs and the paired interval for each panel. Compare the combined route with the public drafter on this host. Estimating the marginal contribution of either component requires a same-host component control.
 
 For two independent direct controls on the same host, run `stable/repeat_heads.py --direct-only` with the same target, parent, basis and two plans, and a fresh output directory. Pass this directory to the draft analyzer with `--stable-direct` to count exact output matches. Use the task scorer with `--layout direct` to score the direct answers.
+
+
+### Combined CUDA results on a second RTX PRO 6000
+
+The 16-prompt Evolution replication served 146.40 tokens/s with direct decoding, 315.91 with public DFlash2 and 323.89 with the FP8 head on public draft weights. FP8 gained 2.53% over public (paired 95% interval +1.52% to +3.44%). The previous host measured +3.25%. On the separate 384-token quality pass, direct passed 8/16 and both speculative routes passed 6/16. None reached the cap.
+
+| W4A16 draft with FP8 nomination | Combined tokens/s | Public tokens/s | Paired gain (95% interval) |
+| --- | ---: | ---: | ---: |
+| 24 prompts, natural | 317.47 | 292.06 | +8.70% (+6.80% to +10.86%) |
+| 36 prompts, natural | 288.37 | 278.47 | +3.55% (+1.03% to +6.06%) |
+| 24 prompts, fixed 64 | 253.62 | 238.48 | +6.35% (+3.45% to +9.33%) |
+| 36 prompts, fixed 64 | 248.74 | 240.40 | +3.47% (−0.99% to +8.11%) |
+
+On natural stops, verification rounds across the two launches fell from 1,062 to 970 on the 24 prompts and rose from 1,960 to 1,984 on the 36 prompts. The largest reversal was multilingual, from 66 fewer rounds on the 24-prompt panel to 32 more on the 36-prompt panel. These measurements cover a single request at a time and a 1,024-token context limit.
+
+In both launches the combined route matched the direct control's task counts on the graded coding, math and chat subsets of each panel. On the 36-prompt panel all three scored 1/12 on executable coding, and the combined route and direct scored 6/12 on math versus public's 7/12. The chat grader covered three explicit count constraints on this panel. The combined route matched direct token-for-token on 11/24 and 15/36 natural outputs per launch. Across both launches and stopping modes, its 240 output streams and verification counts also matched the archived stable W4A16 run with BF16 nomination. This cross-host comparison concerns output and round counts. The separate speed contribution of FP8 on the W4A16 draft still needs a same-host timing comparison.
+
+The SGLang drafter load line reported 1.04 GB for W4A16 and 1.28 GB for public before graph capture. Peak serving memory was not measured. The combined route remains opt-in. [Per-panel results, direct controls, code and math grades and artifact digests](combined-host-results.json)

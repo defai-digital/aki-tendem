@@ -594,6 +594,8 @@ On MLX, width 32 changed throughput by -0.49% (-1.05% to +0.05%) relative to wid
 
 On the stable CUDA target, FP8 gained +3.25% (+2.78% to +3.75%) against public DFlash2. It missed the 5% default-eligibility threshold. With 384 tokens available, the strict code-tracing checks passed on 4/4 direct responses and 2/4 responses from each drafter. Both missed draft responses contained the correct count in their explanation but did not end in the form accepted by the predeclared grader. Across all 16 cases, direct passed 8 and each speculative route passed 6. No response hit the extended cap. These are small, format-sensitive tasks, including single tool calls. Longer-context serving, concurrency, executable code, multi-step agents and independent hosts remain qualification work.
 
+A second RTX PRO 6000 measured 323.89 tokens/s for FP8, 315.91 for public and 146.40 for direct on this same panel. The gain over public was +2.53% (95% interval +1.52% to +3.44%). The 384-token task counts repeated at 8/16 direct and 6/16 for each draft route. [CUDA replication and combined-drafter measurements](../../../sglang/benchmarks/qwen4_35b/stable/README.md#combined-cuda-results-on-a-second-rtx-pro-6000)
+
 The buffered MLX CLI served four tokens from the same prompt in four configurations. It reported Evolution with the learned checkpoint, public when Evolution was missing, and direct when both were missing or their roles were swapped. All four outputs matched direct decoding token for token.
 
 ## Width-16 selector training result
