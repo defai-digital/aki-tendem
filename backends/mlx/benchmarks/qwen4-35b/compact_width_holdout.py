@@ -13,19 +13,7 @@ from multilingual_results import topic_sensitivity
 from native_pair import write
 
 
-def run(engine, target, bundle, candidate, screen, direct, output):
-    validate_bundle(target, bundle)
-    result = json.loads((screen / "summary.json").read_bytes())
-    protocol = json.loads((screen / "serving/protocol.json").read_bytes())
-    weight = digest(candidate / "mtp.safetensors")
-    if (
-        not result["passed"]
-        or result["fit"]["checkpoints"]["fitted"] != weight
-        or protocol["comparator_weights"].get(CANDIDATE) != weight
-        or result["serving"]["protocol_sha256"]
-        != digest(screen / "serving/protocol.json")
-    ):
-        raise ValueError("missing eligible 384-width screening result")
+def holdout_inputs(direct):
     study = json.loads((HERE / "multilingual-stock-results.json").read_bytes())[
         "raw_sha256"
     ]
@@ -46,6 +34,42 @@ def run(engine, target, bundle, candidate, screen, direct, output):
     holdout = {tuple(c["request"]["token_ids"]) for c in rows}
     if len(holdout) != 48 or not seen.isdisjoint(holdout):
         raise ValueError("holdout overlaps model fitting or screening")
+    return rows, ids, study
+
+
+def compare_topics(output, routes, rows, ids, baseline, candidate):
+    observations = [
+        {
+            "domain": row["domain"],
+            "id": row["id"],
+            "tokens": [len(v), len(v)],
+            "ns_by_pass_then_lane": [[], []],
+        }
+        for row, v in zip(rows, ids, strict=True)
+    ]
+    for arm in (baseline, candidate):
+        launches = [i for i, a in enumerate((*routes, *reversed(routes))) if a == arm]
+        for rep, i in enumerate(launches):
+            timed = json.loads((output / "serving" / f"{i}-{arm}.json").read_bytes())
+            for obs, row in zip(observations, timed, strict=True):
+                obs["ns_by_pass_then_lane"][rep].append(row["elapsed_ns"])
+    return topic_sensitivity(observations)
+
+
+def run(engine, target, bundle, candidate, screen, direct, output):
+    validate_bundle(target, bundle)
+    result = json.loads((screen / "summary.json").read_bytes())
+    protocol = json.loads((screen / "serving/protocol.json").read_bytes())
+    weight = digest(candidate / "mtp.safetensors")
+    if (
+        not result["passed"]
+        or result["fit"]["checkpoints"]["fitted"] != weight
+        or protocol["comparator_weights"].get(CANDIDATE) != weight
+        or result["serving"]["protocol_sha256"]
+        != digest(screen / "serving/protocol.json")
+    ):
+        raise ValueError("missing eligible 384-width screening result")
+    rows, ids, study = holdout_inputs(direct)
     output.mkdir(exist_ok=True, parents=True)
     routes = ("direct", RELEASED, CANDIDATE, FULL)
     report = stage(
@@ -59,22 +83,7 @@ def run(engine, target, bundle, candidate, screen, direct, output):
         ids,
         digest(HERE / "compact-width-holdout.md"),
     )
-    observations = [
-        {
-            "domain": row["domain"],
-            "id": row["id"],
-            "tokens": [len(v), len(v)],
-            "ns_by_pass_then_lane": [[], []],
-        }
-        for row, v in zip(rows, ids, strict=True)
-    ]
-    for arm in (RELEASED, CANDIDATE):
-        launches = [i for i, a in enumerate((*routes, *reversed(routes))) if a == arm]
-        for rep, i in enumerate(launches):
-            timed = json.loads((output / "serving" / f"{i}-{arm}.json").read_bytes())
-            for obs, row in zip(observations, timed, strict=True):
-                obs["ns_by_pass_then_lane"][rep].append(row["elapsed_ns"])
-    sensitivity = topic_sensitivity(observations)
+    sensitivity = compare_topics(output, routes, rows, ids, RELEASED, CANDIDATE)
     panel = report["panels"]["multilingual-48"]
     x, y = (panel["arms"][a]["tps_by_launch"] for a in (CANDIDATE, RELEASED))
     replicated = (

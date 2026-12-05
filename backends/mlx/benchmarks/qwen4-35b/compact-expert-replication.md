@@ -1,0 +1,5 @@
+# Independent check of resident affine8 draft experts
+
+If the packed 384-width model passes the 24-request precision screen, run direct, released BF16 256, BF16 384 and affine8 384 on the frozen 48-request multilingual panel. Reverse launch and request order on the second pass. The prompts are disjoint from fitting and screening. The BF16 width results on this panel are already known. The affine8 result is unobserved when setting this protocol.
+
+Require the screened engine and checkpoint, the frozen direct stream, repeated proposal counters, and exact greedy outputs in both launches. Report the paired throughput comparison and the four-topic sensitivity for packed 384 against both released 256 and BF16 384. Count the speed benefit over 256 as replicated only if both launches favor packed 384 and both interval lower bounds exceed zero. Separately report whether the aggregate speed stays within 1% of BF16 384 and compare with direct. Treat the result as research on this host. A lower resident expert payload does not qualify the startup peak or on-disk bundle.
