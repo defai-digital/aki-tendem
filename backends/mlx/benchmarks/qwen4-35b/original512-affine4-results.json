@@ -1,0 +1,806 @@
+{
+  "sidecar_archive_sha256": "a44733fd0d04395d05adb5c62c4532a852f3c1030f531fee9146eaaa8d39f99c",
+  "measurements_archive_sha256": "f4940078204173c8f0489e4b201ca2afc19a632bc82cd8519f7f9013a29ee252",
+  "serving": {
+    "engine": "e970fb79932b62218a18a9a05b5683475b53cc5fc4d3dd4a80f984e0b498ced1",
+    "alternate_binaries": {},
+    "launch_order": [
+      "direct",
+      "compact-width384-prepacked",
+      "original512-prepacked",
+      "original512-affine4",
+      "original512-affine4",
+      "original512-prepacked",
+      "compact-width384-prepacked",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25424412672,
+        25424363520
+      ],
+      "compact-width384-prepacked": [
+        25424461824,
+        25424314368
+      ],
+      "original512-prepacked": [
+        25424330752,
+        25424707584
+      ],
+      "original512-affine4": [
+        25424805888,
+        25424740352
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        22698507864,
+        22860873304
+      ],
+      "compact-width384-prepacked": [
+        24303976744,
+        24444666200
+      ],
+      "original512-prepacked": [
+        24658477568,
+        24799412592
+      ],
+      "original512-affine4": [
+        23987077344,
+        24127963384
+      ]
+    },
+    "panels": {
+      "distinct": {
+        "prompts": 12,
+        "direct_stream_sha256": "aba74a2f2f706e330d79e61e4975d973a1f8b4d692db75fbedc293ff0097d44d",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 48.5117871864437,
+            "tps_by_launch": [
+              48.24381124040346,
+              48.782756769060164
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              1973.6678955,
+              2074.0880375
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ]
+          },
+          "compact-width384-prepacked": {
+            "tokens_per_second": 45.97077890719452,
+            "tps_by_launch": [
+              46.018473223988494,
+              45.92318335042231
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              2063.4958335,
+              2260.3999286499998
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                411,
+                411
+              ],
+              "accepted_verify_us": [
+                12198017,
+                12223764
+              ],
+              "draft_us": [
+                1361101,
+                1349906
+              ],
+              "proposed": [
+                721,
+                721
+              ],
+              "rejected_verify_us": [
+                7666540,
+                7688359
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                729,
+                729
+              ],
+              "verify_us": [
+                20008499,
+                20056682
+              ]
+            }
+          },
+          "original512-prepacked": {
+            "tokens_per_second": 47.403897388751425,
+            "tps_by_launch": [
+              47.44099167414443,
+              47.36686106635255
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              2005.1679995,
+              2164.1479732
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                445,
+                445
+              ],
+              "accepted_verify_us": [
+                13175001,
+                13219254
+              ],
+              "draft_us": [
+                1304651,
+                1318621
+              ],
+              "proposed": [
+                685,
+                685
+              ],
+              "rejected_verify_us": [
+                5933245,
+                5944565
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                695,
+                695
+              ],
+              "verify_us": [
+                19289315,
+                19344255
+              ]
+            }
+          },
+          "original512-affine4": {
+            "tokens_per_second": 46.9962371132623,
+            "tps_by_launch": [
+              46.990501745066375,
+              47.00197388167583
+            ],
+            "tokens_by_launch": [
+              1152,
+              1152
+            ],
+            "p50_p95_request_ms": [
+              1993.4775,
+              2210.36215365
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              12,
+              12
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                437,
+                437
+              ],
+              "accepted_verify_us": [
+                12980236,
+                13010140
+              ],
+              "draft_us": [
+                1312058,
+                1303164
+              ],
+              "proposed": [
+                693,
+                693
+              ],
+              "rejected_verify_us": [
+                6374664,
+                6343854
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                703,
+                703
+              ],
+              "verify_us": [
+                19535357,
+                19535052
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_original512-prepacked": {
+            "pct": -0.8599720654737908,
+            "paired_95_pct": [
+              -1.778432098967093,
+              0.010739840425732903
+            ]
+          },
+          "original512-affine4_vs_compact-width384-prepacked": {
+            "pct": 2.230673985615894,
+            "paired_95_pct": [
+              0.3354183697093782,
+              4.368075455098846
+            ]
+          },
+          "original512-affine4_vs_direct": {
+            "pct": -3.1240862501246025,
+            "paired_95_pct": [
+              -6.058153365537121,
+              -0.26469700583791184
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "34be9a0ec63f11dddc6e84a51391903e59bd42c19804fd5c88f995ca468b2322",
+      "1-compact-width384-prepacked.json": "c9ab42112f823ec37fa7c7c937ec165acc63c347913c8a188d4fabd3bf45ae23",
+      "2-original512-prepacked.json": "1def2cd72984ec94c3e44c2a2ac2e1481e4daba237e2d64bed80ab9487dee06b",
+      "3-original512-affine4.json": "95fbedbbea2ff558f075b27db01eef82658ef4ab036e97a52f94e876686e786f",
+      "4-original512-affine4.json": "100d5a47795f65202fc462a46d4f15c33d576926cf0184755db81aea74930813",
+      "5-original512-prepacked.json": "332decf938177c6a5c3f625d783bff92568ed422ea57c0b414440d8158f9c0b4",
+      "6-compact-width384-prepacked.json": "57b32f5cb255855affefbb0f6837f7b08c59bf91a68ea34e32e0769260809e80",
+      "7-direct.json": "c1a606a98b76c45dd58acda10ca18cd871d2d0e37a91624c227be226f69e21df",
+      "plan.json": "9f7482bdbd02815a8d477deeba485146b6783bf28bb430444fefdcc748bb8b35"
+    }
+  },
+  "workflow": {
+    "engine": "e970fb79932b62218a18a9a05b5683475b53cc5fc4d3dd4a80f984e0b498ced1",
+    "alternate_binaries": {},
+    "launch_order": [
+      "direct",
+      "compact-width384-prepacked",
+      "original512-prepacked",
+      "original512-affine4",
+      "original512-affine4",
+      "original512-prepacked",
+      "compact-width384-prepacked",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25424543744,
+        25424936960
+      ],
+      "compact-width384-prepacked": [
+        25424117760,
+        25424478208
+      ],
+      "original512-prepacked": [
+        25424445440,
+        25424592896
+      ],
+      "original512-affine4": [
+        25424101376,
+        25424429056
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        24690884256,
+        24625250240
+      ],
+      "compact-width384-prepacked": [
+        26351337696,
+        26297385376
+      ],
+      "original512-prepacked": [
+        26710114792,
+        26656244272
+      ],
+      "original512-affine4": [
+        26038567280,
+        25979191544
+      ]
+    },
+    "panels": {
+      "workflow": {
+        "prompts": 18,
+        "direct_stream_sha256": "b024f1c9dbff4e2c4062c78af2dfa954f9cc166548c4a3a18040c191cf74fdc7",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 39.80178366784621,
+            "tps_by_launch": [
+              39.85975407947334,
+              39.74398163097826
+            ],
+            "tokens_by_launch": [
+              894,
+              894
+            ],
+            "p50_p95_request_ms": [
+              930.535208,
+              2046.43235425
+            ],
+            "exact_direct": [
+              18,
+              18
+            ],
+            "at_cap": [
+              5,
+              5
+            ]
+          },
+          "compact-width384-prepacked": {
+            "tokens_per_second": 41.404395769578805,
+            "tps_by_launch": [
+              41.25954673689978,
+              41.55026542230076
+            ],
+            "tokens_by_launch": [
+              894,
+              894
+            ],
+            "p50_p95_request_ms": [
+              902.8951245000001,
+              1969.63007275
+            ],
+            "exact_direct": [
+              18,
+              18
+            ],
+            "at_cap": [
+              5,
+              5
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                420,
+                420
+              ],
+              "accepted_verify_us": [
+                12640705,
+                12494122
+              ],
+              "draft_us": [
+                964240,
+                958533
+              ],
+              "proposed": [
+                468,
+                468
+              ],
+              "rejected_verify_us": [
+                1197714,
+                1194661
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                469,
+                469
+              ],
+              "verify_us": [
+                13856532,
+                13706856
+              ]
+            }
+          },
+          "original512-prepacked": {
+            "tokens_per_second": 41.56759692413688,
+            "tps_by_launch": [
+              41.72780203909514,
+              41.408617252001164
+            ],
+            "tokens_by_launch": [
+              894,
+              894
+            ],
+            "p50_p95_request_ms": [
+              903.107979,
+              1964.5943335
+            ],
+            "exact_direct": [
+              18,
+              18
+            ],
+            "at_cap": [
+              5,
+              5
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                421,
+                421
+              ],
+              "accepted_verify_us": [
+                12465340,
+                12578788
+              ],
+              "draft_us": [
+                957875,
+                976945
+              ],
+              "proposed": [
+                467,
+                467
+              ],
+              "rejected_verify_us": [
+                1143069,
+                1146184
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                468,
+                468
+              ],
+              "verify_us": [
+                13626340,
+                13743427
+              ]
+            }
+          },
+          "original512-affine4": {
+            "tokens_per_second": 41.34317704531645,
+            "tps_by_launch": [
+              41.53785675069836,
+              41.150313677540936
+            ],
+            "tokens_by_launch": [
+              894,
+              894
+            ],
+            "p50_p95_request_ms": [
+              898.698604,
+              1953.1792392500001
+            ],
+            "exact_direct": [
+              18,
+              18
+            ],
+            "at_cap": [
+              5,
+              5
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                419,
+                419
+              ],
+              "accepted_verify_us": [
+                12443448,
+                12598782
+              ],
+              "draft_us": [
+                955772,
+                967405
+              ],
+              "proposed": [
+                469,
+                469
+              ],
+              "rejected_verify_us": [
+                1253837,
+                1266254
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                470,
+                470
+              ],
+              "verify_us": [
+                13715227,
+                13883024
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_original512-prepacked": {
+            "pct": -0.5398913948044815,
+            "paired_95_pct": [
+              -1.581530133906151,
+              0.2966249148820415
+            ]
+          },
+          "original512-affine4_vs_compact-width384-prepacked": {
+            "pct": -0.14785561562845606,
+            "paired_95_pct": [
+              -1.5242550952588985,
+              0.925068469919495
+            ]
+          },
+          "original512-affine4_vs_direct": {
+            "pct": 3.872674125193676,
+            "paired_95_pct": [
+              2.356290772938762,
+              5.041361564136672
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "abc17b2b05033b8e11515a2fd47d896ff75ab06d0b38977f4998c9eee1ea459e",
+      "1-compact-width384-prepacked.json": "a3200a76eacca139aadb87ca53dbb36b6b0ef3688ab0a5f9b0123f2f08d5f60f",
+      "2-original512-prepacked.json": "cc0ebfd0bf04cae65372aeb4038a1e4c2d7d08e80ef1a19dfd83d62a0ee6198a",
+      "3-original512-affine4.json": "86e617953aef3ae0be39d208b0696ee9e1f4154e5f80a389011618f959c56c11",
+      "4-original512-affine4.json": "513bd7c17501a88455ff4c868f1f8dfbba576d0e8732249ec2bb1f39b10e95aa",
+      "5-original512-prepacked.json": "f18fef54a0b7d65919cefbe946cbbb0d84a0e6dbb5fb18452650d133f467a2da",
+      "6-compact-width384-prepacked.json": "2bba1a52c3b991fbc39d9ffe34fa7b2b718b63673857ef25d19a3c573d26fe2e",
+      "7-direct.json": "3df139da040b5e18f05a1aea1a74fc10a8c6159748c7493bcc1c0a3a945b726a",
+      "plan.json": "a1a2514d4ed173b5474375ece6a10d122cfe92e8207047884837e6269c0138c7"
+    }
+  },
+  "admission": {
+    "weight": "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a",
+    "bytes": 559625800,
+    "unchanged_dense_tensors": 29,
+    "rejected": [
+      "four-bit bundle on eight-bit route",
+      "eight-bit bundle on four-bit route",
+      "wrong fit",
+      "wrong ranked_channels",
+      "wrong source_sha256",
+      "wrong schema",
+      "wrong sha256",
+      "changed payload"
+    ]
+  },
+  "deployment": {
+    "engine": "9b9e617699f90006e58c612e6b794ce0f3f9442527dac8436425abcdd57efb3c",
+    "weights": "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a",
+    "cases": {
+      "native": {
+        "route": "mtp-512-affine4",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ],
+        "counts": {
+          "rounds": 8,
+          "accepted": 7,
+          "proposed": 8
+        }
+      },
+      "one_token": {
+        "route": "mtp-512-affine4",
+        "token_ids": [
+          550
+        ],
+        "counts": {
+          "rounds": 0,
+          "accepted": 0,
+          "proposed": 0
+        }
+      },
+      "two_tokens": {
+        "route": "mtp-512-affine4",
+        "token_ids": [
+          550,
+          14392
+        ],
+        "counts": {
+          "rounds": 1,
+          "accepted": 0,
+          "proposed": 0
+        }
+      },
+      "explicit_batched": {
+        "route": "mtp-512-affine4",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ],
+        "counts": {
+          "rounds": 8,
+          "accepted": 7,
+          "proposed": 8
+        }
+      },
+      "explicit_canonical": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "missing_native": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "public_fallback": {
+        "route": "public",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "missing_both": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "wrong_weight_bytes": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "wrong_fit": {
+        "route": "direct",
+        "token_ids": [
+          550,
+          14392,
+          13909,
+          28253,
+          271,
+          16,
+          13,
+          2972,
+          3367,
+          64700,
+          74988,
+          19,
+          11,
+          220,
+          24,
+          11
+        ]
+      },
+      "image": {
+        "route": "direct",
+        "token_ids": [
+          332,
+          8046
+        ]
+      }
+    },
+    "invalid_input_rejected": true
+  }
+}

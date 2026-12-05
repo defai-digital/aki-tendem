@@ -24,3 +24,5 @@ python "$BENCH/compact_packed_width_ranks.py" --engine "$BINS/qwen4_width_attrib
   --target "$TARGET" --fitted "$PACKED384" --original "$PACKED512" \
   --reference "$DISTINCT" --output "$WORK/packed-width-ranks"
 ```
+
+[Per-request first rejections and transition counts](compact-packed-width-ranks-results.json) · [Full prefix ranks](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.16/qwen4-35b-native-mtp-512-affine4-measurements.tar.gz)
