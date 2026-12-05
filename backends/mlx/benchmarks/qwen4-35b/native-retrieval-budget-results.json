@@ -1,0 +1,1369 @@
+{
+  "plan_sha256": "3d66c612ab5996d832cb77431e5959746520c97da81f24b41b957c96e3f9e742",
+  "weights_sha256": "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a",
+  "summary": {
+    "engine": "3b21f957be9d864a6f8e6f65e378bd43fa44ab6f101515e9b399ee894d97e4ca",
+    "alternate_binaries": {},
+    "launch_order": [
+      "direct",
+      "original512-affine4",
+      "original512-affine4",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25423773696,
+        25424822272
+      ],
+      "original512-affine4": [
+        25424412672,
+        25424347136
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        34426110152,
+        34378416304
+      ],
+      "original512-affine4": [
+        36830905120,
+        36829938440
+      ]
+    },
+    "panels": {
+      "cap-12": {
+        "prompts": 9,
+        "direct_stream_sha256": "30666706656912927c806e9835844bb294f9e0aa8d9d1be3b5e49f1a375acec5",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 14.761807472611466,
+            "tps_by_launch": [
+              14.781229252427641,
+              14.742436664273558
+            ],
+            "tokens_by_launch": [
+              108,
+              108
+            ],
+            "p50_p95_request_ms": [
+              803.7932505,
+              1149.0395724
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 15.013168231264759,
+            "tps_by_launch": [
+              15.031097493140908,
+              14.995281690879727
+            ],
+            "tokens_by_launch": [
+              108,
+              108
+            ],
+            "p50_p95_request_ms": [
+              787.1608125,
+              1138.9039518
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                45,
+                45
+              ],
+              "accepted_verify_us": [
+                1354416,
+                1367929
+              ],
+              "draft_us": [
+                94387,
+                97397
+              ],
+              "proposed": [
+                45,
+                45
+              ],
+              "rejected_verify_us": [
+                0,
+                0
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                54,
+                54
+              ],
+              "verify_us": [
+                1518345,
+                1532395
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_direct": {
+            "pct": 1.7027776518536708,
+            "paired_95_pct": [
+              1.21347217782386,
+              2.3617271966797304
+            ]
+          }
+        }
+      },
+      "cap-24": {
+        "prompts": 9,
+        "direct_stream_sha256": "40cded434cec6b22a33502aa2c4f6f02086790887fb20afcb1e7751be0b9421e",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 23.234806034004645,
+            "tps_by_launch": [
+              23.204909554760643,
+              23.264779648003078
+            ],
+            "tokens_by_launch": [
+              216,
+              216
+            ],
+            "p50_p95_request_ms": [
+              1017.4090835,
+              1365.5621061499999
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 24.158908463078276,
+            "tps_by_launch": [
+              24.18664791585739,
+              24.131232565674637
+            ],
+            "tokens_by_launch": [
+              216,
+              216
+            ],
+            "p50_p95_request_ms": [
+              983.2061249999999,
+              1331.59393135
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                99,
+                99
+              ],
+              "accepted_verify_us": [
+                2982296,
+                2981168
+              ],
+              "draft_us": [
+                206937,
+                207863
+              ],
+              "proposed": [
+                99,
+                99
+              ],
+              "rejected_verify_us": [
+                0,
+                0
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                108,
+                108
+              ],
+              "verify_us": [
+                3146838,
+                3145852
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_direct": {
+            "pct": 3.977233241031519,
+            "paired_95_pct": [
+              3.4089869213986823,
+              4.685474112730947
+            ]
+          }
+        }
+      },
+      "cap-4": {
+        "prompts": 9,
+        "direct_stream_sha256": "a15257d243242788be1808122237555b290093e5edbd38b31f5b07c1550b1572",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 5.984444787262626,
+            "tps_by_launch": [
+              5.97383113588563,
+              5.995096220121126
+            ],
+            "tokens_by_launch": [
+              36,
+              36
+            ],
+            "p50_p95_request_ms": [
+              655.382229,
+              1005.68431425
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 5.959259851262371,
+            "tps_by_launch": [
+              5.957019687945766,
+              5.961501700059242
+            ],
+            "tokens_by_launch": [
+              36,
+              36
+            ],
+            "p50_p95_request_ms": [
+              657.6995,
+              1009.9198089
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              9,
+              9
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                9,
+                9
+              ],
+              "accepted_verify_us": [
+                275426,
+                273761
+              ],
+              "draft_us": [
+                27758,
+                27514
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                0,
+                0
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                18,
+                18
+              ],
+              "verify_us": [
+                439415,
+                437955
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_direct": {
+            "pct": -0.4208399758964809,
+            "paired_95_pct": [
+              -0.5852929957222641,
+              -0.2810241057647489
+            ]
+          }
+        }
+      },
+      "cap-96": {
+        "prompts": 9,
+        "direct_stream_sha256": "8b7af8874db022932c10fa7f4989e9bb7e28ffef90cc1de631351d1cbe756d30",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 32.57785181111695,
+            "tps_by_launch": [
+              32.57645443915531,
+              32.5792493029647
+            ],
+            "tokens_by_launch": [
+              432,
+              432
+            ],
+            "p50_p95_request_ms": [
+              1445.537208,
+              1903.4645598
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 34.28382170855797,
+            "tps_by_launch": [
+              34.27845528686636,
+              34.28918981077987
+            ],
+            "tokens_by_launch": [
+              432,
+              432
+            ],
+            "p50_p95_request_ms": [
+              1371.829708,
+              1824.8101643500002
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                213,
+                213
+              ],
+              "accepted_verify_us": [
+                6420721,
+                6421207
+              ],
+              "draft_us": [
+                451612,
+                454982
+              ],
+              "proposed": [
+                219,
+                219
+              ],
+              "rejected_verify_us": [
+                149319,
+                150193
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                219,
+                219
+              ],
+              "verify_us": [
+                6570040,
+                6571400
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "original512-affine4_vs_direct": {
+            "pct": 5.236594196977928,
+            "paired_95_pct": [
+              4.634749323731935,
+              6.020499400971935
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "29d7281d35fe8252661ee6b57e7e7b5f9a56e3cab43402a492848bc790eed612",
+      "1-original512-affine4.json": "dcb47264ae4ed05e4848534ae1f7859196483aeba0062ba4d8f650702ea35d84",
+      "2-original512-affine4.json": "42af7bc5f8deb965356cd3f4b1d079f6b3c6e5442f748b3e0fd51622a52c6763",
+      "3-direct.json": "26b53b16e035b5c906ba87c2aa733609c6bdf7a36f3bc1dc9651904a8a0dcc58",
+      "plan.json": "b59d2bedb7d632787c1ecde8b89baf5902baf82ea9a376957ddbaa6076f7da58"
+    }
+  },
+  "requests": {
+    "0-direct.json": [
+      {
+        "id": "code-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 373597583
+      },
+      {
+        "id": "tools-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 376678125
+      },
+      {
+        "id": "zh-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 376947458
+      },
+      {
+        "id": "code-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 634337583
+      },
+      {
+        "id": "tools-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 665833167
+      },
+      {
+        "id": "zh-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 654913500
+      },
+      {
+        "id": "code-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 946040417
+      },
+      {
+        "id": "tools-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 1015790708
+      },
+      {
+        "id": "zh-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 982144958
+      },
+      {
+        "id": "code-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 515215458
+      },
+      {
+        "id": "tools-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 518624541
+      },
+      {
+        "id": "zh-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 516771667
+      },
+      {
+        "id": "code-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 776631250
+      },
+      {
+        "id": "tools-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 811403458
+      },
+      {
+        "id": "zh-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 799715917
+      },
+      {
+        "id": "code-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1083276292
+      },
+      {
+        "id": "tools-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1153629042
+      },
+      {
+        "id": "zh-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1131296542
+      },
+      {
+        "id": "code-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 735332958
+      },
+      {
+        "id": "tools-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 730964333
+      },
+      {
+        "id": "zh-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 748191000
+      },
+      {
+        "id": "code-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 992634834
+      },
+      {
+        "id": "tools-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1023239792
+      },
+      {
+        "id": "zh-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1045483167
+      },
+      {
+        "id": "code-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1321608750
+      },
+      {
+        "id": "tools-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1363548875
+      },
+      {
+        "id": "zh-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1347371292
+      },
+      {
+        "id": "code-12-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1166136500
+      },
+      {
+        "id": "tools-12-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1272356417
+      },
+      {
+        "id": "zh-12-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1093133959
+      },
+      {
+        "id": "code-32-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1441387041
+      },
+      {
+        "id": "tools-32-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1563591250
+      },
+      {
+        "id": "zh-32-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1371643750
+      },
+      {
+        "id": "code-56-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1753255708
+      },
+      {
+        "id": "tools-56-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1908170833
+      },
+      {
+        "id": "zh-56-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1691436208
+      }
+    ],
+    "1-original512-affine4.json": [
+      {
+        "id": "code-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 376359750,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 376747000,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 377715416,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 636959917,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 667867792,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 656538667,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 949847625,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 1009195959,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 992058292,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 500201292,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 506331167,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 503051125,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 764542875,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 796760834,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 787641042,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1073729875,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1143649750,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1109196125,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 693185417,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 700341125,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 700863083,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 956595792,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 990578958,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 988330375,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1265681708,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1330801000,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1304169708,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-12-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1088716333,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-12-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1184513333,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-12-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1018894083,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      },
+      {
+        "id": "code-32-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1381103541,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-32-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1488498792,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-32-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1313359916,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      },
+      {
+        "id": "code-56-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1665259958,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-56-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1824615958,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-56-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1637706333,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      }
+    ],
+    "2-original512-affine4.json": [
+      {
+        "id": "code-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 373365833,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 387337125,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 377381458,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 635526041,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 667404541,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 658860333,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 945046500,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "tools-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 1014021625,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "zh-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 979803459,
+        "rounds": 2,
+        "proposed": 1,
+        "accepted": 1
+      },
+      {
+        "id": "code-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 500866750,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 507643834,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 507990250,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 763342209,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 804821333,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 786680583,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1073884542,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "tools-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1138066458,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "zh-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1118969542,
+        "rounds": 6,
+        "proposed": 5,
+        "accepted": 5
+      },
+      {
+        "id": "code-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 691425250,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 694643083,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 697453917,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 959909834,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 990763667,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 978081875,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1290448541,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "tools-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1336087209,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "zh-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1312242042,
+        "rounds": 12,
+        "proposed": 11,
+        "accepted": 11
+      },
+      {
+        "id": "code-12-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1091994208,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-12-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1180115292,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-12-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1021684291,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      },
+      {
+        "id": "code-32-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1362555875,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-32-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1490087708,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-32-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1312217375,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      },
+      {
+        "id": "code-56-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1672089833,
+        "rounds": 24,
+        "proposed": 24,
+        "accepted": 24
+      },
+      {
+        "id": "tools-56-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1825910667,
+        "rounds": 27,
+        "proposed": 27,
+        "accepted": 26
+      },
+      {
+        "id": "zh-56-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1642067625,
+        "rounds": 22,
+        "proposed": 22,
+        "accepted": 21
+      }
+    ],
+    "3-direct.json": [
+      {
+        "id": "code-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 373541458
+      },
+      {
+        "id": "tools-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 379096459
+      },
+      {
+        "id": "zh-12-cap4",
+        "tokens": 4,
+        "elapsed_ns": 376046333
+      },
+      {
+        "id": "code-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 633961625
+      },
+      {
+        "id": "tools-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 666066125
+      },
+      {
+        "id": "zh-32-cap4",
+        "tokens": 4,
+        "elapsed_ns": 655850958
+      },
+      {
+        "id": "code-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 940128042
+      },
+      {
+        "id": "tools-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 1003900833
+      },
+      {
+        "id": "zh-56-cap4",
+        "tokens": 4,
+        "elapsed_ns": 976315958
+      },
+      {
+        "id": "code-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 527342292
+      },
+      {
+        "id": "tools-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 518872459
+      },
+      {
+        "id": "zh-12-cap12",
+        "tokens": 12,
+        "elapsed_ns": 520011958
+      },
+      {
+        "id": "code-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 775757416
+      },
+      {
+        "id": "tools-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 826868542
+      },
+      {
+        "id": "zh-32-cap12",
+        "tokens": 12,
+        "elapsed_ns": 807870584
+      },
+      {
+        "id": "code-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1082248041
+      },
+      {
+        "id": "tools-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1148229666
+      },
+      {
+        "id": "zh-56-cap12",
+        "tokens": 12,
+        "elapsed_ns": 1118589375
+      },
+      {
+        "id": "code-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 726822792
+      },
+      {
+        "id": "tools-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 730409959
+      },
+      {
+        "id": "zh-12-cap24",
+        "tokens": 24,
+        "elapsed_ns": 731652167
+      },
+      {
+        "id": "code-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 994308291
+      },
+      {
+        "id": "tools-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1044401125
+      },
+      {
+        "id": "zh-32-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1011578375
+      },
+      {
+        "id": "code-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1318213375
+      },
+      {
+        "id": "tools-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1376970416
+      },
+      {
+        "id": "zh-56-cap24",
+        "tokens": 24,
+        "elapsed_ns": 1350064125
+      },
+      {
+        "id": "code-12-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1171806208
+      },
+      {
+        "id": "tools-12-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1259888792
+      },
+      {
+        "id": "zh-12-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1083257000
+      },
+      {
+        "id": "code-32-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1449687375
+      },
+      {
+        "id": "tools-32-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1564524208
+      },
+      {
+        "id": "zh-32-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1372304125
+      },
+      {
+        "id": "code-56-cap96",
+        "tokens": 48,
+        "elapsed_ns": 1748872666
+      },
+      {
+        "id": "tools-56-cap96",
+        "tokens": 53,
+        "elapsed_ns": 1902634041
+      },
+      {
+        "id": "zh-56-cap96",
+        "tokens": 43,
+        "elapsed_ns": 1706999625
+      }
+    ]
+  }
+}

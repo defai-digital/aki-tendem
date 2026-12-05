@@ -57,6 +57,26 @@ A second crossover repeated these requests in ten warmed launches with a differe
 
 Full-history native measured +4.78% (paired 95% interval +4.20% to +5.52%) against direct and +11.36% (paired 95% interval +10.27% to +12.71%) against public DFlash2. The 64-pair history measured -0.05% (paired 95% interval -0.30% to +0.20%) against full history. The intervals resample these requests. Results cover one M2 Ultra, three templates, greedy decoding and one request at a time. The 2,048-token research limit applies to these executables. The released opt-in CLI admits 512 total tokens. [Machine-readable results](native-prompt-history-results.json) · [Raw measurements](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.18)
 
+## Output length at fixed input
+
+A follow-up on the same M2 Ultra kept each of the nine six-record requests unchanged and varied its output cap. Every request started with fresh model state. Two warmed launches per route ran in mirrored order, with all 36 prompt/cap combinations interleaved and the order reversed for the second half. Each route emitted the corresponding prefix of the archived direct answer. Timing includes prefill. The 96-token cap allowed all answers to stop naturally at 43–53 tokens. The lower caps intentionally interrupt generation.
+
+| Output tokens per request | Direct tokens/s | Full native tokens/s | Native change, paired 95% interval |
+| --- | ---: | ---: | ---: |
+| 4 | 5.98 | 5.96 | −0.42% [−0.59%, −0.28%] |
+| 12 | 14.76 | 15.01 | +1.70% [+1.21%, +2.36%] |
+| 24 | 23.23 | 24.16 | +3.98% [+3.41%, +4.69%] |
+| 43–53, natural stop | 32.58 | 34.28 | +5.24% [+4.63%, +6.02%] |
+
+The increasing advantage within these same prompts supports output length as one explanation for the difference between short- and longer-answer retrieval. The crossover can depend on the task, hardware, prompt length and acceptance rate. There are nine distinct prompts, two timed passes and one host; the intervals describe this panel. [Per-request timings and verification counts](native-retrieval-budget-results.json)
+
+To reproduce, set `REFERENCE` to the extracted `six-records/` directory in the v0.3.18 archive and use the original full-history context build described below.
+
+```sh
+python "$BENCH/native_retrieval_budget.py" --engine "$CONTROL" --target "$TARGET" --four "$PACKED4" \
+  --reference "$REFERENCE" --output "$WORK/output-budget"
+```
+
 ## Reproduction
 
 Start from the [research checkout used for the full-width retrieval trial](compact-context-protocol.md#released-560-mb-affine4-mtp-on-the-same-requests). The commands assume separate copies of this checkout for the two experiments, the v0.3.16 full-width affine4 weights in `PACKED4`, and the pinned target in `TARGET`. Set `CONTROL` to the unmodified context-enabled `qwen4_expert_precision` binary. Set `RETRIEVAL_PLAN` to `retrieval-plan.json` from the [measurement archive](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.18/qwen4-35b-native-prompt-history-measurements.tar.gz). Set `FRESH` to the `fresh/` directory extracted from the [v0.3.17 evidence](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.17/qwen4-35b-native-precision-and-task-measurements.tar.gz). Build the comparator executable `qwen4_context_panel` as described in the [context benchmark instructions](compact-pair.md#text-context-diagnostic). Each output directory must be new.
