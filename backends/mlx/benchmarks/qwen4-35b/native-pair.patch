@@ -1,0 +1,580 @@
+--- a/crates/ax-engine-mlx/src/lib.rs
++++ b/crates/ax-engine-mlx/src/lib.rs
+@@ -33,6 +33,7 @@
+ pub mod qwen4_exp_qsa;
+ pub mod qwen4_moe;
+ pub mod native_mtp_probe;
++mod pair_probe;
+ pub mod feature_student_probe;
+ #[cfg(any(test, feature = "qwen-replay-diagnostics"))]
+ #[doc(hidden)]
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -243,6 +243,17 @@
+     /// tokens at the wrong positions.
+     pub(crate) fn has_media(&self) -> bool {
+         self.media.is_some()
++    }
++
++    /// Host metadata checked alongside the tensor cache in the research audit.
++    pub(crate) fn same_text_history(&self, other: &Self) -> bool {
++        self.position == other.position
++            && self.owner == other.owner
++            && self.layers.len() == other.layers.len()
++            && self.layers.iter().zip(&other.layers).all(|(a, b)| {
++                a.ple.as_ref().map(|s| s.history.recent())
++                    == b.ple.as_ref().map(|s| s.history.recent())
++            })
+     }
+
+     pub(crate) fn arrays(&self) -> Vec<&MlxArray> {
+@@ -862,6 +873,91 @@
+     forward_with_verifier_policy_rows(weights, tokens, state, owner, policy, policy, rows)
+ }
+
++/// Isolated two-row research path with an explicit layer submission cadence.
++pub(crate) fn forward_pair(
++    weights: &Qwen4ExpWeights,
++    tokens: &[u32; 2],
++    state: &Qwen4ExpState,
++    owner: u64,
++    policy: ProjectionBatchPolicy,
++    verifier_policy: ProjectionBatchPolicy,
++    cadence: usize,
++) -> Result<Qwen4ExpOutput, String> {
++    let hidden = prepare_text_hidden(weights, tokens, state, owner)?;
++    let mut staged = PreparedForward::new(
++        weights,
++        Cow::Borrowed(tokens),
++        hidden,
++        state,
++        owner,
++        policy,
++        verifier_policy,
++        LogitRows::All,
++    )?;
++    staged.eager_dispatch = cadence;
++    match staged.advance(weights, owner, None)? {
++        ForwardAdvance::Complete(out) => Ok(out),
++        ForwardAdvance::Pending(_) => Err("two-row target was suspended".into()),
++    }
++}
++
++/// Advance two singleton graphs layer by layer. Each graph keeps its own
++/// checkpoint; the second row starts every layer with the first row's cache.
++pub(crate) fn forward_pair_tiles(
++    weights: &Qwen4ExpWeights,
++    tokens: &[u32; 2],
++    state: &Qwen4ExpState,
++    owner: u64,
++    tile: NonZeroUsize,
++) -> Result<(Qwen4ExpOutput, Qwen4ExpOutput), String> {
++    let make = |token: u32, state: &Qwen4ExpState| {
++        let hidden = prepare_text_hidden(weights, &[token], state, owner)?;
++        let mut staged = PreparedForward::new(
++            weights,
++            Cow::Owned(vec![token]),
++            hidden,
++            state,
++            owner,
++            ProjectionBatchPolicy::Shared,
++            ProjectionBatchPolicy::Shared,
++            LogitRows::Last,
++        )?;
++        staged.lazy_tile_boundary = true;
++        Ok::<_, String>(staged)
++    };
++    let mut left = make(tokens[0], state)?;
++    let mut after_anchor = state.clone();
++    after_anchor.position = left.end;
++    let mut right = make(tokens[1], &after_anchor)?;
++    loop {
++        let start = left.layers_completed;
++        match left.advance(weights, owner, Some(tile))? {
++            ForwardAdvance::Pending(pending) => {
++                let end = pending.layers_completed;
++                right.next.layers[start..end].clone_from_slice(&pending.next.layers[start..end]);
++                let ForwardAdvance::Pending(next_right) =
++                    right.advance(weights, owner, Some(tile))?
++                else {
++                    return Err("unbalanced verification tile".into());
++                };
++                if next_right.layers_completed != end {
++                    return Err("misaligned verifier tile boundary".into());
++                }
++                left = pending;
++                right = next_right;
++            }
++            ForwardAdvance::Complete(anchor) => {
++                right.next.layers[start..].clone_from_slice(&anchor.state.layers[start..]);
++                let ForwardAdvance::Complete(draft) = right.advance(weights, owner, Some(tile))?
++                else {
++                    return Err("incomplete final verification tile".into());
++                };
++                return Ok((anchor, draft));
++            }
++        }
++    }
++}
++
+ /// Keep verifier HC and selected MXFP4 projections aligned with singleton
+ /// decode independently of shared projections and selected-expert paging.
+ pub(crate) fn forward_with_verifier_policy(
+@@ -1122,6 +1218,8 @@
+     end: usize,
+     vocabulary: u32,
+     layers_completed: usize,
++    eager_dispatch: usize,
++    lazy_tile_boundary: bool,
+     policy: ProjectionBatchPolicy,
+     verifier_policy: ProjectionBatchPolicy,
+     rows: LogitRows,
+@@ -1145,7 +1243,14 @@
+         rows: LogitRows,
+     ) -> Result<Self, String> {
+         let (end, vocabulary) = validate_prepared_input(weights, &tokens, &hidden, state, owner)?;
++        let eager_dispatch = if tokens.len() == 1 {
++            crate::fastpath::flash_next_eager_dispatch_layers()
++        } else {
++            0
++        };
+         Ok(Self {
++            eager_dispatch,
++            lazy_tile_boundary: false,
+             tokens,
+             hidden,
+             next: state.clone(),
+@@ -1183,6 +1288,8 @@
+             end,
+             vocabulary,
+             layers_completed,
++            eager_dispatch,
++            lazy_tile_boundary,
+             policy,
+             verifier_policy,
+             rows,
+@@ -1198,13 +1305,6 @@
+             })
+             .unwrap_or(weights.layers.len());
+         let offset = next.position;
+-        // A one-row decode step hands finished layers to the GPU while the
+-        // host is still building the rest of the graph.
+-        let eager_dispatch = if tokens.len() == 1 {
+-            crate::fastpath::flash_next_eager_dispatch_layers()
+-        } else {
+-            0
+-        };
+         // Image requests rotate attention and QSA keys at their MRoPE positions.
+         let _media_scope = crate::qwen4_exp_qsa::scoped_media(next.media.clone());
+         #[cfg(test)]
+@@ -1357,10 +1457,12 @@
+             }
+         }
+         if layer_end < weights.layers.len() {
+-            let mut arrays = next.arrays();
+-            arrays.push(&hidden);
+-            mlx_sys::try_eval(&arrays)
+-                .map_err(|e| format!("qwen4_exp layer evaluation failed: {e}"))?;
++            if !lazy_tile_boundary {
++                let mut arrays = next.arrays();
++                arrays.push(&hidden);
++                mlx_sys::try_eval(&arrays)
++                    .map_err(|e| format!("qwen4_exp layer evaluation failed: {e}"))?;
++            }
+             return Ok(ForwardAdvance::Pending(Self {
+                 tokens,
+                 hidden,
+@@ -1368,6 +1470,8 @@
+                 end,
+                 vocabulary,
+                 layers_completed: layer_end,
++                eager_dispatch,
++                lazy_tile_boundary,
+                 policy,
+                 verifier_policy,
+                 rows,
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -183,6 +183,67 @@
+     }
+ }
+
++/// Per-target verification mode used by the research runner.
++#[derive(Clone, Copy, Debug)]
++pub enum PairMode {
++    Mixed,
++    Exact,
++    EagerExact,
++    EagerMixed,
++    Tiles3,
++    Tiles12,
++}
++impl PairMode {
++    pub fn parse(s: &str) -> Result<Self, String> {
++        match s {
++            "tiles3" => Ok(Self::Tiles3),
++            "tiles12" => Ok(Self::Tiles12),
++            "mixed" => Ok(Self::Mixed),
++            "exact" => Ok(Self::Exact),
++            "eager-exact" => Ok(Self::EagerExact),
++            "eager-mixed" => Ok(Self::EagerMixed),
++            _ => Err("unknown pair mode".into()),
++        }
++    }
++    pub(crate) fn tile(self) -> Option<std::num::NonZeroUsize> {
++        std::num::NonZeroUsize::new(match self {
++            Self::Tiles3 => 3,
++            Self::Tiles12 => 12,
++            _ => 0,
++        })
++    }
++    pub(crate) fn forward(
++        self,
++        trunk: &Qwen4ExpWeights,
++        tokens: &[u32; 2],
++        state: &Qwen4ExpState,
++        owner: u64,
++    ) -> Result<Qwen4ExpOutput, String> {
++        if self.tile().is_some() {
++            return Err("tile verification returns two independent checkpoints".into());
++        }
++        let policy = if matches!(self, Self::Exact | Self::EagerExact) {
++            ProjectionBatchPolicy::RowExact
++        } else {
++            ProjectionBatchPolicy::Shared
++        };
++        let cadence = if matches!(self, Self::EagerExact | Self::EagerMixed) {
++            3
++        } else {
++            0
++        };
++        qwen4_exp::forward_pair(
++            trunk,
++            tokens,
++            state,
++            owner,
++            policy,
++            ProjectionBatchPolicy::RowExact,
++            cadence,
++        )
++    }
++}
++
+ fn trunk_forward(
+     trunk: &Qwen4ExpWeights,
+     tokens: &[u32],
+@@ -202,14 +263,18 @@
+             qwen4_exp::forward(trunk, tokens, state, owner, ProjectionBatchPolicy::Shared)
+         }
+         Qwen4ExpTargetSchedule::LegacyBatched | Qwen4ExpTargetSchedule::LegacyBlock => {
+-            qwen4_exp::forward_with_verifier_policy(
+-                trunk,
+-                tokens,
+-                state,
+-                owner,
+-                ProjectionBatchPolicy::Shared,
+-                ProjectionBatchPolicy::RowExact,
+-            )
++            if let (Some(mode), [a, b]) = (trunk.pair_mode, tokens) {
++                mode.forward(trunk, &[*a, *b], state, owner)
++            } else {
++                qwen4_exp::forward_with_verifier_policy(
++                    trunk,
++                    tokens,
++                    state,
++                    owner,
++                    ProjectionBatchPolicy::Shared,
++                    ProjectionBatchPolicy::RowExact,
++                )
++            }
+         }
+         Qwen4ExpTargetSchedule::Unavailable(reason) => {
+             return Err(format!(
+@@ -549,6 +614,43 @@
+         draft,
+         remaining,
+     };
++    if matches!(trunk.target_schedule, Qwen4ExpTargetSchedule::LegacyBatched)
++        && remaining > 1
++        && let Some(tile) = trunk.pair_mode.and_then(|mode| mode.tile())
++    {
++        let started = Instant::now();
++        let (after_primary, after_draft) =
++            qwen4_exp::forward_pair_tiles(trunk, &[primary, draft], state, owner, tile)?;
++        let (correction, correction_margin) = row_token_and_margin(&after_primary.logits, 0)?;
++        let accepted = correction == draft
++            && !terminal_ids.contains(&correction)
++            && !terminal_ids.contains(&primary);
++        let (next_primary, bonus_margin) = if accepted {
++            bonus_token_and_margin(&after_draft.logits)?
++        } else {
++            (correction, 0.0)
++        };
++        return Ok(VerifiedStep {
++            #[cfg(test)]
++            target_schedule: target_schedule_name(trunk),
++            #[cfg(test)]
++            verification_logits: None,
++            committed: if accepted {
++                vec![primary, draft]
++            } else {
++                vec![primary]
++            },
++            accepted,
++            after_primary,
++            after_draft: accepted.then_some(after_draft),
++            next_primary,
++            correction_wall_us: elapsed_us(started),
++            bonus_wall_us: 0,
++            rejection_wall_us: 0,
++            correction_margin,
++            bonus_margin,
++        });
++    }
+     if matches!(
+         trunk.target_schedule,
+         Qwen4ExpTargetSchedule::CanonicalSingleton
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -30,48 +30,24 @@
+     pub rejection_us: u64,
+ }
+
++pub use crate::model::qwen4_exp_mtp::PairMode;
+ impl NativeMtpProbe {
+     pub fn open(root: &Path) -> Result<Self, String> {
+         Self::open_with_bundle(root, None)
+     }
+
+     pub fn open_with_bundle(root: &Path, compact: Option<&Path>) -> Result<Self, String> {
++        Self::open_selected(root, compact, false)
++    }
++    pub fn open_pair(root: &Path, mode: PairMode) -> Result<Self, String> {
++        let mut probe = Self::open_selected(root, None, true)?;
++        probe.trunk.pair_mode = Some(mode);
++        Ok(probe)
++    }
++    fn open_selected(root: &Path, compact: Option<&Path>, pair: bool) -> Result<Self, String> {
++        use sha2::{Digest, Sha256};
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+-        use crate::expert_stream::ExpertQuantizationMode;
+-        use sha2::{Digest, Sha256};
+-        for (name, expected) in [
+-            (
+-                "axquant_manifest.json",
+-                "b182d7c266fe7bccfc7e4a8ea3331de7a1cfe30795404152b7f1f170842fadd0",
+-            ),
+-            (
+-                "model.safetensors.index.json",
+-                "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+-            ),
+-        ] {
+-            let bytes = std::fs::read(root.join(name)).map_err(|e| e.to_string())?;
+-            if format!("{:x}", Sha256::digest(bytes)) != expected {
+-                return Err(format!("unexpected Qwen4-35B MXFP4 {name}"));
+-            }
+-        }
+-        let trunk = load_with_schedule_admission(
+-            root,
+-            artifacts.manifest(),
+-            crate::expert_stream::stream_experts_mode_checked().map_err(|e| e.to_string())?,
+-            crate::expert_stream::expert_layer_budget(),
+-            Some(ExpertQuantizationMode::Mxfp4),
+-            None,
+-        )
+-        .map_err(|e| e.to_string())?;
+-        if !matches!(
+-            trunk.target_schedule,
+-            Qwen4ExpTargetSchedule::CanonicalSingleton
+-        ) {
+-            return Err(format!(
+-                "native MTP requires the canonical singleton verifier: {:?}",
+-                trunk.target_schedule
+-            ));
+-        }
++        let trunk = load_probe_trunk(root, &artifacts, pair)?;
+         let head = if let Some(dir) = compact {
+             let runtime =
+                 std::fs::read(dir.join("mtplx_runtime.json")).map_err(|e| e.to_string())?;
+@@ -174,3 +150,66 @@
+         Ok((ids, stats))
+     }
+ }
++
++fn load_probe_trunk(
++    root: &Path,
++    artifacts: &NativeModelArtifacts,
++    pair: bool,
++) -> Result<Qwen4ExpWeights, String> {
++    use crate::expert_stream::ExpertQuantizationMode;
++    use sha2::{Digest, Sha256};
++    for (name, expected) in [
++        (
++            "axquant_manifest.json",
++            "b182d7c266fe7bccfc7e4a8ea3331de7a1cfe30795404152b7f1f170842fadd0",
++        ),
++        (
++            "model.safetensors.index.json",
++            "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
++        ),
++    ] {
++        let bytes = std::fs::read(root.join(name)).map_err(|e| e.to_string())?;
++        if format!("{:x}", Sha256::digest(bytes)) != expected {
++            return Err(format!("unexpected Qwen4-35B MXFP4 {name}"));
++        }
++    }
++    let trunk = load_with_schedule_admission(
++        root,
++        artifacts.manifest(),
++        crate::expert_stream::stream_experts_mode_checked().map_err(|e| e.to_string())?,
++        crate::expert_stream::expert_layer_budget(),
++        Some(ExpertQuantizationMode::Mxfp4),
++        None,
++    )
++    .map_err(|e| e.to_string())?;
++    if !matches!(
++        (&trunk.target_schedule, pair),
++        (Qwen4ExpTargetSchedule::CanonicalSingleton, false)
++            | (Qwen4ExpTargetSchedule::LegacyBatched, true)
++    ) {
++        return Err(format!(
++            "unexpected native MTP verifier schedule: {:?}",
++            trunk.target_schedule
++        ));
++    }
++    Ok(trunk)
++}
++pub struct MatchedTarget {
++    trunk: Qwen4ExpWeights,
++}
++impl MatchedTarget {
++    pub fn open(root: &Path) -> Result<Self, String> {
++        let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
++        Ok(Self {
++            trunk: load_probe_trunk(root, &artifacts, true)?,
++        })
++    }
++    pub fn matched_pair(
++        &self,
++        request: &Qwen4MoeRequest,
++        mode: PairMode,
++        audit: bool,
++    ) -> Result<serde_json::Value, String> {
++        crate::pair_probe::matched(&self.trunk, request, mode, audit)
++    }
++}
+--- a/crates/ax-engine-mlx/src/feature_student_probe.rs
++++ b/crates/ax-engine-mlx/src/feature_student_probe.rs
+@@ -32,6 +32,23 @@
+
+ impl FeatureStudent {
+     pub fn open(root: &Path, bundle: &Path, token_fit: bool) -> Result<Self, String> {
++        Self::open_selected(root, bundle, token_fit, None)
++    }
++
++    pub fn open_pair(
++        root: &Path,
++        bundle: &Path,
++        mode: crate::native_mtp_probe::PairMode,
++    ) -> Result<Self, String> {
++        Self::open_selected(root, bundle, true, Some(mode))
++    }
++
++    fn open_selected(
++        root: &Path,
++        bundle: &Path,
++        token_fit: bool,
++        pair: Option<crate::native_mtp_probe::PairMode>,
++    ) -> Result<Self, String> {
+         let meta: serde_json::Value = serde_json::from_slice(
+             &std::fs::read(bundle.join("student.json")).map_err(|e| e.to_string())?,
+         )
+@@ -65,7 +82,7 @@
+         let decoder = weight("decoder", &[128, 2048])?;
+         let bias = weight("bias", &[2048])?;
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+-        let target = load_with_schedule_admission(
++        let mut target = load_with_schedule_admission(
+             root,
+             artifacts.manifest(),
+             stream_experts_mode_checked().map_err(|e| e.to_string())?,
+@@ -75,11 +92,13 @@
+         )
+         .map_err(|e| e.to_string())?;
+         if !matches!(
+-            target.target_schedule,
+-            Qwen4ExpTargetSchedule::CanonicalSingleton
++            (&target.target_schedule, pair.is_some()),
++            (Qwen4ExpTargetSchedule::CanonicalSingleton, false)
++                | (Qwen4ExpTargetSchedule::LegacyBatched, true)
+         ) {
+-            return Err("feature student requires the singleton verifier".into());
++            return Err("unexpected feature student verification schedule".into());
+         }
++        target.pair_mode = pair;
+         Ok(Self {
+             target,
+             encoder,
+@@ -158,7 +177,10 @@
+                 remaining,
+                 &end,
+             )?;
+-            stats.verify_us += u64::from(step.correction_wall_us) + u64::from(step.bonus_wall_us);
++            stats.rejection_us += u64::from(step.rejection_wall_us);
++            stats.verify_us += u64::from(step.correction_wall_us)
++                + u64::from(step.bonus_wall_us)
++                + u64::from(step.rejection_wall_us);
+             stats.rounds += 1;
+             if step.accepted {
+                 ids.push(draft);
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
+@@ -167,6 +167,7 @@
+ /// Bounded by construction: the n-gram table inside each [`Qwen4ExpPleBundle`]
+ /// serves rows on demand and is never materialized whole here.
+ pub(crate) struct Qwen4ExpWeights {
++    pub(crate) pair_mode: Option<crate::model::qwen4_exp_mtp::PairMode>,
+     pub(crate) target_schedule: Qwen4ExpTargetSchedule,
+     pub(crate) token_embedding: QuantizedWeight,
+     pub(crate) lm_head: QuantizedWeight,
+@@ -736,6 +737,7 @@
+
+     startup.phase("trunk_assembly");
+     Ok(Qwen4ExpWeights {
++        pair_mode: None,
+         target_schedule,
+         token_embedding,
+         lm_head,
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -506,7 +506,9 @@
+     let mut geometry = MtpGeometry::from_manifest(manifest)?;
+     if compact_bundle.is_some() {
+         if manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
+-            return Err(invalid("compact MTP requires the Qwen4-35B 512-wide teacher".into()));
++            return Err(invalid(
++                "compact MTP requires the Qwen4-35B 512-wide teacher".into(),
++            ));
+         }
+         geometry.expert_intermediate = 256;
+     }
+@@ -671,7 +673,10 @@
+         0,
+         hidden,
+         config_usize(manifest.moe.expert_count, "moe.expert_count")?,
+-        as_usize_u64(geometry.expert_intermediate, "MTP routed expert intermediate size")?,
++        as_usize_u64(
++            geometry.expert_intermediate,
++            "MTP routed expert intermediate size",
++        )?,
+         as_usize_u64(head_config.experts_per_token, "mtp_num_experts_per_tok")?,
+         manifest.moe_norm_topk_prob,
+         None,
+@@ -692,6 +697,7 @@
+         fc_embedding,
+         fc_hidden,
+         graph: Qwen4ExpWeights {
++            pair_mode: None,
+             target_schedule: super::qwen4_exp::Qwen4ExpTargetSchedule::LegacyBatched,
+             token_embedding: trunk.token_embedding.clone(),
+             lm_head: trunk.lm_head.clone(),
