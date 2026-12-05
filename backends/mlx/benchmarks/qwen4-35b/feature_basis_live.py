@@ -53,6 +53,13 @@ def run(engine, target, models, rows, extra, output, fresh=None):
             raise ValueError("selected checkpoint differs from validation decision")
         arms = {"parent": "original-frozen", "selected": selected}
         order = ORDER
+    elif report.get("parent") == "released" and "stream_capture" in report:
+        challengers = {k: v for k, v in report["arms"].items() if k != "released"}
+        selected = validation_winner(challengers)
+        if selected != report["selected_on_validation"]:
+            raise ValueError("stream input differs from locked validation decision")
+        arms = {"parent": "released", "selected": selected}
+        order = ORDER
     else:
         if (report["parent"], report["candidate"]) != ("hard", "soft"):
             raise ValueError("unexpected fixed distillation comparison")
@@ -165,6 +172,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--fresh",
         type=Path,
-        help="include the additional panel and hard/soft full-vocabulary arms",
+        help="include the additional multilingual capture for the fixed study design",
     )
     run(**vars(parser.parse_args()))

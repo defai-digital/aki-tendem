@@ -1,0 +1,100 @@
+--- a/crates/ax-engine-mlx/src/feature_student_probe.rs
++++ b/crates/ax-engine-mlx/src/feature_student_probe.rs
+@@ -16,7 +16,14 @@
+ use sha2::{Digest, Sha256};
+ use std::{path::Path, time::Instant};
+
++#[derive(Clone, Copy)]
++enum PrefixInput {
++    Mixed,
++    FirstStream,
++    AllStreams,
++}
+ pub struct FeatureStudent {
++    input: PrefixInput,
+     target: Qwen4ExpWeights,
+     encoder: MlxArray,
+     decoder: MlxArray,
+@@ -39,8 +46,14 @@
+         let arm = if token_fit { "token_fit" } else { "joint" };
+         let checkpoint = bundle.join(format!("{arm}.safetensors"));
+         let index = "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d";
+-        if meta["schema"] != "ax-tendem.feature-student.v1"
+-            || meta["rank"] != 128
++        let input = match (meta["schema"].as_str(), meta["prefix_input"].as_str()) {
++            (Some("ax-tendem.feature-student.v1"), _) => PrefixInput::Mixed,
++            (Some("ax-tendem.feature-student.v2"), Some("mixed")) => PrefixInput::Mixed,
++            (Some("ax-tendem.feature-student.v2"), Some("first")) => PrefixInput::FirstStream,
++            (Some("ax-tendem.feature-student.v2"), Some("all")) => PrefixInput::AllStreams,
++            _ => return Err("unsupported feature student input layout".into()),
++        };
++        if meta["rank"] != 128
+             || meta["head_shard"]
+                 != "a96513da886db131a3d2b89d5bf7f047c92aa2e2cb3c6795ba40b2d6f356f821"
+             || meta["target_index"] != index
+@@ -61,7 +74,12 @@
+             }
+             Ok(astype(&arr, MlxDtype::Float32, None))
+         };
+-        let encoder = weight("encoder", &[4096, 128])?;
++        let width = if matches!(input, PrefixInput::AllStreams) {
++            10240
++        } else {
++            4096
++        };
++        let encoder = weight("encoder", &[width, 128])?;
+         let decoder = weight("decoder", &[128, 2048])?;
+         let bias = weight("bias", &[2048])?;
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+@@ -81,6 +99,7 @@
+             return Err("feature student requires the singleton verifier".into());
+         }
+         Ok(Self {
++            input,
+             target,
+             encoder,
+             decoder,
+@@ -88,12 +107,17 @@
+         })
+     }
+
+-    fn propose(&self, hidden: &MlxArray, anchor: u32) -> Result<u32, String> {
++    fn propose(&self, output: &qwen4_exp::Qwen4ExpOutput, anchor: u32) -> Result<u32, String> {
++        let (hidden, width) = match self.input {
++            PrefixInput::Mixed => (&output.hidden, 2048),
++            PrefixInput::FirstStream => (&output.stream_hidden, 2048),
++            PrefixInput::AllStreams => (&output.stream_hidden, 8192),
++        };
+         let rows = hidden.shape()[1];
+         let last = slice(
+             hidden,
+             &[0, rows - 1, 0],
+-            &[1, rows, 2048],
++            &[1, rows, width],
+             &[1, 1, 1],
+             None,
+         );
+@@ -104,7 +128,13 @@
+         );
+         let normalize =
+             |x: &MlxArray| rms_norm(&astype(x, MlxDtype::Float32, None), None, 1e-6, None);
+-        let x = concatenate(&[&normalize(&last), &normalize(&embed)], 2, None);
++        let prefix = normalize(&last);
++        let prefix = if matches!(self.input, PrefixInput::AllStreams) {
++            mlx_sys::multiply(&prefix, &MlxArray::from_f32(0.5), None)
++        } else {
++            prefix
++        };
++        let x = concatenate(&[&prefix, &normalize(&embed)], 2, None);
+         let mid = matmul(&x, &self.encoder, None);
+         let h = astype(
+             &add(&matmul(&mid, &self.decoder, None), &self.bias, None),
+@@ -145,7 +175,7 @@
+             let mut draft = 0;
+             if remaining > 1 {
+                 let t = Instant::now();
+-                draft = self.propose(&output.hidden, anchor)?;
++                draft = self.propose(&output, anchor)?;
+                 stats.draft_us += t.elapsed().as_micros() as u64;
+                 stats.proposed += 1;
+             }

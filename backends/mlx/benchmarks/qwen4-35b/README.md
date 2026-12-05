@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B Tendem development experiment
 
+Giving the independent drafter access to Qwen4's four pre-mixer residual streams reduced verifier rounds on all four short evaluation panels. On M2 Ultra it remained 6.19–8.32% slower than direct decoding. [Input ablation, timing and verifier cost](feature-streams.md)
+
 The independent 1.5 MiB feature drafter was retrained on 96 direct requests. The validation-selected student used 879 verifier rounds on the 36-prompt holdout, down from 910. On 16 Evolution prompts it used 415, down from 416. [Data coverage, output-basis ablation and paired serving](feature-basis.md)
 
 The Qwen4 native MTP student uses a 46.9% smaller dedicated checkpoint. On M2 Ultra it matched all 1,635 direct output tokens in each pass over 52 prompts and delivered essentially the same throughput as full native MTP. A separately trained 1.5 MiB feature drafter also matched all 52 direct outputs and ran 6.6–6.8% slower than direct on M2 Ultra. [Independent MTP benchmarks and reproduction](native-mtp.md) [Two-token verification on identical prefixes and complete requests](native-pair.md)

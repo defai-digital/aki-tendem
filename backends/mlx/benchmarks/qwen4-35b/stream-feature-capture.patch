@@ -1,0 +1,36 @@
+--- a/crates/ax-engine-mlx/src/qwen4_moe.rs
++++ b/crates/ax-engine-mlx/src/qwen4_moe.rs
+@@ -276,6 +276,33 @@
+             let row = astype(&output.logits, MlxDtype::Float32, None);
+             try_eval(&[&row]).map_err(|e| e.to_string())?;
+             let next = greedy_id(row.data_f32())?;
++            if let Some(path) = std::env::var_os("AX_TENDEM_STREAM_FEATURES") {
++                use std::io::Write;
++                let shape = output.hidden.shape();
++                if shape.len() != 3 || shape[0] != 1 || shape[1] < 1 || shape[2] != 2048 {
++                    return Err("unexpected target final mixer shape".into());
++                }
++                let last = mlx_sys::slice(&output.hidden, &[0, shape[1] - 1, 0], &[1, shape[1], 2048], &[1, 1, 1], None);
++                let embedding = crate::model::embed_tokens(&[next], &self.trunk.token_embedding, self.trunk.layout.hidden_size());
++                let hidden = mlx_sys::contiguous(&astype(&last, MlxDtype::Float32, None), None);
++                let embed = mlx_sys::contiguous(&astype(&embedding, MlxDtype::Float32, None), None);
++                try_eval(&[&hidden, &embed]).map_err(|e| e.to_string())?;
++                let packed = &output.stream_hidden;
++                if packed.shape() != [1, shape[1], 8192] {
++                    return Err("unexpected Qwen4 packed residual stream shape".into());
++                }
++                let streams = mlx_sys::slice(packed, &[0,shape[1]-1,0], &[1,shape[1],8192], &[1,1,1], None);
++                let streams = mlx_sys::contiguous(&astype(&streams,MlxDtype::Float32,None),None);
++                try_eval(&[&streams]).map_err(|e| e.to_string())?;
++                let mut bytes = Vec::with_capacity(8 + (4096+8192)*4);
++                bytes.extend_from_slice(&(step as u32).to_le_bytes());
++                bytes.extend_from_slice(&next.to_le_bytes());
++                for v in hidden.data_f32().iter().chain(embed.data_f32()).chain(streams.data_f32()) {
++                    bytes.extend_from_slice(&v.to_le_bytes());
++                }
++                std::fs::OpenOptions::new().append(true).open(path)
++                    .and_then(|mut f| f.write_all(&bytes)).map_err(|e| e.to_string())?;
++            }
+             if matches!(next, 248044 | 248046) {
+                 break;
+             }

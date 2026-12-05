@@ -93,13 +93,31 @@ def shortlist(hidden, head):
 
 
 def token_fit(
-    x, y, label, base, head, shard, key, *, train_decoder=False, steps=None, seed=SEED
+    x,
+    y,
+    label,
+    base,
+    head,
+    shard,
+    key,
+    *,
+    train_decoder=False,
+    steps=None,
+    seed=SEED,
+    negative_hidden=None,
 ):
     original = base["encoder"].float()
     decoder, bias = base["decoder"].float(), base["bias"].float()
     gold = torch.from_numpy(label.astype(np.int64))
     candidates = torch.cat(
-        (gold[:, None], shortlist(y, head), shortlist(predict(x, base), head)), dim=1
+        (
+            gold[:, None],
+            shortlist(y, head),
+            shortlist(
+                predict(x, base) if negative_hidden is None else negative_hidden, head
+            ),
+        ),
+        dim=1,
     )
     # Keep a single instance of each class, including when the gold is already mined.
     keep = ~torch.tril(

@@ -50,6 +50,12 @@ def extra_plans():
 def score(groups, model, head, vocabularies=None):
     before, _ = pairs(groups)
     pred = select(predict(features(before, "joint"), model), head)
+    return score_predictions(groups, pred, vocabularies)
+
+
+def score_predictions(groups, pred, vocabularies=None):
+    if len(pred) != sum(len(g) - 1 for g in groups):
+        raise ValueError("one proposal required per adjacent verified token pair")
     chunks = np.split(pred, np.cumsum([len(g) - 1 for g in groups])[:-1])
     per_request = []
     for g, ids in zip(groups, chunks, strict=True):
