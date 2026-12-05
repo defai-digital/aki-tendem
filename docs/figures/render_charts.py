@@ -2,8 +2,8 @@
 
     python docs/figures/render_charts.py
 
-Needs matplotlib. Numbers are copied from the README tables. A chart and its
-table change together. Public DFlash2 uses the stock SGLang orange. Tendem
+Needs matplotlib. Numbers come from the linked study reports. Update
+figures and their corresponding tables together. Public DFlash2 uses the stock SGLang orange. Tendem
 uses the AX Engine green. The background is #f5f8fc.
 """
 from pathlib import Path
