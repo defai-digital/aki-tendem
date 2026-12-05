@@ -52,6 +52,17 @@ class PairwiseBoundaryTests(unittest.TestCase):
             (3, 1, 1, 1),
         )
 
+    def test_bf16_rounding_tie_preserves_both_incumbents(self):
+        case = boundary_case([14, 15, 16])
+        case["unary"][:, :3] = torch.tensor([1, 1, 1 + 2**-9]).bfloat16().float()
+        tied = coverage(case, torch.zeros(32))
+        self.assertEqual((tied["changed"], tied["recovered"], tied["lost"]), (0, 0, 0))
+        case["unary"][:, 2] = 1 + 2**-7
+        promoted = coverage(case, torch.zeros(32))
+        self.assertEqual(
+            (promoted["changed"], promoted["recovered"], promoted["lost"]), (3, 1, 1)
+        )
+
     def test_hidden_shift_is_within_reached_positions_across_rounds(self):
         try:
             import mlx.core as mx
