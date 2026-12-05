@@ -10,20 +10,38 @@ import mlx.core as mx
 import numpy as np
 import torch
 from compact_expert_precision import WEIGHT
-from compact_mtp import DOWN, GATE_UP, digest
+from compact_mtp import DOWN, GATE_UP, INDEX, PARENT, digest
 from safetensors.torch import load_file, save_file
 
+ORIGINAL_PACKED = "4667aa5557c984c92d032d7d4cf359d243c748959c65d1409c28f9952771aae1"
 DISK_WEIGHT = "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80"
 RUNTIME = "7da8fde052c125b5e242a493d6b142c080576d61bfde165ca8fa1b9616a9f567"
 SCHEMA = "ax-tendem.compact-mtp.affine8.v1"
 SOURCE_META = "5b3afb295b3713e593788769169e5bcb1683a856e4dd13652a44f25d6be4883c"
 
 
-def export(source, output):
+def export(source, output, *, original=False):
     weight = source / "mtp.safetensors"
     metadata = source / "compact-mtp.json"
-    if digest(weight) != WEIGHT or digest(metadata) != SOURCE_META:
-        raise ValueError("expected the fitted 384-channel BF16 checkpoint")
+    if original:
+        if (
+            digest(weight) != PARENT
+            or digest(source / "model.safetensors.index.json") != INDEX
+        ):
+            raise ValueError(
+                "expected the original 512-channel Qwen MTP and pinned target"
+            )
+        meta = {
+            "parent_sha256": PARENT,
+            "target_index_sha256": INDEX,
+            "ranked_channels": 512,
+            "fit": "original",
+            "source_sha256": PARENT,
+        }
+    else:
+        if digest(weight) != WEIGHT or digest(metadata) != SOURCE_META:
+            raise ValueError("expected the fitted 384-channel BF16 checkpoint")
+        meta = dict(json.loads(metadata.read_bytes()), source_sha256=WEIGHT)
     runtime = source / "mtplx_runtime.json"
     if digest(runtime) != RUNTIME:
         raise ValueError("unexpected compact runtime metadata")
@@ -45,14 +63,10 @@ def export(source, output):
         staged.mkdir()
         packed = staged / weight.name
         save_file(values, packed)
-        if digest(packed) != DISK_WEIGHT:
+        checksum = digest(packed)
+        if checksum != (ORIGINAL_PACKED if original else DISK_WEIGHT):
             raise ValueError("packed tensors differ from the pinned MLX export")
-        meta = dict(
-            json.loads(metadata.read_bytes()),
-            schema=SCHEMA,
-            sha256=DISK_WEIGHT,
-            source_sha256=WEIGHT,
-        )
+        meta.update(schema=SCHEMA, sha256=checksum)
         (staged / metadata.name).write_text(json.dumps(meta, indent=2) + "\n")
         shutil.copyfile(runtime, staged / runtime.name)
         if output.exists():
@@ -65,4 +79,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--original", action="store_true", help="pack the full 512-channel Qwen MTP"
+    )
     print(export(**vars(parser.parse_args())))
