@@ -2,7 +2,10 @@
 
 The local conversion records NVFP4 or W4A16_NVFP4 in the drafter config.
 The pinned SGLang loader emits a live hook marker and reports the loaded
-algorithm on the DFlash2 model's completed weight-load line.
+algorithm on the DFlash2 model's completed weight-load line. The study
+drivers call this after the external serve helper returns, which is after
+the weight load has been logged. Run this file directly to validate a
+captured log: `python tendem_quant_check.py SERVER_LOG [QUANT_ALGO]`.
 """
 import json
 import os
@@ -54,3 +57,12 @@ def require(log, algo="NVFP4"):
         return
     missing = [text for text, seen in ((LIVE_MARKER, live_seen), (marker, weight_seen)) if not seen]
     raise RuntimeError(f"quantized drafter not confirmed in {log}: missing {missing}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: python tendem_quant_check.py SERVER_LOG [QUANT_ALGO]")
+    require(sys.argv[1], *(sys.argv[2:3]))
+    print(f"{sys.argv[1]}: drafter quantization confirmed")

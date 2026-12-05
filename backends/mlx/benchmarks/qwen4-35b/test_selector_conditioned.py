@@ -287,6 +287,31 @@ class ConditionedTests(unittest.TestCase):
         self.assertEqual(fitted["static"], [1, 10] * 4)
         self.assertEqual(fitted["conditioned"], [1, 10] * 4)
 
+    def test_cross_validation_keys_bind_to_their_own_penalty(self):
+        # Call order alone cannot catch a key written under the wrong label;
+        # recompute fold 0 independently and require each labeled key to hold
+        # exactly the metrics of a fit at its own penalty.
+        book, runs = synthetic_runs(8, 3, seed=23)
+        folds = cross_validate(runs, book)
+        training = [r for i, r in enumerate(runs) if i % 4 != 0]
+        validation = [r for i, r in enumerate(runs) if i % 4 == 0]
+        fit, states = dataset(training, book)
+        basis = pca_basis(states, fit[3])
+        coords = coordinates(states, basis)
+        val, held_states = dataset(validation, book)
+        held_coords = coordinates(held_states, basis)
+        features, base, *_ = val
+        for penalty in (1, 10):
+            static = solve(fit, penalty)
+            self.assertEqual(
+                folds[0][f"static_penalty_{penalty}"],
+                metrics(val, base + features @ static),
+            )
+            update, _ = correction(features, held_coords, *train(fit, coords, penalty))
+            self.assertEqual(
+                folds[0][f"penalty_{penalty}"], metrics(val, base + update)
+            )
+
     def test_solvers_report_optimizer_telemetry(self):
         book, runs = synthetic_runs(6, 4, seed=29)
         data, states = dataset(runs, book)
