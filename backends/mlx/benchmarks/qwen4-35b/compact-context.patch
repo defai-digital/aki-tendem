@@ -1,0 +1,58 @@
+--- a/crates/ax-engine-mlx/Cargo.toml
++++ b/crates/ax-engine-mlx/Cargo.toml
+@@ -9,6 +9,7 @@
+ unsafe_code = "allow"
+ 
+ [features]
++qwen4-context-probe = []
+ qwen-replay-diagnostics = []
+ # Use the RustCrypto runtime-dispatched SHA-2 backend in opt-in comparison builds.
+ accelerated-sha2 = ["sha2/asm"]
+--- a/crates/ax-engine-mlx/src/qwen4_moe.rs
++++ b/crates/ax-engine-mlx/src/qwen4_moe.rs
+@@ -34,13 +34,18 @@
+ impl Qwen4MoeRequest {
+     pub fn validate(&self) -> Result<(), String> {
+         let tokens = &self.token_ids;
++        let context_limit = if cfg!(feature = "qwen4-context-probe") && self.media.is_empty() {
++            2048
++        } else {
++            MAX_CONTEXT
++        };
+         if tokens.is_empty()
+             || !(1..=128).contains(&self.max_new_tokens)
+-            || tokens.len() > MAX_CONTEXT - self.max_new_tokens
++            || tokens.len() > context_limit - self.max_new_tokens
+         {
+-            return Err(
+-                "require a nonempty prompt, 1..128 new tokens and at most 512 total tokens".into(),
+-            );
++            return Err(format!(
++                "require a nonempty prompt, 1..128 new tokens and at most {context_limit} total tokens"
++            ));
+         }
+         // IDs above the tokenizer's last special token are padding in the LM head.
+         if tokens.iter().any(|&id| id > 248076 || id == 248057) {
+@@ -322,6 +327,10 @@
+         };
+         assert!(request.validate().is_ok());
+         request.token_ids.push(2);
++        assert_eq!(request.validate().is_ok(), cfg!(feature = "qwen4-context-probe"));
++        request.token_ids.resize(1920, 1);
++        assert_eq!(request.validate().is_ok(), cfg!(feature = "qwen4-context-probe"));
++        request.token_ids.push(2);
+         assert!(request.validate().is_err());
+         for id in [IMAGE, VISION_START, VISION_END, 248057, 248077] {
+             request.token_ids = vec![id];
+@@ -346,6 +355,11 @@
+                 "num_patches":4,"patch_dim":1536,"width":32,"height":32,"patch_size":16,"spatial_merge_size":2}]}
+         })).unwrap();
+         assert!(request.validate().is_ok());
++        request.token_ids.resize(511, 1);
++        assert!(request.validate().is_ok());
++        request.token_ids.resize(512, 1);
++        assert!(request.validate().is_err());
++        request.token_ids.truncate(3);
+         request.token_ids.push(IMAGE);
+         assert!(request.validate().is_err());
+         request.token_ids.pop();

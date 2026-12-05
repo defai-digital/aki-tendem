@@ -188,3 +188,29 @@ python "$BENCH/compact_depth.py" --engine "$AX_BIN/qwen4_depth_pair" \
   --audit "$AX_BIN/qwen4_depth_audit" --canonical "$CANONICAL" --target "$TARGET" \
   --bundle "$BUNDLE" --reference "$WORK/readout/serving" --output "$WORK/depth"
 ```
+
+## Text context diagnostic
+
+The opt-in text benchmark admits up to 2,048 total tokens for requests without images. It exercises the released 36-layer compact verifier on synthetic code logs, tool results and Traditional Chinese records. The model card and standard inference command retain their 512-token request limit. [Frozen requests and evaluation rules](compact-context-protocol.md)
+
+All four routes answered all nine requests correctly in both passes. Each produced the same 46 output tokens, with only five or six tokens per answer. Direct had the shortest median request latency in every length band. Timings include prefill. Some CPU compilation and QA overlapped the runs.
+
+| Input tokens | Direct median ms | Public DFlash2 median ms | Released AX affine8 median ms | Compact MTP median ms |
+| --- | ---: | ---: | ---: | ---: |
+| 369–379 | 467 | 481 | 479 | 510 |
+| 874–891 | 841 | 854 | 851 | 931 |
+| 1,898–1,913 | 1,674 | 1,685 | 1,699 | 1,919 |
+
+These medians pool three synthetic requests per band across both passes. The seven forced accept/reject prefixes at the three audited lengths also reproduced singleton cache arrays and resumed logits. The measurements favor direct for this short-answer workload; longer generated responses and other task types need their own measurements. [Timing, output equivalence and state checks](compact-context-results.json)
+
+Use the conditional verifier checkout, with its patched pair audit source installed. Keep an existing conditional panel binary built with the standard feature set as the short-input reference.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/compact-context.patch"
+cp "$BENCH/qwen4_compact_pair.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_context_panel.rs"
+cp "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_pair_panel.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_context_audit.rs"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --features qwen4-context-probe --bin qwen4_context_panel --bin qwen4_context_audit)
+python "$BENCH/compact_context.py" --engine "$AX_BIN/qwen4_context_panel" \
+  --audit "$AX_BIN/qwen4_context_audit" --canonical "$AX_BIN/qwen4_conditional_pair" \
+  --target "$TARGET" --bundle "$BUNDLE" --public "$PUBLIC" --tendem "$TENDEM" --output "$WORK/context"
+```

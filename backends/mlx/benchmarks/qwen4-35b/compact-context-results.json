@@ -1,0 +1,563 @@
+{
+  "device": "M2 Ultra",
+  "plan": "6a9d3a6691b91447174c7ca091326cc09340ab62b6b81a152dffe4a6a3932fc4",
+  "engine": "8d35eac14cc30035363fe03488eb03109cfbc151f4b10499e560e7517db40232",
+  "audit_engine": "70b17c526a0e77a09b45f469c9ce5d990cc28bb8400c6d94a7bbd09087317c0a",
+  "audits": {
+    "code-384": {
+      "row0": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "row1": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "resumed": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "rejected_resume": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "probes": 2,
+      "accepted_state_arrays": 182,
+      "rollback_state_arrays": 182,
+      "sha256": "7b0941f10e33d902d53c7b6176e83f81ba38379943b31fcf9bc055b8a26cd2fb"
+    },
+    "tools-896": {
+      "row0": {
+        "rows": 3,
+        "matching_ids": 3,
+        "identical_logit_rows": 3,
+        "max_abs_logits": 0.0
+      },
+      "row1": {
+        "rows": 3,
+        "matching_ids": 3,
+        "identical_logit_rows": 3,
+        "max_abs_logits": 0.0
+      },
+      "resumed": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "rejected_resume": {
+        "rows": 3,
+        "matching_ids": 3,
+        "identical_logit_rows": 3,
+        "max_abs_logits": 0.0
+      },
+      "probes": 3,
+      "accepted_state_arrays": 273,
+      "rollback_state_arrays": 273,
+      "sha256": "300f93f6c4891efc097be99532574cb862f4ad1274a6257b4f07b06f231ba0cb"
+    },
+    "zh-1920": {
+      "row0": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "row1": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "resumed": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "rejected_resume": {
+        "rows": 2,
+        "matching_ids": 2,
+        "identical_logit_rows": 2,
+        "max_abs_logits": 0.0
+      },
+      "probes": 2,
+      "accepted_state_arrays": 182,
+      "rollback_state_arrays": 182,
+      "sha256": "3f0599e2fa7b716951dad7692f4ffa97788e46f215a301a8131a0e7f43e33898"
+    }
+  },
+  "raw_sha256": {
+    "0-direct.json": "fc9329e01ab60e3750353d1681a4433d47cc4eed9819aa05add029eb7b0dcf7b",
+    "1-public.json": "b4bde41a1a98bed0423adfd63d336f40be077b4c1c4cca99bec935f6ed0d0c7c",
+    "2-tendem.json": "d4b75d4942f21922746dbf5bdba54cd62958feb6b79976bfcb19a5201aa7cecc",
+    "3-compact-q4-conditional.json": "391e0705f00369fcf68e5927ea33c6c03f2837a447f2ba4536a29ab0d2cb6547",
+    "4-compact-q4-conditional.json": "b91db389677bf9e4c875524e1e38919bc83f0022cc4fa5c623c446ed22abf78f",
+    "5-tendem.json": "89e8a672420274d7b8c15ec3ce7ac61f444063a6d3aa818bc1887c3ed972af6b",
+    "6-public.json": "7fc962bedf1e75a340b8bc8ad7404c40f4896456e8eebcb17c5fbbc54fe3ae83",
+    "7-direct.json": "9d4f8a7c711b71376b5b2369e908dbab050540cf85ad820ca3a80627a84dec5b"
+  },
+  "protocol_sha256": "42f713afeadf8dce90c814348b74bed6bdb4c37b5d0f2647c2586f5ebfedb821",
+  "exact_answer": {
+    "0-direct.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "1-public.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "2-tendem.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "3-compact-q4-conditional.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "4-compact-q4-conditional.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "5-tendem.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "6-public.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "7-direct.json": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "domains": [
+    "code-384",
+    "tools-384",
+    "zh-384",
+    "code-896",
+    "tools-896",
+    "zh-896",
+    "code-1920",
+    "tools-1920",
+    "zh-1920"
+  ],
+  "input_lengths": [
+    369,
+    379,
+    377,
+    874,
+    889,
+    891,
+    1913,
+    1906,
+    1898
+  ],
+  "output_lengths": [
+    5,
+    5,
+    5,
+    5,
+    6,
+    5,
+    5,
+    5,
+    5
+  ],
+  "direct_stream_sha256": "a74e921b31d814d968d63b196b430319c405dc75e3eee52b3b2908ce5fdefb3c",
+  "all_requests": {
+    "direct": {
+      "tokens_per_second": 5.114596128434267,
+      "tps_by_launch": [
+        5.076297579728766,
+        5.153476963410137
+      ],
+      "tokens_by_launch": [
+        46,
+        46
+      ],
+      "p50_p95_request_ms": [
+        841.1041459999999,
+        1723.3138124000002
+      ],
+      "exact_direct": [
+        9,
+        9
+      ]
+    },
+    "public": {
+      "tokens_per_second": 5.041559908954983,
+      "tps_by_launch": [
+        5.03678297732385,
+        5.046345910160198
+      ],
+      "tokens_by_launch": [
+        46,
+        46
+      ],
+      "p50_p95_request_ms": [
+        853.776271,
+        1722.0893231
+      ],
+      "exact_direct": [
+        9,
+        9
+      ]
+    },
+    "tendem": {
+      "tokens_per_second": 5.045036259726008,
+      "tps_by_launch": [
+        5.05526834768875,
+        5.03484550849807
+      ],
+      "tokens_by_launch": [
+        46,
+        46
+      ],
+      "p50_p95_request_ms": [
+        850.7743335,
+        1722.0200186499999
+      ],
+      "exact_direct": [
+        9,
+        9
+      ]
+    },
+    "compact-q4-conditional": {
+      "tokens_per_second": 4.535890283960622,
+      "tps_by_launch": [
+        4.541122006784301,
+        4.530670601961451
+      ],
+      "tokens_by_launch": [
+        46,
+        46
+      ],
+      "p50_p95_request_ms": [
+        931.3630205,
+        1972.0028483
+      ],
+      "exact_direct": [
+        9,
+        9
+      ]
+    }
+  },
+  "panels": {
+    "context-384": {
+      "direct": {
+        "tokens_per_second": 10.682106189851972,
+        "tps_by_launch": [
+          10.672419018933157,
+          10.691810962503952
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          467.4791665,
+          473.03815625
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "public": {
+        "tokens_per_second": 10.307767454964418,
+        "tps_by_launch": [
+          10.29553445592995,
+          10.320029558711223
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          480.8737085,
+          496.4280105
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "tendem": {
+        "tokens_per_second": 10.33805081921749,
+        "tps_by_launch": [
+          10.358777408832118,
+          10.317407006490294
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          479.136583,
+          497.30104124999997
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "compact-q4-conditional": {
+        "tokens_per_second": 9.796751556674922,
+        "tps_by_launch": [
+          9.858910498951758,
+          9.735371509078314
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          510.447396,
+          517.961865
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      }
+    },
+    "context-896": {
+      "direct": {
+        "tokens_per_second": 6.31183829405607,
+        "tps_by_launch": [
+          6.295379396437614,
+          6.328383478898856
+        ],
+        "tokens_by_launch": [
+          16,
+          16
+        ],
+        "p50_p95_request_ms": [
+          841.1041459999999,
+          859.91016625
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "public": {
+        "tokens_per_second": 6.208427082069708,
+        "tps_by_launch": [
+          6.220467356845481,
+          6.196433327322548
+        ],
+        "tokens_by_launch": [
+          16,
+          16
+        ],
+        "p50_p95_request_ms": [
+          853.776271,
+          877.113427
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "tendem": {
+        "tokens_per_second": 6.224135747348771,
+        "tps_by_launch": [
+          6.238670073129215,
+          6.209668985848148
+        ],
+        "tokens_by_launch": [
+          16,
+          16
+        ],
+        "p50_p95_request_ms": [
+          850.7743335,
+          874.3222505
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "compact-q4-conditional": {
+        "tokens_per_second": 5.699753506714299,
+        "tps_by_launch": [
+          5.739893929206818,
+          5.66017060807712
+        ],
+        "tokens_by_launch": [
+          16,
+          16
+        ],
+        "p50_p95_request_ms": [
+          931.3630205,
+          951.2139585
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      }
+    },
+    "context-1920": {
+      "direct": {
+        "tokens_per_second": 2.9675170391737224,
+        "tps_by_launch": [
+          2.932732572841562,
+          3.0031365508921657
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          1674.181271,
+          1727.830562
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "public": {
+        "tokens_per_second": 2.945910384818679,
+        "tps_by_launch": [
+          2.939034289174229,
+          2.9528187302178774
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          1684.669375,
+          1740.9499475
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "tendem": {
+        "tokens_per_second": 2.943320766334768,
+        "tps_by_launch": [
+          2.948854164533478,
+          2.93780809561001
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          1698.990896,
+          1722.62859325
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      },
+      "compact-q4-conditional": {
+        "tokens_per_second": 2.584834232142763,
+        "tps_by_launch": [
+          2.5770180862540797,
+          2.5926979353180837
+        ],
+        "tokens_by_launch": [
+          15,
+          15
+        ],
+        "p50_p95_request_ms": [
+          1919.3219795,
+          1987.0280735
+        ],
+        "exact_direct": [
+          3,
+          3
+        ]
+      }
+    }
+  },
+  "text_admission_edges": {
+    "qwen4_depth_rebuilt": {
+      "limit": 512,
+      "edge_token_ids": [
+        198
+      ],
+      "above_limit_error": "Error: \"require a nonempty prompt, 1..128 new tokens and at most 512 total tokens\""
+    },
+    "qwen4_context_panel": {
+      "limit": 2048,
+      "edge_token_ids": [
+        198
+      ],
+      "above_limit_error": "Error: \"require a nonempty prompt, 1..128 new tokens and at most 2048 total tokens\""
+    }
+  }
+}
