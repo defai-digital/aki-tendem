@@ -25,26 +25,16 @@ REFERENCES = {
 }
 
 
-def run(control, candidate, audit, target, bundle, reference, panel, output):
+def compare_schedules(
+    control, candidate, candidate_args, target, bundle, reference, panel, output
+):
     protocol, direct_hash, native_name, native_hash = REFERENCES[panel]
     cases = archived(reference / "protocol.json", protocol)["plan"]
     direct = archived(reference / "0-direct.json", direct_hash)
     native = archived(reference / native_name, native_hash)
-    if digest(bundle / "mtp.safetensors") != DISK_WEIGHT:
-        raise ValueError("expected released prepacked checkpoint")
-    output.mkdir(parents=True, exist_ok=False)
-    prompts = [dict(r, max_new_tokens=10) for r in requests("validation")]
-    if panel == "short":
-        exact = invoke(control, target, ["direct"], prompts, False)
-        raw = invoke(audit, target, ["audit", "conditional12"], prompts, True)
-        validate_reference(
-            raw,
-            [{"mtp": r["stats"], "token_ids": r["token_ids"]} for r in exact],
-            [10] * len(prompts),
-        )
-        write(output / "audit.json", raw)
-        write(output / "audit-summary.json", audit_states(raw))
-
+    calibration = {tuple(r["token_ids"]) for r in requests("validation")}
+    if any(tuple(c["request"]["token_ids"]) in calibration for c in cases):
+        raise ValueError("timing panel overlaps calibration")
     arms = {"direct": [], "control": [], "candidate": []}
     order = ("direct", "control", "candidate", "candidate", "control", "direct")
     for index, arm in enumerate(order):
@@ -52,7 +42,11 @@ def run(control, candidate, audit, target, bundle, reference, panel, output):
         batch = [c["request"] for c in cases]
         if index >= 3:
             batch.reverse()
-        command = ["direct"] if is_direct else [DISK, bundle]
+        command = {
+            "direct": ["direct"],
+            "control": [DISK, bundle],
+            "candidate": candidate_args,
+        }[arm]
         rows = invoke(
             candidate if arm == "candidate" else control,
             target,
@@ -80,15 +74,6 @@ def run(control, candidate, audit, target, bundle, reference, panel, output):
         arms[arm].append(rows)
         print(index, arm, flush=True)
     report = {
-        "hashes": {
-            name: digest(path)
-            for name, path in (
-                ("control", control),
-                ("candidate", candidate),
-                ("audit", audit),
-                ("overlay", HERE / "compact-anchor-dispatch.patch"),
-            )
-        },
         "overall": aggregate(
             cases, arms, [("candidate", "control"), ("candidate", "direct")]
         ),
@@ -104,6 +89,37 @@ def run(control, candidate, audit, target, bundle, reference, panel, output):
             },
             [("candidate", "control"), ("candidate", "direct")],
         )
+    return report
+
+
+def run(control, candidate, audit, target, bundle, reference, panel, output):
+    if digest(bundle / "mtp.safetensors") != DISK_WEIGHT:
+        raise ValueError("expected released prepacked checkpoint")
+    output.mkdir(parents=True, exist_ok=False)
+    prompts = [dict(r, max_new_tokens=10) for r in requests("validation")]
+    if panel == "short":
+        exact = invoke(control, target, ["direct"], prompts, False)
+        raw = invoke(audit, target, ["audit", "conditional12"], prompts, True)
+        validate_reference(
+            raw,
+            [{"mtp": r["stats"], "token_ids": r["token_ids"]} for r in exact],
+            [10] * len(prompts),
+        )
+        write(output / "audit.json", raw)
+        write(output / "audit-summary.json", audit_states(raw))
+
+    report = compare_schedules(
+        control, candidate, [DISK, bundle], target, bundle, reference, panel, output
+    )
+    report["hashes"] = {
+        name: digest(path)
+        for name, path in (
+            ("control", control),
+            ("candidate", candidate),
+            ("audit", audit),
+            ("overlay", HERE / "compact-anchor-dispatch.patch"),
+        )
+    }
     write(output / "summary.json", report)
 
 

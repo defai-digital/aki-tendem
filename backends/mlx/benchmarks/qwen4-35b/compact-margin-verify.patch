@@ -1,0 +1,136 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -209,6 +209,7 @@
+     Tiles3,
+     Tiles12,
+     Conditional12,
++    Margin12 { threshold: f32, trace: bool },
+ }
+ impl PairMode {
+     pub fn parse(s: &str) -> Result<Self, String> {
+@@ -226,7 +227,7 @@
+     pub(crate) fn tile(self) -> Option<std::num::NonZeroUsize> {
+         std::num::NonZeroUsize::new(match self {
+             Self::Tiles3 => 3,
+-            Self::Tiles12 | Self::Conditional12 => 12,
++            Self::Tiles12 | Self::Conditional12 | Self::Margin12 { .. } => 12,
+             _ => 0,
+         })
+     }
+@@ -633,6 +634,20 @@
+     remaining: usize,
+     terminal_ids: &[u32],
+ ) -> Result<VerifiedStep, String> {
++    verify_one_with_order(trunk, state, owner, primary, draft, remaining, terminal_ids, false)
++}
++
++#[allow(clippy::too_many_arguments)]
++fn verify_one_with_order(
++    trunk: &Qwen4ExpWeights,
++    state: &Qwen4ExpState,
++    owner: u64,
++    primary: u32,
++    draft: u32,
++    remaining: usize,
++    terminal_ids: &[u32],
++    serial: bool,
++) -> Result<VerifiedStep, String> {
+     if remaining == 0 {
+         return Err("Flash Next MTP requires remaining output budget".into());
+     }
+@@ -643,7 +658,7 @@
+         draft,
+         remaining,
+     };
+-    if matches!(trunk.target_schedule, Qwen4ExpTargetSchedule::LegacyBatched)
++    if !serial && matches!(trunk.target_schedule, Qwen4ExpTargetSchedule::LegacyBatched)
+         && remaining > 1
+         && let Some(tile) = trunk.pair_mode.and_then(|mode| mode.tile())
+     {
+@@ -658,7 +673,7 @@
+             Ok::<_, String>((token, margin, accept))
+         };
+         let (correction, correction_margin, after_draft) =
+-            if matches!(trunk.pair_mode, Some(PairMode::Conditional12)) {
++            if matches!(trunk.pair_mode, Some(PairMode::Conditional12 | PairMode::Margin12 { .. })) {
+                 let (token, margin, accept) = decision()?;
+                 (
+                     token,
+@@ -696,7 +711,7 @@
+             bonus_margin,
+         });
+     }
+-    if matches!(
++    if serial || matches!(
+         trunk.target_schedule,
+         Qwen4ExpTargetSchedule::CanonicalSingleton
+     ) {
+@@ -1198,9 +1213,15 @@
+         }
+         let draft_started = Instant::now();
+         let proposed = head_forward(head, &hidden, &[primary], &self.draft_state, self.owner)?;
+-        let draft = next_token(&proposed)?;
++        let (draft, margin, serial, trace) = match trunk.pair_mode {
++            Some(PairMode::Margin12 { threshold, trace }) => {
++                let (token, margin) = row_token_and_margin(&proposed.logits, 0)?;
++                (token, margin, margin < threshold, trace)
++            }
++            _ => (next_token(&proposed)?, 0.0, false, false),
++        };
+         let mut draft_wall_us = elapsed_us(draft_started);
+-        let verified = verify_one(
++        let verified = verify_one_with_order(
+             trunk,
+             state,
+             trunk_owner,
+@@ -1208,8 +1229,12 @@
+             draft,
+             remaining,
+             terminal_ids,
++            serial,
+         )?;
+         let accepted = verified.accepted;
++        if trace {
++            eprintln!("MARGIN_VERIFY {} {primary} {draft} {margin} {} {}", state.position(), u8::from(accepted), verified.verify_wall_us());
++        }
+         let next_primary = verified.next_primary;
+         let correction_wall_us = verified.correction_wall_us;
+         let bonus_wall_us = verified.bonus_wall_us;
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -67,6 +67,16 @@
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         Ok(probe)
+     }
++    /// Enable the experimental per-proposal verifier choice on the admitted prepacked head.
++    pub fn open_margin_width384(root: &Path, bundle: &Path, threshold: f32, trace: bool) -> Result<Self, String> {
++        if !threshold.is_finite() || threshold < 0.0 {
++            return Err("invalid proposal margin threshold".into());
++        }
++        let mut probe = Self::open_prepacked_width384(root, bundle)?;
++        probe.trunk.pair_mode = Some(PairMode::Margin12 { threshold, trace });
++        Ok(probe)
++    }
++
+     pub fn pack_width384_experts(&mut self) -> Result<(usize, usize), String> {
+         let [layer] = self.head.graph.layers.as_mut_slice() else {
+             return Err("expected a single MTP layer".into());
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -20,6 +20,16 @@
+         [target, mode, bundle] if mode == "compact-q4-shared-prompt" => Session::Mtp(
+             NativeMtpProbe::open_released_compact(Path::new(target), Path::new(bundle))?,
+         ),
++        [target, mode, bundle, threshold] if mode == "margin-verify" || mode == "margin-trace" => {
++            let threshold = threshold.to_str().ok_or("invalid threshold")?
++                .parse::<f32>().map_err(|_| "invalid threshold")?;
++            let mut probe = NativeMtpProbe::open_margin_width384(
++                Path::new(target), Path::new(bundle), threshold, mode == "margin-trace",
++            )?;
++            probe.quantize_draft_readout(4)?;
++            probe.share_prompt_projections();
++            Session::Mtp(probe)
++        }
+         [target, mode, rest @ ..]
+             if (mode == "full-q4-shared-prompt" && rest.is_empty())
+                 || ((mode == "compact-width384" || mode == "compact-width384-affine8" || mode == "compact-width384-prepacked")

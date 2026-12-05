@@ -1,0 +1,145 @@
+"""Choose a pre-verification margin threshold on matched, timed proposal histories."""
+
+import argparse
+import json
+import math
+import subprocess
+from pathlib import Path
+
+from compact_anchor_dispatch import REFERENCES, compare_schedules
+from compact_mtp import HERE, digest, requests, serving_env
+from compact_pair import validate
+from compact_prepacked_study import DISK, DISK_WEIGHT
+from native_pair import invoke, write
+
+THRESHOLDS = (0, 0.5, 1, 2, 4, 8)
+
+
+def capture(engine, target, bundle, prompts, serial):
+    env = serving_env()
+    env["AX_FLASH_NEXT_MTP_VERIFIER"] = "batched"
+    warmup = dict(prompts[0], max_new_tokens=4)
+    proc = subprocess.run(
+        [engine, target, "margin-trace", bundle, "1e30" if serial else "0"],
+        input=json.dumps([warmup, *prompts]),
+        text=True,
+        env=env,
+        capture_output=True,
+        check=True,
+    )
+    rows = [json.loads(line) for line in proc.stdout.splitlines()]
+    events = []
+    for line in proc.stderr.splitlines():
+        if line.startswith("MARGIN_VERIFY "):
+            _, pos, anchor, draft, margin, accepted, us = line.split()
+            events.append(
+                (
+                    int(pos),
+                    int(anchor),
+                    int(draft),
+                    float(margin),
+                    int(accepted),
+                    int(us),
+                )
+            )
+    offset = 0
+    traces = []
+    for row, request in zip(rows, [warmup, *prompts], strict=True):
+        validate(row, DISK, request["max_new_tokens"])
+        count = row["stats"]["proposed"]
+        chunk = events[offset : offset + count]
+        if (
+            len(chunk) != count
+            or sum(v[4] for v in chunk) != row["stats"]["accepted"]
+            or any(
+                not math.isfinite(v[3])
+                or v[3] < 0
+                or v[3] >= 1e30
+                or v[4] not in (0, 1)
+                or v[5] <= 0
+                for v in chunk
+            )
+        ):
+            raise ValueError("invalid timed proposal trace")
+        offset += count
+        traces.append(chunk)
+    if offset != len(events):
+        raise ValueError("unclaimed trace events")
+    return rows[1:], traces[1:]
+
+
+def calibrate(engine, target, bundle, output):
+    prompts = requests("validation")
+    direct = invoke(engine, target, ["direct"], prompts, False)
+    runs = []
+    for i, serial in enumerate((False, True, True, False)):
+        reversed_order = i >= 2
+        rows, traces = capture(
+            engine, target, bundle, prompts[::-1] if reversed_order else prompts, serial
+        )
+        if reversed_order:
+            rows.reverse()
+            traces.reverse()
+        for row, ref in zip(rows, direct, strict=True):
+            if row["token_ids"] != ref["token_ids"]:
+                raise ValueError("calibration diverged from direct")
+        write(output / f"calibration-{i}.json", {"rows": rows, "events": traces})
+        runs.append(traces)
+    costs = {t: 0 for t in THRESHOLDS}
+    count = {t: {"total": 0, "accepted": 0} for t in THRESHOLDS}
+    for aligned in zip(*runs, strict=True):
+        for pair1, serial1, serial2, pair2 in zip(*aligned, strict=True):
+            if any(row[:5] != pair1[:5] for row in (serial1, serial2, pair2)):
+                raise ValueError("mismatched proposal history, margin or acceptance")
+            for threshold in THRESHOLDS:
+                route_serial = pair1[3] < threshold
+                costs[threshold] += (
+                    (serial1[5] + serial2[5]) if route_serial else (pair1[5] + pair2[5])
+                )
+                if route_serial:
+                    count[threshold]["total"] += 1
+                    count[threshold]["accepted"] += pair1[4]
+    selected = min(THRESHOLDS, key=costs.__getitem__)
+    return {
+        "selected": selected,
+        "verifier_us_across_two_passes": costs,
+        "serial_proposals_per_pass": count,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for k in ("engine", "target", "bundle", "output"):
+        parser.add_argument("--" + k, type=Path, required=True)
+    parser.add_argument("--reference", type=Path)
+    parser.add_argument("--panel", choices=("calibration", *REFERENCES), required=True)
+    parser.add_argument("--selection", type=Path)
+    args = parser.parse_args()
+    meta = {
+        "engine": digest(args.engine),
+        "weight": digest(args.bundle / "mtp.safetensors"),
+        "patch": digest(HERE / "compact-margin-verify.patch"),
+    }
+    if meta["weight"] != DISK_WEIGHT:
+        raise ValueError("expected the released prepacked MTP")
+    args.output.mkdir(parents=True, exist_ok=False)
+    if args.panel == "calibration":
+        result = calibrate(args.engine, args.target, args.bundle, args.output)
+    else:
+        if args.selection is None or args.reference is None:
+            parser.error("timed panels require --selection and --reference")
+        selection = json.loads(args.selection.read_bytes())
+        threshold = selection["result"]["selected"]
+        if selection["meta"] != meta or threshold not in THRESHOLDS[1:]:
+            raise ValueError("missing qualified calibration on this binary")
+        result = compare_schedules(
+            args.engine,
+            args.engine,
+            ["margin-verify", args.bundle, str(threshold)],
+            args.target,
+            args.bundle,
+            args.reference,
+            args.panel,
+            args.output,
+        )
+    write(args.output / "summary.json", {"meta": meta, "result": result})
