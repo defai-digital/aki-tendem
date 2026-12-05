@@ -1,0 +1,631 @@
+{
+  "mask": 234,
+  "panels": {
+    "fresh": {
+      "full": [
+        {
+          "id": "py-zip",
+          "rounds": 8,
+          "proposed": 3,
+          "accepted": 1
+        },
+        {
+          "id": "py-order",
+          "rounds": 7,
+          "proposed": 3,
+          "accepted": 0
+        },
+        {
+          "id": "py-copy",
+          "rounds": 20,
+          "proposed": 10,
+          "accepted": 5
+        },
+        {
+          "id": "py-chunks",
+          "rounds": 8,
+          "proposed": 1,
+          "accepted": 1
+        },
+        {
+          "id": "choose-printer",
+          "rounds": 14,
+          "proposed": 4,
+          "accepted": 1
+        },
+        {
+          "id": "calendar-page",
+          "rounds": 12,
+          "proposed": 4,
+          "accepted": 2
+        },
+        {
+          "id": "stock-order",
+          "rounds": 10,
+          "proposed": 1,
+          "accepted": 0
+        },
+        {
+          "id": "book-return",
+          "rounds": 6,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "zh-meeting",
+          "rounds": 14,
+          "proposed": 7,
+          "accepted": 2
+        },
+        {
+          "id": "fr-train",
+          "rounds": 14,
+          "proposed": 6,
+          "accepted": 2
+        },
+        {
+          "id": "ja-parcel",
+          "rounds": 5,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "es-lunch",
+          "rounds": 15,
+          "proposed": 1,
+          "accepted": 1
+        }
+      ],
+      "prompt": [
+        {
+          "id": "py-zip",
+          "rounds": 8,
+          "proposed": 3,
+          "accepted": 1
+        },
+        {
+          "id": "py-order",
+          "rounds": 7,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "py-copy",
+          "rounds": 22,
+          "proposed": 9,
+          "accepted": 3
+        },
+        {
+          "id": "py-chunks",
+          "rounds": 9,
+          "proposed": 0,
+          "accepted": 0
+        },
+        {
+          "id": "choose-printer",
+          "rounds": 15,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "calendar-page",
+          "rounds": 13,
+          "proposed": 2,
+          "accepted": 1
+        },
+        {
+          "id": "stock-order",
+          "rounds": 10,
+          "proposed": 1,
+          "accepted": 0
+        },
+        {
+          "id": "book-return",
+          "rounds": 6,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "zh-meeting",
+          "rounds": 14,
+          "proposed": 5,
+          "accepted": 2
+        },
+        {
+          "id": "fr-train",
+          "rounds": 14,
+          "proposed": 4,
+          "accepted": 2
+        },
+        {
+          "id": "ja-parcel",
+          "rounds": 5,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "es-lunch",
+          "rounds": 16,
+          "proposed": 0,
+          "accepted": 0
+        }
+      ],
+      "generated": [
+        {
+          "id": "py-zip",
+          "rounds": 9,
+          "proposed": 0,
+          "accepted": 0
+        },
+        {
+          "id": "py-order",
+          "rounds": 7,
+          "proposed": 1,
+          "accepted": 0
+        },
+        {
+          "id": "py-copy",
+          "rounds": 21,
+          "proposed": 4,
+          "accepted": 4
+        },
+        {
+          "id": "py-chunks",
+          "rounds": 8,
+          "proposed": 1,
+          "accepted": 1
+        },
+        {
+          "id": "choose-printer",
+          "rounds": 14,
+          "proposed": 2,
+          "accepted": 1
+        },
+        {
+          "id": "calendar-page",
+          "rounds": 13,
+          "proposed": 2,
+          "accepted": 1
+        },
+        {
+          "id": "stock-order",
+          "rounds": 10,
+          "proposed": 0,
+          "accepted": 0
+        },
+        {
+          "id": "book-return",
+          "rounds": 6,
+          "proposed": 0,
+          "accepted": 0
+        },
+        {
+          "id": "zh-meeting",
+          "rounds": 16,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "fr-train",
+          "rounds": 16,
+          "proposed": 3,
+          "accepted": 0
+        },
+        {
+          "id": "ja-parcel",
+          "rounds": 5,
+          "proposed": 0,
+          "accepted": 0
+        },
+        {
+          "id": "es-lunch",
+          "rounds": 15,
+          "proposed": 1,
+          "accepted": 1
+        }
+      ]
+    },
+    "six-records": {
+      "full": [
+        {
+          "id": "code-12",
+          "rounds": 31,
+          "proposed": 21,
+          "accepted": 17
+        },
+        {
+          "id": "tools-12",
+          "rounds": 35,
+          "proposed": 24,
+          "accepted": 18
+        },
+        {
+          "id": "zh-12",
+          "rounds": 27,
+          "proposed": 19,
+          "accepted": 16
+        },
+        {
+          "id": "code-32",
+          "rounds": 32,
+          "proposed": 21,
+          "accepted": 16
+        },
+        {
+          "id": "tools-32",
+          "rounds": 36,
+          "proposed": 24,
+          "accepted": 17
+        },
+        {
+          "id": "zh-32",
+          "rounds": 31,
+          "proposed": 18,
+          "accepted": 12
+        },
+        {
+          "id": "code-56",
+          "rounds": 33,
+          "proposed": 22,
+          "accepted": 15
+        },
+        {
+          "id": "tools-56",
+          "rounds": 37,
+          "proposed": 24,
+          "accepted": 16
+        },
+        {
+          "id": "zh-56",
+          "rounds": 32,
+          "proposed": 17,
+          "accepted": 11
+        }
+      ],
+      "prompt": [
+        {
+          "id": "code-12",
+          "rounds": 41,
+          "proposed": 10,
+          "accepted": 7
+        },
+        {
+          "id": "tools-12",
+          "rounds": 39,
+          "proposed": 18,
+          "accepted": 14
+        },
+        {
+          "id": "zh-12",
+          "rounds": 32,
+          "proposed": 12,
+          "accepted": 11
+        },
+        {
+          "id": "code-32",
+          "rounds": 41,
+          "proposed": 11,
+          "accepted": 7
+        },
+        {
+          "id": "tools-32",
+          "rounds": 40,
+          "proposed": 18,
+          "accepted": 13
+        },
+        {
+          "id": "zh-32",
+          "rounds": 37,
+          "proposed": 10,
+          "accepted": 6
+        },
+        {
+          "id": "code-56",
+          "rounds": 42,
+          "proposed": 11,
+          "accepted": 6
+        },
+        {
+          "id": "tools-56",
+          "rounds": 41,
+          "proposed": 18,
+          "accepted": 12
+        },
+        {
+          "id": "zh-56",
+          "rounds": 37,
+          "proposed": 10,
+          "accepted": 6
+        }
+      ],
+      "generated": [
+        {
+          "id": "code-12",
+          "rounds": 38,
+          "proposed": 17,
+          "accepted": 10
+        },
+        {
+          "id": "tools-12",
+          "rounds": 44,
+          "proposed": 20,
+          "accepted": 9
+        },
+        {
+          "id": "zh-12",
+          "rounds": 38,
+          "proposed": 15,
+          "accepted": 5
+        },
+        {
+          "id": "code-32",
+          "rounds": 38,
+          "proposed": 18,
+          "accepted": 10
+        },
+        {
+          "id": "tools-32",
+          "rounds": 44,
+          "proposed": 20,
+          "accepted": 9
+        },
+        {
+          "id": "zh-32",
+          "rounds": 37,
+          "proposed": 15,
+          "accepted": 6
+        },
+        {
+          "id": "code-56",
+          "rounds": 39,
+          "proposed": 18,
+          "accepted": 9
+        },
+        {
+          "id": "tools-56",
+          "rounds": 42,
+          "proposed": 19,
+          "accepted": 11
+        },
+        {
+          "id": "zh-56",
+          "rounds": 38,
+          "proposed": 13,
+          "accepted": 5
+        }
+      ]
+    },
+    "edit": {
+      "full": [
+        {
+          "id": "ci-edit",
+          "rounds": 18,
+          "proposed": 17,
+          "accepted": 15
+        },
+        {
+          "id": "manifest-edit",
+          "rounds": 19,
+          "proposed": 17,
+          "accepted": 15
+        },
+        {
+          "id": "parcel-edit",
+          "rounds": 23,
+          "proposed": 19,
+          "accepted": 17
+        },
+        {
+          "id": "queue-edit",
+          "rounds": 22,
+          "proposed": 18,
+          "accepted": 16
+        },
+        {
+          "id": "handoff-edit",
+          "rounds": 19,
+          "proposed": 18,
+          "accepted": 16
+        },
+        {
+          "id": "route-edit",
+          "rounds": 14,
+          "proposed": 13,
+          "accepted": 12
+        }
+      ],
+      "prompt": [
+        {
+          "id": "ci-edit",
+          "rounds": 18,
+          "proposed": 17,
+          "accepted": 15
+        },
+        {
+          "id": "manifest-edit",
+          "rounds": 19,
+          "proposed": 17,
+          "accepted": 15
+        },
+        {
+          "id": "parcel-edit",
+          "rounds": 23,
+          "proposed": 19,
+          "accepted": 17
+        },
+        {
+          "id": "queue-edit",
+          "rounds": 22,
+          "proposed": 18,
+          "accepted": 16
+        },
+        {
+          "id": "handoff-edit",
+          "rounds": 19,
+          "proposed": 18,
+          "accepted": 16
+        },
+        {
+          "id": "route-edit",
+          "rounds": 14,
+          "proposed": 13,
+          "accepted": 12
+        }
+      ],
+      "generated": [
+        {
+          "id": "ci-edit",
+          "rounds": 33,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "manifest-edit",
+          "rounds": 32,
+          "proposed": 6,
+          "accepted": 2
+        },
+        {
+          "id": "parcel-edit",
+          "rounds": 40,
+          "proposed": 3,
+          "accepted": 0
+        },
+        {
+          "id": "queue-edit",
+          "rounds": 38,
+          "proposed": 5,
+          "accepted": 0
+        },
+        {
+          "id": "handoff-edit",
+          "rounds": 35,
+          "proposed": 4,
+          "accepted": 0
+        },
+        {
+          "id": "route-edit",
+          "rounds": 26,
+          "proposed": 2,
+          "accepted": 0
+        }
+      ]
+    },
+    "derive": {
+      "full": [
+        {
+          "id": "ci-derive",
+          "rounds": 18,
+          "proposed": 5,
+          "accepted": 0
+        },
+        {
+          "id": "range-derive",
+          "rounds": 18,
+          "proposed": 4,
+          "accepted": 2
+        },
+        {
+          "id": "stock-derive",
+          "rounds": 15,
+          "proposed": 5,
+          "accepted": 0
+        },
+        {
+          "id": "slot-derive",
+          "rounds": 16,
+          "proposed": 7,
+          "accepted": 4
+        },
+        {
+          "id": "shift-derive",
+          "rounds": 11,
+          "proposed": 5,
+          "accepted": 2
+        },
+        {
+          "id": "train-derive",
+          "rounds": 15,
+          "proposed": 6,
+          "accepted": 2
+        }
+      ],
+      "prompt": [
+        {
+          "id": "ci-derive",
+          "rounds": 18,
+          "proposed": 3,
+          "accepted": 0
+        },
+        {
+          "id": "range-derive",
+          "rounds": 18,
+          "proposed": 4,
+          "accepted": 2
+        },
+        {
+          "id": "stock-derive",
+          "rounds": 15,
+          "proposed": 4,
+          "accepted": 0
+        },
+        {
+          "id": "slot-derive",
+          "rounds": 17,
+          "proposed": 4,
+          "accepted": 3
+        },
+        {
+          "id": "shift-derive",
+          "rounds": 11,
+          "proposed": 5,
+          "accepted": 2
+        },
+        {
+          "id": "train-derive",
+          "rounds": 15,
+          "proposed": 5,
+          "accepted": 2
+        }
+      ],
+      "generated": [
+        {
+          "id": "ci-derive",
+          "rounds": 18,
+          "proposed": 2,
+          "accepted": 0
+        },
+        {
+          "id": "range-derive",
+          "rounds": 19,
+          "proposed": 3,
+          "accepted": 1
+        },
+        {
+          "id": "stock-derive",
+          "rounds": 15,
+          "proposed": 1,
+          "accepted": 0
+        },
+        {
+          "id": "slot-derive",
+          "rounds": 18,
+          "proposed": 6,
+          "accepted": 2
+        },
+        {
+          "id": "shift-derive",
+          "rounds": 13,
+          "proposed": 1,
+          "accepted": 0
+        },
+        {
+          "id": "train-derive",
+          "rounds": 17,
+          "proposed": 1,
+          "accepted": 0
+        }
+      ]
+    }
+  }
+}

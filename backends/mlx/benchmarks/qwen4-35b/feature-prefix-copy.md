@@ -52,6 +52,21 @@ On edits, target-only copy measured +8.54% [paired 95% interval +8.25% to +8.80%
 
 With the MTP sidecar removed, the target-only and copy-assisted routes matched direct on all 16 EOS and cap boundary requests. A separate verifier audit forced acceptance and rejection on 48 prefixes from the twelve new workflows. The accepted-state comparison covered 4,368 array pairs and rollback covered another 4,368. Full logits and resumed logits matched singleton references on the tested prefixes.
 
+## Where did the useful copies come from?
+
+After release we replayed the same committed streams, restricting candidate sources to the prompt alone or the previously generated answer alone. The eight-bit table stayed fixed. Both the matched occurrence and its successor must come from the allowed source. Each variant advances through its own accepted tokens. The full-history replay reproduced each measured verification count in both launches. These counterfactuals estimate acceptance and rounds. They do not measure elapsed time.
+
+| Panel | Accepted / proposed, full history | Prompt only | Generated answer only |
+| --- | ---: | ---: | ---: |
+| 12 short workflows | 15 / 44 | 9 / 32 | 8 / 16 |
+| 9 six-record answers | 138 / 190 | 82 / 118 | 74 / 155 |
+| 6 JSON edits | 91 / 102 | 91 / 102 | 2 / 22 |
+| 6 derived answers | 10 / 32 | 9 / 25 | 3 / 14 |
+
+The six JSON edits retained all 91 accepted proposals when restricted to prompt text. On the six-record tasks, each single-source restriction lost at least 56 accepted proposals. These counts explain why restricting the source to the prompt is a plausible specialization for text editing and carries a measurable acceptance cost for this retrieval task. [Per-request results](prefix-copy-source-results.json)
+
+To reproduce, extract the [v0.3.19 raw archive](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.19/qwen4-35b-prefix-copy-measurements.tar.gz) and run `python "$BENCH/prefix_copy_sources.py" --archive "$EXTRACTED" --output "$WORK/sources.json"`.
+
 ## Reproduce
 
 Start with the [full-width context research checkout](compact-context-protocol.md#released-560-mb-affine4-mtp-on-the-same-requests). Use the [Qwen4 direct feature captures](feature-basis.md) and the [multilingual capture](feature-distill.md) for training. Set `ROWS`, `EXTRA` and `FRESH` to their respective capture directories. Set `PARENT` to the extracted [v0.3.2 feature checkpoint](feature-model-card.md), `FOUR` to the [v0.3.16 full-width affine4 checkpoint](original512-affine4-model-card.md) and `EVIDENCE` to the extracted [v0.3.18 prompt history archive](native-prompt-history.md#reproduction). Each output directory must be new.
