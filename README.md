@@ -11,7 +11,7 @@
 </div>
 
 AX Tendem trains and evaluates speculative drafters for MLX and SGLang.
-A drafter proposes several tokens at a time. The target model verifies
+A drafter proposes one or more tokens at a time. The target model verifies
 the proposals and decides which tokens to emit.
 
 The published BF16 Qwen3.8-27B drafter is the starting point for serving
@@ -20,6 +20,8 @@ Apple M5 and later are the primary MLX deployment target. The M2 results
 below are development measurements.
 
 [Quick start](#quick-start) · [Components and workflow](#components-and-workflow) · [Measured throughput](#measured-throughput) · [Prepare a workspace](#prepare-a-workspace) · [Documentation](docs/README.md)
+
+**v0.3.2 publishes the 1.5 MiB independent Qwen4-35B feature drafter as an opt-in MLX research checkpoint.** AX fitted the student on 96 greedy requests against the pinned Qwen target, whose embeddings and output head it shares. It accepted 292/1,256 proposals on the two historical short panels. Direct decoding was faster on M2 Ultra. The archive includes trained BF16 weights, the loader metadata, a model card and a runnable example. [Model card](backends/mlx/benchmarks/qwen4-35b/feature-model-card.md) · [Distillation experiments](backends/mlx/benchmarks/qwen4-35b/feature-distill.md) · [Download](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.2/qwen4-35b-feature-drafter-bf16.tar.gz)
 
 **v0.3.1 adds independent Qwen4-35B drafter training and two-token verification experiments.** On M2 Ultra, retaining the first token’s checkpoint while interleaving groups of 12 target layers sped up full Qwen MTP by **9.35% on 16 prompts and 6.28% on a separate 36**. Relative to direct decoding, the same runs were **1.79% faster and 1.91% slower**, respectively. Both panels together reproduced all 1,635 direct output tokens in each pass. The same verifier slowed AX’s independent 1.5 MiB drafter by 23.08% and 21.58% on those panels. It accepted 260 of 1,290 proposals. [Verification experiment](backends/mlx/benchmarks/qwen4-35b/native-pair.md) · [v0.3.1 release](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.1)
 
@@ -181,4 +183,4 @@ AX Tendem is licensed under the Apache License, Version 2.0. See [LICENSE](LICEN
 
 Files imported from AX Engine and AX Engine for SGLang keep Apache-2.0 and their own notices. The upstream revisions are in `backends/sources.json`. `docs/figures/chart_style.py` is adapted from AX Engine for SGLang under the same license. Code reused from MIT-licensed projects keeps its MIT notice, including the SpecForge lines quoted by `specforge-realized-anchors.patch`.
 
-Target and draft checkpoints and their training datasets follow their publishers' terms. The Qwen3.8-27B public DFlash2 drafter is Apache-2.0. The pinned RadixArk Qwen4-35B-A3B-Dflash2 snapshot contains no license file or license declaration. The 35B experiment distributes code and measurements. A drafter fine-tuned from it is a modified copy of those weights. The licence grants no right to use the Tendem or AX Tendem names.
+Target and draft checkpoints and their training datasets follow their publishers' terms. The Qwen3.8-27B public DFlash2 drafter is Apache-2.0. The pinned RadixArk Qwen4-35B-A3B-Dflash2 snapshot contains no license file or license declaration. The RadixArk-based 35B experiments distribute code and measurements. The separate AX feature-drafter release distributes weights learned from direct Qwen target trajectories. A drafter fine-tuned from the RadixArk checkpoint is a modified copy of its weights. The licence grants no right to use the Tendem or AX Tendem names.

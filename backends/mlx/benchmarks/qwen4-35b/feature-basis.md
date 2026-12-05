@@ -45,6 +45,8 @@ We ran direct, parent, selected, selected, parent and direct in six fresh proces
 
 On the 52 historical serving requests the new student accepted 292/1,256 proposals (23.25%) against 260/1,290 (20.16%). The independent 12-request confirmation added 75/287 versus 70/293. The singleton schedule performs a target forward for each accepted extra token, so reducing verification rounds saves little time on this route. Prompt-stratified intervals condition on the two measured launches and one host. Task quality, concurrent traffic, M5, CUDA, public DFlash2 and two-token verification were outside this comparison. [Results, per-request measurements and checkpoint hashes](feature-basis-results.json)
 
+The expanded frozen checkpoint is available with the MLX loader instructions. [Model card and download](feature-model-card.md) · [Full-vocabulary follow-up](feature-distill.md)
+
 ## Reproduce
 
 Use the target, capture binary and serving binary from the [independent feature student study](native-mtp.md#reproduce-the-feature-conditioned-student). ROWS points to the original four direct-feature captures. The workflow verifies the two extra splits, target readout, capture provenance and per-request counters. Each output path must be new.

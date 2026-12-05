@@ -33,7 +33,7 @@ def timing(times, tokens, domains):
     totals = {arm: np.sum(ns, axis=0) for arm, ns in times.items()}
     rates = {arm: 2e9 * sum(tokens) / sum(ns) for arm, ns in totals.items()}
     ratios = {}
-    for ref in ("parent", "direct"):
+    for ref in (arm for arm in times if arm != "selected"):
         # Every arm emitted exactly the same tokens on every request.
         intervals = 100 * (
             totals[ref][samples].sum(1) / totals["selected"][samples].sum(1) - 1
@@ -45,12 +45,28 @@ def timing(times, tokens, domains):
     return {"tokens_per_second": rates, "selected_vs": ratios, "request_ns": times}
 
 
-def run(engine, target, models, rows, extra, output):
+def run(engine, target, models, rows, extra, output, fresh=None):
     report = json.loads((models / "results.json").read_bytes())
-    selected = report["selected_on_validation"]
-    if selected != validation_winner(report["arms"]):
-        raise ValueError("selected checkpoint differs from validation decision")
-    arms = {"parent": "original-frozen", "selected": selected}
+    if fresh is None:
+        selected = report["selected_on_validation"]
+        if selected != validation_winner(report["arms"]):
+            raise ValueError("selected checkpoint differs from validation decision")
+        arms = {"parent": "original-frozen", "selected": selected}
+        order = ORDER
+    else:
+        if (report["parent"], report["candidate"]) != ("hard", "soft"):
+            raise ValueError("unexpected fixed distillation comparison")
+        arms = {"parent": "hard", "selected": "soft", "sampled": "sampled"}
+        order = (
+            "direct",
+            "sampled",
+            "parent",
+            "selected",
+            "selected",
+            "parent",
+            "sampled",
+            "direct",
+        )
     fixed = extra_plans()["confirmation"]
     metadata = json.loads((HERE / "selector-ablation-panel.json").read_bytes())[
         "confirmation"
@@ -63,9 +79,15 @@ def run(engine, target, models, rows, extra, output):
     }
     for name in PANELS:
         panels[name] = [c for c in cases() if c["panel"] == name]
+    if fresh is not None:
+        from feature_distill import multilingual
+
+        panels["multilingual"] = [
+            {"request": r, "domain": "multilingual"} for r in multilingual()
+        ]
     plan, labels, refs = [], [], []
     for name, panel in panels.items():
-        root = extra if name == "confirmation" else rows
+        root = {"confirmation": extra, "multilingual": fresh}.get(name, rows)
         meta = json.loads((root / (name + ".json")).read_bytes())
         ids = meta["output_ids"]
         panel_requests = [c["request"] for c in panel]
@@ -82,12 +104,12 @@ def run(engine, target, models, rows, extra, output):
         ):
             raise ValueError("wrong measured checkpoint")
     output.mkdir()
-    times = {s: {arm: [] for arm in ORDER} for s in panels}
-    for i, arm in enumerate(ORDER):
+    times = {s: {arm: [] for arm in order} for s in panels}
+    for i, arm in enumerate(order):
         params = (
             ["direct"] if arm == "direct" else ["feature-token", models / arms[arm]]
         )
-        rev = i >= len(ORDER) // 2
+        rev = i >= len(order) // 2
         measurements = invoke(
             engine,
             target,
@@ -115,7 +137,7 @@ def run(engine, target, models, rows, extra, output):
         (output / f"{i}-{arm}.json").write_text(json.dumps(measurements) + "\n")
         print(i, arm, flush=True)
     result = {
-        "order": ORDER,
+        "order": order,
         "engine": digest(engine),
         "fits_sha256": digest(models / "results.json"),
         "arms": arms,
@@ -140,4 +162,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("engine", "target", "models", "rows", "extra", "output"):
         parser.add_argument("--" + arg, type=Path, required=True)
+    parser.add_argument(
+        "--fresh",
+        type=Path,
+        help="include the additional panel and hard/soft full-vocabulary arms",
+    )
     run(**vars(parser.parse_args()))
