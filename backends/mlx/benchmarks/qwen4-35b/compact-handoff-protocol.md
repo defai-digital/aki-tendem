@@ -1,0 +1,9 @@
+# Switching from compact MTP to direct decoding during a request
+
+On v0.3.6 the 12 multilingual requests accepted 135 of 227 proposals, compared with 393 of 426 on the extended panel. Across both multilingual passes, an accepted pair spent 29.96 ms in verification and a rejected pair spent 24.95 ms. A rejection yields only one new token. The release averaged 0.95 ms more wall time per emitted token than direct on these requests. [Release data](compact-prompt-cache-results.json)
+
+Test one policy on M2 Ultra. After the first eight draft proposals, continue with direct decoding if fewer than five were accepted. Decide once per request, using only past verification decisions. Start the singleton tail from the already verified target state and the most recently emitted token. Never prefill the prompt again. Keep the released compact prompt preparation and the default product route.
+
+Screen the twelve multilingual requests and twelve confirmation requests from the released 88-prompt panel, all capped at 32 output tokens. Use the same binary for direct, released compact and the candidate, then reverse launch and prompt order. Check every emitted token against archived direct, the released proposal counts, repeatability of the switch and the number of tail steps. Record request-level results including prompts that never switch, both individual launch rates and stratified paired intervals.
+
+Advance only if the candidate beats released compact on multilingual requests in both passes, the paired 95% lower bound on that subset is positive and the observed aggregate change on confirmation is at least −1%. If it passes, confirm on independent multilingual requests with a longer output limit and natural stops before considering deployment. A cleaner diagnostic on these 24 previously measured prompts alone cannot qualify a default.
