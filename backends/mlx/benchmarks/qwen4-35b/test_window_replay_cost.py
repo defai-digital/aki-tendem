@@ -23,8 +23,26 @@ class WindowReplayCostTests(unittest.TestCase):
             *forward(4, 102),
         ]
         first, second = replay_rounds(phases)[0]
-        self.assertEqual(first, {"staged": 4, "replay_rows": 2, "replay_ns": 66})
-        self.assertEqual(second, {"staged": 4, "replay_rows": 0, "replay_ns": 0})
+        self.assertEqual(
+            first,
+            {
+                "staged": 4,
+                "staged_phase_ns": {"target": 103, "greedy": 104, "context": 105},
+                "draft_ns": 502,
+                "replay_rows": 2,
+                "replay_ns": 66,
+            },
+        )
+        self.assertEqual(
+            second,
+            {
+                "staged": 4,
+                "staged_phase_ns": {"target": 102, "greedy": 103, "context": 104},
+                "draft_ns": 501,
+                "replay_rows": 0,
+                "replay_ns": 0,
+            },
+        )
 
     def test_truncated_or_reordered_phases_fail(self):
         for incomplete in (["TENDEM_PHASE target 1 5"], ["TENDEM_PHASE greedy 1 1"]):

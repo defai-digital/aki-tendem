@@ -36,7 +36,15 @@ def replay_rounds(lines):
                 raise ValueError("incomplete target phase")
             if not prefilled:
                 raise ValueError("draft before target prefill")
-            cases[-1].append({"staged": 0, "replay_rows": 0, "replay_ns": 0})
+            cases[-1].append(
+                {
+                    "staged": 0,
+                    "staged_phase_ns": {},
+                    "draft_ns": ns,
+                    "replay_rows": 0,
+                    "replay_ns": 0,
+                }
+            )
         else:
             if phase != expected:
                 raise ValueError("incomplete or reordered target phases")
@@ -61,8 +69,10 @@ def replay_rounds(lines):
                     r["replay_rows"] += 1
                 else:
                     raise ValueError("non-singleton rejection replay")
-            if phase in ("target", "context", "greedy") and r["replay_rows"]:
+            if r["replay_rows"]:
                 r["replay_ns"] += ns
+            else:
+                r["staged_phase_ns"][phase] = ns
     if expected != "target":
         raise ValueError("incomplete final target phase")
     if any(not group["staged"] for case in cases for group in case):
@@ -145,6 +155,12 @@ def run(args):
                 per_case.append(
                     {
                         "rounds": len(groups),
+                        "staged_rows": sum(r["staged"] for r in groups),
+                        "staged_phase_ns": {
+                            phase: sum(r["staged_phase_ns"][phase] for r in groups)
+                            for phase in ("target", "greedy", "context")
+                        },
+                        "draft_ns": sum(r["draft_ns"] for r in groups),
                         "tokens": len(row["token_ids"]),
                         "elapsed_ns": row["elapsed_ns"],
                         "replay_ns": removed,

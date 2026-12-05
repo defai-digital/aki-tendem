@@ -231,5 +231,319 @@
         "equal_direct": 6
       }
     }
+  ],
+  "phase_profile_passes": [
+    {
+      "direct_before": {
+        "tokens": 363,
+        "elapsed_ns": 8347695582,
+        "tokens_s": 43.4850548195278,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1344552375,
+          1265051125,
+          1406181458,
+          1454036000,
+          1503017208,
+          1374857416
+        ],
+        "equal_direct": 6
+      },
+      "public_singleton": {
+        "tokens": 363,
+        "elapsed_ns": 8907057917,
+        "tokens_s": 40.75419778142215,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1417425500,
+          1262390000,
+          1634817417,
+          1458637750,
+          1584550625,
+          1549236625
+        ],
+        "equal_direct": 6
+      },
+      "public_window4": {
+        "tokens": 363,
+        "elapsed_ns": 13587991498,
+        "tokens_s": 26.714765022735666,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          2980003541,
+          1348249541,
+          3272888333,
+          1468020625,
+          1758724792,
+          2760104666
+        ],
+        "equal_direct": 6,
+        "per_case": [
+          {
+            "rounds": 15,
+            "staged_rows": 58,
+            "staged_phase_ns": {
+              "target": 839736373,
+              "greedy": 13556581,
+              "context": 7462458
+            },
+            "draft_ns": 151250457,
+            "tokens": 57,
+            "elapsed_ns": 2980003541,
+            "replay_ns": 1653052418,
+            "replayed_rounds": 1,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 15,
+            "staged_rows": 58,
+            "staged_phase_ns": {
+              "target": 847647001,
+              "greedy": 13760878,
+              "context": 7828251
+            },
+            "draft_ns": 148507709,
+            "tokens": 50,
+            "elapsed_ns": 1348249541,
+            "replay_ns": 54314543,
+            "replayed_rounds": 3,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 33,
+            "staged_rows": 131,
+            "staged_phase_ns": {
+              "target": 1979907584,
+              "greedy": 31166086,
+              "context": 16939792
+            },
+            "draft_ns": 326905957,
+            "tokens": 64,
+            "elapsed_ns": 3272888333,
+            "replay_ns": 739879339,
+            "replayed_rounds": 27,
+            "replayed_rows": 41
+          },
+          {
+            "rounds": 17,
+            "staged_rows": 68,
+            "staged_phase_ns": {
+              "target": 976381960,
+              "greedy": 15942334,
+              "context": 8762376
+            },
+            "draft_ns": 170618246,
+            "tokens": 64,
+            "elapsed_ns": 1468020625,
+            "replay_ns": 54126709,
+            "replayed_rounds": 2,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 19,
+            "staged_rows": 76,
+            "staged_phase_ns": {
+              "target": 1099954042,
+              "greedy": 18074586,
+              "context": 9524252
+            },
+            "draft_ns": 189946710,
+            "tokens": 64,
+            "elapsed_ns": 1758724792,
+            "replay_ns": 143854501,
+            "replayed_rounds": 5,
+            "replayed_rows": 8
+          },
+          {
+            "rounds": 28,
+            "staged_rows": 111,
+            "staged_phase_ns": {
+              "target": 1671199500,
+              "greedy": 26496582,
+              "context": 14092626
+            },
+            "draft_ns": 276868210,
+            "tokens": 64,
+            "elapsed_ns": 2760104666,
+            "replay_ns": 596206032,
+            "replayed_rounds": 20,
+            "replayed_rows": 33
+          }
+        ],
+        "replay_ns": 3241433542,
+        "zero_replay_cost_tokens_s": 35.08413150959979
+      },
+      "direct_after": {
+        "tokens": 363,
+        "elapsed_ns": 7813766917,
+        "tokens_s": 46.45646636966353,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1318963167,
+          1157873375,
+          1291197750,
+          1355052625,
+          1402546959,
+          1288133041
+        ],
+        "equal_direct": 6
+      }
+    },
+    {
+      "direct_before": {
+        "tokens": 363,
+        "elapsed_ns": 7842301917,
+        "tokens_s": 46.2874298696807,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1318951583,
+          1155699167,
+          1292684792,
+          1365994042,
+          1426729250,
+          1282243083
+        ],
+        "equal_direct": 6
+      },
+      "public_singleton": {
+        "tokens": 363,
+        "elapsed_ns": 8912636916,
+        "tokens_s": 40.72868707894305,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1423342500,
+          1267476209,
+          1633696458,
+          1463212333,
+          1579986333,
+          1544923083
+        ],
+        "equal_direct": 6
+      },
+      "public_window4": {
+        "tokens": 363,
+        "elapsed_ns": 13366508084,
+        "tokens_s": 27.157429428746532,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          2960390625,
+          1343200417,
+          3169898959,
+          1470999000,
+          1742202125,
+          2679816958
+        ],
+        "equal_direct": 6,
+        "per_case": [
+          {
+            "rounds": 15,
+            "staged_rows": 58,
+            "staged_phase_ns": {
+              "target": 835445793,
+              "greedy": 14215583,
+              "context": 7766958
+            },
+            "draft_ns": 151588460,
+            "tokens": 57,
+            "elapsed_ns": 2960390625,
+            "replay_ns": 1638226874,
+            "replayed_rounds": 1,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 15,
+            "staged_rows": 58,
+            "staged_phase_ns": {
+              "target": 841841335,
+              "greedy": 13650166,
+              "context": 7610083
+            },
+            "draft_ns": 150101831,
+            "tokens": 50,
+            "elapsed_ns": 1343200417,
+            "replay_ns": 54506333,
+            "replayed_rounds": 3,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 33,
+            "staged_rows": 131,
+            "staged_phase_ns": {
+              "target": 1878824836,
+              "greedy": 30846710,
+              "context": 16755582
+            },
+            "draft_ns": 327255505,
+            "tokens": 64,
+            "elapsed_ns": 3169898959,
+            "replay_ns": 739270880,
+            "replayed_rounds": 27,
+            "replayed_rows": 41
+          },
+          {
+            "rounds": 17,
+            "staged_rows": 68,
+            "staged_phase_ns": {
+              "target": 978532957,
+              "greedy": 15954623,
+              "context": 8853083
+            },
+            "draft_ns": 171197835,
+            "tokens": 64,
+            "elapsed_ns": 1470999000,
+            "replay_ns": 54245624,
+            "replayed_rounds": 2,
+            "replayed_rows": 3
+          },
+          {
+            "rounds": 19,
+            "staged_rows": 76,
+            "staged_phase_ns": {
+              "target": 1086867207,
+              "greedy": 18229126,
+              "context": 10030003
+            },
+            "draft_ns": 189551498,
+            "tokens": 64,
+            "elapsed_ns": 1742202125,
+            "replay_ns": 143870167,
+            "replayed_rounds": 5,
+            "replayed_rows": 8
+          },
+          {
+            "rounds": 28,
+            "staged_rows": 111,
+            "staged_phase_ns": {
+              "target": 1591942540,
+              "greedy": 26695414,
+              "context": 14130249
+            },
+            "draft_ns": 277324541,
+            "tokens": 64,
+            "elapsed_ns": 2679816958,
+            "replay_ns": 596147000,
+            "replayed_rounds": 20,
+            "replayed_rows": 33
+          }
+        ],
+        "replay_ns": 3226266878,
+        "zero_replay_cost_tokens_s": 35.79796502130662
+      },
+      "direct_after": {
+        "tokens": 363,
+        "elapsed_ns": 7810826875,
+        "tokens_s": 46.47395286174487,
+        "output_ids_sha256": "06da34a6cb1e11fcb5159f127a1f171b3d844235de18701f26d1144e8bc58ac6",
+        "per_request_ns": [
+          1316634667,
+          1153653584,
+          1290937000,
+          1356353958,
+          1403378541,
+          1289869125
+        ],
+        "equal_direct": 6
+      }
+    }
   ]
 }
