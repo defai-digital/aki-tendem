@@ -7,6 +7,7 @@ from compact_conditional import audit_states
 from compact_mtp import HERE, digest, requests
 from compact_pair import aggregate, validate
 from compact_prepacked_study import DISK, DISK_WEIGHT, archived
+from multilingual_results import topic_sensitivity
 from native_pair import invoke, validate_reference, write
 
 REFERENCES = {
@@ -23,6 +24,27 @@ REFERENCES = {
         "05b25e9d33d74ee9d7bae8c349d9e30e72d7ccf129ab84c621d5a5f1dfd13f56",
     ),
 }
+
+
+def compare_verifier_topics(cases, arms):
+    comparisons = {}
+    for baseline in ("control", "direct"):
+        observations = []
+        for i, case in enumerate(cases):
+            lanes = (arms[baseline], arms["candidate"])
+            observations.append(
+                {
+                    "id": case["id"],
+                    "domain": case["domain"],
+                    "tokens": [len(passes[0][i]["token_ids"]) for passes in lanes],
+                    "ns_by_pass_then_lane": [
+                        [passes[rep][i]["elapsed_ns"] for passes in lanes]
+                        for rep in range(2)
+                    ],
+                }
+            )
+        comparisons["candidate_vs_" + baseline] = topic_sensitivity(observations)
+    return comparisons
 
 
 def compare_schedules(
@@ -98,6 +120,8 @@ def compare_schedules(
             },
             [("candidate", "control"), ("candidate", "direct")],
         )
+    if panel == "long":
+        report["topic_sensitivity"] = compare_verifier_topics(cases, arms)
     return report
 
 
