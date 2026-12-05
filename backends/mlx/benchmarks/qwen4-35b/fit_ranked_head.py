@@ -90,6 +90,7 @@ def learn_basis(states, rounds, rank):
 
 RELEASE_BASIS = "f26c6f78c9298e53752416150c42412063186335bcb4b2b21bbe15f79f5c8760"
 AFFINE_CONFIG = "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e"
+WIDE_CONFIG = "4b46a49df70383f86f8de0edf61b6b29c2aaf18b2bed79d2a32f314d3a5c09dd"
 RELEASE_ARTIFACT = {
     "weights": "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6",
     "config": "0f61cb6b3c743e8e20fce81a1b8c3ea422c49b52d8ec759f20d3c802a1161ca2",
@@ -112,7 +113,9 @@ def write_model(dest, state, config, basis):
     return {"weights": digest(weights), "config": digest(cfg)}
 
 
-def materialize(parent, basis, output, *, affine8=False):
+def materialize(parent, basis, output, *, affine8=False, wide_candidates=False):
+    if wide_candidates and not affine8:
+        raise ValueError("wide candidates require the measured affine8 readout")
     if output.exists():
         raise FileExistsError(output)
     if digest(basis) != RELEASE_BASIS:
@@ -137,8 +140,10 @@ def materialize(parent, basis, output, *, affine8=False):
                 "bits": 8,
                 "group_size": 64,
             }
+            if wide_candidates:
+                config["tendem_candidate_width"] = 32
             cfg.write_text(json.dumps(config, indent=2) + "\n")
-            if digest(cfg) != AFFINE_CONFIG:
+            if digest(cfg) != (WIDE_CONFIG if wide_candidates else AFFINE_CONFIG):
                 raise ValueError("unexpected affine readout configuration")
         bundle.rename(output)
 
@@ -205,6 +210,11 @@ if __name__ == "__main__":
         "--affine8",
         action="store_true",
         help="use 8-bit group-affine weights for the MLX nomination table",
+    )
+    m.add_argument(
+        "--wide-candidates",
+        action="store_true",
+        help="test 32 candidates with the frozen selector",
     )
     for field in ("parent", "basis", "output"):
         m.add_argument("--" + field, type=Path, required=True)

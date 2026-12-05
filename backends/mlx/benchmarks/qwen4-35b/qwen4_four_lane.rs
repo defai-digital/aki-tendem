@@ -3,18 +3,27 @@ use std::{io::Read, path::Path, time::Instant};
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let [target, public, candidate, control_spec, tendem_spec] = args.as_slice() else {
-        return Err(
-            "usage: qwen4_four_lane TARGET PUBLIC CANDIDATE CONTROL_SPEC TENDEM_SPEC".into(),
-        );
+    let mut sessions = match args.as_slice() {
+        [flag, target, public, base, wide] if flag == "--ranked" => {
+            let root = Path::new(target);
+            [
+                Qwen4MoeSession::open(root, false)?,
+                Qwen4MoeSession::open_with_dflash2(root, Path::new(public))?,
+                Qwen4MoeSession::open_with_dflash2(root, Path::new(base))?,
+                Qwen4MoeSession::open_with_dflash2(root, Path::new(wide))?,
+            ]
+        }
+        [target, public, candidate, control_spec, tendem_spec] => {
+            let root = Path::new(target);
+            [
+                Qwen4MoeSession::open(root, false)?,
+                Qwen4MoeSession::open_with_dflash2(root, Path::new(public))?,
+                Qwen4MoeSession::open_with_tendem(root, Path::new(public), Path::new(control_spec))?,
+                Qwen4MoeSession::open_with_tendem(root, Path::new(candidate), Path::new(tendem_spec))?,
+            ]
+        }
+        _ => return Err("expected TARGET PUBLIC CANDIDATE CONTROL_SPEC TENDEM_SPEC or --ranked TARGET PUBLIC BASE WIDE".into()),
     };
-    let target = Path::new(target);
-    let mut sessions = [
-        Qwen4MoeSession::open(target, false)?,
-        Qwen4MoeSession::open_with_dflash2(target, Path::new(public))?,
-        Qwen4MoeSession::open_with_tendem(target, Path::new(public), Path::new(control_spec))?,
-        Qwen4MoeSession::open_with_tendem(target, Path::new(candidate), Path::new(tendem_spec))?,
-    ];
     let mut input = String::new();
     std::io::stdin()
         .take(1_048_577)

@@ -1,0 +1,186 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -251,6 +251,17 @@
+ }
+
+ impl CausalDrafter {
++    pub(crate) fn fallback_role(&self) -> Option<&'static str> {
++        let id = &self.0.artifact;
++        if self.2.is_some() && is_ranked_head(id) {
++            Some("evolution")
++        } else if self.1.is_none() && id.config_sha256 == CONFIG_SHA && id.weights_sha256 == WEIGHT_SHA {
++            Some("public")
++        } else {
++            None
++        }
++    }
++
+     pub(crate) fn open(dir: &Path) -> Result<Self, String> {
+         Self::open_variant(dir, None, None)
+     }
+--- a/crates/ax-engine-mlx/src/qwen4_moe.rs
++++ b/crates/ax-engine-mlx/src/qwen4_moe.rs
+@@ -226,6 +226,14 @@
+         Ok(session)
+     }
+
++    /// The verified model identity for buffered Evolution/compatible fallback.
++    pub fn fallback_role(&self) -> Option<&'static str> {
++        match &self.drafter {
++            Some(draft) => draft.fallback_role(),
++            None => Some("direct"),
++        }
++    }
++
+     pub fn last_dflash2_stats(&self) -> Option<Dflash2Stats> {
+         self.draft_stats
+     }
+--- a/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
+@@ -15,19 +15,22 @@
+         println!("Pack metadata validated.");
+         return Ok(());
+     }
+-    let (root, draft, spec) = match args.as_slice() {
+-        [root] => (root, None, None),
+-        [root, flag, draft] if flag == "--dflash2" => (root, Some(draft), None),
+-        [root, flag, draft, spec] if flag == "--tendem" => (root, Some(draft), Some(spec)),
++    let (root, draft, spec, fallback) = match args.as_slice() {
++        [root] => (root, None, None, None),
++        [root, flag, draft] if flag == "--dflash2" => (root, Some(draft), None, None),
++        [root, flag, draft, spec] if flag == "--tendem" => (root, Some(draft), Some(spec), None),
++        [root, flag, draft, public] if flag == "--try-tendem" => {
++            (root, Some(draft), None, Some(public))
++        }
+         _ => {
+             return Err(
+-                "usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON] < request.json".into(),
++                "usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR] < request.json".into(),
+             );
+         }
+     };
+     if root == "--help" {
+         println!(
+-            "Usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON] < request.json\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. Speculative decoding accepts text only. Prints generated token IDs."
++            "Usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR] < request.json\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. Speculative decoding accepts text only. Prints generated token IDs."
+         );
+         return Ok(());
+     }
+@@ -43,23 +46,109 @@
+     }
+     let request: Qwen4MoeRequest = serde_json::from_slice(&input).map_err(|e| e.to_string())?;
+     request.validate()?;
++    let root = Path::new(root);
++    let draft = draft.map(Path::new);
++    let spec = spec.map(Path::new);
++    let result = if let Some(public) = fallback {
++        let (route, mut result) = try_routes(!request.media.is_empty(), |route| {
++            let dir = match route {
++                "evolution" => draft,
++                "public" => Some(Path::new(public)),
++                _ => None,
++            };
++            if let Some(dir) = dir {
++                if !dir.join("config.json").is_file() {
++                    return Err(format!("missing configuration in {}", dir.display()));
++                }
++            }
++            generate(root, dir, None, &request, Some(route))
++        })?;
++        result["route"] = serde_json::json!(route);
++        result
++    } else {
++        generate(root, draft, spec, &request, None)?
++    };
++    println!("{result}");
++    Ok(())
++}
++
++// The CLI buffers a complete response. A retry replays the original request in a fresh session.
++fn try_routes<T>(
++    media: bool,
++    mut attempt: impl FnMut(&'static str) -> Result<T, String>,
++) -> Result<(&'static str, T), String> {
++    let routes: &[&str] = if media {
++        &["direct"]
++    } else {
++        &["evolution", "public", "direct"]
++    };
++    for &route in routes {
++        match attempt(route) {
++            Ok(result) => return Ok((route, result)),
++            Err(error) if route == "direct" => {
++                return Err(format!("direct decoding failed: {error}"));
++            }
++            Err(error) => eprintln!("{route} decoding failed: {error}"),
++        }
++    }
++    unreachable!("direct is always the final route")
++}
++
++fn generate(
++    root: &Path,
++    draft: Option<&Path>,
++    spec: Option<&Path>,
++    request: &Qwen4MoeRequest,
++    expected_route: Option<&str>,
++) -> Result<serde_json::Value, String> {
+     let mut session = match (draft, spec) {
+         (Some(_), _) if !request.media.is_empty() => {
+             return Err("Qwen4 DFlash2 requires a text-only request".into());
+         }
+-        (Some(dir), Some(spec)) => {
+-            Qwen4MoeSession::open_with_tendem(Path::new(root), Path::new(dir), Path::new(spec))?
+-        }
+-        (Some(dir), None) => Qwen4MoeSession::open_with_dflash2(Path::new(root), Path::new(dir))?,
+-        (None, _) => Qwen4MoeSession::open(Path::new(root), !request.media.is_empty())?,
++        (Some(dir), Some(spec)) => Qwen4MoeSession::open_with_tendem(root, dir, spec)?,
++        (Some(dir), None) => Qwen4MoeSession::open_with_dflash2(root, dir)?,
++        (None, _) => Qwen4MoeSession::open(root, !request.media.is_empty())?,
+     };
+-    let ids = session.generate(&request)?;
++    if let Some(expected) = expected_route
++        && session.fallback_role() != Some(expected)
++    {
++        return Err(format!("checkpoint does not match the {expected} route"));
++    }
++    let ids = session.generate(request)?;
+     let mut result = serde_json::json!({ "token_ids": ids });
+     if let Some(stats) = session.last_dflash2_stats() {
+         result["dflash2"] = serde_json::json!(stats);
+     }
+-    println!("{result}");
+-    Ok(())
++    Ok(result)
++}
++
++#[cfg(test)]
++mod fallback_tests {
++    use super::try_routes;
++
++    #[test]
++    fn retries_in_order_and_stops_on_success() {
++        for (wanted, expected) in [("evolution", 1), ("public", 2), ("direct", 3)] {
++            let mut calls = vec![];
++            let (route, value) = try_routes(false, |r| {
++                calls.push(r);
++                if r == wanted {
++                    Ok(42)
++                } else {
++                    Err("unavailable".into())
++                }
++            })
++            .unwrap();
++            assert_eq!((route, value), (wanted, 42));
++            assert_eq!(calls, ["evolution", "public", "direct"][..expected]);
++        }
++        let err = try_routes::<()>(true, |r| {
++            assert_eq!(r, "direct");
++            Err("unavailable".into())
++        })
++        .unwrap_err();
++        assert!(err.contains("direct decoding failed"));
++    }
+ }
+
+ fn main() -> ExitCode {

@@ -13,3 +13,39 @@ The 16 prompts in `evolution-panel.json` (SHA-256 `48bab85e2faae3a8b8358b2acd5aa
 MLX uses four resident sessions in a balanced Williams square over four passes. Direct, public, learned affine16 and affine32 share warmup and prompt order. Collect selector traces in separate untimed runs. CUDA uses one server at a time in direct/public/FP8/FP8/public/direct order, reverses measured prompt order on the second pass and warms all prompt shapes per server. The stable target settings are identical across CUDA routes. Trace and timing runs use separate processes. Report sums of generated tokens divided by sums of request times and intervals from 20,000 within-domain paired prompt resamples. Intervals condition on the measured host and launches.
 
 Hold back width 32 unless it matches direct outputs on this MLX panel, improves throughput over width 16 with a positive lower confidence bound, and passes the public and direct speed gates. The short single-host screen can rule out promotion. Passing it advances a configuration to qualification.
+
+After the 96-token CUDA runs, all four math cases in the FP8 lane exhausted the cap before a scorable final number. A separate follow-up repeats the same 16 prompts once per CUDA route at a 384-token cap, using the same predeclared answers. The follow-up reports task counts and length-limit hits independently of the frozen speed screen.
+
+## Reproduction
+
+Use the pinned MLX target, RadixArk snapshot, basis and affine8 runtime from the [ranked readout build](README.md#eight-bit-nomination-on-apple-m2-ultra). Set `BENCH`, `ENGINE`, `BASIS`, `PARENT`, `TARGET` and `RELEASE` as in that build. Apply the two experiment patches after the affine patch. The same weights with distinct pinned configs identify the width-16 and width-32 runs.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/candidate-width.patch" "$BENCH/request-fallback.patch"
+cp "$BENCH/qwen4_four_lane.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/"
+(cd "$ENGINE" && cargo build --release --locked -p ax-engine-mlx \
+  --bin qwen4_four_lane --bin qwen4_selector_panel --bin qwen4_35b_infer)
+"$SF_PY" "$BENCH/fit_ranked_head.py" materialize --affine8 --wide-candidates \
+  --parent "$PARENT" --basis "$BASIS" --output affine32-student
+"$SF_PY" "$BENCH/evolution_study.py" run-mlx --four "$RELEASE/qwen4_four_lane" \
+  --selector "$RELEASE/qwen4_selector_panel" --target "$TARGET" --public "$PARENT" \
+  --base affine8-student --wide affine32-student --output ./mlx-evolution
+"$SF_PY" "$BENCH/evolution_study.py" score mlx ./mlx-evolution "$TARGET"
+```
+
+For a local, buffered request the new opt-in route accepts the learned artifact and same-target public checkpoint. It checks the loaded checkpoint identity against the requested role and reports which route produced the complete response. Each recoverable initialization or generation error drops the failed session and replays the original request, first with the public drafter and then with direct decoding. Media requests go directly to the target. The existing direct and explicit drafter options retain their behavior. This CLI handles returned errors within the process; process loss and streaming recovery require a serving supervisor.
+
+```sh
+"$RELEASE/qwen4_35b_infer" "$TARGET" --try-tendem affine8-student "$PARENT" < request.json
+```
+
+For the CUDA control use the [stable SM120 target and FP8 setup](../../../sglang/benchmarks/qwen4_35b/stable/README.md#run-the-fp8-readout). Set `CUDA_BENCH` to that benchmark's parent directory and `CUDA_TARGET` to its NVFP4 target pack. The CUDA script validates the public draft, target and tokenizer. Use new output directories.
+
+```sh
+python "$CUDA_BENCH/stable/evolution_panel.py" --target "$CUDA_TARGET" --parent "$PARENT" \
+  --basis "$BASIS" --plan "$BENCH/evolution-panel.json" --output ./cuda-speed
+python "$CUDA_BENCH/stable/evolution_panel.py" --target "$CUDA_TARGET" --parent "$PARENT" \
+  --basis "$BASIS" --plan "$BENCH/evolution-panel.json" --quality-only --output ./cuda-quality
+"$SF_PY" "$BENCH/evolution_study.py" score cuda ./cuda-speed \
+  "$CUDA_TARGET/tokenizer-compat" --quality-directory ./cuda-quality
+```

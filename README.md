@@ -16,6 +16,8 @@ The primary deployment target is MLX on Apple M5 and later. M2 and M4 measuremen
 
 [Documentation](docs/README.md) · [Results record](docs/results.md) · [Qwen4 on CUDA](backends/sglang/benchmarks/qwen4_35b/stable/README.md) · [Qwen4 on MLX](backends/mlx/benchmarks/qwen4-35b/README.md)
 
+**Qwen4-35B research direction.** Native Evolution retains the public RadixArk DFlash2 backbone and evaluates AX readout, candidate-selection and precision changes independently. The current compatible route for this target is the public RadixArk drafter. Scratch training has a separate research budget. Default eligibility is evaluated per device, runtime and workload against both public DFlash2 and direct decoding. [Development plan and qualification criteria](backends/mlx/benchmarks/qwen4-35b/evolution-protocol.md)
+
 ## Quick start
 
 Serve the published BF16 drafter on Linux. Use Python 3.11 or 3.12 and an NVIDIA GPU that [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang#supported-platforms) supports, with a CUDA 13 driver. The target pack is about 20.1 GB of weights and this drafter about 3.7 GB, plus the server's caches.

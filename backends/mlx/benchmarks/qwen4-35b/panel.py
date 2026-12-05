@@ -11,7 +11,7 @@ from pathlib import Path
 from calibrate import digest
 
 
-def decisions(stderr):
+def decisions(stderr, *, candidate_width=16):
     rows, slots = [], []
     compared = 0
     for line in stderr.splitlines():
@@ -25,9 +25,9 @@ def decisions(stderr):
                 raise ValueError("unexpected draft slot")
             ids = row["ids"]
             if (
-                len(set(ids)) != 16
-                or len(ids) != 16
-                or any(len(row[k]) != 16 for k in ("unary", "edge"))
+                len(set(ids)) != candidate_width
+                or len(ids) != candidate_width
+                or any(len(row[k]) != candidate_width for k in ("unary", "edge"))
             ):
                 raise ValueError("invalid candidate set")
             if not all(math.isfinite(x) for k in ("unary", "edge") for x in row[k]):

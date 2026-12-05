@@ -1,0 +1,79 @@
+--- a/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
++++ b/crates/ax-engine-mlx/src/dflash2/causal_qwen4.rs
+@@ -53,10 +53,11 @@
+ struct RankedHead {
+     basis: MlxArray,
+     coarse: CoarseTable,
++    candidate_width: i32,
+ }
+
+ impl RankedHead {
+-    fn new(basis: MlxArray, root: &Path, head: &QuantizedWeight, affine8: bool) -> Result<Self, String> {
++    fn new(basis: MlxArray, root: &Path, head: &QuantizedWeight, affine8: bool, candidate_width: i32) -> Result<Self, String> {
+         let index = std::fs::File::open(root.join("model.safetensors.index.json"))
+             .map_err(|e| e.to_string())?;
+         if DrafterArtifact::digest(&index)?
+@@ -85,7 +86,7 @@
+             try_eval(&[&t])?;
+             CoarseTable::Dense(t)
+         };
+-        Ok(Self { basis, coarse })
++        Ok(Self { basis, coarse, candidate_width })
+     }
+
+     fn score(&self, hidden: &MlxArray, head: &MlxArray) -> (MlxArray, MlxArray) {
+@@ -150,6 +151,7 @@
+         let basis = bf16(&axis, &[2048, 1]);
+         let h = bf16(&axis.repeat(7), &[1, 7, 2048]);
+         let ranked = RankedHead {
++            candidate_width: 16,
+             coarse: CoarseTable::Dense(transpose(&matmul(&weight, &basis, None), &[1, 0], None)),
+             basis,
+         };
+@@ -311,7 +313,8 @@
+         let ranked = if is_ranked_head(&identity) {
+             let basis = tensors.remove("tendem.readout_basis").ok_or("missing Qwen4 readout basis")?;
+             let (root, head) = ranked_target.ok_or("ranked readout requires its dense target")?;
+-            Some(RankedHead::new(basis, root, head, is_affine_ranked(&identity))?)
++            let width = if identity.config_sha256 == WIDE_CONFIG { 32 } else { 16 };
++            Some(RankedHead::new(basis, root, head, is_affine_ranked(&identity), width)?)
+         } else { None };
+         let mut model_config = pinned_config();
+         model_config.intermediate_size = widths.iter().sum::<i32>() / widths.len() as i32;
+@@ -395,7 +398,7 @@
+         };
+         if let Some(ranked) = &self.2 {
+             let (logits, ids) = ranked.score(&head_input, &target.lm_head.weight);
+-            return select_v1(&w.selector, &hidden, &logits, anchor, cfg.selector_top_k, Some(&ids));
++            return select_v1(&w.selector, &hidden, &logits, anchor, ranked.candidate_width, Some(&ids));
+         }
+         let (head, mapping) = Shortlist::for_anchor(self.1.as_ref(), &target.lm_head, anchor);
+         let logits = qw(&head_input, head);
+@@ -557,8 +560,10 @@
+     }
+ }
+
++const WIDE_CONFIG: &str = "4b46a49df70383f86f8de0edf61b6b29c2aaf18b2bed79d2a32f314d3a5c09dd";
++
+ fn is_affine_ranked(id: &DrafterArtifact) -> bool {
+-    id.config_sha256 == "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e"
++    (id.config_sha256 == "612606f568cd300acd9d75aae0a2396a72a923abe084a4ac16ec85a8ccd3f73e" || id.config_sha256 == WIDE_CONFIG)
+         && id.weights_sha256 == "5c8dae0ae4d85a3d1f57fcf60f5c3ad0778ceacf4348d75fa395ca32eecefee6"
+ }
+
+@@ -687,7 +692,15 @@
+             let unary = rows(&unaries, pos, pos + 1);
+             let edge = astype(&edges, MlxDtype::Float32, None);
+             try_eval(&[&ids, &unary, &edge])?;
++            let wider = slice(&descending, &[0, pos, 0], &[1, pos + 1, 32.min(logits.shape()[2])], &[1, 1, 1], None);
++            let wider = match mapping {
++                Some(map) => take(map, &wider, 0, None),
++                None => wider,
++            };
++            let wider = mlx_sys::contiguous(&astype(&wider, MlxDtype::Uint32, None), None);
++            try_eval(&[&wider])?;
+             let mut row = serde_json::json!({
++                "top32": wider.data_u32(),
+                 "slot": pos, "ids": ids.data_u32(), "unary": unary.data_f32(), "edge": edge.data_f32()
+             });
+             if std::env::var_os("AX_TENDEM_PROJECTION_TRACE").is_some() {
