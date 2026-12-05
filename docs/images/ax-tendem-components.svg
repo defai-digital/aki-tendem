@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 664" width="960" height="664" role="img" aria-labelledby="title desc">
+  <title id="title">AX Tendem components and workflow</title>
+  <desc id="desc">Offline experiments use target examples or activations to train or adapt a drafter. At serving time, a compatible target and drafter load in an MLX or SGLang route. Tendem proposes, the target verifies, and the runtime emits committed tokens. Committed context feeds the next round. Held-out evaluations compare speed with public DFlash2 and task checks with direct target decoding.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#70869c"/>
+    </marker>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; }
+      .heading { fill: #142033; font-size: 28px; font-weight: 700; }
+      .subhead { fill: #142033; font-size: 21px; font-weight: 700; }
+      .body { fill: #3d4c5c; font-size: 18px; }
+      .section { fill: #1b3a4b; font-size: 15px; font-weight: 700; letter-spacing: 1.3px; }
+      .node { fill: #fff; stroke: #c5d4e4; }
+      .edge { fill: none; stroke: #70869c; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="960" height="664" rx="16" fill="#f5f8fc"/>
+  <text class="heading" x="40" y="49">AX Tendem components and workflow</text>
+
+  <rect x="40" y="72" width="880" height="137" rx="14" fill="#f8f4ef" stroke="#e4d5c4"/>
+  <text class="section" x="62" y="102">OFFLINE DRAFTER DEVELOPMENT</text>
+  <rect class="node" x="62" y="119" width="402" height="68" rx="10"/>
+  <text class="subhead" x="82" y="147">Capture training inputs</text>
+  <text class="body" x="82" y="172">Target examples or activations.</text>
+  <path class="edge" d="M465 153 H490" marker-end="url(#arrow)"/>
+  <rect class="node" x="496" y="119" width="402" height="68" rx="10"/>
+  <text class="subhead" x="516" y="147">Train or adapt the drafter</text>
+  <text class="body" x="516" y="172">Save a checkpoint or adapter.</text>
+  <path class="edge" d="M697 187 V223 H480 V239" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="246" width="880" height="298" rx="14" fill="#e8f6ee" stroke="#b7e0c8"/>
+  <text class="section" x="62" y="276">SERVING</text>
+  <rect class="node" x="62" y="293" width="836" height="72" rx="10"/>
+  <text class="subhead" x="82" y="321">Load a compatible target and drafter</text>
+  <text class="body" x="82" y="347">AX Engine on MLX or AX Engine for SGLang, depending on the route.</text>
+  <path class="edge" d="M480 365 V382 H188 V396" marker-end="url(#arrow)"/>
+
+  <rect class="node" x="62" y="403" width="252" height="82" rx="10"/>
+  <text class="subhead" x="82" y="437">Tendem proposes</text>
+  <text class="body" x="82" y="463">Draft candidate tokens.</text>
+  <path class="edge" d="M315 444 H347" marker-end="url(#arrow)"/>
+  <rect class="node" x="354" y="403" width="252" height="82" rx="10"/>
+  <text class="subhead" x="374" y="437">Target verifies</text>
+  <text class="body" x="374" y="463">Decide the next tokens.</text>
+  <path class="edge" d="M607 444 H639" marker-end="url(#arrow)"/>
+  <rect class="node" x="646" y="403" width="252" height="82" rx="10"/>
+  <text class="subhead" x="666" y="437">Runtime commits</text>
+  <text class="body" x="666" y="463">Emit the chosen tokens.</text>
+  <path class="edge" d="M772 485 V522 H188 V492" marker-end="url(#arrow)"/>
+  <rect x="281" y="508" width="398" height="28" rx="6" fill="#e8f6ee"/>
+  <text class="body" x="480" y="527" text-anchor="middle">Use committed context for the next round</text>
+
+  <path class="edge" d="M855 544 V568" marker-end="url(#arrow)"/>
+  <rect x="40" y="575" width="880" height="71" rx="12" fill="#e8f1fb" stroke="#c5d4ea"/>
+  <text class="subhead" x="62" y="604">Held-out evaluation</text>
+  <text class="body" x="62" y="630">Speed against public DFlash2. Task checks against direct target decoding.</text>
+</svg>
