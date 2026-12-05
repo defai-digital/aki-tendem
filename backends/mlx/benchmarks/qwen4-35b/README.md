@@ -658,3 +658,22 @@ Allowing 256 gains to depend on eight components of the transition state recover
 | New panel, 16 | 12 / 15 | −3 | −2 | 0 | 0 / 131 |
 
 The conditioned selector increased conditional loss relative to the released selector on all three evaluation panels. Keep the released width-16 model. A training-only four-fold check (72 training and 24 held-out prompts per fold) found 82 recoveries and 92 losses at penalty 1. Increasing the penalty to 10 reduced these to 9 and 13, and high-gap recoveries fell from four to zero. Stronger regularization reduced the number of changes without producing a net gain. These FP32 comparisons on released verifier paths measure generalization of the selector. The study did not advance to BF16 export or live speed qualification. [Protocol and commands](selector-evolution.md#context-conditioned-channel-gains) · [Full results and capture identities](selector-conditioned-results.json)
+
+## Does doubling selector training data improve held-out choices?
+
+On M2 Ultra, the 192-prompt fit recovered 12 released-selector mistakes and introduced 14 on 24 new prompts. The matched 96-prompt fit recovered 20 and introduced 29. Doubling training data gained seven net correct choices over the smaller fit. The released selector still made two more correct choices than the larger fit on the same recorded prefixes.
+
+| Training prompts | Prior 36 | Prior 24 | Prior 16 | New 24 |
+| --- | ---: | ---: | ---: | ---: |
+| Original 96 | −6 | −2 | −3 | −8 |
+| Independent 96 | +7 | +2 | −2 | −10 |
+| Mixed 96, equal source proportions | −4 | −2 | −4 | −9 |
+| Original 96 plus independent 48 | −7 | −1 | −1 | −3 |
+| Mixed 192, equal source proportions | −3 | 0 | −1 | −2 |
+| Mixed 192 using the mixed-96 PCA basis | +1 | 0 | +1 | −8 |
+
+Cells count additional correct choices relative to the released width-16 selector. On the new panel, mixed 192 improved on mixed 96 for eight prompts, tied on eleven and regressed on five. The paired net differences were +7 for coding, +1 for math, 0 for chat and −1 for multilingual requests. The 192-prompt fit recovered one of 201 covered high-gap misses there and zero on the other three panels. Holding the smaller fit's PCA basis fixed reduced the new-panel advantage from seven choices to one. The original 96-prompt control reproduced its prior training and evaluation metrics exactly.
+
+Keep the released selector. None of the four panels passed the promotion criteria for mixed 192. The learning curve covers fixed verifier paths where the correct token was already in the top 16. Live throughput was outside this screen.
+
+A separate exploratory count on the same new panel located the gold token at each of 476 first rejections. In 304 cases it was already in the top 16, in 39 it ranked 17–32 and in 133 it fell outside the first 32. On the six multilingual prompts alone, 77 of 177 first rejections fell outside the first 32. Coding showed a different pattern, with the correct token inside the first 16 on 64 of 88 first rejections. These counts motivate separate tests of multilingual candidate recall and of the signals used to choose among existing coding candidates. [Frozen protocol and reproduction](selector-evolution.md#independent-source-training-learning-curve) · [Per-prompt counts and capture hashes](selector-scale-results.json)

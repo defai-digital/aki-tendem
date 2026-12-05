@@ -8,9 +8,10 @@ from pathlib import Path
 from statistics import median
 
 import torch
+from safetensors import safe_open
+
 from fit_evolution_selector import HERE, SPLIT_SHA, check, check_artifacts, plans, trace
 from fit_projection import evaluate, examples, solve
-from safetensors import safe_open
 from selector_ablation import PANEL_SHA, checked_runs, extra_splits
 from selector_switches import REPLICATION_SHA, replication_cases
 
@@ -19,10 +20,19 @@ SEEDS = (17, 29, 43)
 
 
 def tokenize_panel(target, path, expected_sha, previous_requests=()):
+    check(path, expected_sha)
+    return tokenize_domains(target, json.loads(path.read_text()), previous_requests)
+
+
+def panel_items(domains):
+    for index, group in enumerate(zip(*domains.values(), strict=True)):
+        for domain, prompt in zip(domains, group, strict=True):
+            yield domain, index, prompt
+
+
+def tokenize_domains(target, domains, previous_requests=()):
     from transformers import AutoTokenizer
 
-    check(path, expected_sha)
-    domains = json.loads(path.read_text())
     tok = AutoTokenizer.from_pretrained(target, local_files_only=True)
     splits, timing = plans()
     used = {
@@ -33,21 +43,20 @@ def tokenize_panel(target, path, expected_sha, previous_requests=()):
     used.update(tuple(c["request"]["token_ids"]) for c in timing + replication_cases())
     used.update(tuple(r["token_ids"]) for r in previous_requests)
     requests = []
-    for group in zip(*domains.values(), strict=True):
-        for prompt in group:
-            ids = tuple(
-                tok.apply_chat_template(
-                    [{"role": "user", "content": prompt}],
-                    tokenize=True,
-                    add_generation_prompt=True,
-                    return_dict=False,
-                    enable_thinking=False,
-                )
+    for _, _, prompt in panel_items(domains):
+        ids = tuple(
+            tok.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=True,
+                add_generation_prompt=True,
+                return_dict=False,
+                enable_thinking=False,
             )
-            if ids in used:
-                raise ValueError("repeated tokenized prompt")
-            used.add(ids)
-            requests.append({"token_ids": list(ids), "max_new_tokens": 56})
+        )
+        if ids in used:
+            raise ValueError("repeated tokenized prompt")
+        used.add(ids)
+        requests.append({"token_ids": list(ids), "max_new_tokens": 56})
     return requests
 
 

@@ -96,3 +96,20 @@ Freeze the rank-eight context-conditioned selector, static control, optimizer, p
 Compare original 96, independent 96, mixed 96 (first 48 from each), 144 (original 96 plus first 48 independent), and 192 (all of both). Fit PCA from scratch using only each arm's training rows. The primary size comparison is nested mixed 96 versus mixed 192, keeping the source proportions constant. Retain the three earlier evaluation panels for diagnostics and score a new 24-prompt confirmation set once after fitting all arms. Advance the 192 fit to live qualification only if it passes the existing conditioned-selector gate on all four panels and has more net correct choices than the matched mixed-96 fit on the new panel. Also report domain-level and per-prompt paired differences there. Use these fixed-path outcomes to evaluate the tested learning curve.
 
 As a supplementary QA control, train the 192-prompt arm once more with the PCA mean and projection fixed to those learned from mixed 96. Compare this fit with both nested arms to isolate the contribution of refitting the basis. The promotion decision uses the original five-arm protocol above.
+
+Use files from the manifest revisions under their original filenames. The reader accepts either the complete file or its first 4 MiB and checks both the prefix and every selected prompt. Reuse the five prior captures and the same trace binary as the context-conditioned screen.
+
+```sh
+mkdir -p scale-sources
+jq -r '.[] | [.repository, .revision, .file] | @tsv' "$BENCH/selector-scale-sources.json" |
+  while read -r repo revision file; do
+    curl -fL --range 0-4194303 "https://huggingface.co/datasets/$repo/resolve/$revision/$file" \
+      -o "scale-sources/$file" || exit 1
+  done
+"$SF_PY" "$BENCH/selector_scale.py" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --sources scale-sources --output scale-capture
+"$SF_PY" "$BENCH/selector_scale.py" compare --target "$TARGET" --base "$BASE" \
+  --original ablation-original --extra ablation-extra --replication switch-replication \
+  --fresh gap-fresh --new conditioned-new --sources scale-sources --scale scale-capture \
+  --output scale-results.json
+```
