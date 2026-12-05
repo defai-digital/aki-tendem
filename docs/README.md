@@ -47,7 +47,7 @@ The chart colors are the AX Engine for SGLang palette: background `#f5f8fc`,
 ink `#14243b`, Tendem `#37b67c`, public DFlash2 `#e36a12`. A second Tendem
 seed is `#91d7b7` and an earlier checkpoint is `#0b5d36`.
 
-Regenerate the charts from the README tables:
+Regenerate the charts from the measurements in the linked study reports:
 
 ```sh
 python3 docs/figures/render_charts.py
