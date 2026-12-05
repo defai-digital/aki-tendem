@@ -45,6 +45,26 @@ def run(engine, target, bundle, students, reference, output):
         parent=parent,
     )
     write(output / "validation/summary.json", validation)
+    serving, passed = screen(
+        engine,
+        target,
+        bundle,
+        reference,
+        output / "serving",
+        routes,
+        alternate,
+        MIXED,
+        digest(output / "validation/summary.json"),
+    )
+    write(
+        output / "summary.json",
+        {"passed": passed, "fit": fit, "validation": validation, "serving": serving},
+    )
+
+
+def screen(
+    engine, target, bundle, reference, directory, routes, alternate, candidate, parent
+):
     full = plan()
     selected = [i for i, c in enumerate(full) if c["panel"] in PANELS]
     rows = [full[i] for i in selected]
@@ -64,21 +84,21 @@ def run(engine, target, bundle, students, reference, output):
         engine,
         target,
         bundle,
-        output / "serving",
+        directory,
         rows,
         routes,
         alternate,
         [r["token_ids"] for r in refs["direct"]],
-        digest(output / "validation/summary.json"),
+        parent,
     )
-    for i in (1, 4):
-        batch = json.loads((output / "serving" / f"{i}-{RELEASED}.json").read_bytes())
+    for i in (1, 2 * len(routes) - 2):
+        batch = json.loads((directory / f"{i}-{RELEASED}.json").read_bytes())
         if [counts(r) for r in batch] != [counts(r) for r in refs[RELEASED]]:
             raise ValueError("original serving acceptance changed")
-    write(output / "serving/summary.json", serving)
+    write(directory / "summary.json", serving)
     multi = serving["panels"]["multilingual"]
-    metric = f"{MIXED}_vs_{RELEASED}"
-    a, b = (multi["arms"][arm] for arm in (MIXED, RELEASED))
+    metric = f"{candidate}_vs_{RELEASED}"
+    a, b = (multi["arms"][arm] for arm in (candidate, RELEASED))
     passed = (
         a["counts_by_launch"]["accepted"][0] > b["counts_by_launch"]["accepted"][0]
         and all(
@@ -87,10 +107,7 @@ def run(engine, target, bundle, students, reference, output):
         and multi["comparisons"][metric]["paired_95_pct"][0] > 0
         and serving["panels"]["confirmation"]["comparisons"][metric]["pct"] >= -1
     )
-    write(
-        output / "summary.json",
-        {"passed": passed, "fit": fit, "validation": validation, "serving": serving},
-    )
+    return serving, passed
 
 
 if __name__ == "__main__":

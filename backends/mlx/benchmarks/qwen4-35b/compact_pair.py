@@ -45,6 +45,8 @@ PAIR_ARMS = (
     "compact-q4-shared-prompt",
     "compact-handoff",
     "compact-q4-shared-prompt-mixed",
+    "compact-width384",
+    "full-q4-shared-prompt",
     "compact-prefix0",
     "compact-prefix12",
     "compact-prefix24",
@@ -210,6 +212,8 @@ def run_order(engine, target, bundle, drafters, output, receipt):
         if arm == "compact-q4-shared-prompt-mixed":
             # Both fits run the identical released projection and verifier code.
             args = ["compact-q4-shared-prompt", drafters[arm]]
+        elif arm == "compact-width384":
+            args.append(drafters[arm])
         elif arm.startswith("compact"):
             args.append(bundle)
         elif arm in ("public", "tendem"):
@@ -450,7 +454,9 @@ def footprint(directory, engine, target, bundle):
     )
 
 
-def measure_peak(engine, target, bundle, rows, refs, baseline, candidate):
+def measure_peak(
+    engine, target, bundle, rows, refs, baseline, candidate, *, candidate_bundle=None
+):
     capped = next(
         i for i, c in enumerate(rows) if len(refs[i]) == c["request"]["max_new_tokens"]
     )
@@ -467,7 +473,11 @@ def measure_peak(engine, target, bundle, rows, refs, baseline, candidate):
     for arm in (baseline, candidate, candidate, baseline):
         args = [engine, target, arm]
         if arm.startswith("compact"):
-            args.append(bundle)
+            args.append(
+                candidate_bundle
+                if candidate_bundle is not None and arm == candidate
+                else bundle
+            )
         started = perf_counter_ns()
         empty = subprocess.run(
             args, input="[]", text=True, capture_output=True, check=True, env=env

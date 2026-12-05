@@ -134,12 +134,15 @@ def stage(
             for a in routes
             if a.startswith("compact-prefix") or a == "compact-q4-shared-prompt"
         )
-    if (
-        "compact-q4-shared-prompt-mixed" in routes
-        and "compact-q4-shared-prompt" in routes
-    ):
-        comparisons.append(
-            ("compact-q4-shared-prompt-mixed", "compact-q4-shared-prompt")
+    if "compact-q4-shared-prompt" in routes:
+        comparisons.extend(
+            (arm, "compact-q4-shared-prompt")
+            for arm in (
+                "compact-q4-shared-prompt-mixed",
+                "compact-width384",
+                "full-q4-shared-prompt",
+            )
+            if arm in routes
         )
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]

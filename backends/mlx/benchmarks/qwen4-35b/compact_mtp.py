@@ -178,7 +178,7 @@ def fit(args, work):
     full_gate, full_down = weights.pop(GATE_UP), weights.pop(DOWN)
     if full_gate.shape != (256, 1024, 2048) or full_down.shape != (256, 2048, 512):
         raise ValueError("unexpected teacher expert geometry")
-    width = 256
+    width = args.channels
     packed = torch.empty((256, 2 * width, 2048), dtype=torch.bfloat16)
     plain = torch.empty((256, 2048, width), dtype=torch.bfloat16)
     fitted = torch.empty_like(plain)
@@ -229,6 +229,10 @@ def fit(args, work):
         json.dumps(
             {
                 "checkpoints": checkpoint_digests,
+                "capture_sha256": {
+                    key: rec["sha256"]
+                    for key, rec in zip(("train", "validation"), receipts, strict=True)
+                },
                 "train_plan": receipts[0]["plan"],
                 "validation_plan": receipts[1]["plan"],
                 "train_rows": len(train),
@@ -260,6 +264,8 @@ if __name__ == "__main__":
             action="store_true",
             help="replace half the training prompts and retain the original validation split",
         )
+        if name == "fit":
+            sub.add_argument("--channels", type=int, choices=(256, 384), default=256)
         for key in ("target", "output", extra):
             sub.add_argument("--" + key, type=Path, required=True)
     args = parser.parse_args()

@@ -1,0 +1,110 @@
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -41,7 +41,7 @@
+     }
+ 
+     pub fn open_with_bundle(root: &Path, compact: Option<&Path>) -> Result<Self, String> {
+-        Self::open_selected(root, compact, false, None)
++        Self::open_selected(root, compact, false, None, 256)
+     }
+     pub fn open_pair(root: &Path, mode: PairMode) -> Result<Self, String> {
+         Self::open_pair_with_bundle(root, None, mode)
+@@ -51,14 +51,20 @@
+         compact: Option<&Path>,
+         mode: PairMode,
+     ) -> Result<Self, String> {
+-        let mut probe = Self::open_selected(root, compact, true, None)?;
++        let mut probe = Self::open_selected(root, compact, true, None, 256)?;
+         probe.trunk.pair_mode = Some(mode);
++        Ok(probe)
++    }
++    /// Load the independently fitted three-quarter-width candidate for the width study.
++    pub fn open_width384(root: &Path, bundle: &Path) -> Result<Self, String> {
++        let mut probe = Self::open_selected(root, Some(bundle), true, None, 384)?;
++        probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         Ok(probe)
+     }
+     /// Open the published compact checkpoint, on the pinned and admitted MXFP4 trunk.
+     pub fn open_released_compact(root: &Path, bundle: &Path) -> Result<Self, String> {
+         const RELEASED: &str = "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2";
+-        let mut probe = Self::open_selected(root, Some(bundle), true, Some(RELEASED))?;
++        let mut probe = Self::open_selected(root, Some(bundle), true, Some(RELEASED), 256)?;
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         probe.quantize_draft_readout(4)?;
+         probe.share_prompt_projections();
+@@ -110,14 +116,16 @@
+         compact: Option<&Path>,
+         pair: bool,
+         released: Option<&str>,
++        expected_width: u64,
+     ) -> Result<Self, String> {
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+         let compact = if let Some(dir) = compact {
+             let bytes = std::fs::read(dir.join("compact-mtp.json")).map_err(|e| e.to_string())?;
+             let meta: serde_json::Value =
+                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
++            let width = meta["ranked_channels"].as_u64().ok_or("missing compact width")?;
+             if meta["schema"] != "ax-tendem.compact-mtp.v1"
+-                || meta["ranked_channels"] != 256
++                || width != expected_width
+                 || meta["parent_sha256"]
+                     != "d010f6c531bdff3db48de090fdc9d41dcb75a546cec910bb927e62b556cb610b"
+                 || meta["target_index_sha256"]
+@@ -133,7 +141,7 @@
+             let expected = meta["sha256"]
+                 .as_str()
+                 .ok_or("missing compact MTP digest")?;
+-            Some((dir, expected.to_owned()))
++            Some((dir, expected.to_owned(), width))
+         } else {
+             None
+         };
+@@ -142,7 +150,7 @@
+             root,
+             artifacts.manifest(),
+             &trunk,
+-            compact.as_ref().map(|(dir, hash)| (*dir, hash.as_str())),
++            compact.as_ref().map(|(dir, hash, width)| (*dir, hash.as_str(), *width)),
+         )
+         .map_err(|e| e.to_string())?;
+         Ok(Self {
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -483,9 +483,9 @@
+     target: &Path,
+     manifest: &NativeModelManifest,
+     trunk: &Qwen4ExpWeights,
+-    compact_bundle: Option<(&Path, &str)>,
++    compact_bundle: Option<(&Path, &str, u64)>,
+ ) -> Result<Qwen4ExpMtpWeights, WeightLoadError> {
+-    let root = compact_bundle.map_or(target, |(dir, _)| dir);
++    let root = compact_bundle.map_or(target, |(dir, _, _)| dir);
+     if !matches!(manifest.model_family.as_str(), "qwen4_exp" | "qwen4_moe") {
+         return Err(invalid(format!(
+             "requires a validated qwen4_exp or qwen4_moe target, got {:?}",
+@@ -504,13 +504,13 @@
+     })?;
+     let norm_layout = read_norm_layout(root, &canonical_root, compact_bundle.is_some())?;
+     let mut geometry = MtpGeometry::from_manifest(manifest)?;
+-    if compact_bundle.is_some() {
+-        if manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
++    if let Some((_, _, width)) = compact_bundle {
++        if !matches!(width, 256 | 384) || manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
+             return Err(invalid(
+                 "compact MTP requires the Qwen4-35B 512-wide teacher".into(),
+             ));
+         }
+-        geometry.expert_intermediate = 256;
++        geometry.expert_intermediate = width;
+     }
+     let expected = geometry.expected()?;
+     let head_config = MtpHeadConfig::read(target)?.resolve(
+@@ -528,7 +528,7 @@
+         .cloned()
+         .collect();
+     let (declared, mut source) = read_sidecar_header_specs(&sidecar)?;
+-    if let Some((_, expected)) = compact_bundle {
++    if let Some((_, expected, _)) = compact_bundle {
+         use sha2::{Digest, Sha256};
+         use std::io::Seek;
+         let mut hash = Sha256::new();
