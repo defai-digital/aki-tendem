@@ -20,3 +20,5 @@ python "$BENCH/original512_prepacked.py" --engine "${CARGO_TARGET_DIR:-$ENGINE/t
   --target "$TARGET" --fitted "$PACKED384" --original "$WORK/original512" \
   --workflow "$WORKFLOW_SERVING" --multilingual "$MULTILINGUAL_SERVING" --output "$WORK/wide-study"
 ```
+
+If the screen passes, repeat the command with `--confirmation` and a new output directory. Use the remaining 24 translations outside the 12 used for v0.3.12 attribution and the 12 used here. This confirmation uses the original-width route in the outer native launches. The same four topics and twelve languages appear in all three subsets, so this measures replication on additional translations of known topics.

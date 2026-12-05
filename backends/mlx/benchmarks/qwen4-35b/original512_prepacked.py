@@ -11,21 +11,29 @@ from compact_anchor_dispatch import REFERENCES
 from compact_handoff import counts
 from compact_mtp import HERE, digest, serving_env, validate_target
 from compact_pair import aggregate, validate
-from compact_prepacked_study import DISK, DISK_WEIGHT, archived
+from compact_prepack import DISK_WEIGHT, ORIGINAL_PACKED
+from compact_prepacked_study import DISK, archived
 from native_pair import write
 
 ORIGINAL = "original512-prepacked"
-WEIGHT = "4667aa5557c984c92d032d7d4cf359d243c748959c65d1409c28f9952771aae1"
 ARMS = ("direct", DISK, ORIGINAL)
 
 
-def cases_and_references(workflow, multilingual):
-    wh = json.loads((HERE / "compact-workflow-results.json").read_bytes())["ranks"][
-        "workflow_sha256"
-    ]
-    cases = archived(workflow / "plan.json", wh["plan.json"])
-    direct = archived(workflow / "00-direct.json", wh["00-direct.json"])
-    control = archived(workflow / "02-control.json", wh["02-control.json"])
+def in_multilingual_split(case_id, confirmation):
+    _, topic, language = case_id.split("-")
+    offset = (int(topic) - int(language)) % 4
+    return offset in (2, 3) if confirmation else offset == 1
+
+
+def cases_and_references(workflow, multilingual, confirmation):
+    cases, direct, control = [], [], []
+    if not confirmation:
+        wh = json.loads((HERE / "compact-workflow-results.json").read_bytes())["ranks"][
+            "workflow_sha256"
+        ]
+        cases = archived(workflow / "plan.json", wh["plan.json"])
+        direct = archived(workflow / "00-direct.json", wh["00-direct.json"])
+        control = archived(workflow / "02-control.json", wh["02-control.json"])
     protocol, ref, filename, native = REFERENCES["long"]
     for c, row, old in zip(
         archived(multilingual / "protocol.json", protocol)["plan"],
@@ -33,22 +41,23 @@ def cases_and_references(workflow, multilingual):
         archived(multilingual / filename, native),
         strict=True,
     ):
-        _, topic, lang = c["id"].split("-")
-        if int(topic) == (int(lang) + 1) % 4:
-            cases.append(dict(c, panel="multilingual", domain=topic))
+        if in_multilingual_split(c["id"], confirmation):
+            cases.append(dict(c, panel="multilingual", domain=c["id"].split("-")[1]))
             direct.append(row)
             control.append(old)
     return cases, direct, control
 
 
-def run(engine, target, fitted, original, workflow, multilingual, output):
+def run(
+    engine, target, fitted, original, workflow, multilingual, output, confirmation=False
+):
     validate_target(target)
     if (
         digest(fitted / "mtp.safetensors") != DISK_WEIGHT
-        or digest(original / "mtp.safetensors") != WEIGHT
+        or digest(original / "mtp.safetensors") != ORIGINAL_PACKED
     ):
         raise ValueError("unexpected packed weights")
-    cases, direct, control = cases_and_references(workflow, multilingual)
+    cases, direct, control = cases_and_references(workflow, multilingual, confirmation)
     output.mkdir(parents=True, exist_ok=False)
     write(output / "plan.json", cases)
     arms = {a: [] for a in ARMS}
@@ -56,7 +65,8 @@ def run(engine, target, fitted, original, workflow, multilingual, output):
     footprints = {a: [] for a in ARMS}
     order = list(range(len(cases)))
     random.Random(512).shuffle(order)
-    for idx, arm in enumerate((*ARMS, *reversed(ARMS))):
+    routes = ("direct", ORIGINAL, DISK) if confirmation else ARMS
+    for idx, arm in enumerate((*routes, *reversed(routes))):
         perm = order if idx < len(ARMS) else order[::-1]
         args = [engine, target, arm]
         env = serving_env()
@@ -109,7 +119,7 @@ def run(engine, target, fitted, original, workflow, multilingual, output):
         write(output / f"{idx}-{arm}.json", rows)
         print(idx, arm, peaks[arm][-1], flush=True)
     result = {}
-    for panel in ("multilingual", "workflow"):
+    for panel in sorted({case["panel"] for case in cases}):
         indices = [i for i, c in enumerate(cases) if c["panel"] == panel]
         result[panel] = aggregate(
             [cases[i] for i in indices],
@@ -123,6 +133,7 @@ def run(engine, target, fitted, original, workflow, multilingual, output):
         output / "summary.json",
         {
             "engine": digest(engine),
+            "launch_order": [*routes, *reversed(routes)],
             "peak_rss_bytes": peaks,
             "peak_footprint_bytes": footprints,
             "panels": result,
@@ -143,4 +154,9 @@ if __name__ == "__main__":
         "output",
     ):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument(
+        "--confirmation",
+        action="store_true",
+        help="time the other 24 multilingual translations with reversed native launch order",
+    )
     run(**vars(parser.parse_args()))
