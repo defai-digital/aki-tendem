@@ -35,6 +35,9 @@ fn main() -> Result<(), String> {
                 Some("compact-pair") => (None, "tiles12"),
                 Some("compact-q4") => (Some(4), "tiles12"),
                 Some("compact-q4-conditional") => (Some(4), "conditional12"),
+                Some("compact-prefix0") => (Some(4), "prefix0"),
+                Some("compact-prefix12") => (Some(4), "prefix12"),
+                Some("compact-prefix24") => (Some(4), "prefix24"),
                 Some("compact-q8") => (Some(8), "tiles12"),
                 _ => return Err("unknown compact MTP route".into()),
             };

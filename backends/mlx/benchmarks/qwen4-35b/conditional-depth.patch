@@ -1,0 +1,123 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -947,11 +947,19 @@
+     let mut after_anchor = state.clone();
+     after_anchor.position = left.end;
+     let mut right = make(tokens[1], &after_anchor)?;
++    let staged_layers = match weights.pair_mode {
++        Some(crate::model::qwen4_exp_mtp::PairMode::ConditionalPrefix(n)) => n,
++        _ => usize::MAX,
++    };
+     loop {
+         let start = left.layers_completed;
+         match left.advance(weights, owner, Some(tile))? {
+             ForwardAdvance::Pending(pending) => {
+                 let end = pending.layers_completed;
++                if end > staged_layers {
++                    left = pending;
++                    continue;
++                }
+                 right.next.layers[start..end].clone_from_slice(&pending.next.layers[start..end]);
+                 let ForwardAdvance::Pending(next_right) =
+                     right.advance(weights, owner, Some(tile))?
+@@ -965,8 +973,10 @@
+                 right = next_right;
+             }
+             ForwardAdvance::Complete(anchor) => {
+-                right.next.layers[start..].clone_from_slice(&anchor.state.layers[start..]);
+-                let finish_draft = move || match right.advance(weights, owner, Some(tile))? {
++                let staged_end = right.layers_completed;
++                right.next.layers[staged_end..]
++                    .clone_from_slice(&anchor.state.layers[staged_end..]);
++                let finish_draft = move || match right.advance(weights, owner, None)? {
+                     ForwardAdvance::Complete(draft) => Ok(draft),
+                     ForwardAdvance::Pending(_) => Err("incomplete final verification tile".into()),
+                 };
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -193,11 +193,15 @@
+     Tiles3,
+     Tiles12,
+     Conditional12,
++    ConditionalPrefix(usize),
+ }
+ impl PairMode {
+     pub fn parse(s: &str) -> Result<Self, String> {
+         match s {
+             "tiles3" => Ok(Self::Tiles3),
++            "prefix0" => Ok(Self::ConditionalPrefix(0)),
++            "prefix12" => Ok(Self::ConditionalPrefix(12)),
++            "prefix24" => Ok(Self::ConditionalPrefix(24)),
+             "conditional12" => Ok(Self::Conditional12),
+             "tiles12" => Ok(Self::Tiles12),
+             "mixed" => Ok(Self::Mixed),
+@@ -210,7 +214,7 @@
+     pub(crate) fn tile(self) -> Option<std::num::NonZeroUsize> {
+         std::num::NonZeroUsize::new(match self {
+             Self::Tiles3 => 3,
+-            Self::Tiles12 | Self::Conditional12 => 12,
++            Self::Tiles12 | Self::Conditional12 | Self::ConditionalPrefix(_) => 12,
+             _ => 0,
+         })
+     }
+@@ -630,19 +634,21 @@
+                 && !terminal_ids.contains(&primary);
+             Ok::<_, String>((token, margin, accept))
+         };
+-        let (correction, correction_margin, after_draft) =
+-            if matches!(trunk.pair_mode, Some(PairMode::Conditional12)) {
+-                let (token, margin, accept) = decision()?;
+-                (
+-                    token,
+-                    margin,
+-                    if accept { Some(finish_draft()?) } else { None },
+-                )
+-            } else {
+-                let completed = finish_draft()?;
+-                let (token, margin, accept) = decision()?;
+-                (token, margin, accept.then_some(completed))
+-            };
++        let (correction, correction_margin, after_draft) = if matches!(
++            trunk.pair_mode,
++            Some(PairMode::Conditional12 | PairMode::ConditionalPrefix(_))
++        ) {
++            let (token, margin, accept) = decision()?;
++            (
++                token,
++                margin,
++                if accept { Some(finish_draft()?) } else { None },
++            )
++        } else {
++            let completed = finish_draft()?;
++            let (token, margin, accept) = decision()?;
++            (token, margin, accept.then_some(completed))
++        };
+         let accepted = after_draft.is_some();
+         let (next_primary, bonus_margin) = match &after_draft {
+             Some(output) => bonus_token_and_margin(&output.logits)?,
+--- a/crates/ax-engine-mlx/src/pair_probe.rs
++++ b/crates/ax-engine-mlx/src/pair_probe.rs
+@@ -78,7 +78,10 @@
+         let bonus = greedy_id(second.logits.data_f32())?;
+         let run_pair = |second_id| {
+             let pair = [primary, second_id];
+-            if matches!(mode, PairMode::Conditional12) {
++            if matches!(
++                mode,
++                PairMode::Conditional12 | PairMode::ConditionalPrefix(_)
++            ) {
+                 let verified = crate::model::qwen4_exp_mtp::verify_one(
+                     trunk,
+                     &state,
+@@ -130,7 +133,10 @@
+         let mut rollback_state = Value::Null;
+         let rejected_resume = if midpoint.is_some() {
+             let wrong = if draft == 1 { 2 } else { 1 };
+-            let saved = if matches!(mode, PairMode::Conditional12) {
++            let saved = if matches!(
++                mode,
++                PairMode::Conditional12 | PairMode::ConditionalPrefix(_)
++            ) {
+                 let rejected = crate::model::qwen4_exp_mtp::verify_one(
+                     trunk,
+                     &state,

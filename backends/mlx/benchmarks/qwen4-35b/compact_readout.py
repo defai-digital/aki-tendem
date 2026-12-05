@@ -120,6 +120,12 @@ def stage(
     comparisons = [(a, b) for a in routes if a not in controls for b in controls]
     if "compact-q4-conditional" in routes and "compact-q4" in routes:
         comparisons.append(("compact-q4-conditional", "compact-q4"))
+    if "compact-q4-conditional" in routes:
+        comparisons.extend(
+            (a, "compact-q4-conditional")
+            for a in routes
+            if a.startswith("compact-prefix")
+        )
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]
     for panel in dict.fromkeys(r["panel"] for r in rows):

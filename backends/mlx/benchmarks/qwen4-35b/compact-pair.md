@@ -159,3 +159,32 @@ python "$BENCH/compact_replication.py" --engine "$AX_BIN/qwen4_conditional_pair"
   --panel "$PLAN" --output "$WORK/replication" --humaneval "$HUMANEVAL" \
   --gsm8k "$GSM8K" --image "$IMAGE_ID"
 ```
+
+## Proposal depth before verification
+
+The [preregistered depth comparison](conditional-depth-protocol.md) held the drafter, target and 12-layer anchor tile fixed and varied how many proposal layers were staged before the acceptance decision.
+
+The released 36-layer schedule ranked first among the four speculative arms in both validation passes. Each arm emitted the same 384 direct tokens per pass. Across both passes, 320 of 408 proposals were accepted. Deferring more work saved time on the 88 rejections and cost time on the more frequent acceptances.
+
+| Proposal layers staged | End-to-end tokens/s | Accepted verifier ms/proposal | Rejected verifier ms/proposal |
+| ---: | ---: | ---: | ---: |
+| 36 (released) | 39.37 | 30.39 | 25.50 |
+| 24 | 38.58 | 32.35 | 23.00 |
+| 12 | 38.21 | 33.89 | 20.06 |
+| 0 | 37.45 | 35.73 | 17.86 |
+
+Direct reached 39.59 tokens/s. All four schedules reproduced the singleton verifier on 48 forced acceptance and rejection prefixes each. Each branch matched 4,368 cache array pairs per schedule. The released schedule has four layers left after the decision. In the experimental overlay a four-layer remainder ends at layer 40 with either a 12-layer budget or an unrestricted final call. The same binary includes the released control. The 12 prompts support selection for this experiment, and the crossover captures two launches on one host.
+
+On a fresh 88-request crossover, the selected 36-layer route reached 41.88 tokens/s against 41.89 direct. The paired difference was −0.02% (95% interval −0.61% to +0.61%). Both passes reproduced all 3,225 direct tokens and the archived proposal counts. The multilingual subset was 6.59% slower than direct (−9.46% to −3.60%); the extended subset was 3.05% faster (+2.39% to +3.87%). The earlier +0.77% overall advantage over direct did not reproduce on this run. Model and runtime settings were fixed. CPU builds and external QA overlapped portions of these timings. The intervals resample prompts within panel and domain, retaining the two launches per prompt. [Per-panel latencies, verifier times and hashes](conditional-depth-results.json)
+
+Start with the conditional verifier build described in [the compact MTP benchmark](compact-pair.md#conditional-final-verification-tile). Use distinct executable names to preserve previous benchmark binaries.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/conditional-depth.patch"
+cp "$BENCH/qwen4_compact_pair.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_depth_pair.rs"
+cp "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_pair_panel.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_depth_audit.rs"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_depth_pair --bin qwen4_depth_audit)
+python "$BENCH/compact_depth.py" --engine "$AX_BIN/qwen4_depth_pair" \
+  --audit "$AX_BIN/qwen4_depth_audit" --canonical "$CANONICAL" --target "$TARGET" \
+  --bundle "$BUNDLE" --reference "$WORK/readout/serving" --output "$WORK/depth"
+```

@@ -42,6 +42,9 @@ PAIR_ARMS = (
     "compact-q4",
     "compact-q8",
     "compact-q4-conditional",
+    "compact-prefix0",
+    "compact-prefix12",
+    "compact-prefix24",
 )
 FITTED = "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2"
 LONG_PANEL = "85d27957e216b1d9bf57fcbf8b4a8adcedde46d969be61a8f07100bb826a2926"

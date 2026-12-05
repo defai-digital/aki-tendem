@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from compact_depth import MODES, RELEASED, select as select_depth, validate_launches
+from compact_mtp import digest
 from compact_caps import paired_interaction
 from compact_conditional import audit_states
 from compact_pair import ARMS, launches, panel_metrics, validate
@@ -11,6 +13,35 @@ from compact_readout import select
 
 
 class CompactPairTest(unittest.TestCase):
+    def test_depth_tie_favors_release(self):
+        arms = {name: {"tokens_per_second": 41.0} for name in MODES}
+        study = {"all_requests": {"arms": arms}}
+        self.assertEqual(select_depth(study), RELEASED)
+        arms["compact-prefix0"]["tokens_per_second"] = 42.0
+        self.assertEqual(select_depth(study), "compact-prefix0")
+
+    def test_depth_audit_checks_each_request_and_timing(self):
+        with TemporaryDirectory() as temp:
+            directory = Path(temp)
+            path = directory / "0-compact-prefix0.json"
+            stats = dict(
+                rounds=3,
+                proposed=3,
+                accepted=1,
+                accepted_verify_us=3,
+                rejected_verify_us=7,
+                verify_us=9,
+            )
+            path.write_text(json.dumps([{"stats": stats}]))
+            study = {"raw_sha256": {path.name: digest(path)}}
+            with self.assertRaisesRegex(ValueError, "schedule"):
+                validate_launches(directory, study, [(3, 3, 2)])
+            with self.assertRaisesRegex(ValueError, "attribution"):
+                validate_launches(directory, study, [(3, 3, 1)])
+            path.write_text("[]")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                validate_launches(directory, study, [])
+
     def test_cap_interaction_resamples_both_lengths_together(self):
         rows = [
             {"domain": "coding", "id": i, "panel": f"cap{cap}"}
