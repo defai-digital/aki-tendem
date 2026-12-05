@@ -21,7 +21,7 @@ below are development measurements.
 
 [Quick start](#quick-start) · [Components and workflow](#components-and-workflow) · [Measured throughput](#measured-throughput) · [Prepare a workspace](#prepare-a-workspace) · [Documentation](docs/README.md)
 
-**Qwen4-35B research direction.** Native Evolution retains the public RadixArk DFlash2 backbone and evaluates AX readout, candidate-selection and precision changes independently. The current compatible route for this target is the public RadixArk drafter. Scratch training has a separate research budget. Default eligibility is evaluated per device, runtime and workload against both public DFlash2 and direct decoding. [Development plan and qualification criteria](backends/mlx/benchmarks/qwen4-35b/evolution-protocol.md)
+**v0.3.0 makes Qwen4-35B Native Evolution the primary research track.** It keeps the public RadixArk DFlash2 backbone and tests AX changes to candidate selection, precision and output readout. On a second RTX PRO 6000, the smaller W4A16 drafter with FP8 candidate selection ran **3.55% faster** than public DFlash2 on the 36-prompt natural-stop holdout. This route is opt-in. The published BF16 27B checkpoint remains the recommended NVIDIA quick start. [Release notes](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.0) · [Qualification criteria](backends/mlx/benchmarks/qwen4-35b/evolution-protocol.md)
 
 ## Quick start
 
@@ -105,24 +105,18 @@ decoding passed 845. [Per-host results, intervals and quality checks](docs/resul
 
 ### Qwen4-35B on RTX PRO 6000
 
-One drafter per server, batch one, with an experimental repeatable
-NVFP4 target. Tendem searches for candidate IDs with FP8 and rescores
-them with the original BF16 head. The measurements pool four fresh
-launches on one GPU.
+A second RTX PRO 6000 Blackwell tested the public drafter, an FP8 candidate readout on public draft weights, and a smaller W4A16 drafter with the FP8 readout. Each server handled one request at a time with a 1,024-token context limit and the same NVFP4 target.
 
-![Public DFlash2 followed by Tendem FP8 in the Qwen4-35B single-drafter study.](docs/figures/qwen4-rtx-one-drafter.svg)
+| Experimental route | Frozen prompts | Stopping rule | Public DFlash2 (tok/s) | Tendem (tok/s) | Gain (95% prompt interval) |
+| --- | ---: | --- | ---: | ---: | ---: |
+| FP8 readout | 16 | Natural | 315.91 | 323.89 | +2.53% (+1.52% to +3.44%) |
+| W4A16 + FP8 | 24 | Natural | 292.06 | 317.47 | +8.70% (+6.80% to +10.86%) |
+| W4A16 + FP8 | 36 | Natural | 278.47 | 288.37 | +3.55% (+1.03% to +6.06%) |
+| W4A16 + FP8 | 36 | Fixed 64 | 240.40 | 248.74 | +3.47% (−0.99% to +8.11%) |
 
-| Frozen panel | Stopping rule | Public DFlash2 (tok/s) | Tendem FP8 (tok/s) | Gain (95% prompt interval) |
-| --- | --- | ---: | ---: | ---: |
-| 24 prompts | Natural stop | 275.60 | 294.96 | +7.02% (+4.06% to +9.75%) |
-| 24 prompts | 64 tokens | 224.61 | 245.23 | +9.18% (+6.61% to +11.57%) |
-| 36 prompts | Natural stop | 269.33 | 278.76 | +3.50% (+1.02% to +6.00%) |
-| 36 prompts | 64 tokens | 232.38 | 243.43 | +4.76% (+1.43% to +8.27%) |
+On the 36 prompts, the combined route and direct decoding each passed 6/12 math tasks, compared with 7/12 for public DFlash2. All three passed 1/12 executable coding tasks. The combined route matched direct's complete token stream on 15/36 natural responses per launch. The 36-prompt speed gain falls below the 5% threshold for default routing. Longer contexts, concurrent serving and M5 deployment still need qualification. [Full results, direct controls and reproduction](backends/sglang/benchmarks/qwen4_35b/stable/README.md#combined-cuda-results-on-a-second-rtx-pro-6000)
 
-The same-server four-head study has its own timing and task checks.
-Its FP8 head matched the learned BF16 head on all 240 requests. At natural
-stopping, FP8 matched direct greedy decoding on 12/24 and 14/36 complete
-outputs per launch. [Standalone launches](backends/sglang/benchmarks/qwen4_35b/stable/README.md#one-drafter-per-server) · [Four-head and blinded language checks](backends/sglang/benchmarks/qwen4_35b/stable/README.md#fp8-nomination-on-a-repeatable-target)
+The first host also measured the FP8 readout on public draft weights. Its 24- and 36-prompt natural-stop gains were +7.02% and +3.50%. [First-host timings and figure](docs/figures/qwen4-rtx-one-drafter.svg) · [Standalone study](backends/sglang/benchmarks/qwen4_35b/stable/README.md#one-drafter-per-server)
 
 ### Qwen4-35B on Apple M2 Ultra
 
