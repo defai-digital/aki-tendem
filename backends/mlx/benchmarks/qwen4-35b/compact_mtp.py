@@ -120,7 +120,7 @@ def read_capture(root, split, *, mixed_train=False):
     return rows
 
 
-def fit_expert(gate_up, down, x, validation, keep):
+def fit_expert(gate_up, down, x, validation, keep, *, prior_rows=0):
     """Distill the omitted teacher channels into a regularized residual on retained channels."""
     gate, up = gate_up.float().chunk(2, dim=0)
     down = down.float()
@@ -141,6 +141,10 @@ def fit_expert(gate_up, down, x, validation, keep):
         if len(train)
         else gate.square().mean(1) * up.square().mean(1)
     )
+    if len(train) and prior_rows:
+        prior = gate.square().mean(1) * up.square().mean(1)
+        prior *= energy.mean() / prior.mean().clamp_min(1e-30)
+        energy = (len(train) * energy + prior_rows * prior) / (len(train) + prior_rows)
     importance = energy * down.square().sum(0)
     ids = torch.argsort(importance, descending=True, stable=True)[:keep].sort().values
     retained = train[:, ids]
@@ -183,6 +187,7 @@ def fit(args, work):
     plain = torch.empty((256, 2048, width), dtype=torch.bfloat16)
     fitted = torch.empty_like(plain)
     error = np.zeros(3)
+    groups = {k: np.zeros(3) for k in ("unseen", "1-8", "9+")}
     counts = {
         split: np.bincount(data["ids"].ravel(), minlength=256).tolist()
         for split, data in (("train", train), ("validation", valid))
@@ -197,10 +202,17 @@ def fit(args, work):
     for e in range(256):
         x, validation = selected(train, e), selected(valid, e)
         ids, plain[e], fitted[e], losses = fit_expert(
-            full_gate[e], full_down[e], x, validation, width
+            full_gate[e],
+            full_down[e],
+            x,
+            validation,
+            width,
+            prior_rows=args.channel_prior_rows,
         )
         packed[e] = full_gate[e, torch.cat([ids, ids + 512])]
         error += losses
+        group = "unseen" if not len(x) else "1-8" if len(x) <= 8 else "9+"
+        groups[group] += losses
     if not np.isfinite(error).all() or error[0] <= 0:
         raise ValueError("invalid held-out expert reconstruction")
     checkpoint_digests = {}
@@ -244,6 +256,11 @@ def fit(args, work):
                     float(np.median(seen)),
                     max(seen),
                 ],
+                "channel_prior_rows": args.channel_prior_rows,
+                "fitted_error_by_train_count": {
+                    group: (float(loss[2] / loss[0]) if loss[0] > 0 else None)
+                    for group, loss in groups.items()
+                },
                 "relative_squared_error": dict(
                     zip(("pruned", "fitted"), (error[1:] / error[0]).tolist())
                 ),
@@ -265,6 +282,9 @@ if __name__ == "__main__":
             help="replace half the training prompts and retain the original validation split",
         )
         if name == "fit":
+            sub.add_argument(
+                "--channel-prior-rows", type=int, choices=(0, 8), default=0
+            )
             sub.add_argument("--channels", type=int, choices=(256, 384), default=256)
         for key in ("target", "output", extra):
             sub.add_argument("--" + key, type=Path, required=True)

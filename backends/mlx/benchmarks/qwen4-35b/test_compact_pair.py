@@ -155,8 +155,16 @@ class CompactPairTest(unittest.TestCase):
             "draft_us": 1,
             "rejection_us": 1,
         }
-        with self.assertRaisesRegex(ValueError, "replayed"):
-            validate(row, "compact-q4", 4)
+        for lane in (
+            "compact-q4",
+            "compact-width384-prior",
+            "compact-width384-prepacked",
+        ):
+            with (
+                self.subTest(lane=lane),
+                self.assertRaisesRegex(ValueError, "replayed"),
+            ):
+                validate(row, lane, 4)
 
     def test_two_runners_cannot_interleave_an_experiment(self):
         with TemporaryDirectory() as tmp:

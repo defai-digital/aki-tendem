@@ -47,6 +47,8 @@ PAIR_ARMS = (
     "compact-q4-shared-prompt-mixed",
     "compact-width384",
     "compact-width384-affine8",
+    "compact-width384-prepacked",
+    "compact-width384-prior",
     "full-q4-shared-prompt",
     "compact-prefix0",
     "compact-prefix12",
@@ -213,6 +215,8 @@ def run_order(engine, target, bundle, drafters, output, receipt):
         if arm == "compact-q4-shared-prompt-mixed":
             # Both fits run the identical released projection and verifier code.
             args = ["compact-q4-shared-prompt", drafters[arm]]
+        elif arm == "compact-width384-prior":
+            args = ["compact-width384", drafters[arm]]
         elif arm in (
             "compact-width384",
             "compact-width384-affine8",
@@ -231,7 +235,7 @@ def run_order(engine, target, bundle, drafters, output, receipt):
                 dict(rows[0]["request"], max_new_tokens=4),
                 *[c["request"] for c in panel],
             ],
-            arm in PAIR_ARMS,
+            args[0] in PAIR_ARMS,
         )[1:]
         if rev:
             result.reverse()

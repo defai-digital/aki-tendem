@@ -32,6 +32,18 @@ class CompactMtpTests(unittest.TestCase):
         self.assertTrue(torch.equal(plain, fitted))
         self.assertEqual(losses[1], losses[2])
 
+    def test_channel_prior_affects_sparse_selection_but_not_unseen_experts(self):
+        # Only the lower-energy first channel activates for this single observed input.
+        gate = torch.diag(torch.tensor([1.0, 4.0]))
+        gate_up = torch.cat([gate, gate])
+        down = torch.ones(1, 2)
+        observed = torch.tensor([[1.0, 0.0]])
+        for train, before, after in ((observed, 0, 1), (observed[:0], 1, 1)):
+            original = fit_expert(gate_up, down, train, observed, 1)
+            prior = fit_expert(gate_up, down, train, observed, 1, prior_rows=8)
+            self.assertEqual(original[0].item(), before)
+            self.assertEqual(prior[0].item(), after)
+
     def test_pinned_splits_are_disjoint(self):
         prompts = [
             tuple(r["token_ids"]) for s in ("train", "validation") for r in requests(s)

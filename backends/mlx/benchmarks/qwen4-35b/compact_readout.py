@@ -148,6 +148,8 @@ def stage(
         comparisons.append(("compact-width384-affine8", "compact-width384"))
     if "compact-width384-prepacked" in routes and "compact-width384-affine8" in routes:
         comparisons.append(("compact-width384-prepacked", "compact-width384-affine8"))
+    if "compact-width384-prior" in routes and "compact-width384" in routes:
+        comparisons.append(("compact-width384-prior", "compact-width384"))
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]
     for panel in dict.fromkeys(r["panel"] for r in rows):

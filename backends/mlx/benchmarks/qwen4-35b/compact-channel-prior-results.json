@@ -1,0 +1,186 @@
+{
+  "passed": true,
+  "baseline": {
+    "weight": "574815000fc611617d98d27225afd7d3a809c3c14ac93c24adb42c3ce635bb6c",
+    "error": 0.08332782466989402,
+    "groups": {
+      "unseen": 0.41426077280886703,
+      "1-8": 0.22303346384517408,
+      "9+": 0.07868825223247812
+    },
+    "prior_rows": 0
+  },
+  "candidate": {
+    "weight": "4455e143eb9690115df93efbffbd7d7e77363c03952ed8c152fd28fd5fdf8973",
+    "error": 0.07941990011300602,
+    "groups": {
+      "unseen": 0.41426077280886703,
+      "1-8": 0.2186467078157798,
+      "9+": 0.07479552230661986
+    },
+    "prior_rows": 8
+  },
+  "capture_sha256": {
+    "train": "118a6b6db99bb66100d3be6eea0bfd44c3b3c26ad7101566b9e58b1348938303",
+    "validation": "52bdb4e56e669b32a01040207a727660538a896a4e40a41230310c4d45cc2a08"
+  },
+  "validation_rows": 204,
+  "serving_passed": false,
+  "serving_panels": {
+    "confirmation": {
+      "direct": {
+        "tps": 39.85115808523164,
+        "tps_by_launch": [
+          39.87239379887997,
+          39.82994497948034
+        ],
+        "exact_direct": [
+          12,
+          12
+        ]
+      },
+      "compact-width384": {
+        "tps": 40.797478347130934,
+        "tps_by_launch": [
+          40.80101602741113,
+          40.79394128027158
+        ],
+        "exact_direct": [
+          12,
+          12
+        ],
+        "accepted_proposed_rounds": [
+          [
+            168,
+            168
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            204,
+            204
+          ]
+        ]
+      },
+      "compact-width384-prior": {
+        "tps": 40.56358917060556,
+        "tps_by_launch": [
+          40.59592098850405,
+          40.53130881179658
+        ],
+        "exact_direct": [
+          12,
+          12
+        ],
+        "accepted_proposed_rounds": [
+          [
+            166,
+            166
+          ],
+          [
+            201,
+            201
+          ],
+          [
+            206,
+            206
+          ]
+        ]
+      },
+      "prior_vs_original": {
+        "pct": -0.5732932181133688,
+        "paired_95_pct": [
+          -1.414688955299283,
+          -0.058509138156680796
+        ]
+      }
+    },
+    "multilingual": {
+      "direct": {
+        "tps": 43.809200890513274,
+        "tps_by_launch": [
+          43.77281045039372,
+          43.84565188721848
+        ],
+        "exact_direct": [
+          12,
+          12
+        ]
+      },
+      "compact-width384": {
+        "tps": 42.54802426190636,
+        "tps_by_launch": [
+          42.36992030050167,
+          42.72763188083616
+        ],
+        "exact_direct": [
+          12,
+          12
+        ],
+        "accepted_proposed_rounds": [
+          [
+            143,
+            143
+          ],
+          [
+            221,
+            221
+          ],
+          [
+            229,
+            229
+          ]
+        ]
+      },
+      "compact-width384-prior": {
+        "tps": 42.66893740558404,
+        "tps_by_launch": [
+          42.63162189136511,
+          42.70631830166829
+        ],
+        "exact_direct": [
+          12,
+          12
+        ],
+        "accepted_proposed_rounds": [
+          [
+            146,
+            146
+          ],
+          [
+            219,
+            219
+          ],
+          [
+            226,
+            226
+          ]
+        ]
+      },
+      "prior_vs_original": {
+        "pct": 0.28418039562398967,
+        "paired_95_pct": [
+          -0.9852075706255564,
+          1.5962491514035169
+        ]
+      }
+    }
+  },
+  "serving_engine": "554018dff0a8e550e021d63241b09d49f3c0b23af93657868683e0846d7937af",
+  "protocol": "5e307609c57429c44eaabb1844e7eee499006d35445ff8b11b5dadd3347fe436",
+  "launch_sha256": {
+    "0-direct.json": "e3cbcdf60be6a10b6316cb9bb8eca1d2c3b46a410ec294966b3db24ee002c081",
+    "1-compact-width384.json": "ecca5be317bbc60afed29a3c4ae939f539c0254726cabe6dc6c033c2c426f1df",
+    "2-compact-width384-prior.json": "4a110865e181637af45e6017531ecd6a57c7ec8823f3390721768affd8b65602",
+    "3-compact-width384-prior.json": "76d9f40b74604acfab36a5de831985ddc11618b253ad1c72d49d1186587c8e22",
+    "4-compact-width384.json": "5d6b14984a8b89a7299be585476113f736d87406450b0e73dc8935805d5e5985",
+    "5-direct.json": "901ee9f2948ed8c96ad9c6c1b52b58155f13d1872d6e69c5d2d03163a35332d2"
+  },
+  "fit_receipts": [
+    "d0c94062e49d7256937756ae00eb1a581cd20750d6d589346f8b5f9eb9203467",
+    "7ecad5d0aa421b004c87360b9da4388fd25319648900875adc610223aeac0838",
+    "7ecad5d0aa421b004c87360b9da4388fd25319648900875adc610223aeac0838"
+  ]
+}
