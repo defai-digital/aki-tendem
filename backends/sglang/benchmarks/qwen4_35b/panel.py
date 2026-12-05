@@ -188,6 +188,7 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
     for name in (
         "AX_TENDEM_CUDA_BASIS",
         "AX_TENDEM_CUDA_NOMINATION",
+        "AX_TENDEM_CUDA_FP8_NOMINEES",
         "AX_TENDEM_GRAPH_CONTROL",
         "AX_TENDEM_COMPACT_PATH",
     ):
@@ -201,6 +202,9 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
         env["AX_TENDEM_CUDA_BASIS"] = str(args.basis.resolve())
         if fp8_nomination:
             env["AX_TENDEM_CUDA_NOMINATION"] = "fp8"
+            env["AX_TENDEM_CUDA_FP8_NOMINEES"] = str(
+                getattr(args, "fp8_nominees", 1024)
+            )
     if args.paired_shortlist and lane == "ranked":
         control = args.output / "graph-control.byte"
         control.write_bytes(bytes([0, 255]))

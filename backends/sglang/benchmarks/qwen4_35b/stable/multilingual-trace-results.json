@@ -1,0 +1,249 @@
+{
+  "input_hashes": {
+    "stock": {
+      "rows": "ff45c96aea7eced509e2624ad55651d4fc1872cb0dae445cce7bec7147acdce4",
+      "log": "c14028a22f0ceea5f897bf23c085ca975d8872c3a57d3b329cc1f3f4caf8137e"
+    },
+    "ranked": {
+      "rows": "50d89026d843fcf85889897f9f0d71a52edc7408140718ea1504f894b5f95dcf",
+      "log": "481639c95ed9ef43991283042b0a413318bbc87ce91f5674de57c76860e0cbb5"
+    }
+  },
+  "natural_round_decomposition_per_launch": {
+    "ranked-head-confirmation": {
+      "round_delta": -33,
+      "length_component": -17.33139534883721,
+      "rounds_per_token_component": -15.668604651162791
+    },
+    "ranked-head-holdout": {
+      "round_delta": 16,
+      "length_component": 11.407909671041185,
+      "rounds_per_token_component": 4.592090328958815
+    }
+  },
+  "matched_prefix_first_slots": {
+    "ranked-head-confirmation": {
+      "attempted": 38,
+      "matched_direct": 36,
+      "pool_both": 27,
+      "selected_both": 15,
+      "selected_public_only": 1,
+      "selected_neither": 19,
+      "both_differ_from_direct": 2,
+      "pool_neither": 9,
+      "selected_combined_only": 1
+    },
+    "ranked-head-holdout": {
+      "attempted": 65,
+      "matched_direct": 57,
+      "pool_neither": 14,
+      "selected_neither": 24,
+      "pool_both": 43,
+      "selected_both": 31,
+      "selected_combined_only": 2,
+      "both_differ_from_direct": 8
+    }
+  },
+  "natural_by_request": [
+    {
+      "panel": "ranked-head-confirmation",
+      "id": "4",
+      "stock": {
+        "tokens": 37,
+        "rounds": 19,
+        "accepted": 18,
+        "miss_outside_pool": 7,
+        "miss_inside_pool": 11,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 37,
+        "rounds": 16,
+        "accepted": 21,
+        "miss_outside_pool": 8,
+        "miss_inside_pool": 7,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-confirmation",
+      "id": "5",
+      "stock": {
+        "tokens": 43,
+        "rounds": 19,
+        "accepted": 24,
+        "miss_inside_pool": 8,
+        "miss_outside_pool": 10,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 20,
+        "rounds": 6,
+        "accepted": 14,
+        "miss_inside_pool": 3,
+        "miss_outside_pool": 2,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-confirmation",
+      "id": "6",
+      "stock": {
+        "tokens": 96,
+        "rounds": 52,
+        "accepted": 44,
+        "miss_inside_pool": 24,
+        "miss_outside_pool": 26,
+        "discarded_graphs": 0
+      },
+      "ranked": {
+        "tokens": 96,
+        "rounds": 49,
+        "accepted": 46,
+        "miss_inside_pool": 24,
+        "miss_outside_pool": 24,
+        "discarded_graphs": 0
+      }
+    },
+    {
+      "panel": "ranked-head-confirmation",
+      "id": "7",
+      "stock": {
+        "tokens": 45,
+        "rounds": 36,
+        "accepted": 8,
+        "miss_inside_pool": 18,
+        "miss_outside_pool": 18,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 33,
+        "rounds": 22,
+        "accepted": 10,
+        "miss_inside_pool": 11,
+        "miss_outside_pool": 11,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "10",
+      "stock": {
+        "tokens": 96,
+        "rounds": 46,
+        "accepted": 49,
+        "miss_inside_pool": 22,
+        "miss_outside_pool": 23,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 96,
+        "rounds": 49,
+        "accepted": 47,
+        "miss_inside_pool": 21,
+        "miss_outside_pool": 27,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "11",
+      "stock": {
+        "tokens": 128,
+        "rounds": 56,
+        "accepted": 72,
+        "miss_outside_pool": 17,
+        "miss_inside_pool": 37,
+        "discarded_graphs": 0
+      },
+      "ranked": {
+        "tokens": 128,
+        "rounds": 56,
+        "accepted": 72,
+        "miss_outside_pool": 17,
+        "miss_inside_pool": 37,
+        "discarded_graphs": 0
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "6",
+      "stock": {
+        "tokens": 27,
+        "rounds": 17,
+        "accepted": 10,
+        "miss_outside_pool": 10,
+        "miss_inside_pool": 6,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 28,
+        "rounds": 19,
+        "accepted": 9,
+        "miss_outside_pool": 9,
+        "miss_inside_pool": 9,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "7",
+      "stock": {
+        "tokens": 43,
+        "rounds": 32,
+        "accepted": 10,
+        "miss_inside_pool": 17,
+        "miss_outside_pool": 15,
+        "discarded_graphs": 1
+      },
+      "ranked": {
+        "tokens": 58,
+        "rounds": 40,
+        "accepted": 17,
+        "miss_inside_pool": 17,
+        "miss_outside_pool": 23,
+        "discarded_graphs": 1
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "8",
+      "stock": {
+        "tokens": 96,
+        "rounds": 63,
+        "accepted": 32,
+        "miss_inside_pool": 29,
+        "miss_outside_pool": 34,
+        "discarded_graphs": 0
+      },
+      "ranked": {
+        "tokens": 96,
+        "rounds": 62,
+        "accepted": 33,
+        "miss_outside_pool": 38,
+        "miss_inside_pool": 24,
+        "discarded_graphs": 0
+      }
+    },
+    {
+      "panel": "ranked-head-holdout",
+      "id": "9",
+      "stock": {
+        "tokens": 128,
+        "rounds": 70,
+        "accepted": 58,
+        "miss_outside_pool": 38,
+        "miss_inside_pool": 31,
+        "discarded_graphs": 0
+      },
+      "ranked": {
+        "tokens": 128,
+        "rounds": 74,
+        "accepted": 53,
+        "miss_outside_pool": 46,
+        "miss_inside_pool": 27,
+        "discarded_graphs": 0
+      }
+    }
+  ]
+}

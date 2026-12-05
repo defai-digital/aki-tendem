@@ -183,3 +183,20 @@ On natural stops, verification rounds across the two launches fell from 1,062 to
 In both launches the combined route matched the direct control's task counts on the graded coding, math and chat subsets of each panel. On the 36-prompt panel all three scored 1/12 on executable coding, and the combined route and direct scored 6/12 on math versus public's 7/12. The chat grader covered three explicit count constraints on this panel. The combined route matched direct token-for-token on 11/24 and 15/36 natural outputs per launch. Across both launches and stopping modes, its 240 output streams and verification counts also matched the archived stable W4A16 run with BF16 nomination. This cross-host comparison concerns output and round counts. The separate speed contribution of FP8 on the W4A16 draft still needs a same-host timing comparison.
 
 The SGLang drafter load line reported 1.04 GB for W4A16 and 1.28 GB for public before graph capture. Peak serving memory was not measured. The combined route remains opt-in. [Per-panel results, direct controls, code and math grades and artifact digests](combined-host-results.json)
+
+### What changed on the multilingual requests?
+
+A separate untimed experiment captured the seven proposals and their top-16 candidate sets on every verification round. The ten multilingual requests reproduced the outputs, round counts and acceptance histograms from both earlier launches of each route. Per launch, combined W4A16 + FP8 saved 33 rounds on the four confirmation requests and used 16 more on the six holdout requests. Splitting each request's change in `output tokens × rounds per output token` symmetrically gives the following signed contributions.
+
+| Multilingual subset | Change in rounds | From output length | From rounds per output token |
+| --- | ---: | ---: | ---: |
+| Confirmation, four prompts | −33 | −17.33 | −15.67 |
+| Holdout, six prompts | +16 | +11.41 | +4.59 |
+
+We also replayed identical input token IDs from direct-decoding prefixes every four tokens up to offset 44. These two-token probes use fresh prefills. On the holdout, both routes reproduced the direct anchor and next token at 57 of 65 offsets. Both pools contained the target at the same 43 offsets. Both selectors chose it at 31 offsets and only the combined selector chose it at two more. On confirmation, 36 of 38 offsets matched direct; the pools agreed on all 36, including 27 hits. The ten excluded probes agreed between draft routes but differed from the archived direct continuation. Results describe the first proposal slot on these short, selected prompts. Naturally diverging trajectories and later proposal slots can behave differently. [Per-request counts and input digests](multilingual-trace-results.json)
+
+To reproduce, apply `stable/multilingual-trace.patch` to the stable SGLang checkout, then run `stable/multilingual_trace.py` with the same target, public parent, basis, quantized draft and plans as the combined experiment. Pass its archived direct control directory via `--direct` and a fresh `--output` directory. Run `stable/analyze_multilingual_trace.py TRACE_DIRECTORY COMBINED_DIRECTORY DIRECT_DIRECTORY`. The analysis checks the published response digests. Remove the diagnostic overlay before timing.
+
+### FP8 nomination width experiment
+
+With the target, W4A16 draft, learned basis, exact BF16 reranking and top-16 selector held fixed, compare 512 versus 1,024 nominees per slot. The narrower pool halves the rows gathered for reranking before duplicate masking. Use the original 24- and 36-prompt panels, natural stopping and fixed 64, in 512/1024/1024/512 fresh-server order. Require positive paired 95% lower bounds on both natural panels and matching outputs, verification counts and task scores before recommending this as a drop-in optimization. The released configuration uses 1,024. Run `stable/compare_nominees.py` with the same arguments as the combined comparison except `--stable-target` and `--fp8-head`, which are implicit.

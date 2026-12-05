@@ -1,0 +1,24 @@
+--- a/python/sglang/srt/speculative/dflash_worker_v2.py
++++ b/python/sglang/srt/speculative/dflash_worker_v2.py
+@@ -3672,6 +3672,21 @@
+             target_predict=target_predict,
+             cutoff_verify_lens=None if layout is None else layout.verify_lens,
+         )
++        # Diagnostic overlay for batch-one requests from multilingual_trace.py.
++        rid = batch.reqs[0].rid
++        if rid.startswith("tendemtrace-"):
++            import json
++
++            if bs != 1 or self.selector is None or not draft_out.can_run_graph:
++                raise RuntimeError("the trace requires a batch-one selector graph")
++            record = {
++                "rid": rid,
++                "draft": candidates[0].tolist(),
++                "pool": self._draft_sampler.candidate_out[0].tolist(),
++                "accepted": int(accept_len[0]),
++                "bonus": int(bonus[0]),
++            }
++            print("TENDEM_CUDA_ROUND " + json.dumps(record), flush=True)
+         verify.commit(
+             batch,
+             logits_output=logits_output,

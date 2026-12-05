@@ -12,7 +12,7 @@ import panel
 from bounded.crossover import measure
 
 
-def measure_draft(base, cases, control, log, *, rep, lane, quantized):
+def check_draft_load(log, *, lane, quantized):
     header = log.read_text()
     expected = quantized and lane == "ranked"
     loads = [
@@ -35,6 +35,19 @@ def measure_draft(base, cases, control, log, *, rep, lane, quantized):
             raise RuntimeError(f"unexpected drafter quantization in {lane}: {marker}")
     if "TENDEM_DRAFT_CALIB live:" in header:
         raise RuntimeError("draft calibration was active during timing")
+
+
+def check_quantized_artifacts(path):
+    if (
+        panel.digest(path / "model.safetensors")
+        != "9fdd116be15fa7caf7e6d0aa813147a770ad3f437ff642e27b5de42a8fe5bd49"
+        or panel.digest(path / "config.json") != QUANT_CONFIG
+    ):
+        raise ValueError("unexpected weight-only drafter")
+
+
+def measure_draft(base, cases, control, log, *, rep, lane, quantized):
+    check_draft_load(log, lane=lane, quantized=quantized)
     rows = measure(base, cases, control, log, rep)
     for row in rows:
         row["arm"] = lane
@@ -56,12 +69,8 @@ def main():
     if not (args.quantized or args.fp8_head):
         p.error("select --quantized, --fp8-head, or both")
     panel.validate_artifacts(args)
-    if args.quantized and (
-        panel.digest(args.quantized / "model.safetensors")
-        != "9fdd116be15fa7caf7e6d0aa813147a770ad3f437ff642e27b5de42a8fe5bd49"
-        or panel.digest(args.quantized / "config.json") != QUANT_CONFIG
-    ):
-        raise ValueError("unexpected weight-only drafter")
+    if args.quantized:
+        check_quantized_artifacts(args.quantized)
     args.paired_shortlist = None
     args.output.mkdir()
     os.environ.pop("AX_TENDEM_BOUNDED_QSA", None)

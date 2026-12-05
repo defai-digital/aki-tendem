@@ -7,7 +7,10 @@ from sglang.kernels.ops.sampling.topk import radix_topk
 
 
 class FP8Ranked:
-    def __init__(self, ranked, rank):
+    def __init__(self, ranked, rank, nominees=1024):
+        if nominees not in (512, 1024):
+            raise ValueError("expected 512 or 1024 nominees per slot")
+        self.nominees = nominees
         if rank not in (256, 512) or torch.cuda.get_device_capability(
             ranked.weight.device
         ) != (12, 0):
@@ -44,5 +47,5 @@ class FP8Ranked:
             scale_b=self.scale_w,
             out_dtype=torch.bfloat16,
         )[:7]
-        _, ids = radix_topk(approx, 1024)
+        _, ids = radix_topk(approx, self.nominees)
         return rerank_union(h, self.weight, ids, 16)

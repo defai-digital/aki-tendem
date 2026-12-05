@@ -17,11 +17,20 @@ def analyze(directory, plans, direct_dir=None, variant="weightonly"):
         for p in plans
         for c in json.loads(p.read_text())["cases"]
     }
-    for index, lane in enumerate(("ranked", "stock", "stock", "ranked")):
+    candidate, reference = (
+        ("512", "1024") if variant == "nominees" else ("ranked", "stock")
+    )
+    lanes = (candidate, reference)
+    for index, lane in enumerate((candidate, reference, reference, candidate)):
+        label = (
+            f"ranked-{index}-{lane}"
+            if variant == "nominees"
+            else f"{lane}-{index}-{variant}"
+        )
         expected = {
             (*case, mode) for case in expected_cases for mode in ("natural", "fixed64")
         }
-        for r in json.loads((directory / f"{lane}-{index}-{variant}.json").read_text()):
+        for r in json.loads((directory / f"{label}.json").read_text()):
             expected.remove((r["panel"], r["domain"], r["id"], r["mode"]))
             if (
                 r["arm"] != lane
@@ -61,9 +70,9 @@ def analyze(directory, plans, direct_dir=None, variant="weightonly"):
                 raise ValueError("incomplete direct control")
     report = {}
     for (p, m), cases in groups.items():
-        summary = estimate(cases, "ranked", "stock", 42)
+        summary = estimate(cases, candidate, reference, 42)
         metrics = {}
-        for lane in ("ranked", "stock"):
+        for lane in lanes:
             rows = [c for v in cases.values() for c in v[lane]]
             n, ns, rounds = totals(rows)
             metrics[lane] = {
@@ -83,11 +92,25 @@ def analyze(directory, plans, direct_dir=None, variant="weightonly"):
                     for rep, c in enumerate(val[lane])
                 )
                 metrics[lane]["requests"] = len(rows)
+        if variant == "nominees":
+            pairs = [
+                pair
+                for group in cases.values()
+                for pair in zip(group[candidate], group[reference], strict=True)
+            ]
+            summary["paired_requests"] = len(pairs)
+            summary["same_output"] = sum(
+                a["token_ids"] == b["token_ids"] for a, b in pairs
+            )
+            summary["same_verify_count"] = sum(
+                a["meta"]["spec_verify_ct"] == b["meta"]["spec_verify_ct"]
+                for a, b in pairs
+            )
         summary["metrics"] = metrics
         per_launch = []
         for rep in range(2):
             rates = []
-            for lane in ("ranked", "stock"):
+            for lane in lanes:
                 count, ns, _ = totals([g[lane][rep] for g in cases.values()])
                 rates.append(count / ns)
             per_launch.append(100 * (rates[0] / rates[1] - 1))
@@ -102,7 +125,9 @@ if __name__ == "__main__":
     cli.add_argument("plans", type=Path, nargs=2)
     cli.add_argument("--stable-direct", type=Path)
     cli.add_argument(
-        "--variant", choices=("weightonly", "fp8", "combined"), default="weightonly"
+        "--variant",
+        choices=("weightonly", "fp8", "combined", "nominees"),
+        default="weightonly",
     )
     args = cli.parse_args()
     print(

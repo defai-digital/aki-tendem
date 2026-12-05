@@ -17,6 +17,11 @@ def launches(layout):
     direct = {f"direct-{i}-stable": ("direct",) for i in range(2)}
     if layout == "direct":
         return direct
+    if layout == "nominees":
+        return {
+            f"ranked-{i}-{width}": (str(width),)
+            for i, width in enumerate((512, 1024, 1024, 512))
+        }
     if layout == "stable":
         return {
             **{
@@ -130,7 +135,15 @@ if __name__ == "__main__":
     p.add_argument("--plans", type=Path, nargs=2, required=True)
     p.add_argument(
         "--layout",
-        choices=("bounded", "stable", "weightonly", "fp8", "combined", "direct"),
+        choices=(
+            "bounded",
+            "stable",
+            "weightonly",
+            "fp8",
+            "combined",
+            "direct",
+            "nominees",
+        ),
         default="bounded",
     )
     p.add_argument("--image", required=True)

@@ -195,3 +195,103 @@ class TestDirectControl(unittest.TestCase):
                 (base / f"direct-{rep}-stable.json").write_text("[]")
             with self.assertRaisesRegex(ValueError, "incomplete direct control"):
                 analyze(base, [plan], direct_dir=base, variant="combined")
+
+
+class NomineeWidthTests(unittest.TestCase):
+    def test_width_marker_is_exact_and_matches_only_one_width(self):
+        from stable import compare_nominees as experiment
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(experiment, "check_draft_load"),
+            patch.object(experiment, "measure", return_value=[{"id": "a"}]) as measure,
+        ):
+            log = Path(tmp) / "server.log"
+            for values in ((5120,), (), (512, 1024), (512,)):
+                with self.subTest(values=values):
+                    log.write_text(
+                        "".join(
+                            f"TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512 nominees={v}\n"
+                            for v in values
+                        )
+                    )
+                    measure.reset_mock()
+                    if values == (512,):
+                        self.assertEqual(
+                            experiment.measure_width(
+                                None, [], None, log, rep=0, width=512
+                            ),
+                            [{"id": "a", "arm": "512"}],
+                        )
+                    else:
+                        with self.assertRaisesRegex(ValueError, "width"):
+                            experiment.measure_width(
+                                None, [], None, log, rep=0, width=512
+                            )
+                        measure.assert_not_called()
+
+    def test_both_widths_serve_the_pinned_w4_draft(self):
+        from stable import compare_nominees as experiment
+
+        plans_dir = Path(__file__).resolve().parents[3] / "mlx/benchmarks/qwen4-35b"
+        plans = [
+            plans_dir / f"ranked-head-{name}.json"
+            for name in ("confirmation", "holdout")
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            quant = root / "w4"
+            public = root / "public"
+            argv = [
+                "runner",
+                "--target",
+                str(root),
+                "--parent",
+                str(public),
+                "--basis",
+                "basis",
+                "--quantized",
+                str(quant),
+                "--output",
+                str(root / "out"),
+                "--plans",
+                *map(str, plans),
+            ]
+            real_digest = experiment.panel.digest
+
+            def digest(path):
+                if path.name == "tokenizer.json":
+                    return json.loads(plans[0].read_text())["tokenizer_sha256"]
+                return real_digest(path)
+
+            with (
+                patch.dict(
+                    os.environ,
+                    {"TENDEM_DRAFT_CALIB": "bad", "AX_TENDEM_BOUNDED_QSA": "1"},
+                ),
+                patch.object(sys, "argv", argv),
+                patch.object(experiment.panel, "validate_artifacts") as validate,
+                patch.object(experiment, "check_quantized_artifacts") as check_quant,
+                patch.object(experiment.panel, "digest", side_effect=digest),
+                patch.object(experiment.panel, "run") as run,
+            ):
+                experiment.main()
+                self.assertNotIn("TENDEM_DRAFT_CALIB", os.environ)
+                self.assertNotIn("AX_TENDEM_BOUNDED_QSA", os.environ)
+                self.assertEqual(validate.call_args.args[0].parent, public)
+                check_quant.assert_called_once_with(quant)
+                self.assertEqual(
+                    [
+                        (
+                            c.args[1],
+                            c.args[0].parent,
+                            c.args[0].fp8_nominees,
+                            c.kwargs["fp8_nomination"],
+                        )
+                        for c in run.call_args_list
+                    ],
+                    [
+                        (f"ranked-{i}-{w}", quant, w, True)
+                        for i, w in enumerate((512, 1024, 1024, 512))
+                    ],
+                )
