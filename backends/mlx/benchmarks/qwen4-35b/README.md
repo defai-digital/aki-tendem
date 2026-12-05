@@ -714,3 +714,18 @@ All 72 released-drafter training outputs matched the pinned direct continuations
 | Separate multilingual panel, 12 prompts | −6 | −3 | 1 |
 
 On the separate panel, 1,170 of 1,306 proposals were outside the original top 32. These additions recovered one gold token and displaced four at that cutoff. The one recovery was on the English prompt and its token had appeared among the training labels. The shifted-label and constant controls both scored −4 net at 32. On the training data itself, the matched fit recovered three and displaced 22 at 32. Increasing the candidate supply offered little benefit with this scoring objective and fixed insertion rule. Keep the released readout and selector. A subsequent experiment can distinguish scoring from displacement by measuring gold-token rank against actual competing draft logits before changing shortlist membership. These counts come from offline replay on short M2 Ultra requests. [Protocol and commands](selector-evolution.md#state-conditioned-multilingual-nomination) · [Training and per-prompt results](state-nomination-results.json)
+
+## Why did the two state-based nominations miss?
+
+On the 12-prompt multilingual panel, the fitted scorer gave the verified token a higher cosine score than the released rank-32 token on **63 of 151** misses. The verified token's median rank across the 248,044 ordinary vocabulary rows was **55,815**. Only one of the 151 misses entered the two nominations available to the selector. Comparing a known correct token with one competitor substantially overestimates how often the readout can actually find it.
+
+| Previously evaluated panel | Width | Misses | Gold beats boundary under fitted cosine | Median full-vocabulary gold rank | Gold nominated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 24 prompts | 16 | 413 | 191 | 45,895 | 0 |
+| 24 prompts | 32 | 342 | 156 | 48,209.5 | 0 |
+| 12 prompts | 16 | 198 | 79 | 56,391 | 1 |
+| 12 prompts | 32 | 151 | 63 | 55,815 | 1 |
+
+The archived decisions matched at all 1,965 reached positions. The released unary head scored 150 of the 151 missed gold tokens below its rank-32 boundary on the 12-prompt panel. One tied the boundary. The median gold-minus-boundary logit was −2.3125. On that panel forced insertion recovered one correct top-32 membership and lost four. Admitting the same two nominees by released unary scores recovered zero and lost zero on both panels at both widths.
+
+A follow-up kept the first K−2 candidates and let the learned scorer choose the last two from the released unary top 128. Of the 151 top-32 misses on the 12 prompts, 63 had gold in positions 33–128. The bounded scorer recovered one and lost four at width 32, and recovered zero and lost seven at width 16. On the 24 prompts it recovered three and lost six at width 32. Both 16-wide runs displaced one originally accepted proposal. Keep the released model. A future training experiment can use the newly captured draft hidden states and real near-cutoff competitors to test a ranking objective. These retrospective counts measure shortlist coverage on two short panels. Live throughput and output quality require separate evaluation. [Protocol and reproduction](selector-evolution.md#why-did-state-based-nominations-miss-the-shortlist-boundary) · [Per-prompt results and capture hashes](nomination-boundary-results.json)

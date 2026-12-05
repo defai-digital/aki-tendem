@@ -168,3 +168,13 @@ Freeze the existing state-to-codebook fit, its shifted-label and constant contro
 For a deployable admission rule, test the frozen two nominees against the original candidates using released unary logits on the same draft hidden states. Keep the best K of the original K and the two nominees independently for K=16 and K=32. Keep incumbents on equal scores. Validate captured states and replayed unary scores against the original trace. Compare with the previous fixed insertion on each panel, including how often an accepted token is displaced. These panels have already been observed. This is a diagnostic on fixed paths. A new held-out live benchmark would be required to claim a speed gain.
 
 As a follow-up to the full-vocabulary rank diagnostic, restrict alternative IDs to released unary ranks K+1 through 128 within the same shared readout pool. Protect ranks 1 through K−2. Use the frozen cosine readout to choose the last two positions from the two incumbents and the ordinary challengers. Keep incumbents on ties, then prefer lower challenger IDs. Abstain if either incumbent is special. Compare matched, shifted and constant readouts independently at each width. Count gold coverage in the top 128 to bound the available improvement. Evaluate this exploratory rule once on the same previously observed panels. Seek independent validation only if the matched arm gains coverage and protects all originally accepted tokens at both widths on both panels.
+
+The feature capture uses the same pinned selector binary with the feature, selector and projection trace flags. The reader retains draft hidden states as BF16 and hashes the original selector and verifier events per prompt. Before scoring, require identical trace hashes, output IDs and counters to the earlier 24 and 12 individual runs. Rebuild the affine8 coarse readout and rerank its seven 1,024-item nominations using BF16 dot products. Check every reached top-32 ID and the first 16 logged unary scores. Use the same 7 × 7,168 output geometry when scoring the alternative IDs, and require its incumbent scores to equal the reconstructed readout through rank 32. A smaller matrix changed some BF16 scores on M2 Ultra.
+
+```sh
+"$SF_PY" "$BENCH/nomination_boundary.py" capture --target "$TARGET" --base "$BASE" \
+  --engine "$RELEASE/qwen4_selector_panel" --output boundary-hidden
+"$SF_PY" "$BENCH/nomination_boundary.py" compare --target "$TARGET" --base "$BASE" \
+  --answers multilingual-direct.jsonl --capture state-capture --prior nomination-capture \
+  --hidden boundary-hidden --output boundary-results.json
+```

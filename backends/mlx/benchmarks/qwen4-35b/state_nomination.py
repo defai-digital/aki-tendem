@@ -104,21 +104,7 @@ def evaluate(runs, labels, model, ordinary):
     return {"totals": total, "cases": cases}
 
 
-def main(args):
-    check_artifacts(args)
-    train, old, earlier = plans(args.target)
-    new = tokenize_panel(args.target, NEW_PANEL, NEW_SHA, train + old + earlier)
-    requests = train + new
-    if args.command == "capture":
-        args.output.mkdir()
-        receipt = {
-            "split_sha256": NEW_SHA,
-            "requests_sha256": request_digest(requests),
-            "engine_sha256": digest(args.engine),
-            "combined": trace(args, "combined", requests, args.base),
-        }
-        (args.output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
-        return
+def comparison_inputs(args, train, earlier, requests):
     check(args.answers, ANSWERS_SHA)
     all_runs, receipt = checked_runs(args.capture, {"combined": requests}, NEW_SHA)
     prior, previous = checked_runs(args.prior, {"confirmation": earlier}, PANEL_SHA)
@@ -146,9 +132,36 @@ def main(args):
         book = F.normalize(
             f.get_tensor("candidate_selector.successor_codebook").float()
         )
-    runs = all_runs["combined"]
+    return (
+        all_runs["combined"],
+        prior["confirmation"],
+        book,
+        len(ordinary_ids),
+        receipt,
+        previous,
+    )
+
+
+def main(args):
+    check_artifacts(args)
+    train, old, earlier = plans(args.target)
+    new = tokenize_panel(args.target, NEW_PANEL, NEW_SHA, train + old + earlier)
+    requests = train + new
+    if args.command == "capture":
+        args.output.mkdir()
+        receipt = {
+            "split_sha256": NEW_SHA,
+            "requests_sha256": request_digest(requests),
+            "engine_sha256": digest(args.engine),
+            "combined": trace(args, "combined", requests, args.base),
+        }
+        (args.output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        return
+    runs, prior_runs, book, ordinary_count, receipt, previous = comparison_inputs(
+        args, train, earlier, requests
+    )
     model = fit(runs[: len(train)], book)
-    ordinary = book[: len(ordinary_ids)]
+    ordinary = book[:ordinary_count]
     panels = {
         k: evaluate(
             rs,
@@ -157,7 +170,7 @@ def main(args):
             ordinary,
         )
         for k, rs, path in (
-            ("diagnostic", prior["confirmation"], PANEL),
+            ("diagnostic", prior_runs, PANEL),
             ("confirmation", runs[len(train) :], NEW_PANEL),
         )
     }
