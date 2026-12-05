@@ -94,6 +94,16 @@
       "high_gap_recovered": 44
     }
   },
+  "optimizer": {
+    "static": {
+      "n_iter": 8,
+      "func_evals": 19
+    },
+    "conditioned": {
+      "n_iter": 65,
+      "func_evals": 69
+    }
+  },
   "panels": {
     "prior36": {
       "released": {
@@ -237,6 +247,26 @@
         "high_gap_misses": 166,
         "high_gap_recovered": 0
       },
+      "static_penalty_1": {
+        "covered": 1199,
+        "conditional_nll": 0.6787508726119995,
+        "parent_accepted": 961,
+        "recovered": 2,
+        "lost": 10,
+        "net": -8,
+        "high_gap_misses": 166,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_10": {
+        "covered": 1199,
+        "conditional_nll": 0.6792541742324829,
+        "parent_accepted": 961,
+        "recovered": 0,
+        "lost": 0,
+        "net": 0,
+        "high_gap_misses": 166,
+        "high_gap_recovered": 0
+      },
       "static": {
         "covered": 1199,
         "conditional_nll": 0.6787508726119995,
@@ -266,6 +296,24 @@
         "net": -2,
         "high_gap_misses": 166,
         "high_gap_recovered": 0
+      },
+      "optimizer": {
+        "static_1": {
+          "n_iter": 7,
+          "func_evals": 11
+        },
+        "static_10": {
+          "n_iter": 3,
+          "func_evals": 6
+        },
+        "conditioned_1": {
+          "n_iter": 65,
+          "func_evals": 69
+        },
+        "conditioned_10": {
+          "n_iter": 8,
+          "func_evals": 20
+        }
       }
     },
     {
@@ -274,6 +322,26 @@
       "released": {
         "covered": 1184,
         "conditional_nll": 0.7115737199783325,
+        "parent_accepted": 901,
+        "recovered": 0,
+        "lost": 0,
+        "net": 0,
+        "high_gap_misses": 179,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_1": {
+        "covered": 1184,
+        "conditional_nll": 0.7083578705787659,
+        "parent_accepted": 901,
+        "recovered": 6,
+        "lost": 4,
+        "net": 2,
+        "high_gap_misses": 179,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_10": {
+        "covered": 1184,
+        "conditional_nll": 0.7110545635223389,
         "parent_accepted": 901,
         "recovered": 0,
         "lost": 0,
@@ -310,6 +378,24 @@
         "net": 3,
         "high_gap_misses": 179,
         "high_gap_recovered": 0
+      },
+      "optimizer": {
+        "static_1": {
+          "n_iter": 7,
+          "func_evals": 11
+        },
+        "static_10": {
+          "n_iter": 3,
+          "func_evals": 6
+        },
+        "conditioned_1": {
+          "n_iter": 65,
+          "func_evals": 69
+        },
+        "conditioned_10": {
+          "n_iter": 9,
+          "func_evals": 18
+        }
       }
     },
     {
@@ -318,6 +404,26 @@
       "released": {
         "covered": 1198,
         "conditional_nll": 0.6119318604469299,
+        "parent_accepted": 959,
+        "recovered": 0,
+        "lost": 0,
+        "net": 0,
+        "high_gap_misses": 152,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_1": {
+        "covered": 1198,
+        "conditional_nll": 0.608594536781311,
+        "parent_accepted": 959,
+        "recovered": 5,
+        "lost": 3,
+        "net": 2,
+        "high_gap_misses": 152,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_10": {
+        "covered": 1198,
+        "conditional_nll": 0.6114125847816467,
         "parent_accepted": 959,
         "recovered": 0,
         "lost": 0,
@@ -354,6 +460,24 @@
         "net": 0,
         "high_gap_misses": 152,
         "high_gap_recovered": 0
+      },
+      "optimizer": {
+        "static_1": {
+          "n_iter": 9,
+          "func_evals": 17
+        },
+        "static_10": {
+          "n_iter": 3,
+          "func_evals": 9
+        },
+        "conditioned_1": {
+          "n_iter": 65,
+          "func_evals": 70
+        },
+        "conditioned_10": {
+          "n_iter": 9,
+          "func_evals": 13
+        }
       }
     },
     {
@@ -366,6 +490,26 @@
         "recovered": 0,
         "lost": 0,
         "net": 0,
+        "high_gap_misses": 150,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_1": {
+        "covered": 1184,
+        "conditional_nll": 0.6498926877975464,
+        "parent_accepted": 945,
+        "recovered": 5,
+        "lost": 10,
+        "net": -5,
+        "high_gap_misses": 150,
+        "high_gap_recovered": 0
+      },
+      "static_penalty_10": {
+        "covered": 1184,
+        "conditional_nll": 0.6512149572372437,
+        "parent_accepted": 945,
+        "recovered": 1,
+        "lost": 5,
+        "net": -4,
         "high_gap_misses": 150,
         "high_gap_recovered": 0
       },
@@ -398,6 +542,24 @@
         "net": -5,
         "high_gap_misses": 150,
         "high_gap_recovered": 0
+      },
+      "optimizer": {
+        "static_1": {
+          "n_iter": 7,
+          "func_evals": 11
+        },
+        "static_10": {
+          "n_iter": 3,
+          "func_evals": 6
+        },
+        "conditioned_1": {
+          "n_iter": 65,
+          "func_evals": 69
+        },
+        "conditioned_10": {
+          "n_iter": 8,
+          "func_evals": 21
+        }
       }
     }
   ]
