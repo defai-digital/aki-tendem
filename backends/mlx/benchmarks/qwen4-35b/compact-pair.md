@@ -214,3 +214,35 @@ python "$BENCH/compact_context.py" --engine "$AX_BIN/qwen4_context_panel" \
   --audit "$AX_BIN/qwen4_context_audit" --canonical "$AX_BIN/qwen4_conditional_pair" \
   --target "$TARGET" --bundle "$BUNDLE" --public "$PUBLIC" --tendem "$TENDEM" --output "$WORK/context"
 ```
+
+## Batched draft prompt projections
+
+v0.3.6 uses batched hidden, embedding and cache projections while the fitted MTP initially absorbs the target's prompt features. The target and the draft's subsequent decode steps retain their original projection policies. The released compact loader selects this path when the user opts in with `--try-compact-mtp`. The standard inference command still defaults to direct. The model weights are the v0.3.5 checkpoint. [Implementation and quick start](compact-model-card.md)
+
+| M2 Ultra workload | Direct tok/s | Released compact tok/s | Batched compact tok/s | Change vs released compact |
+| --- | ---: | ---: | ---: | ---: |
+| 9 retrieval prompts, 5–6 generated tokens | 5.13 | 4.52 | 5.07 | +12.25% |
+| 88 serving prompts, 3,225 tokens per pass | 41.84 | 42.17 | 42.76 | +1.40% [+1.27, +1.53] |
+| 12 new repository questions, 1,536 tokens per pass | 44.27 | 46.72 | 48.12 | +2.99% [+2.58, +3.44] |
+
+For retrieval near 1,900 input tokens the median request latency fell from 1,951 to 1,691 ms; direct took 1,682 ms. On the 88 requests, batched compact gained 2.21% against direct [+1.60, +2.85]. On the multilingual subset it remained 3.96% slower than direct [−6.98, −0.80]. One multilingual request used one fewer proposal, with the same accepted count, verification rounds and output IDs.
+
+The separate repository questions contain 177–869 input tokens. All routes emitted the same 128 tokens per request in both passes. Public DFlash2 and released AX affine8 delivered 40.49 and 42.16 tokens/s. The compact improvement over its previous schedule reproduced on both launches (46.30 to 47.89 and 47.16 to 48.35). Direct varied from 41.17 to 47.87. These are capped open-ended answers with no independent correctness grade.
+
+The audit compared 23 initial prompt states, including one- and two-token boundaries. All matched cache geometry, history and cursor position. Twenty-one had differing draft cache values. First-proposal full-vocabulary logits differed by up to 0.15625, with the same top proposal on all 23. Target verification produced identical greedy output streams on all three panels. Each arm ran in two fresh warmed processes with mirrored route and request order; CPU-side compilation or QA overlapped portions of timing. The 95% intervals resample prompts within panel and domain and retain both launches. The retrieval panel has one prompt per length/domain cell, so only its observed difference is reported. These are single-request, single-device measurements. [Measurements and audit](compact-prompt-cache-results.json) · [Registered screen](compact-prefill-protocol.md) · [Independent replication](compact-repository-protocol.md) · [Raw measurements](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.6/qwen4-35b-m2-compact-prompt-cache-evidence.tar.gz)
+
+To reproduce the study, use the checkout and overlays in the model card. Retain a normal build of `qwen4_35b_infer` for deployment checks. The benchmark below adds the text-context research feature and a separate executable for direct inspection of the draft cache.
+
+```sh
+git -C "$ENGINE" apply "$BENCH/compact-context.patch"
+cp "$BENCH/qwen4_compact_pair.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/qwen4_prompt_cache_panel.rs"
+git -C "$ENGINE" apply "$BENCH/compact-prompt-panel.patch"
+git -C "$ENGINE" apply "$BENCH/compact-prompt-audit.patch"
+cp "$BENCH/qwen4_prompt_audit.rs" "$ENGINE/crates/ax-engine-mlx/src/bin/"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --features qwen4-context-probe --bin qwen4_prompt_cache_panel --bin qwen4_prompt_audit)
+python "$BENCH/compact_prompt_cache.py" run --engine "$AX_BIN/qwen4_prompt_cache_panel" \
+  --audit "$AX_BIN/qwen4_prompt_audit" --target "$TARGET" --bundle "$BUNDLE" \
+  --context "$WORK/context" --reference "$WORK/readout/serving" --output "$WORK/prompt-cache"
+python "$BENCH/compact_prompt_cache.py" replicate --engine "$AX_BIN/qwen4_prompt_cache_panel" \
+  --target "$TARGET" --bundle "$BUNDLE" --public "$PUBLIC" --tendem "$TENDEM" --output "$WORK/repository"
+```

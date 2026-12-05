@@ -10,9 +10,25 @@ from compact_caps import paired_interaction
 from compact_conditional import audit_states
 from compact_pair import ARMS, launches, panel_metrics, validate
 from compact_readout import select
+from compact_prompt_cache import CANDIDATE, passes_length_screen
 
 
 class CompactPairTest(unittest.TestCase):
+    def test_prompt_cache_screen_requires_two_independent_wins(self):
+        released = {"tps_by_launch": [2.0, 3.0]}
+        candidate = {"tps_by_launch": [2.1, 3.1]}
+        summary = {
+            "panels": {
+                "context-1920": {"arms": {RELEASED: released, CANDIDATE: candidate}}
+            }
+        }
+        self.assertTrue(passes_length_screen(summary))
+        candidate["tps_by_launch"][1] = 3.0
+        self.assertFalse(passes_length_screen(summary))
+        candidate["tps_by_launch"].pop()
+        with self.assertRaisesRegex(ValueError, "two mirrored"):
+            passes_length_screen(summary)
+
     def test_depth_tie_favors_release(self):
         arms = {name: {"tokens_per_second": 41.0} for name in MODES}
         study = {"all_requests": {"arms": arms}}

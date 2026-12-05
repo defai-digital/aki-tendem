@@ -42,6 +42,7 @@ PAIR_ARMS = (
     "compact-q4",
     "compact-q8",
     "compact-q4-conditional",
+    "compact-q4-shared-prompt",
     "compact-prefix0",
     "compact-prefix12",
     "compact-prefix24",

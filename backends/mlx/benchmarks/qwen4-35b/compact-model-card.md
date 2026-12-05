@@ -10,7 +10,7 @@ The archive holds `mtp.safetensors`, `compact-mtp.json`, `mtplx_runtime.json`, t
 
 ## Run on Apple Silicon
 
-Use the pinned AX Engine toolchain and MLX library environment for Apple Silicon. Start in the AX Tendem v0.3.5 checkout. These commands create a separate runtime checkout and download the target independently. The compact route needs the target trunk and the three compact checkpoint files. Downloading the original Qwen MTP sidecar or a DFlash2 checkpoint is optional. [Build environment](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-DFlash2-Runtime/tree/5a3b337e86f8e59a123f918a98201a715a756f77)
+Use the pinned AX Engine toolchain and MLX library environment for Apple Silicon. Start in the AX Tendem v0.3.6 checkout. These commands create a separate runtime checkout and download the target independently. The compact route needs the target trunk and the three compact checkpoint files. Downloading the original Qwen MTP sidecar or a DFlash2 checkpoint is optional. [Build environment](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-DFlash2-Runtime/tree/5a3b337e86f8e59a123f918a98201a715a756f77)
 
 ```sh
 BENCH="$PWD/backends/mlx/benchmarks/qwen4-35b"
@@ -40,6 +40,7 @@ git -C engine apply "$BENCH/conditional-pair.patch"
 git -C engine apply --include='*/src/bin/qwen4_35b_infer.rs' "$BENCH/qwen4-tendem.patch"
 git -C engine apply "$BENCH/request-fallback.patch"
 git -C engine apply "$BENCH/compact-deploy.patch"
+git -C engine apply "$BENCH/compact-prompt-cache.patch"
 (cd engine && cargo build --locked --release -p ax-engine-mlx --bin qwen4_35b_infer)
 BIN="${CARGO_TARGET_DIR:-$WORK/engine/target}/release/qwen4_35b_infer"
 jq '.cases[0].request | .max_new_tokens=16' "$BENCH/evolution-panel.json" > request.json
@@ -50,4 +51,4 @@ The buffered CLI returns `route` and generated `token_ids`. On `compact-mtp` it 
 
 ## Measured scope
 
-On one M2 Ultra, the conditional compact route measured 42.35 tokens/s versus 42.03 direct across the 88-request study. Each of the two passes reproduced all 3,225 direct tokens. The extended-output subset gained 5.24% versus direct. The multilingual subset ran 4.81% slower. These warmed throughput measurements exclude loading. The earlier affine4 compact process peaked at 21.756 GiB. The single-request CLI loads the model on each invocation. Long contexts, concurrent serving, sampling, M5 and CUDA need separate evaluation. [Verification and throughput](https://github.com/defai-digital/ax-tendem/blob/v0.3.5/backends/mlx/benchmarks/qwen4-35b/compact-pair.md)
+The v0.3.6 opt-in path batches the compact drafter's initial prompt-cache projections. On one M2 Ultra, the 88-request crossover measured 42.76 tokens/s against 42.17 for v0.3.5 and 41.84 direct. The twelve multilingual requests remained 3.96% slower than direct. Twelve separate questions about repository code measured 48.12 tokens/s against 46.72 for v0.3.5 and 44.27 direct. All twelve reached the 128-token output limit. Both comparisons used one request at a time and checked the full greedy outputs. These timings include prefill and exclude model loading. The single-request CLI loads the model on each invocation. The released command supports text and image requests up to 512 total tokens; the 2,048-token text study uses a separate diagnostic build. M5, CUDA, sampling and concurrent serving still require separate measurements. [Prompt-cache results and limits](compact-pair.md#batched-draft-prompt-projections)

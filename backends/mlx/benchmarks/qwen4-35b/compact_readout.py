@@ -124,7 +124,7 @@ def stage(
         comparisons.extend(
             (a, "compact-q4-conditional")
             for a in routes
-            if a.startswith("compact-prefix")
+            if a.startswith("compact-prefix") or a == "compact-q4-shared-prompt"
         )
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]

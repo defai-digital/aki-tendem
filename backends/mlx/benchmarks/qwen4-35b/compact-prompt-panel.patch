@@ -1,0 +1,21 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_prompt_cache_panel.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_prompt_cache_panel.rs
+@@ -34,7 +34,7 @@
+             let (precision, verifier) = match mode.to_str() {
+                 Some("compact-pair") => (None, "tiles12"),
+                 Some("compact-q4") => (Some(4), "tiles12"),
+-                Some("compact-q4-conditional") => (Some(4), "conditional12"),
++                Some("compact-q4-conditional" | "compact-q4-shared-prompt") => (Some(4), "conditional12"),
+                 Some("compact-prefix0") => (Some(4), "prefix0"),
+                 Some("compact-prefix12") => (Some(4), "prefix12"),
+                 Some("compact-prefix24") => (Some(4), "prefix24"),
+@@ -48,6 +48,9 @@
+             )?;
+             if let Some(bits) = precision {
+                 probe.quantize_draft_readout(bits)?;
++            }
++            if mode == "compact-q4-shared-prompt" {
++                probe.share_prompt_projections();
+             }
+             Session::Mtp(probe)
+         }

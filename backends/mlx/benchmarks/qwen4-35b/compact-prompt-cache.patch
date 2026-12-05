@@ -1,0 +1,169 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -48,6 +48,7 @@
+     head: &Qwen4ExpMtpWeights,
+     stream_hidden: &MlxArray,
+     next_tokens: &[u32],
++    projection: ProjectionBatchPolicy,
+ ) -> Result<MlxArray, String> {
+     let layout = head.graph.layout;
+     let (hidden, streams, width) = (
+@@ -81,18 +82,10 @@
+     let embeddings = super::embed_tokens(next_tokens, &head.graph.token_embedding, hidden as usize);
+     let normalized_hidden = norm(stream_hidden, &head.pre_fc_norm_hidden, head.rms_eps);
+     let normalized_hidden = reshape(&normalized_hidden, &[1, stream_rows, hidden], None);
+-    let projected_hidden = qw_with_policy(
+-        &normalized_hidden,
+-        &head.fc_hidden,
+-        ProjectionBatchPolicy::RowExact,
+-    );
++    let projected_hidden = qw_with_policy(&normalized_hidden, &head.fc_hidden, projection);
+     let projected_hidden = reshape(&projected_hidden, &[1, sequence, streams, hidden], None);
+     let normalized_embedding = norm(&embeddings, &head.pre_fc_norm_embedding, head.rms_eps);
+-    let projected_embedding = qw_with_policy(
+-        &normalized_embedding,
+-        &head.fc_embedding,
+-        ProjectionBatchPolicy::RowExact,
+-    );
++    let projected_embedding = qw_with_policy(&normalized_embedding, &head.fc_embedding, projection);
+     let projected_embedding = reshape(&projected_embedding, &[1, sequence, 1, hidden], None);
+     Ok(reshape(
+         &add(&projected_hidden, &projected_embedding, None),
+@@ -110,7 +103,12 @@
+     state: &Qwen4ExpState,
+     owner: u64,
+ ) -> Result<Qwen4ExpOutput, String> {
+-    let prepared = prepare_head_input(head, stream_hidden, next_tokens)?;
++    let prepared = prepare_head_input(
++        head,
++        stream_hidden,
++        next_tokens,
++        ProjectionBatchPolicy::RowExact,
++    )?;
+     qwen4_exp::forward_prepared(
+         &head.graph,
+         next_tokens,
+@@ -128,14 +126,32 @@
+     state: &Qwen4ExpState,
+     owner: u64,
+ ) -> Result<Qwen4ExpState, String> {
+-    let prepared = prepare_head_input(head, stream_hidden, next_tokens)?;
++    head_advance_cache_with_policy(
++        head,
++        stream_hidden,
++        next_tokens,
++        state,
++        owner,
++        ProjectionBatchPolicy::RowExact,
++    )
++}
++
++fn head_advance_cache_with_policy(
++    head: &Qwen4ExpMtpWeights,
++    stream_hidden: &MlxArray,
++    next_tokens: &[u32],
++    state: &Qwen4ExpState,
++    owner: u64,
++    projection: ProjectionBatchPolicy,
++) -> Result<Qwen4ExpState, String> {
++    let prepared = prepare_head_input(head, stream_hidden, next_tokens, projection)?;
+     qwen4_exp::advance_prepared_qsa_cache(
+         &head.graph,
+         next_tokens,
+         prepared,
+         state,
+         owner,
+-        ProjectionBatchPolicy::RowExact,
++        projection,
+     )
+ }
+ 
+@@ -1043,6 +1059,16 @@
+         tokens: &[u32],
+         rows: &MlxArray,
+     ) -> Result<(), String> {
++        self.absorb_with_policy(head, tokens, rows, ProjectionBatchPolicy::RowExact)
++    }
++
++    pub(crate) fn absorb_with_policy(
++        &mut self,
++        head: &Qwen4ExpMtpWeights,
++        tokens: &[u32],
++        rows: &MlxArray,
++        projection: ProjectionBatchPolicy,
++    ) -> Result<(), String> {
+         let count = i32::try_from(tokens.len()).map_err(|_| "MTP prompt chunk too large")?;
+         let width = head.graph.layout.packed_width() as i32;
+         if count == 0 || rows.shape() != [1, count, width] {
+@@ -1067,7 +1093,14 @@
+             (None, prefix) => (prefix, &tokens[1..]),
+         };
+         let staged = if let Some(pairs) = pairs {
+-            head_advance_cache(head, &pairs, shifted, &self.draft_state, self.owner)?
++            head_advance_cache_with_policy(
++                head,
++                &pairs,
++                shifted,
++                &self.draft_state,
++                self.owner,
++                projection,
++            )?
+         } else {
+             self.draft_state.clone()
+         };
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -16,6 +16,7 @@
+ use std::path::Path;
+ 
+ pub struct NativeMtpProbe {
++    shared_prompt_cache: bool,
+     trunk: Qwen4ExpWeights,
+     head: qwen4_exp_mtp::Qwen4ExpMtpWeights,
+ }
+@@ -59,8 +60,14 @@
+         let mut probe = Self::open_selected(root, Some(bundle), true, Some(RELEASED))?;
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         probe.quantize_draft_readout(4)?;
++        probe.share_prompt_projections();
+         Ok(probe)
+     }
++    /// Batch only the initial draft prompt projections.
++    pub fn share_prompt_projections(&mut self) {
++        self.shared_prompt_cache = true;
++    }
++
+     /// Pack the proposal projection once, leaving verification on the original target.
+     pub fn quantize_draft_readout(&mut self, bits: i32) -> Result<(), String> {
+         let dense = &self.head.graph.lm_head;
+@@ -137,7 +144,11 @@
+             compact.as_ref().map(|(dir, hash)| (*dir, hash.as_str())),
+         )
+         .map_err(|e| e.to_string())?;
+-        Ok(Self { trunk, head })
++        Ok(Self {
++            trunk,
++            head,
++            shared_prompt_cache: false,
++        })
+     }
+ 
+     pub fn generate(
+@@ -170,7 +181,16 @@
+             return Ok((ids, stats));
+         }
+         let mut cursor = Qwen4ExpDraftCursor::new(&self.head, owner);
+-        cursor.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
++        if self.shared_prompt_cache {
++            cursor.absorb_with_policy(
++                &self.head,
++                &request.token_ids,
++                &prefill.stream_hidden,
++                ProjectionBatchPolicy::Shared,
++            )?;
++        } else {
++            cursor.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
++        }
+         let mut state = prefill.state;
+         while ids.len() < request.max_new_tokens {
+             let remaining = request.max_new_tokens - ids.len();

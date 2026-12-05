@@ -1,0 +1,106 @@
+--- a/crates/ax-engine-mlx/src/pair_probe.rs
++++ b/crates/ax-engine-mlx/src/pair_probe.rs
+@@ -11,7 +11,10 @@
+ use serde_json::{Value, json};
+ use std::time::Instant;
+ 
+-fn compare_state(actual: &Qwen4ExpState, reference: &Qwen4ExpState) -> Result<Value, String> {
++pub(crate) fn compare_state(
++    actual: &Qwen4ExpState,
++    reference: &Qwen4ExpState,
++) -> Result<Value, String> {
+     use mlx_sys::{MlxDtype, astype, not_equal, reshape, stack, sum_axis, try_eval};
+     let left = actual.arrays();
+     let right = reference.arrays();
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -149,6 +149,38 @@
+         })
+     }
+ 
++    pub fn audit_prompt_cache(
++        &self,
++        request: &Qwen4MoeRequest,
++    ) -> Result<serde_json::Value, String> {
++        request.validate()?;
++        if !request.media.is_empty() {
++            return Err("prompt cache audit expects text".into());
++        }
++        let owner = 0;
++        let prefill = qwen4_exp::forward_with_rows(
++            &self.trunk,
++            &request.token_ids,
++            &Qwen4ExpState::new(&self.trunk, owner),
++            owner,
++            ProjectionBatchPolicy::Shared,
++            LogitRows::Last,
++        )?;
++        let logits = astype(&prefill.logits, MlxDtype::Float32, None);
++        try_eval(&[&logits])?;
++        let primary = greedy_id(logits.data_f32())?;
++        let mut released = Qwen4ExpDraftCursor::new(&self.head, owner);
++        let mut candidate = Qwen4ExpDraftCursor::new(&self.head, owner);
++        released.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
++        candidate.absorb_with_policy(
++            &self.head,
++            &request.token_ids,
++            &prefill.stream_hidden,
++            ProjectionBatchPolicy::Shared,
++        )?;
++        released.compare_prompt_projection(&candidate, &self.head, &prefill.state, primary)
++    }
++
+     pub fn generate(
+         &self,
+         request: &Qwen4MoeRequest,
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -1044,6 +1044,48 @@
+                 trunk.position()
+             ))
+         }
++    }
++
++    pub(crate) fn compare_prompt_projection(
++        &self,
++        other: &Self,
++        head: &Qwen4ExpMtpWeights,
++        trunk_state: &Qwen4ExpState,
++        primary: u32,
++    ) -> Result<serde_json::Value, String> {
++        if !self.aligned(trunk_state) || !other.aligned(trunk_state) {
++            return Err("draft prompt cursor is misaligned".into());
++        }
++        let propose = |cursor: &Self| {
++            let h = cursor
++                .stream_hidden
++                .as_ref()
++                .ok_or("missing prompt hidden row")?;
++            head_forward(head, h, &[primary], &cursor.draft_state, cursor.owner)
++        };
++        let reference = propose(self)?;
++        let candidate = propose(other)?;
++        let lhs = astype(&reference.logits, MlxDtype::Float32, None);
++        let rhs = astype(&candidate.logits, MlxDtype::Float32, None);
++        if lhs.shape() != rhs.shape() || lhs.shape().iter().any(|&n| n <= 0) {
++            return Err("inconsistent draft logits geometry".into());
++        }
++        try_eval(&[&lhs, &rhs])?;
++        let mut max_abs = 0.0f32;
++        let mut changed = 0usize;
++        for (&a, &b) in lhs.data_f32().iter().zip(rhs.data_f32()) {
++            if !a.is_finite() || !b.is_finite() {
++                return Err("nonfinite proposal logit".into());
++            }
++            max_abs = max_abs.max((a - b).abs());
++            changed += usize::from(a != b);
++        }
++        Ok(serde_json::json!({
++            "prompt_state": crate::pair_probe::compare_state(&other.draft_state,&self.draft_state)?,
++            "draft_position": self.draft_state.position(),
++            "logits": lhs.data_f32().len(), "changed_logits": changed, "max_abs_logits": max_abs,
++            "released_proposal": next_token(&reference)?, "candidate_proposal": next_token(&candidate)?,
++        }))
+     }
+ 
+     pub(crate) fn aligned(&self, trunk: &Qwen4ExpState) -> bool {
