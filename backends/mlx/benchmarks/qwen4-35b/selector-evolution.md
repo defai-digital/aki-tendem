@@ -124,3 +124,11 @@ On the 24-prompt selector-scale holdout, capture the public DFlash2 drafter usin
 "$SF_PY" "$BENCH/selector_head_audit.py" compare --base "$BASE" --target "$TARGET" \
   --scale scale-capture --stock public-head-capture --output head-audit-results.json
 ```
+
+## Multilingual continuation nominations
+
+Fit a small next-token table from the 72 pinned direct target continuations in the multilingual training split. The table uses generated tokens only. For each one- or two-token suffix, retain at most two successors observed in at least two different training requests, ordered by distinct-request support, then occurrences, then token ID. Prefer the two-token key, falling back to one token only when that key has no eligible successor. Share the table across languages.
+
+Replay every verified slot on the released path. Query the table using only the preceding generated tokens available from the anchor and earlier accepted draft slots. Insert suggestions immediately after the first 14 unary candidates, keeping the first occurrence of each token and preserving the resulting order through rank 32. At each slot, compare against the original list and a frequency control that inserts the same number of training-wide frequent successors at the same position. The control inherits the contextual arm's abstentions. Measure membership at 16 and 32, recoveries, displaced gold tokens, and previously accepted proposals displaced from the top 16.
+
+Use the six multilingual requests from the selector-scale holdout for diagnosis and the 24 separate prompts in `nomination-prompts.json` for confirmation (two per language, 56-token cap). Freeze all settings before the new capture. Advance to measuring selector scores for the added candidates only if both panels show positive net coverage at both cutoffs, the contextual fit exceeds the frequency control at both cutoffs on confirmation, and every originally accepted proposal stays within the top 16 on both panels. Report per-prompt and per-language results. These recall measurements do not establish live acceptance, latency, or throughput.
