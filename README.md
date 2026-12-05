@@ -19,7 +19,7 @@ on NVIDIA. The 4-bit 27B drafter and the Qwen4-35B studies are experimental.
 Apple M5 and later are the primary MLX deployment target. The M2 results
 below are development measurements.
 
-[Quick start](#quick-start) · [Measured throughput](#measured-throughput) · [Prepare a workspace](#prepare-a-workspace) · [Documentation](docs/README.md)
+[Quick start](#quick-start) · [Components and workflow](#components-and-workflow) · [Measured throughput](#measured-throughput) · [Prepare a workspace](#prepare-a-workspace) · [Documentation](docs/README.md)
 
 **Qwen4-35B research direction.** Native Evolution retains the public RadixArk DFlash2 backbone and evaluates AX readout, candidate-selection and precision changes independently. The current compatible route for this target is the public RadixArk drafter. Scratch training has a separate research budget. Default eligibility is evaluated per device, runtime and workload against both public DFlash2 and direct decoding. [Development plan and qualification criteria](backends/mlx/benchmarks/qwen4-35b/evolution-protocol.md)
 
@@ -73,14 +73,17 @@ curl -fsS http://127.0.0.1:30000/v1/chat/completions \
 | Qwen3.8-27B BF16 on Apple Silicon | Use the published BF16 file where AX Engine expects the public DFlash2 drafter. The recorded check used M2 Ultra. [MLX record](backends/mlx/benchmarks/results/ax-draft-scale/TENDEM-DFLASH2-MLX.md) |
 | Qwen4-35B experiments | Use the matched target and reproduction recipes. The published 27B drafter pairs with 27B. [CUDA](backends/sglang/benchmarks/qwen4_35b/stable/README.md) · [MLX](backends/mlx/benchmarks/qwen4-35b/README.md) |
 
-## How a token is chosen
+<a id="how-a-token-is-chosen"></a>
 
-![The drafter proposes tokens. The target verifies and commits the output.](docs/images/how-a-token-is-chosen.svg)
+## Components and workflow
+
+![AX Tendem develops a drafter offline. During inference, it proposes tokens, the target verifies them, and committed context feeds the next round.](docs/images/ax-tendem-components.svg)
 
 The CUDA line retrains or adapts the public DFlash2 drafter. The MLX
 research also explores an independently initialized shortlist head, a
 separate resident drafter, and a smaller fitted copy of the target's MTP
-block. [Drafter designs and execution requirements](docs/README.md#repository)
+block. The serving runtime loads the drafter alongside a compatible target.
+[Drafter designs and execution requirements](docs/README.md#repository)
 
 ## Measured throughput
 
