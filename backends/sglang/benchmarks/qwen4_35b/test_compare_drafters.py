@@ -115,6 +115,7 @@ class TestStandaloneDrafts(unittest.TestCase):
                 ("stock", True, [mlp], False),
                 ("ranked", False, [live, mlp], False),
                 ("ranked", True, [live], False),
+                ("ranked", True, [live.replace("True", "False"), mlp], False),
                 ("ranked", True, [mlp], False),
                 ("stock", False, [calib], False),
             ):

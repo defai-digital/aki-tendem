@@ -16,7 +16,7 @@ def measure_draft(base, cases, control, log, *, rep, lane, quantized):
     header = log.read_text()
     expected = quantized and lane == "ranked"
     for marker in (
-        "TENDEM_DRAFT_QUANT live:",
+        "TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True",
         "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod",
     ):
         if (marker in header) != expected:
