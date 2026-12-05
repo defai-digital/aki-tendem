@@ -1,0 +1,49 @@
+--- a/crates/ax-engine-mlx/Cargo.toml
++++ b/crates/ax-engine-mlx/Cargo.toml
+@@ -10,6 +10,7 @@
+
+ [features]
+ qwen4-context-probe = []
++qwen4-prompt-stage-times = []
+ qwen-replay-diagnostics = []
+ # Use the RustCrypto runtime-dispatched SHA-2 backend in opt-in comparison builds.
+ accelerated-sha2 = ["sha2/asm"]
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -325,6 +325,8 @@
+         }
+         let owner = 0;
+         let terminal = [248044, 248046];
++        #[cfg(feature = "qwen4-prompt-stage-times")]
++        let prefill_start = std::time::Instant::now();
+         let prefill = qwen4_exp::forward_with_rows(
+             &self.trunk,
+             &request.token_ids,
+@@ -336,6 +338,8 @@
+         let logits = astype(&prefill.logits, MlxDtype::Float32, None);
+         try_eval(&[&logits]).map_err(|e| e.to_string())?;
+         let mut primary = greedy_id(logits.data_f32())?;
++        #[cfg(feature = "qwen4-prompt-stage-times")]
++        let prefill_ns = prefill_start.elapsed().as_nanos();
+         let mut stats = NativeMtpStats { omitted_prompt_rows: self.prompt_suffix.then_some(0), ..Default::default() };
+         if terminal.contains(&primary) {
+             return Ok((vec![], stats));
+@@ -344,6 +348,8 @@
+         if ids.len() == request.max_new_tokens {
+             return Ok((ids, stats));
+         }
++        #[cfg(feature = "qwen4-prompt-stage-times")]
++        let draft_start = std::time::Instant::now();
+         let mut cursor = Qwen4ExpDraftCursor::new(&self.head, owner);
+         // A two-token buffered request has no opportunity to propose a draft.
+         if !self.discard_final_state || request.max_new_tokens > 2 {
+@@ -362,6 +368,9 @@
+                 cursor.absorb(&self.head, &request.token_ids, &prefill.stream_hidden)?;
+             }
+         }
++        #[cfg(feature = "qwen4-prompt-stage-times")]
++        eprintln!("mtp_prompt_stages {} {} {} {}", request.token_ids.len(), prefill_ns,
++                  draft_start.elapsed().as_nanos(), stats.omitted_prompt_rows.unwrap_or(0));
+         let mut state = prefill.state;
+         while ids.len() < request.max_new_tokens {
+             let remaining = request.max_new_tokens - ids.len();

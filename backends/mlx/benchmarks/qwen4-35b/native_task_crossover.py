@@ -23,15 +23,7 @@ from transformers import AutoTokenizer
 PANEL = "c60d90cf9734bbd51b4ae5f8fb9f527083a56ecadbf840febbb051d999d2d264"
 
 
-def run(engine, compatible_engine, target, four, down, public, tendem, output):
-    validate_target(target)
-    source = HERE / "native-task-crossover.json"
-    if (
-        digest(source) != PANEL
-        or digest(four / "mtp.safetensors") != ORIGINAL_PACKED_Q4
-        or digest(down / "mtp.safetensors") != DOWN8
-    ):
-        raise ValueError("unexpected panel or native checkpoint")
+def validate_comparators(public, tendem):
     for path, cfg, weight in (
         (public, CONFIG, PUBLIC),
         (tendem, AFFINE_CONFIG, RELEASE_ARTIFACT["weights"]),
@@ -41,6 +33,17 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
             or digest(path / "model.safetensors") != weight
         ):
             raise ValueError("unexpected DFlash2 comparator")
+
+
+def run(engine, compatible_engine, target, four, down, public, tendem, output):
+    validate_target(target)
+    source = HERE / "native-task-crossover.json"
+    if (
+        digest(source) != PANEL
+        or digest(four / "mtp.safetensors") != ORIGINAL_PACKED_Q4
+        or digest(down / "mtp.safetensors") != DOWN8
+    ):
+        raise ValueError("unexpected panel or native checkpoint")
     tokenizer = AutoTokenizer.from_pretrained(target, local_files_only=True)
     cases = json.loads(source.read_bytes())
     seen = {tuple(c["request"]["token_ids"]) for c in prepare(tokenizer)}
@@ -84,6 +87,31 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
         "tendem": ["tendem", tendem],
         "mixed-down8": ["mixed-down8", down],
     }
+    measure_tasks(
+        engine,
+        compatible_engine,
+        target,
+        cases,
+        tokenizer,
+        args,
+        "mixed-down8",
+        PANEL,
+        output,
+    )
+
+
+def measure_tasks(
+    engine,
+    compatible_engine,
+    target,
+    cases,
+    tokenizer,
+    args,
+    candidate,
+    panel_digest,
+    output,
+):
+    validate_comparators(args["public"][1], args["tendem"][1])
     arms = {arm: [] for arm in args}
     perm = list(range(len(cases)))
     random.Random(1712).shuffle(perm)
@@ -91,7 +119,7 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
     write(output / "plan.json", cases)
     for index, arm in enumerate((*args, *reversed(args))):
         order = perm if index < len(args) else perm[::-1]
-        native = arm in (Q4, "mixed-down8")
+        native = arm in (Q4, candidate)
         binary = compatible_engine if arm in ("tendem", "public") else engine
         warm, *rows = invoke(
             binary,
@@ -109,7 +137,9 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
         if warm["token_ids"] != baseline[0]["token_ids"][:2]:
             raise ValueError(f"warmup output differs on {arm}")
         for i, row in enumerate(rows):
-            validate(row, DISK if native else arm, 64)
+            validate(
+                row, DISK if native else arm, cases[i]["request"]["max_new_tokens"]
+            )
             if (native or arm == "direct") and row["token_ids"] != baseline[i][
                 "token_ids"
             ]:
@@ -130,10 +160,10 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
         arms,
         [
             (arm, ref)
-            for arm in (Q4, "mixed-down8")
+            for arm in (Q4, candidate)
             for ref in ("direct", "public", "tendem")
         ]
-        + [("mixed-down8", Q4)],
+        + [(candidate, Q4)],
     )
     grades = {
         arm: [
@@ -148,7 +178,7 @@ def run(engine, compatible_engine, target, four, down, public, tendem, output):
     write(
         output / "summary.json",
         {
-            "panel_sha256": PANEL,
+            "panel_sha256": panel_digest,
             "engine": digest(engine),
             "compatible_engine": digest(compatible_engine),
             "metrics": metrics,

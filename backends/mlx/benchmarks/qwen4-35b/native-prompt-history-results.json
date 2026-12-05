@@ -1,0 +1,2829 @@
+{
+  "device": "Apple M2 Ultra",
+  "raw_archive_sha256": "ad2c673b756df6480ef43e034a3fcccb7618ee3cb83e3f6ec2e1ec8c12805d63",
+  "kv-first": {
+    "all_21_requests": {
+      "prompts": 21,
+      "direct_stream_sha256": "31ab004d175707b79291bfc30d635c4193933523285f6689ca9f1a6d712e706e",
+      "arms": {
+        "original512-affine4": {
+          "tokens_per_second": 12.930645518926251,
+          "tps_by_launch": [
+            12.927512685411525,
+            12.933779871221136
+          ],
+          "tokens_by_launch": [
+            194,
+            194
+          ],
+          "p50_p95_request_ms": [
+            543.3876869999999,
+            1680.3745044500001
+          ],
+          "exact_direct": [
+            21,
+            21
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              88,
+              88
+            ],
+            "accepted_verify_us": [
+              2815863,
+              2808410
+            ],
+            "draft_us": [
+              240434,
+              239732
+            ],
+            "proposed": [
+              106,
+              106
+            ],
+            "rejected_verify_us": [
+              450827,
+              447332
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              106,
+              106
+            ],
+            "verify_us": [
+              3266690,
+              3255742
+            ]
+          }
+        },
+        "prompt-kv": {
+          "tokens_per_second": 12.876289958434509,
+          "tps_by_launch": [
+            12.8875842727099,
+            12.865015422860667
+          ],
+          "tokens_by_launch": [
+            194,
+            194
+          ],
+          "p50_p95_request_ms": [
+            545.454979,
+            1696.4044520999998
+          ],
+          "exact_direct": [
+            21,
+            21
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              88,
+              88
+            ],
+            "accepted_verify_us": [
+              2861589,
+              2882661
+            ],
+            "draft_us": [
+              243687,
+              242259
+            ],
+            "proposed": [
+              106,
+              106
+            ],
+            "rejected_verify_us": [
+              451482,
+              458322
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              106,
+              106
+            ],
+            "verify_us": [
+              3313071,
+              3340983
+            ]
+          }
+        }
+      },
+      "comparisons": {
+        "prompt-kv_vs_original512-affine4": {
+          "pct": -0.42036231224639176,
+          "paired_95_pct": [
+            -0.4950007253472624,
+            -0.3490951749530158
+          ]
+        }
+      }
+    }
+  },
+  "kv-repeat": {
+    "engine": "4a1cee920614c41766e994c34c5f4565ade7ba43eabc80f27ca3807a73072a69",
+    "alternate_binaries": {
+      "original512-affine4": "3b21f957be9d864a6f8e6f65e378bd43fa44ab6f101515e9b399ee894d97e4ca"
+    },
+    "launch_order": [
+      "original512-affine4",
+      "prompt-kv",
+      "prompt-kv",
+      "original512-affine4"
+    ],
+    "peak_rss_bytes": {
+      "original512-affine4": [
+        25424035840,
+        25424101376
+      ],
+      "prompt-kv": [
+        25425166336,
+        25424707584
+      ]
+    },
+    "peak_footprint_bytes": {
+      "original512-affine4": [
+        41511388008,
+        41194586912
+      ],
+      "prompt-kv": [
+        41516466808,
+        41194767040
+      ]
+    },
+    "panels": {
+      "context-1920": {
+        "prompts": 3,
+        "direct_stream_sha256": "e3c1a4219b5927f115811a39379103999e21513ec83a9600f783f9697a207b4a",
+        "arms": {
+          "original512-affine4": {
+            "tokens_per_second": 2.9504000261913697,
+            "tps_by_launch": [
+              2.995034333109851,
+              2.9070765340951747
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              1694.393979,
+              1730.5228227500002
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                363089,
+                448241
+              ],
+              "draft_us": [
+                39285,
+                70190
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                77654,
+                76645
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                440743,
+                524886
+              ]
+            }
+          },
+          "prompt-kv": {
+            "tokens_per_second": 2.963444102186363,
+            "tps_by_launch": [
+              2.989870940939176,
+              2.937480332969435
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              1681.5732705,
+              1714.6355105
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                371248,
+                433352
+              ],
+              "draft_us": [
+                40019,
+                40562
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                77151,
+                75976
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                448399,
+                509328
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "prompt-kv_vs_original512-affine4": {
+            "pct": 0.442112116296034,
+            "paired_95_pct": [
+              0.442112116296034,
+              0.442112116296034
+            ]
+          }
+        }
+      },
+      "context-384": {
+        "prompts": 3,
+        "direct_stream_sha256": "467f2f1a967a8b3d0e8d7ca4f10b7d081ee4d174003b7a2ed78f030501a5eec7",
+        "arms": {
+          "original512-affine4": {
+            "tokens_per_second": 10.518835723593591,
+            "tps_by_launch": [
+              10.568766378091386,
+              10.46937463146318
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              475.2649375,
+              482.18638550000003
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                179369,
+                184146
+              ],
+              "draft_us": [
+                17543,
+                25293
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                74067,
+                76450
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                253436,
+                260596
+              ]
+            }
+          },
+          "prompt-kv": {
+            "tokens_per_second": 10.53278375392987,
+            "tps_by_launch": [
+              10.548055576287172,
+              10.51755608973397
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              475.08964549999996,
+              477.63609375
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                182856,
+                182182
+              ],
+              "draft_us": [
+                17785,
+                24841
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                74910,
+                74447
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                257766,
+                256629
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "prompt-kv_vs_original512-affine4": {
+            "pct": 0.13260051495045388,
+            "paired_95_pct": [
+              0.1326005149504761,
+              0.1326005149504761
+            ]
+          }
+        }
+      },
+      "context-896": {
+        "prompts": 3,
+        "direct_stream_sha256": "77b5f074236db9dd505d3e93be4b7c7c1d4396621b47137892cf1016a94ab317",
+        "arms": {
+          "original512-affine4": {
+            "tokens_per_second": 6.222920371312962,
+            "tps_by_launch": [
+              6.300705399253396,
+              6.1470325040379725
+            ],
+            "tokens_by_launch": [
+              16,
+              16
+            ],
+            "p50_p95_request_ms": [
+              850.3730415,
+              890.2502085000001
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                7,
+                7
+              ],
+              "accepted_verify_us": [
+                215391,
+                259092
+              ],
+              "draft_us": [
+                18729,
+                21303
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                51666,
+                71016
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                267057,
+                330108
+              ]
+            }
+          },
+          "prompt-kv": {
+            "tokens_per_second": 6.319742743022128,
+            "tps_by_launch": [
+              6.316916542920838,
+              6.322571473149622
+            ],
+            "tokens_by_launch": [
+              16,
+              16
+            ],
+            "p50_p95_request_ms": [
+              842.208187,
+              853.98853175
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                7,
+                7
+              ],
+              "accepted_verify_us": [
+                215088,
+                215894
+              ],
+              "draft_us": [
+                18709,
+                18757
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                50324,
+                50759
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                265412,
+                266653
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "prompt-kv_vs_original512-affine4": {
+            "pct": 1.555899255203519,
+            "paired_95_pct": [
+              1.5558992552034967,
+              1.5558992552034967
+            ]
+          }
+        }
+      },
+      "fresh": {
+        "prompts": 12,
+        "direct_stream_sha256": "a75cd4907927d60df0991551f5b9614220b6c7f94528fd7bf683f97591987c8d",
+        "arms": {
+          "original512-affine4": {
+            "tokens_per_second": 24.26790538009478,
+            "tps_by_launch": [
+              24.589701928300283,
+              23.9544225042711
+            ],
+            "tokens_by_launch": [
+              148,
+              148
+            ],
+            "p50_p95_request_ms": [
+              483.961375,
+              690.8827312999998
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                69,
+                69
+              ],
+              "accepted_verify_us": [
+                2042549,
+                2156414
+              ],
+              "draft_us": [
+                164168,
+                170947
+              ],
+              "proposed": [
+                79,
+                79
+              ],
+              "rejected_verify_us": [
+                246842,
+                254933
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                79,
+                79
+              ],
+              "verify_us": [
+                2289391,
+                2411347
+              ]
+            }
+          },
+          "prompt-kv": {
+            "tokens_per_second": 24.45058370002046,
+            "tps_by_launch": [
+              24.525473344941524,
+              24.37615002064093
+            ],
+            "tokens_by_launch": [
+              148,
+              148
+            ],
+            "p50_p95_request_ms": [
+              485.8282915,
+              684.3029061499998
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                69,
+                69
+              ],
+              "accepted_verify_us": [
+                2065377,
+                2068421
+              ],
+              "draft_us": [
+                165968,
+                161279
+              ],
+              "proposed": [
+                79,
+                79
+              ],
+              "rejected_verify_us": [
+                246538,
+                247579
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                79,
+                79
+              ],
+              "verify_us": [
+                2311915,
+                2316000
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "prompt-kv_vs_original512-affine4": {
+            "pct": 0.7527568492809333,
+            "paired_95_pct": [
+              -0.5078693747699309,
+              2.1988109830597438
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-original512-affine4.json": "0e18f227e85a4b5c9fd6157cdb6e3ed3c3a8b5329caba67d9068e86fc29440a7",
+      "1-prompt-kv.json": "f12d7b122d7301a28888007e46bf6c7607577cdf552fe22bc189c639e0b839b3",
+      "2-prompt-kv.json": "4b5a50f647cb28338c57af49d098f0373047a1b43131e92e50988f2d614e22c5",
+      "3-original512-affine4.json": "f7cd536bd759b182f7a5ed013bf11acda2ba3ae2786a3beebdf4f5f3de2b7110",
+      "plan.json": "1efe6840f70671357bdd4909fc516232ff8ceac742d19e5dfa9e77da0c03e661"
+    }
+  },
+  "initial-history": {
+    "engine": "e1dfcc135cfe27c906d5f5a37f2e0f951a884a1d9f7cdef3d28f2dbbc2992a7c",
+    "alternate_binaries": {},
+    "launch_order": [
+      "direct",
+      "original512-affine4",
+      "native-suffix64",
+      "native-suffix64",
+      "original512-affine4",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25424904192,
+        25424625664
+      ],
+      "original512-affine4": [
+        25424445440,
+        25424363520
+      ],
+      "native-suffix64": [
+        25423937536,
+        25424658432
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        38881214736,
+        38559006896
+      ],
+      "original512-affine4": [
+        41515106912,
+        41194226368
+      ],
+      "native-suffix64": [
+        40167572280,
+        39806730896
+      ]
+    },
+    "panels": {
+      "context-1920": {
+        "prompts": 3,
+        "direct_stream_sha256": "e3c1a4219b5927f115811a39379103999e21513ec83a9600f783f9697a207b4a",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 2.9759234895022786,
+            "tps_by_launch": [
+              2.9932254830504,
+              2.9588203707248186
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              1685.7918955,
+              1704.43543775
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 2.969555681891079,
+            "tps_by_launch": [
+              2.990170114168648,
+              2.949223538041373
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              1681.487667,
+              1713.13019825
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                373078,
+                446244
+              ],
+              "draft_us": [
+                40723,
+                39283
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                79528,
+                76805
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                452606,
+                523049
+              ]
+            }
+          },
+          "native-suffix64": {
+            "tokens_per_second": 2.9626492144609524,
+            "tps_by_launch": [
+              3.000477950933569,
+              2.9257624588022195
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              1689.1231255,
+              1723.483604
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                249422,
+                282531
+              ],
+              "draft_us": [
+                39234,
+                66486
+              ],
+              "omitted_prompt_rows": [
+                5522,
+                5522
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                201499,
+                283688
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                450921,
+                566219
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "native-suffix64_vs_original512-affine4": {
+            "pct": -0.23257578472912765,
+            "paired_95_pct": [
+              -0.23257578472911655,
+              -0.23257578472911655
+            ]
+          },
+          "native-suffix64_vs_direct": {
+            "pct": -0.44605565593845986,
+            "paired_95_pct": [
+              -0.44605565593845986,
+              -0.44605565593845986
+            ]
+          }
+        }
+      },
+      "context-384": {
+        "prompts": 3,
+        "direct_stream_sha256": "467f2f1a967a8b3d0e8d7ca4f10b7d081ee4d174003b7a2ed78f030501a5eec7",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 10.710334369752278,
+            "tps_by_launch": [
+              10.719664696549279,
+              10.7010202709427
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              466.533229,
+              471.08929175
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 10.514387957876519,
+            "tps_by_launch": [
+              10.560221198955249,
+              10.468950846385782
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              474.06522900000004,
+              485.30709325
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                181544,
+                178659
+              ],
+              "draft_us": [
+                17962,
+                23975
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                74631,
+                84037
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                256175,
+                262696
+              ]
+            }
+          },
+          "native-suffix64": {
+            "tokens_per_second": 10.577046335786733,
+            "tps_by_launch": [
+              10.583939143721603,
+              10.570162499914012
+            ],
+            "tokens_by_launch": [
+              15,
+              15
+            ],
+            "p50_p95_request_ms": [
+              474.368958,
+              476.19210475
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                177591,
+                179425
+              ],
+              "draft_us": [
+                17275,
+                24725
+              ],
+              "omitted_prompt_rows": [
+                930,
+                930
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                83580,
+                75024
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                261171,
+                254449
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "native-suffix64_vs_original512-affine4": {
+            "pct": 0.5959298644984345,
+            "paired_95_pct": [
+              0.5959298644984568,
+              0.5959298644984568
+            ]
+          },
+          "native-suffix64_vs_direct": {
+            "pct": -1.2444806050310842,
+            "paired_95_pct": [
+              -1.244480605031073,
+              -1.244480605031073
+            ]
+          }
+        }
+      },
+      "context-896": {
+        "prompts": 3,
+        "direct_stream_sha256": "77b5f074236db9dd505d3e93be4b7c7c1d4396621b47137892cf1016a94ab317",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 6.345743313400339,
+            "tps_by_launch": [
+              6.343810019938892,
+              6.347677785573947
+            ],
+            "tokens_by_launch": [
+              16,
+              16
+            ],
+            "p50_p95_request_ms": [
+              834.0698124999999,
+              857.223927
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 6.318784917785639,
+            "tps_by_launch": [
+              6.311667994347069,
+              6.325917909172162
+            ],
+            "tokens_by_launch": [
+              16,
+              16
+            ],
+            "p50_p95_request_ms": [
+              843.344021,
+              853.27667775
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                7,
+                7
+              ],
+              "accepted_verify_us": [
+                214759,
+                213851
+              ],
+              "draft_us": [
+                18680,
+                18318
+              ],
+              "proposed": [
+                9,
+                9
+              ],
+              "rejected_verify_us": [
+                50590,
+                50136
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                9,
+                9
+              ],
+              "verify_us": [
+                265349,
+                263987
+              ]
+            }
+          },
+          "native-suffix64": {
+            "tokens_per_second": 6.292466312753126,
+            "tps_by_launch": [
+              6.287565440416206,
+              6.29737483106554
+            ],
+            "tokens_by_launch": [
+              16,
+              16
+            ],
+            "p50_p95_request_ms": [
+              839.2394380000001,
+              871.6951765
+            ],
+            "exact_direct": [
+              3,
+              3
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                6,
+                6
+              ],
+              "accepted_verify_us": [
+                180201,
+                182776
+              ],
+              "draft_us": [
+                18825,
+                19124
+              ],
+              "omitted_prompt_rows": [
+                2459,
+                2459
+              ],
+              "proposed": [
+                10,
+                10
+              ],
+              "rejected_verify_us": [
+                111893,
+                102852
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                10,
+                10
+              ],
+              "verify_us": [
+                292094,
+                285628
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "native-suffix64_vs_original512-affine4": {
+            "pct": -0.41651370279172095,
+            "paired_95_pct": [
+              -0.41651370279173205,
+              -0.41651370279173205
+            ]
+          },
+          "native-suffix64_vs_direct": {
+            "pct": -0.839570685670632,
+            "paired_95_pct": [
+              -0.839570685670632,
+              -0.839570685670632
+            ]
+          }
+        }
+      },
+      "fresh": {
+        "prompts": 12,
+        "direct_stream_sha256": "a75cd4907927d60df0991551f5b9614220b6c7f94528fd7bf683f97591987c8d",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 24.013915097401117,
+            "tps_by_launch": [
+              24.016337610862887,
+              24.011493072604996
+            ],
+            "tokens_by_launch": [
+              148,
+              148
+            ],
+            "p50_p95_request_ms": [
+              506.8367495,
+              708.3649160499997
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 24.62272023462556,
+            "tps_by_launch": [
+              24.532523844385306,
+              24.713582305237512
+            ],
+            "tokens_by_launch": [
+              148,
+              148
+            ],
+            "p50_p95_request_ms": [
+              484.605042,
+              677.5110080499998
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                69,
+                69
+              ],
+              "accepted_verify_us": [
+                2055026,
+                2035162
+              ],
+              "draft_us": [
+                167339,
+                156734
+              ],
+              "proposed": [
+                79,
+                79
+              ],
+              "rejected_verify_us": [
+                251708,
+                246002
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                79,
+                79
+              ],
+              "verify_us": [
+                2306734,
+                2281164
+              ]
+            }
+          },
+          "native-suffix64": {
+            "tokens_per_second": 24.657277376809343,
+            "tps_by_launch": [
+              24.711612967934578,
+              24.603180206308775
+            ],
+            "tokens_by_launch": [
+              148,
+              148
+            ],
+            "p50_p95_request_ms": [
+              482.63458349999996,
+              680.6792838499997
+            ],
+            "exact_direct": [
+              12,
+              12
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                69,
+                69
+              ],
+              "accepted_verify_us": [
+                2031954,
+                2050710
+              ],
+              "draft_us": [
+                164630,
+                161193
+              ],
+              "omitted_prompt_rows": [
+                168,
+                168
+              ],
+              "proposed": [
+                79,
+                79
+              ],
+              "rejected_verify_us": [
+                253201,
+                247503
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                79,
+                79
+              ],
+              "verify_us": [
+                2285155,
+                2298213
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "native-suffix64_vs_original512-affine4": {
+            "pct": 0.14034656550736546,
+            "paired_95_pct": [
+              -0.1587960231030361,
+              0.4725837302357499
+            ]
+          },
+          "native-suffix64_vs_direct": {
+            "pct": 2.6791228202428963,
+            "paired_95_pct": [
+              1.0424667303744302,
+              4.034316411160936
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "50601b04c2f5f8969918cf1bf88bdddef983048d1eb05bb12d069d992ebe8871",
+      "1-original512-affine4.json": "f4474a72f14bf0878426653bd0540aa81971db66146fc0e582b7588250e8f541",
+      "2-native-suffix64.json": "f9c5fa2f97b165d323a7fbba3ad78ae49b0dd65181cad44c2dc6361fb2a5a174",
+      "3-native-suffix64.json": "44c0e70d32bf8f5785182dfcb828b53e3ad0e5857f179f3fd2158bff95f3f9aa",
+      "4-original512-affine4.json": "e1897ac83fac306cd7fc7e6a38798f50ffaba93c6c481d4b1a0058789e811c28",
+      "5-direct.json": "0bf61937ec7dec95ad2d0cd78faed5dbed048289331d824d80b57c9023001983",
+      "plan.json": "1efe6840f70671357bdd4909fc516232ff8ceac742d19e5dfa9e77da0c03e661"
+    }
+  },
+  "six-records": {
+    "engine": "e1dfcc135cfe27c906d5f5a37f2e0f951a884a1d9f7cdef3d28f2dbbc2992a7c",
+    "alternate_binaries": {},
+    "launch_order": [
+      "direct",
+      "original512-affine4",
+      "native-suffix64",
+      "native-suffix64",
+      "original512-affine4",
+      "direct"
+    ],
+    "peak_rss_bytes": {
+      "direct": [
+        25424609280,
+        25424887808
+      ],
+      "original512-affine4": [
+        25425018880,
+        25424248832
+      ],
+      "native-suffix64": [
+        25424805888,
+        25424265216
+      ]
+    },
+    "peak_footprint_bytes": {
+      "direct": [
+        34339258112,
+        34567356112
+      ],
+      "original512-affine4": [
+        36806197328,
+        37022842936
+      ],
+      "native-suffix64": [
+        35947168016,
+        36167057608
+      ]
+    },
+    "panels": {
+      "six-records": {
+        "prompts": 9,
+        "direct_stream_sha256": "8b7af8874db022932c10fa7f4989e9bb7e28ffef90cc1de631351d1cbe756d30",
+        "arms": {
+          "direct": {
+            "tokens_per_second": 32.290197086322856,
+            "tps_by_launch": [
+              32.052033213737786,
+              32.53192682696355
+            ],
+            "tokens_by_launch": [
+              432,
+              432
+            ],
+            "p50_p95_request_ms": [
+              1454.6205,
+              1908.90938565
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              0,
+              0
+            ]
+          },
+          "original512-affine4": {
+            "tokens_per_second": 34.18252353430694,
+            "tps_by_launch": [
+              34.1614346745773,
+              34.20363844766866
+            ],
+            "tokens_by_launch": [
+              432,
+              432
+            ],
+            "p50_p95_request_ms": [
+              1379.576229,
+              1827.4565973
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                213,
+                213
+              ],
+              "accepted_verify_us": [
+                6421037,
+                6408377
+              ],
+              "draft_us": [
+                465747,
+                465273
+              ],
+              "proposed": [
+                219,
+                219
+              ],
+              "rejected_verify_us": [
+                153605,
+                150848
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                219,
+                219
+              ],
+              "verify_us": [
+                6574642,
+                6559225
+              ]
+            }
+          },
+          "native-suffix64": {
+            "tokens_per_second": 33.99426283563287,
+            "tps_by_launch": [
+              34.061844956176714,
+              33.92694836347391
+            ],
+            "tokens_by_launch": [
+              432,
+              432
+            ],
+            "p50_p95_request_ms": [
+              1383.6723745,
+              1834.41363935
+            ],
+            "exact_direct": [
+              9,
+              9
+            ],
+            "at_cap": [
+              0,
+              0
+            ],
+            "counts_by_launch": {
+              "accepted": [
+                210,
+                210
+              ],
+              "accepted_verify_us": [
+                6322730,
+                6379479
+              ],
+              "draft_us": [
+                464513,
+                473786
+              ],
+              "omitted_prompt_rows": [
+                5732,
+                5732
+              ],
+              "proposed": [
+                222,
+                222
+              ],
+              "rejected_verify_us": [
+                323329,
+                304314
+              ],
+              "rejection_us": [
+                0,
+                0
+              ],
+              "rounds": [
+                222,
+                222
+              ],
+              "verify_us": [
+                6646059,
+                6683793
+              ]
+            }
+          }
+        },
+        "comparisons": {
+          "native-suffix64_vs_original512-affine4": {
+            "pct": -0.5507513173658052,
+            "paired_95_pct": [
+              -0.8660229117224971,
+              -0.24593423176216822
+            ]
+          },
+          "native-suffix64_vs_direct": {
+            "pct": 5.277347006444266,
+            "paired_95_pct": [
+              4.726325285477112,
+              5.900049286763798
+            ]
+          },
+          "original512-affine4_vs_direct": {
+            "pct": 5.86037441309275,
+            "paired_95_pct": [
+              5.289905001089368,
+              6.597885967630934
+            ]
+          }
+        }
+      }
+    },
+    "raw_sha256": {
+      "0-direct.json": "35decdba78fa0add4e472c5b3444f1320a83fde6f621a7f6646c0295fa0a4d15",
+      "1-original512-affine4.json": "12e03eab04a565cea3399b63a54a6c40cbbd2cb519c2544d6ebcea2fab3f8489",
+      "2-native-suffix64.json": "e9c0cc0fcb7d596cbd2983a38a1b8602b3bc0e1b3322696966581db9d3ab01ad",
+      "3-native-suffix64.json": "c53942c4298e803fbd65475ab752d98fa25d377db8ab3ea2c12f1fd343a93e6a",
+      "4-original512-affine4.json": "0c6654ff27671c5f407ed79dfaf30c95a7dd4653c9b70e5bb5cacd259dccf8e8",
+      "5-direct.json": "33ac6f4958bd2f435363d027a43fcd00cd9f57a7af41c4396e13943381f43acf",
+      "plan.json": "3d66c612ab5996d832cb77431e5959746520c97da81f24b41b957c96e3f9e742"
+    }
+  },
+  "five-route": {
+    "panel_sha256": "3d66c612ab5996d832cb77431e5959746520c97da81f24b41b957c96e3f9e742",
+    "engine": "e1dfcc135cfe27c906d5f5a37f2e0f951a884a1d9f7cdef3d28f2dbbc2992a7c",
+    "compatible_engine": "8d35eac14cc30035363fe03488eb03109cfbc151f4b10499e560e7517db40232",
+    "metrics": {
+      "prompts": 9,
+      "direct_stream_sha256": "8b7af8874db022932c10fa7f4989e9bb7e28ffef90cc1de631351d1cbe756d30",
+      "arms": {
+        "direct": {
+          "tokens_per_second": 32.33655512306401,
+          "tps_by_launch": [
+            32.315665906861426,
+            32.35747136279164
+          ],
+          "tokens_by_launch": [
+            432,
+            432
+          ],
+          "p50_p95_request_ms": [
+            1451.5928334999999,
+            1905.8782339
+          ],
+          "exact_direct": [
+            9,
+            9
+          ],
+          "at_cap": [
+            0,
+            0
+          ]
+        },
+        "public": {
+          "tokens_per_second": 30.425070591321774,
+          "tps_by_launch": [
+            30.412263043224733,
+            30.43788893127581
+          ],
+          "tokens_by_launch": [
+            432,
+            432
+          ],
+          "p50_p95_request_ms": [
+            1545.430729,
+            2007.7021981
+          ],
+          "exact_direct": [
+            9,
+            9
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              377,
+              377
+            ],
+            "compared": [
+              391,
+              391
+            ],
+            "rounds": [
+              63,
+              63
+            ]
+          }
+        },
+        "original512-affine4": {
+          "tokens_per_second": 33.88103219077961,
+          "tps_by_launch": [
+            33.82875205828487,
+            33.93347416446721
+          ],
+          "tokens_by_launch": [
+            432,
+            432
+          ],
+          "p50_p95_request_ms": [
+            1394.1724995,
+            1827.5861650999998
+          ],
+          "exact_direct": [
+            9,
+            9
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              213,
+              213
+            ],
+            "accepted_verify_us": [
+              6464114,
+              6452717
+            ],
+            "draft_us": [
+              512016,
+              502778
+            ],
+            "proposed": [
+              219,
+              219
+            ],
+            "rejected_verify_us": [
+              150274,
+              149759
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              219,
+              219
+            ],
+            "verify_us": [
+              6614388,
+              6602476
+            ]
+          }
+        },
+        "tendem": {
+          "tokens_per_second": 30.898070984892694,
+          "tps_by_launch": [
+            30.884974540894568,
+            30.911178540417293
+          ],
+          "tokens_by_launch": [
+            432,
+            432
+          ],
+          "p50_p95_request_ms": [
+            1520.433604,
+            1984.91711875
+          ],
+          "exact_direct": [
+            9,
+            9
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              377,
+              377
+            ],
+            "compared": [
+              391,
+              391
+            ],
+            "rounds": [
+              63,
+              63
+            ]
+          }
+        },
+        "native-suffix64": {
+          "tokens_per_second": 33.86490565280577,
+          "tps_by_launch": [
+            33.88768725917188,
+            33.8421546565495
+          ],
+          "tokens_by_launch": [
+            432,
+            432
+          ],
+          "p50_p95_request_ms": [
+            1398.8322914999999,
+            1820.1898313000002
+          ],
+          "exact_direct": [
+            9,
+            9
+          ],
+          "at_cap": [
+            0,
+            0
+          ],
+          "counts_by_launch": {
+            "accepted": [
+              210,
+              210
+            ],
+            "accepted_verify_us": [
+              6348502,
+              6349674
+            ],
+            "draft_us": [
+              514734,
+              519233
+            ],
+            "omitted_prompt_rows": [
+              5732,
+              5732
+            ],
+            "proposed": [
+              222,
+              222
+            ],
+            "rejected_verify_us": [
+              299910,
+              299844
+            ],
+            "rejection_us": [
+              0,
+              0
+            ],
+            "rounds": [
+              222,
+              222
+            ],
+            "verify_us": [
+              6648412,
+              6649518
+            ]
+          }
+        }
+      },
+      "comparisons": {
+        "original512-affine4_vs_direct": {
+          "pct": 4.7762572786054225,
+          "paired_95_pct": [
+            4.200810766791463,
+            5.524160594722649
+          ]
+        },
+        "original512-affine4_vs_public": {
+          "pct": 11.358927135714136,
+          "paired_95_pct": [
+            10.27426543817187,
+            12.714108656612899
+          ]
+        },
+        "original512-affine4_vs_tendem": {
+          "pct": 9.654198824727288,
+          "paired_95_pct": [
+            8.71999023005403,
+            10.864729327779488
+          ]
+        },
+        "native-suffix64_vs_direct": {
+          "pct": 4.726386357251955,
+          "paired_95_pct": [
+            4.030770381378268,
+            5.595867935351828
+          ]
+        },
+        "native-suffix64_vs_public": {
+          "pct": 11.305923025418219,
+          "paired_95_pct": [
+            10.135727539238125,
+            12.809144786580662
+          ]
+        },
+        "native-suffix64_vs_tendem": {
+          "pct": 9.60200612317732,
+          "paired_95_pct": [
+            8.578700225133161,
+            10.985970335173567
+          ]
+        },
+        "native-suffix64_vs_original512-affine4": {
+          "pct": -0.047597540367227964,
+          "paired_95_pct": [
+            -0.3021612304534349,
+            0.20307284135911985
+          ]
+        }
+      }
+    },
+    "grades": {
+      "direct": [
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ]
+      ],
+      "public": [
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ]
+      ],
+      "original512-affine4": [
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ]
+      ],
+      "tendem": [
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ]
+      ],
+      "native-suffix64": [
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ]
+      ]
+    },
+    "raw_sha256": {
+      "0-direct.json": "188c0de2ad4b8706b7e6a0887d48856298862851028ee7fed62952273ac7f6ca",
+      "1-public.json": "c39a13376e684d10a8b1b55703f1a318a0f6e5fa0e3b395a14d1cf581995f26c",
+      "2-original512-affine4.json": "607deec73b9ac0176c8bd15bc23717d873b23ce43df20fc7af31fa0d853e644a",
+      "3-tendem.json": "95abf3498c0ad53f148b154dee1b99ff3d63a915b3b60e5177694bab636c72b8",
+      "4-native-suffix64.json": "249a6baa8bf7681429cdb429f4c7bab9fecbe1cec4a4979629bb4c7e47b6e5cf",
+      "5-native-suffix64.json": "0b09dfdc635f60861bf203d094e34e68d5b765634538aa060762c1f528cf1ce1",
+      "6-tendem.json": "c18e5e93fdb631792b4d138ef1bb07573b7ce110309ec62be8e1483008db4ffb",
+      "7-original512-affine4.json": "8f19aa77bbcd34e28e184509a56afb03dbd2a3a2918f1e3fa4753a3cad1ab213",
+      "8-public.json": "11c9436b355aa4ba8c7f87aac3d925ee43dd0813a6dcdd8ed501b072632c5650",
+      "9-direct.json": "8f762ac45a9f7e89d985b185f646ea5fa4b907f75f3d3e80d070b811e7b175bf",
+      "plan.json": "3d66c612ab5996d832cb77431e5959746520c97da81f24b41b957c96e3f9e742"
+    }
+  },
+  "cache-audit": {
+    "binary": "f695af362611dc61b11e6908317132e4c438a1a5fa5888ec7721f314899aba02",
+    "cases": [
+      "code-384",
+      "tools-384",
+      "zh-384",
+      "code-896",
+      "tools-896",
+      "zh-896",
+      "code-1920",
+      "tools-1920",
+      "zh-1920",
+      "py-zip",
+      "py-order",
+      "py-copy",
+      "py-chunks",
+      "choose-printer",
+      "calendar-page",
+      "stock-order",
+      "book-return",
+      "zh-meeting",
+      "fr-train",
+      "ja-parcel",
+      "es-lunch"
+    ],
+    "prompt_cache_rows_and_arrays": [
+      [
+        368,
+        3
+      ],
+      [
+        378,
+        3
+      ],
+      [
+        376,
+        3
+      ],
+      [
+        873,
+        3
+      ],
+      [
+        888,
+        3
+      ],
+      [
+        890,
+        3
+      ],
+      [
+        1912,
+        3
+      ],
+      [
+        1905,
+        3
+      ],
+      [
+        1897,
+        3
+      ],
+      [
+        82,
+        3
+      ],
+      [
+        76,
+        3
+      ],
+      [
+        78,
+        3
+      ],
+      [
+        71,
+        3
+      ],
+      [
+        83,
+        3
+      ],
+      [
+        67,
+        3
+      ],
+      [
+        87,
+        3
+      ],
+      [
+        78,
+        3
+      ],
+      [
+        77,
+        3
+      ],
+      [
+        79,
+        3
+      ],
+      [
+        81,
+        3
+      ],
+      [
+        77,
+        3
+      ]
+    ],
+    "verified_token_count": 194,
+    "counters": [
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        5,
+        5,
+        4
+      ],
+      [
+        4,
+        4,
+        3
+      ],
+      [
+        13,
+        13,
+        12
+      ],
+      [
+        6,
+        6,
+        3
+      ],
+      [
+        8,
+        8,
+        7
+      ],
+      [
+        7,
+        7,
+        7
+      ],
+      [
+        5,
+        5,
+        5
+      ],
+      [
+        4,
+        4,
+        2
+      ],
+      [
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        8,
+        8
+      ],
+      [
+        3,
+        3,
+        2
+      ],
+      [
+        8,
+        8,
+        8
+      ]
+    ]
+  },
+  "boundaries": {
+    "shipped_dense": {
+      "rows_and_arrays": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          16,
+          3
+        ],
+        [
+          64,
+          3
+        ]
+      ],
+      "streams_and_counters": [
+        [
+          [
+            28851,
+            220,
+            16,
+            13
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            21,
+            15,
+            18
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            17,
+            15,
+            17,
+            15
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            15,
+            19
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            17,
+            15
+          ],
+          [
+            3,
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            15,
+            17
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            198,
+            42,
+            710,
+            710
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            198,
+            42,
+            710,
+            710
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    "forced_sparse": {
+      "rows_and_arrays": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          64,
+          4
+        ]
+      ],
+      "streams_and_counters": [
+        [
+          [
+            28851,
+            220,
+            16,
+            13
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            21,
+            15,
+            18
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            17,
+            15,
+            17,
+            15
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            15,
+            19
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            17,
+            15
+          ],
+          [
+            3,
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            15,
+            22,
+            15,
+            17
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            42,
+            271,
+            42,
+            691
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            271,
+            42,
+            710,
+            710
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      ]
+    }
+  },
+  "grades": {
+    "0-direct.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "1-original512-affine4.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "2-native-suffix64.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "3-native-suffix64.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "4-original512-affine4.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "5-direct.json": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "stages": {
+    "engine": "fea82089bfaf3f2eaf7d1af0a388042b100bdae58909b1a15453d7db590f01c2",
+    "weights": "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a",
+    "plan": "6a9d3a6691b91447174c7ca091326cc09340ab62b6b81a152dffe4a6a3932fc4",
+    "launches": [
+      {
+        "arm": "original512-affine4",
+        "requests": {
+          "code-384": {
+            "elapsed_ns": 475573083,
+            "target_to_first_token_ns": 374587958,
+            "draft_prompt_ns": 3292208,
+            "omitted_prompt_rows": 0
+          },
+          "tools-384": {
+            "elapsed_ns": 476986500,
+            "target_to_first_token_ns": 382478500,
+            "draft_prompt_ns": 3909583,
+            "omitted_prompt_rows": 0
+          },
+          "zh-384": {
+            "elapsed_ns": 471704333,
+            "target_to_first_token_ns": 377123167,
+            "draft_prompt_ns": 3973708,
+            "omitted_prompt_rows": 0
+          },
+          "code-896": {
+            "elapsed_ns": 836374375,
+            "target_to_first_token_ns": 737974500,
+            "draft_prompt_ns": 6157625,
+            "omitted_prompt_rows": 0
+          },
+          "tools-896": {
+            "elapsed_ns": 850865000,
+            "target_to_first_token_ns": 747055000,
+            "draft_prompt_ns": 6171708,
+            "omitted_prompt_rows": 0
+          },
+          "zh-896": {
+            "elapsed_ns": 840500875,
+            "target_to_first_token_ns": 741286375,
+            "draft_prompt_ns": 7002875,
+            "omitted_prompt_rows": 0
+          },
+          "code-1920": {
+            "elapsed_ns": 1671699708,
+            "target_to_first_token_ns": 1490014958,
+            "draft_prompt_ns": 16853000,
+            "omitted_prompt_rows": 0
+          },
+          "tools-1920": {
+            "elapsed_ns": 1720200333,
+            "target_to_first_token_ns": 1495369500,
+            "draft_prompt_ns": 16647167,
+            "omitted_prompt_rows": 0
+          },
+          "zh-1920": {
+            "elapsed_ns": 1727173375,
+            "target_to_first_token_ns": 1496825792,
+            "draft_prompt_ns": 16877250,
+            "omitted_prompt_rows": 0
+          }
+        }
+      },
+      {
+        "arm": "native-suffix64",
+        "requests": {
+          "code-384": {
+            "elapsed_ns": 474091583,
+            "target_to_first_token_ns": 374378625,
+            "draft_prompt_ns": 1442084,
+            "omitted_prompt_rows": 304
+          },
+          "tools-384": {
+            "elapsed_ns": 475050792,
+            "target_to_first_token_ns": 382974833,
+            "draft_prompt_ns": 1019041,
+            "omitted_prompt_rows": 314
+          },
+          "zh-384": {
+            "elapsed_ns": 470107791,
+            "target_to_first_token_ns": 377872584,
+            "draft_prompt_ns": 1065584,
+            "omitted_prompt_rows": 312
+          },
+          "code-896": {
+            "elapsed_ns": 830583000,
+            "target_to_first_token_ns": 737128000,
+            "draft_prompt_ns": 997125,
+            "omitted_prompt_rows": 809
+          },
+          "tools-896": {
+            "elapsed_ns": 870663375,
+            "target_to_first_token_ns": 747480208,
+            "draft_prompt_ns": 1124625,
+            "omitted_prompt_rows": 824
+          },
+          "zh-896": {
+            "elapsed_ns": 835916000,
+            "target_to_first_token_ns": 741657959,
+            "draft_prompt_ns": 1095250,
+            "omitted_prompt_rows": 826
+          },
+          "code-1920": {
+            "elapsed_ns": 1661714333,
+            "target_to_first_token_ns": 1490340792,
+            "draft_prompt_ns": 6350959,
+            "omitted_prompt_rows": 1848
+          },
+          "tools-1920": {
+            "elapsed_ns": 1703876292,
+            "target_to_first_token_ns": 1492421541,
+            "draft_prompt_ns": 5856167,
+            "omitted_prompt_rows": 1841
+          },
+          "zh-1920": {
+            "elapsed_ns": 1654929459,
+            "target_to_first_token_ns": 1493377458,
+            "draft_prompt_ns": 6165209,
+            "omitted_prompt_rows": 1833
+          }
+        }
+      },
+      {
+        "arm": "native-suffix64",
+        "requests": {
+          "zh-1920": {
+            "elapsed_ns": 1646046958,
+            "target_to_first_token_ns": 1485152791,
+            "draft_prompt_ns": 6545625,
+            "omitted_prompt_rows": 1833
+          },
+          "tools-1920": {
+            "elapsed_ns": 1687044542,
+            "target_to_first_token_ns": 1490112709,
+            "draft_prompt_ns": 24961208,
+            "omitted_prompt_rows": 1841
+          },
+          "code-1920": {
+            "elapsed_ns": 1711001625,
+            "target_to_first_token_ns": 1498487292,
+            "draft_prompt_ns": 5853958,
+            "omitted_prompt_rows": 1848
+          },
+          "zh-896": {
+            "elapsed_ns": 838308792,
+            "target_to_first_token_ns": 744827125,
+            "draft_prompt_ns": 1028083,
+            "omitted_prompt_rows": 826
+          },
+          "tools-896": {
+            "elapsed_ns": 869413667,
+            "target_to_first_token_ns": 749594792,
+            "draft_prompt_ns": 1037958,
+            "omitted_prompt_rows": 824
+          },
+          "code-896": {
+            "elapsed_ns": 831785125,
+            "target_to_first_token_ns": 737254791,
+            "draft_prompt_ns": 1222375,
+            "omitted_prompt_rows": 809
+          },
+          "zh-384": {
+            "elapsed_ns": 470319750,
+            "target_to_first_token_ns": 377543875,
+            "draft_prompt_ns": 1098500,
+            "omitted_prompt_rows": 312
+          },
+          "tools-384": {
+            "elapsed_ns": 473960875,
+            "target_to_first_token_ns": 381763084,
+            "draft_prompt_ns": 1026417,
+            "omitted_prompt_rows": 314
+          },
+          "code-384": {
+            "elapsed_ns": 466400208,
+            "target_to_first_token_ns": 374613000,
+            "draft_prompt_ns": 1068334,
+            "omitted_prompt_rows": 304
+          }
+        }
+      },
+      {
+        "arm": "original512-affine4",
+        "requests": {
+          "zh-1920": {
+            "elapsed_ns": 1704210583,
+            "target_to_first_token_ns": 1483455667,
+            "draft_prompt_ns": 16814417,
+            "omitted_prompt_rows": 0
+          },
+          "tools-1920": {
+            "elapsed_ns": 1727226416,
+            "target_to_first_token_ns": 1498311916,
+            "draft_prompt_ns": 16914084,
+            "omitted_prompt_rows": 0
+          },
+          "code-1920": {
+            "elapsed_ns": 1665126292,
+            "target_to_first_token_ns": 1492680875,
+            "draft_prompt_ns": 16953625,
+            "omitted_prompt_rows": 0
+          },
+          "zh-896": {
+            "elapsed_ns": 843913416,
+            "target_to_first_token_ns": 744434708,
+            "draft_prompt_ns": 6195291,
+            "omitted_prompt_rows": 0
+          },
+          "tools-896": {
+            "elapsed_ns": 852859792,
+            "target_to_first_token_ns": 748595583,
+            "draft_prompt_ns": 6205125,
+            "omitted_prompt_rows": 0
+          },
+          "code-896": {
+            "elapsed_ns": 835946833,
+            "target_to_first_token_ns": 736926166,
+            "draft_prompt_ns": 6288708,
+            "omitted_prompt_rows": 0
+          },
+          "zh-384": {
+            "elapsed_ns": 472054584,
+            "target_to_first_token_ns": 377193416,
+            "draft_prompt_ns": 4020625,
+            "omitted_prompt_rows": 0
+          },
+          "tools-384": {
+            "elapsed_ns": 476200458,
+            "target_to_first_token_ns": 381290083,
+            "draft_prompt_ns": 3907916,
+            "omitted_prompt_rows": 0
+          },
+          "code-384": {
+            "elapsed_ns": 474524417,
+            "target_to_first_token_ns": 380042958,
+            "draft_prompt_ns": 3269625,
+            "omitted_prompt_rows": 0
+          }
+        }
+      }
+    ]
+  }
+}

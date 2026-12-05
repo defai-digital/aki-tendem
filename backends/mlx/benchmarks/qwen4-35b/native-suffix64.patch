@@ -1,0 +1,199 @@
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -16,6 +16,7 @@
+ use std::path::Path;
+
+ pub struct NativeMtpProbe {
++    prompt_suffix: bool,
+     shared_prompt_cache: bool,
+     discard_final_state: bool,
+     trunk: Qwen4ExpWeights,
+@@ -24,6 +25,8 @@
+
+ #[derive(Default, serde::Serialize)]
+ pub struct NativeMtpStats {
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub omitted_prompt_rows: Option<usize>,
+     pub rounds: usize,
+     pub proposed: usize,
+     pub accepted: usize,
+@@ -107,6 +110,10 @@
+         Ok(probe)
+     }
+     /// Batch only the initial draft prompt projections.
++    pub fn use_prompt_suffix(&mut self) {
++        self.prompt_suffix = true;
++    }
++
+     pub fn share_prompt_projections(&mut self) {
+         self.shared_prompt_cache = true;
+     }
+@@ -235,6 +242,7 @@
+             head,
+             shared_prompt_cache: false,
+             discard_final_state: false,
++            prompt_suffix: false,
+         })
+     }
+
+@@ -328,7 +336,7 @@
+         let logits = astype(&prefill.logits, MlxDtype::Float32, None);
+         try_eval(&[&logits]).map_err(|e| e.to_string())?;
+         let mut primary = greedy_id(logits.data_f32())?;
+-        let mut stats = NativeMtpStats::default();
++        let mut stats = NativeMtpStats { omitted_prompt_rows: self.prompt_suffix.then_some(0), ..Default::default() };
+         if terminal.contains(&primary) {
+             return Ok((vec![], stats));
+         }
+@@ -339,7 +347,11 @@
+         let mut cursor = Qwen4ExpDraftCursor::new(&self.head, owner);
+         // A two-token buffered request has no opportunity to propose a draft.
+         if !self.discard_final_state || request.max_new_tokens > 2 {
+-            if self.shared_prompt_cache {
++            if self.prompt_suffix {
++                stats.omitted_prompt_rows = Some(cursor.absorb_prompt_suffix(
++                    &self.head, &request.token_ids, &prefill.stream_hidden,
++                )?);
++            } else if self.shared_prompt_cache {
+                 cursor.absorb_with_policy(
+                     &self.head,
+                     &request.token_ids,
+@@ -474,3 +486,30 @@
+         crate::pair_probe::matched(&self.trunk, request, mode, audit)
+     }
+ }
++
++#[cfg(test)]
++mod suffix64_tests {
++    use super::*;
++
++    #[test]
++    #[ignore = "requires the Qwen4 target and released native affine4 bundle on Metal"]
++    fn suffix64_keeps_absolute_alignment_and_only_serializes_full_history() {
++        let target = std::env::var_os("AX_FLASH_NEXT_REAL_PACK").unwrap();
++        let bundle = std::env::var_os("AX_TEST_NATIVE_AFFINE4").unwrap();
++        let probe = NativeMtpProbe::open_original_affine4(Path::new(&target), Path::new(&bundle)).unwrap();
++        for len in [1, 2, 64, 65, 66, 129] {
++            let owner = 42;
++            let ids = vec![42; len];
++            let prefill = qwen4_exp::forward_with_rows(&probe.trunk, &ids,
++                &Qwen4ExpState::new(&probe.trunk, owner), owner,
++                ProjectionBatchPolicy::Shared, LogitRows::Last).unwrap();
++            let mut cursor = Qwen4ExpDraftCursor::new(&probe.head, owner);
++            let skipped = cursor.absorb_prompt_suffix(&probe.head, &ids, &prefill.stream_hidden).unwrap();
++            assert_eq!(skipped, len.saturating_sub(65));
++            assert!(cursor.aligned(&prefill.state));
++            assert_eq!(cursor.prefix_snapshot_parts(&prefill.state).is_some(), skipped == 0);
++            assert!(cursor.absorb_prompt_suffix(&probe.head, &ids, &prefill.stream_hidden).is_err());
++            assert!(cursor.aligned(&prefill.state));
++        }
++    }
++}
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -990,6 +990,7 @@
+ /// Request-owned draft history, kept separate from the authoritative KV cache.
+ #[derive(Clone)]
+ pub(crate) struct Qwen4ExpDraftCursor {
++    skipped_prompt_rows: usize,
+     draft_state: Qwen4ExpState,
+     stream_hidden: Option<MlxArray>,
+     owner: u64,
+@@ -1041,6 +1042,7 @@
+     pub(crate) fn new(head: &Qwen4ExpMtpWeights, trunk_owner: u64) -> Self {
+         let owner = trunk_owner ^ 0x5146_4e4d_5450_0001;
+         Self {
++            skipped_prompt_rows: 0,
+             draft_state: Qwen4ExpState::new(&head.graph, owner),
+             stream_hidden: None,
+             owner,
+@@ -1056,7 +1058,7 @@
+         &self,
+         trunk: &Qwen4ExpState,
+     ) -> Option<(&Qwen4ExpState, &MlxArray)> {
+-        self.aligned(trunk).then(|| {
++        (self.skipped_prompt_rows == 0 && self.aligned(trunk)).then(|| {
+             (
+                 &self.draft_state,
+                 self.stream_hidden
+@@ -1096,6 +1098,7 @@
+         // Per-cursor-lifetime telemetry does not survive a persistence
+         // round-trip; only correctness state does.
+         let cursor = Self {
++            skipped_prompt_rows: 0,
+             draft_state,
+             stream_hidden: Some(stream_hidden),
+             owner,
+@@ -1115,7 +1118,8 @@
+
+     pub(crate) fn aligned(&self, trunk: &Qwen4ExpState) -> bool {
+         self.stream_hidden.is_some()
+-            && self.draft_state.position().checked_add(1) == Some(trunk.position())
++            && self.draft_state.position().checked_add(self.skipped_prompt_rows)
++                .and_then(|n| n.checked_add(1)) == Some(trunk.position())
+     }
+
+     /// Pair each committed prompt token with the preceding trunk row. Only
+@@ -1140,6 +1144,29 @@
+         }
+         let hidden = self.stream_hidden.as_ref().ok_or("missing draft stream row")?;
+         head_forward(head, hidden, &[primary], &self.draft_state, self.owner)
++    }
++
++    /// Initialize a request-local 64-pair draft cache from full-target residuals.
++    /// Draft rotary positions restart at zero. The trunk keeps its full history.
++    pub(crate) fn absorb_prompt_suffix(
++        &mut self, head: &Qwen4ExpMtpWeights, tokens: &[u32], rows: &MlxArray,
++    ) -> Result<usize, String> {
++        let n = i32::try_from(tokens.len()).map_err(|_| "MTP prompt too large")?;
++        let width = head.graph.layout.packed_width() as i32;
++        if self.stream_hidden.is_some() || self.draft_state.position() != 0
++            || n == 0 || rows.shape() != [1, n, width] {
++            return Err("suffix priming requires a fresh cursor and matching prompt rows".into());
++        }
++        let skip = tokens.len().saturating_sub(65);
++        let shared = ProjectionBatchPolicy::Shared;
++        if skip == 0 {
++            self.absorb_with_policy(head, tokens, rows, shared)?;
++        } else {
++            let suffix = slice(rows, &[0, skip as i32, 0], &[1, n, width], &[1, 1, 1], None);
++            self.absorb_with_policy(head, &tokens[skip..], &suffix, shared)?;
++            self.skipped_prompt_rows = skip;
++        }
++        Ok(skip)
+     }
+
+     pub(crate) fn absorb_with_policy(
+@@ -1692,6 +1719,7 @@
+         terminal_ids: &[u32],
+     ) -> Result<(Vec<u32>, CandidateStepObservation), String> {
+         let mut cursor = Qwen4ExpDraftCursor {
++            skipped_prompt_rows: 0,
+             draft_state: self.draft_state.clone(),
+             stream_hidden: Some(self.stream_hidden.clone()),
+             owner: self.draft_owner,
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp/cursor_tests.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp/cursor_tests.rs
+@@ -177,6 +177,7 @@
+         state_bytes(&result.trunk_state, trunk.layers.len())
+     );
+     let mut reference = Qwen4ExpDraftCursor {
++        skipped_prompt_rows: 0,
+         draft_state: expected_head.state,
+         stream_hidden: Some(expected.stream_hidden),
+         owner: cursor.owner,
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -20,6 +20,12 @@
+         [target, mode, bundle] if mode == "compact-q4-shared-prompt" => Session::Mtp(
+             NativeMtpProbe::open_released_compact(Path::new(target), Path::new(bundle))?,
+         ),
++        [target, mode, bundle] if mode == "native-suffix64" => {
++            let mut probe = NativeMtpProbe::open_original_affine4(Path::new(target), Path::new(bundle))?;
++            probe.quantize_draft_readout(4)?;
++            probe.use_prompt_suffix();
++            Session::Mtp(probe)
++        }
+         [target, mode, bundle] if mode == "original512-affine4" || mode == "mixed-down8" || mode == "mixed-gate8" => {
+             let mut probe = if mode == "original512-affine4" {
+                 NativeMtpProbe::open_original_affine4(Path::new(target), Path::new(bundle))?

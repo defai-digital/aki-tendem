@@ -1,0 +1,166 @@
+--- a/crates/ax-engine-mlx/Cargo.toml
++++ b/crates/ax-engine-mlx/Cargo.toml
+@@ -10,6 +10,7 @@
+
+ [features]
+ qwen4-context-probe = []
++qwen4-prompt-cache-audit = []
+ qwen-replay-diagnostics = []
+ # Use the RustCrypto runtime-dispatched SHA-2 backend in opt-in comparison builds.
+ accelerated-sha2 = ["sha2/asm"]
+--- a/crates/ax-engine-mlx/src/qwen4_exp_qsa.rs
++++ b/crates/ax-engine-mlx/src/qwen4_exp_qsa.rs
+@@ -745,6 +745,20 @@
+             keys: Some(staged),
+             pooled: None,
+         })
++    }
++
++    /// Build the same sparse index history as selection, without scoring prompt queries.
++    pub(crate) fn append_sparse_prompt_keys(
++        &self, hidden: &MlxArray, cache: &QsaIndexKeyCache, offset: usize,
++    ) -> Result<QsaIndexKeyCache> {
++        let mut next = self.append_keys_with_projection(hidden, cache, offset, project)?;
++        let count = next.token_count()? as i32 / self.config.compress_ratio;
++        if count > 0 && current_media().is_none() {
++            let keys = next.keys().ok_or(QsaError::InvalidScalar("missing prompt index keys"))?;
++            let blocks = pooled_blocks_for(cache, keys, count, self.config, &self.k_norm_f32, false)?;
++            next.pooled = Some(PooledBlocks { blocks, n_blocks: count });
++        }
++        Ok(next)
+     }
+
+     /// Project the new hidden chunk, append raw keys, and return gather indices
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp.rs
+@@ -1127,10 +1127,42 @@
+         .attention_hc
+         .read(&hidden, policy)
+         .map_err(|e| e.to_string())?;
+-    let cache = branch
+-        .forward(read.branch_input(), cache, state.position, policy)
+-        .map_err(|e| e.to_string())?
+-        .into_next_state();
++    let cache = if tokens.len() > 1 && policy == ProjectionBatchPolicy::Shared {
++        let appended = branch.append_prompt_cache(read.branch_input(), cache, state.position)
++            .map_err(|e| e.to_string())?;
++        #[cfg(feature = "qwen4-prompt-cache-audit")]
++        {
++            let old = branch.forward(read.branch_input(), cache, state.position, policy)
++                .map_err(|e| e.to_string())?.into_next_state();
++            let parts = |s: &Qwen4ExpAttentionCache| {
++                let mut arrays: Vec<MlxArray> = Vec::new();
++                arrays.extend(s.keys().arrays().cloned());
++                arrays.extend(s.values().arrays().cloned());
++                arrays.extend(s.index().keys().cloned());
++                arrays.extend(s.index().pooled_blocks().cloned());
++                arrays
++            };
++            let lhs = parts(&old);
++            let rhs = parts(&appended);
++            if lhs.len() != rhs.len() { return Err("draft prompt cache part count differs".into()); }
++            for (a,b) in lhs.iter().zip(&rhs) {
++                if a.shape() != b.shape() || a.dtype() != b.dtype() {
++                    return Err("draft prompt cache layout differs".into());
++                }
++                let a = mlx_sys::contiguous(&mlx_sys::astype(a, mlx_sys::MlxDtype::Float32, None), None);
++                let b = mlx_sys::contiguous(&mlx_sys::astype(b, mlx_sys::MlxDtype::Float32, None), None);
++                mlx_sys::try_eval(&[&a, &b])?;
++                if a.data_f32().iter().zip(b.data_f32()).any(|(x,y)| x.to_bits()!=y.to_bits()) {
++                    return Err("draft prompt cache values differ".into());
++                }
++            }
++            eprintln!("prompt_cache_equal rows={} arrays={}", tokens.len(), lhs.len());
++        }
++        appended
++    } else {
++        branch.forward(read.branch_input(), cache, state.position, policy)
++            .map_err(|e| e.to_string())?.into_next_state()
++    };
+     let mut next = state.clone();
+     next.layers[0].attention = AttentionState::Qsa(cache);
+     mlx_sys::try_eval(&next.arrays())
+--- a/crates/ax-engine-mlx/src/model/shared/qwen4_exp_attention.rs
++++ b/crates/ax-engine-mlx/src/model/shared/qwen4_exp_attention.rs
+@@ -618,23 +618,8 @@
+             2,
+         );
+
+-        let keys = reshape(&k_raw, &[batch, seq, cfg.kv_heads, cfg.head_dim], None);
+-        let keys = rms_with_scale_f32(&keys, &self.k_norm_f32, cfg.rms_eps);
+-        #[cfg(test)]
+-        crate::model::qwen4_exp::profiling::dump("qsa_normalized_key", &[&keys]);
+-        let keys = apply_qsa_rotary_offset(
+-            &transpose(&keys, &[0, 2, 1, 3], None),
+-            cfg.rotary_dim,
+-            cfg.rope_base,
+-            rope_offset,
+-            2,
+-        );
+-        let keys = transpose(&keys, &[0, 2, 1, 3], None);
+-        let values = reshape(&v_raw, &[batch, seq, cfg.kv_heads, cfg.head_dim], None);
+-
+         let dtype = hidden.dtype();
+-        let keys = astype(&keys, dtype, None);
+-        let values = astype(&values, dtype, None);
++        let (keys, values) = self.prepare_kv_rows(&k_raw, &v_raw, batch, seq, rope_offset, dtype);
+         #[cfg(test)]
+         crate::model::qwen4_exp::profiling::mark("qsa_b_prep", &[&queries, &keys, &values]);
+         let staged_keys = cache.keys().append(&keys);
+@@ -779,6 +764,56 @@
+         })
+     }
+
++    fn prepare_kv_rows(
++        &self, k_raw: &MlxArray, v_raw: &MlxArray, batch: i32, seq: i32,
++        rope_offset: i32, dtype: MlxDtype,
++    ) -> (MlxArray, MlxArray) {
++        let cfg = self.config;
++        let keys = reshape(k_raw, &[batch, seq, cfg.kv_heads, cfg.head_dim], None);
++        let keys = rms_with_scale_f32(&keys, &self.k_norm_f32, cfg.rms_eps);
++        #[cfg(test)]
++        crate::model::qwen4_exp::profiling::dump("qsa_normalized_key", &[&keys]);
++        let keys = apply_qsa_rotary_offset(
++            &transpose(&keys, &[0, 2, 1, 3], None),
++            cfg.rotary_dim,
++            cfg.rope_base,
++            rope_offset,
++            2,
++        );
++        let keys = transpose(&keys, &[0, 2, 1, 3], None);
++        let values = reshape(v_raw, &[batch, seq, cfg.kv_heads, cfg.head_dim], None);
++
++        let keys = astype(&keys, dtype, None);
++        let values = astype(&values, dtype, None);
++        (keys, values)
++    }
++
++    /// A shared multirow draft prefill retains only key/value and index history.
++    pub(crate) fn append_prompt_cache(
++        &self, hidden: &MlxArray, cache: &Qwen4ExpAttentionCache, offset: usize,
++    ) -> Result<Qwen4ExpAttentionCache> {
++        let (batch, seq) = self.validate_hidden(hidden)?;
++        let total = offset.checked_add(seq as usize)
++            .filter(|&n| n <= i32::MAX as usize && seq > 1)
++            .ok_or(Qwen4ExpAttentionError::InvalidScalar("multirow prompt dimensions"))?;
++        self.validate_cache(cache, batch, hidden.dtype(), offset)?;
++        let shared = ProjectionBatchPolicy::Shared;
++        let index = if dense_attention_enabled() && total <= self.indexer.config().dense_context_limit() {
++            self.indexer.append_keys_with_projection(hidden, cache.index(), offset,
++                |x, w| qw_with_policy(x, w, shared))?
++        } else {
++            self.indexer.append_sparse_prompt_keys(hidden, cache.index(), offset)?
++        };
++        let k_raw = qw_with_policy(hidden, &self.k_proj, shared);
++        let v_raw = qw_with_policy(hidden, &self.v_proj, shared);
++        let (keys, values) = self.prepare_kv_rows(&k_raw, &v_raw, batch, seq, offset as i32, hidden.dtype());
++        Ok(Qwen4ExpAttentionCache {
++            keys: cache.keys().append(&keys),
++            values: cache.values().append(&values),
++            index,
++        })
++    }
++
+     fn validate_hidden(&self, hidden: &MlxArray) -> Result<(i32, i32)> {
+         let shape = hidden.shape();
+         if shape.len() != 3 || shape[0] <= 0 || shape[1] <= 0 || shape[2] != self.config.hidden_size
