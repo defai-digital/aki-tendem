@@ -10,6 +10,13 @@ from pathlib import Path
 
 from calibrate import digest
 
+# Number of rows in the target head and the Qwen4 selector codebooks.
+VOCAB_SIZE = 248320
+
+
+def valid_token_id(token):
+    return type(token) is int and 0 <= token < VOCAB_SIZE
+
 
 def decisions(stderr, *, candidate_width=16):
     rows, slots = [], []
@@ -25,7 +32,8 @@ def decisions(stderr, *, candidate_width=16):
                 raise ValueError("unexpected draft slot")
             ids = row["ids"]
             if (
-                len(set(ids)) != candidate_width
+                not all(valid_token_id(token) for token in ids)
+                or len(set(ids)) != candidate_width
                 or len(ids) != candidate_width
                 or any(len(row[k]) != candidate_width for k in ("unary", "edge"))
             ):
@@ -41,11 +49,14 @@ def decisions(stderr, *, candidate_width=16):
             ):
                 raise ValueError("invalid verification after draft")
             _, proposal, gold = line.split()
+            proposal, gold = int(proposal), int(gold)
+            if not valid_token_id(gold):
+                raise ValueError("invalid target token ID")
             row = slots[compared]
             scores = [c_float(a + b).value for a, b in zip(row["unary"], row["edge"])]
-            if row["ids"][scores.index(max(scores))] != int(proposal):
+            if row["ids"][scores.index(max(scores))] != proposal:
                 raise ValueError("selector replay disagrees with served proposal")
-            rows.append(dict(row, proposal=int(proposal), gold=int(gold)))
+            rows.append(dict(row, proposal=proposal, gold=gold))
             compared += 1
     if slots and (len(slots) != 7 or compared == 0):
         raise ValueError("incomplete final draft round")

@@ -13,6 +13,9 @@ class SelectorTests(unittest.TestCase):
         torch.testing.assert_close(
             fit_weights(runs), torch.tensor([1 / 6, 1 / 3, 1 / 2])
         )
+        torch.testing.assert_close(
+            fit_weights(runs, 1), torch.tensor([1 / 4, 1 / 4, 1 / 2])
+        )
         with self.assertRaisesRegex(ValueError, "covered verifier"):
             fit_weights([{"decisions": [outside]}])
         splits, cases = plans()

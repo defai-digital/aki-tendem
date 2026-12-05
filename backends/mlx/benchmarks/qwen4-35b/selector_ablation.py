@@ -69,6 +69,8 @@ def compare(args):
         args.capture, {k: splits[k] for k in ("train", "validation")}, SPLIT_SHA
     )
     extra, second = checked_runs(args.extra, extra_splits(), PANEL_SHA)
+    if first["engine_sha256"] != second["engine_sha256"]:
+        raise ValueError("capture both training sizes with the same selector binary")
     with safe_open(args.base / "model.safetensors", framework="pt") as f:
         book = f.get_tensor("candidate_selector.successor_codebook")
     evaluations = {

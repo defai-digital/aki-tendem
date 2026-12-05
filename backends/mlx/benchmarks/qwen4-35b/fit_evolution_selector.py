@@ -13,7 +13,7 @@ from calibrate import CONFIG, PARENT, PROJECTION, digest
 from evolution_study import mlx_rows, summarize
 from fit_projection import evaluate, examples, solve
 from fit_ranked_head import AFFINE_CONFIG, RELEASE_ARTIFACT
-from panel import decisions
+from panel import decisions, valid_token_id
 from safetensors.torch import load_file, save_file
 from shortlist_results import jsonl
 
@@ -245,7 +245,9 @@ def benchmark(args):
 def aligned_run(run, tokens, limit):
     """Replay the Rust singleton verifier's reached slots against its committed output."""
     eos = (248044, 248046)
-    if not 0 <= len(tokens) <= limit or any(t in eos for t in tokens):
+    if not 0 <= len(tokens) <= limit or any(
+        not valid_token_id(t) or t in eos for t in tokens
+    ):
         raise ValueError("invalid committed stream length or EOS")
     result = {}
     anchor = slot = 0

@@ -48,6 +48,24 @@ class SelectorTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unary"):
             first_slot_error(parent, {"decisions": [dict(row, unary=[0, 1])]}, 0.5)
 
+    def test_codebook_indices_cannot_wrap_or_coerce(self):
+        for token in (-1, 248320, 19.5, True):
+            trace = slots()
+            row = json.loads(trace[0].split(" ", 1)[1])
+            row["ids"][1] = token
+            trace[0] = "TENDEM_SLOT " + json.dumps(row)
+            with (
+                self.subTest(token=token),
+                self.assertRaisesRegex(ValueError, "candidate set"),
+            ):
+                decisions("\n".join(trace + ["TENDEM_VERIFY 0 0"]))
+        for gold in (-1, 248320):
+            with (
+                self.subTest(gold=gold),
+                self.assertRaisesRegex(ValueError, "target token ID"),
+            ):
+                decisions("\n".join(slots() + [f"TENDEM_VERIFY 0 {gold}"]))
+
     def test_equal_scores(self):
         data = slots()
         row = json.loads(data[0].split(" ", 1)[1])

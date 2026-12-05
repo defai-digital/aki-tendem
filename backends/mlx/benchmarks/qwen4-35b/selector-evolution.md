@@ -34,3 +34,14 @@ The separate validation audit loads the exported weights. It compares choices at
 Compare four FP32 fits with 48 or 96 training requests and covered-miss weights of 1 or 2. Freeze the width, optimizer, penalty, token limit and within-prompt normalization. The additional 48 requests follow the original training collection and include 16 each from code, math and chat. The two evaluation sets have 12 requests each, with four per domain. The first is the previous validation split. The second uses separate prompts from the same collection, reserved for this comparison. Check all tokenized requests for overlap, including the previous 12-question timing panel. Use the original verifier's reached rows, and check its labels against the emitted stream before training.
 
 An arm advances to a live timing experiment only when it recovers more choices than it loses and lowers conditional negative log likelihood on **both** evaluation sets relative to the released selector. If multiple arms qualify, choose the largest minimum net recovery across the two splits, then the lower sum of conditional losses. Results from this small screen describe the four fixed fits on these prompts.
+
+Use the **same selector binary** and released affine-8 checkpoint for both captures. The first command below uses the existing capture command for the original 48/12 split. Each output requires a new path.
+
+```sh
+"$SF_PY" "$BENCH/fit_evolution_selector.py" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --output ablation-original
+"$SF_PY" "$BENCH/selector_ablation.py" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --output ablation-extra
+"$SF_PY" "$BENCH/selector_ablation.py" compare --capture ablation-original --extra ablation-extra \
+  --target "$TARGET" --base "$BASE" --output ablation-results.json
+```
