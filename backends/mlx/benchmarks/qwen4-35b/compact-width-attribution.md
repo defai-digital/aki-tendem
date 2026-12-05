@@ -42,3 +42,22 @@ All four heads saw the same 2,006 target anchors across the 30 requests. The 384
 Using BF16 for the same fitted experts recovered one multilingual miss and lost four. Restoring the full 512-channel experts at the same affine4 readout recovered 72 and lost 19 versus fitted BF16. On the workflow panel that same change recovered nine and lost five. Restoring width and the original expert weights helped most on the multilingual subset.
 
 Of 309 multilingual misses by the packed model, 235 remained wrong with the full BF16 head. That head recovered 74 but introduced 15 misses previously predicted correctly. On the workflow panel the corresponding counts were 30 shared misses, 12 recovered and five introduced. These observations support testing preservation of the full teacher's correct multilingual predictions during compression. The shared errors require a separate training or candidate-generation experiment. These counts alone do not establish a live benefit for the larger head or predict the effect of collecting more data. [All ranks and transitions](compact-workflow-results.json) · [Raw target prefixes and head outputs](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.12/qwen4-35b-native-workflow-measurements.tar.gz)
+
+## How many rounds could an ideal choice between two tokens save?
+
+Replay the entire target sequence in the v0.3.12 archive. At each eligible anchor, grant the drafter a correct proposal whenever the target token appears in its top two or top four. A correct proposal advances two tokens, so the next anchor depends on the hypothetical decision. The existing single-proposal schedule, terminal behavior and cap remain fixed. Replay at rank one agrees with the actual packed schedule on all 30 requests. The experiment assumes a free, perfect choice between candidates and measures verification rounds only.
+
+| Panel and head | Greedy rounds | Ideal top-two rounds | Ideal top-four rounds |
+| --- | ---: | ---: | ---: |
+| 18 workflow, packed 384 | 469 | 454 | 450 |
+| 18 workflow, original 512 with affine4 readout | 468 | 455 | 450 |
+| 12 multilingual, packed 384 | 716 | 664 | 622 |
+| 12 multilingual, original 512 with affine4 readout | 679 | 632 | 609 |
+
+The best possible top-two choice with the existing packed head saves 15 rounds (3.2%) on workflows and 52 (7.3%) on this multilingual subset. A live top-two route would have to pay the cost of selecting or verifying the extra candidate. The measured top-one width effect on these greedy histories provides a lower-complexity experimental control. Direct and packed timings still need to be measured alongside any new serving route.
+
+```sh
+python "$BENCH/compact_rank_budget.py" --ranks "$WORK/width-ranks" \
+  --workflow "$WORK/workflow-fresh" --multilingual "$MULTILINGUAL_SERVING" \
+  --output "$WORK/rank-budget.json"
+```
