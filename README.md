@@ -29,6 +29,8 @@ A follow-up CUDA test halved the FP8 nomination pool. It gained 0.73% on the 36-
 
 On M2 Ultra, a compact student derived from Qwen4’s native MTP reduced the dedicated checkpoint by **46.9%** and reproduced direct decoding on 52 short requests in both passes. Its throughput matched full MTP within 0.02% on both panels. The student was 7.62% slower than direct on the 16-prompt panel. The 36-prompt direct baseline varied between launches. CUDA native MTP stream agreement remains under investigation. A separately trained 1.5 MiB feature drafter also matched all 52 direct outputs and ran 6.6–6.8% slower than direct on M2 Ultra. [Independent drafter results](backends/mlx/benchmarks/qwen4-35b/native-mtp.md)
 
+A subsequent M2 Ultra study doubled the independent feature drafter's training set from 48 to 96 requests. Acceptance on 52 serving prompts rose from 20.16% to 23.25%. Across three paired panels the student still ran 6.27–7.01% slower than direct decoding. [Training and serving results](backends/mlx/benchmarks/qwen4-35b/feature-basis.md)
+
 ## Quick start
 
 Serve the [published BF16 drafter](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2)

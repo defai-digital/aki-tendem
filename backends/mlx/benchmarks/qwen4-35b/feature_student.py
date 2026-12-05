@@ -92,7 +92,9 @@ def shortlist(hidden, head):
     return torch.tensor(result)
 
 
-def token_fit(x, y, label, base, head, shard, key):
+def token_fit(
+    x, y, label, base, head, shard, key, *, train_decoder=False, steps=None, seed=SEED
+):
     original = base["encoder"].float()
     decoder, bias = base["decoder"].float(), base["bias"].float()
     gold = torch.from_numpy(label.astype(np.int64))
@@ -109,12 +111,25 @@ def token_fit(x, y, label, base, head, shard, key):
     rows = (table @ decoder.T)[slots]
     offsets = (table @ bias)[slots]
     encoder = torch.nn.Parameter(original.clone())
-    optim = torch.optim.AdamW([encoder], lr=2e-4, weight_decay=0)
-    rng = torch.Generator().manual_seed(SEED)
-    for _ in range(6):
+    delta = torch.nn.Parameter(torch.zeros_like(decoder)) if train_decoder else None
+    params = [encoder] if delta is None else [encoder, delta]
+    optim = torch.optim.AdamW(params, lr=2e-4, weight_decay=0)
+    rng = torch.Generator().manual_seed(seed)
+    batches = (len(x) + 63) // 64
+    remaining = 6 * batches if steps is None else steps
+    if remaining <= 0:
+        raise ValueError("expected positive training step count")
+    while remaining:
         for idx in torch.randperm(len(x), generator=rng).split(64):
             coord = x[idx] @ encoder
             scores = (coord[:, None, :] * rows[idx]).sum(-1) + offsets[idx]
+            if delta is not None:
+                # The frozen and trainable arms share the same base logits, negatives
+                # and minibatches. Only this arm can rotate the output basis.
+                residual = coord @ delta
+                scores = scores + torch.bmm(
+                    table[slots[idx]], residual.unsqueeze(2)
+                ).squeeze(2)
             loss = torch.nn.functional.cross_entropy(
                 scores.masked_fill(~keep[idx], -torch.inf),
                 torch.zeros(len(idx), dtype=torch.long),
@@ -123,7 +138,13 @@ def token_fit(x, y, label, base, head, shard, key):
             optim.zero_grad()
             loss.backward()
             optim.step()
-    return {**base, "encoder": encoder.detach().bfloat16().contiguous()}
+            remaining -= 1
+            if remaining == 0:
+                break
+    result = {**base, "encoder": encoder.detach().bfloat16().contiguous()}
+    if delta is not None:
+        result["decoder"] = (decoder + delta.detach()).bfloat16().contiguous()
+    return result
 
 
 def replay_singletons(group, proposals, cap):

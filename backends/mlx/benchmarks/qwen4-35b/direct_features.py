@@ -52,10 +52,11 @@ def groups(rows, outputs, plan):
     return result
 
 
-def read(root, split):
+def read(root, split, plan=None):
     path = root / f"{split}.bin"
     meta = json.loads((root / f"{split}.json").read_bytes())
-    plan = prompts(split)
+    if plan is None:
+        plan = prompts(split)
     if (
         meta["target_index"] != INDEX
         or meta["requests"] != plan
@@ -71,7 +72,7 @@ def read(root, split):
     return groups(rows, meta["output_ids"], plan)
 
 
-def capture(engine, target, output):
+def capture(engine, target, output, plans=None):
     if digest(target / "model.safetensors.index.json") != INDEX:
         raise ValueError("expected the pinned Qwen4 MXFP4 target")
     if output.exists():
@@ -80,8 +81,9 @@ def capture(engine, target, output):
     with TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp) / "features"
         root.mkdir()
-        for split in SPLITS:
-            plan = prompts(split)
+        if plans is None:
+            plans = {s: prompts(s) for s in SPLITS}
+        for split, plan in plans.items():
             path = root / f"{split}.bin"
             path.touch()
             proc = subprocess.run(
@@ -105,7 +107,7 @@ def capture(engine, target, output):
                 "sha256": digest(path),
             }
             (root / f"{split}.json").write_text(json.dumps(meta) + "\n")
-            data = read(root, split)
+            data = read(root, split, plan)
             print(split, len(data), sum(map(len, data)), flush=True)
         root.rename(output)
 
