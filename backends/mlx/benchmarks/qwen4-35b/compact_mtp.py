@@ -120,7 +120,7 @@ def read_capture(root, split, *, mixed_train=False):
     return rows
 
 
-def fit_expert(gate_up, down, x, validation, keep, *, prior_rows=0):
+def fit_expert(gate_up, down, x, validation, keep, *, prior_rows=0, auxiliary=None):
     """Distill the omitted teacher channels into a regularized residual on retained channels."""
     gate, up = gate_up.float().chunk(2, dim=0)
     down = down.float()
@@ -147,13 +147,21 @@ def fit_expert(gate_up, down, x, validation, keep, *, prior_rows=0):
         energy = (len(train) * energy + prior_rows * prior) / (len(train) + prior_rows)
     importance = energy * down.square().sum(0)
     ids = torch.argsort(importance, descending=True, stable=True)[:keep].sort().values
+    routed_count = len(train)
+    if auxiliary is not None and len(auxiliary):
+        # Scale both the regression design and its teacher output by sqrt(weight).
+        # Keep channel selection on the original routed distribution.
+        weight = 0.25 * max(1, len(train)) / len(auxiliary)
+        train = torch.cat([train, activate(auxiliary) * weight**0.5])
     retained = train[:, ids]
     plain = down[:, ids].contiguous()
     fitted = plain
     if len(train) and retained.abs().max() > 0:
         omitted = train @ down.T - retained @ plain.T
         gram = retained @ retained.T
-        gram.diagonal().add_(0.1 * gram.diagonal().mean().clamp_min(1e-12))
+        diagonal = gram.diagonal()
+        ridge_scale = diagonal[:routed_count] if routed_count else diagonal
+        diagonal.add_(0.1 * ridge_scale.mean().clamp_min(1e-12))
         fitted = plain + (retained.T @ torch.linalg.solve(gram, omitted)).T
     plain, fitted = plain.bfloat16(), fitted.bfloat16()
     held = activate(validation)

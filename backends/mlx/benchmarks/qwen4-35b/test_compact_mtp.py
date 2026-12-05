@@ -44,6 +44,22 @@ class CompactMtpTests(unittest.TestCase):
             self.assertEqual(original[0].item(), before)
             self.assertEqual(prior[0].item(), after)
 
+    def test_auxiliary_teacher_rows_preserve_pruning_and_original_ridge_scale(self):
+        gate = torch.diag(torch.tensor([1.0, 4.0]))
+        gate_up = torch.cat([gate, gate])
+        down = torch.ones(1, 2)
+        routed = torch.tensor([[1.0, 0.0]])
+        held = torch.tensor([[1.0, 1.0]])
+        baseline = fit_expert(gate_up, down, routed, held, 1)
+        weighted = fit_expert(gate_up, down, routed, held, 1, auxiliary=held)
+        self.assertTrue(torch.equal(weighted[0], baseline[0]))
+        self.assertTrue(torch.equal(weighted[1], baseline[1]))
+        self.assertGreater(weighted[2].item(), baseline[2].item())
+        neutral = fit_expert(
+            gate_up, down, routed, held, 1, auxiliary=torch.zeros(8, 2)
+        )
+        self.assertTrue(torch.equal(neutral[2], baseline[2]))
+
     def test_pinned_splits_are_disjoint(self):
         prompts = [
             tuple(r["token_ids"]) for s in ("train", "validation") for r in requests(s)
