@@ -1,0 +1,50 @@
+--- a/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/model/qwen4_exp_mtp.rs
+@@ -351,7 +351,7 @@
+     primary: u32,
+ ) -> Result<u32, String> {
+     let output = trunk_forward(trunk, &[primary], state, owner)?;
+-    row_token_and_margin(&output.logits, 0).map(|(token, _)| token)
++    singleton_token_and_margin(&output.logits).map(|(token, _)| token)
+ }
+ 
+ fn next_token(output: &Qwen4ExpOutput) -> Result<u32, String> {
+@@ -362,9 +362,9 @@
+     token_at_row(&output.logits, shape[0] - 1)
+ }
+ 
+-/// Read one finished draft row on unified memory. Nonfinite rows retain the
++/// Read one finished draft or verifier row on unified memory. Nonfinite rows retain the
+ /// original MLX reduction semantics, including its error checks.
+-fn proposal_token_and_margin(logits: &MlxArray) -> Result<(u32, f32), String> {
++fn singleton_token_and_margin(logits: &MlxArray) -> Result<(u32, f32), String> {
+     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+     if logits.shape() == [1, 248320] && logits.dtype() == MlxDtype::Float32 {
+         let row = mlx_sys::contiguous(logits, None);
+@@ -713,7 +713,7 @@
+         let (after_primary, finish_draft) =
+             qwen4_exp::stage_pair_tiles(trunk, &[primary, draft], state, owner, tile)?;
+         let decision = || {
+-            let (token, margin) = row_token_and_margin(&after_primary.logits, 0)?;
++            let (token, margin) = singleton_token_and_margin(&after_primary.logits)?;
+             let accept = token == draft
+                 && !terminal_ids.contains(&token)
+                 && !terminal_ids.contains(&primary);
+@@ -1275,7 +1275,7 @@
+         let proposed = head_forward(head, &hidden, &[primary], &self.draft_state, self.owner)?;
+         let (draft, margin, serial, trace) = match trunk.pair_mode {
+             Some(PairMode::Margin12 { threshold, trace }) => {
+-                let (token, margin) = proposal_token_and_margin(&proposed.logits)?;
++                let (token, margin) = singleton_token_and_margin(&proposed.logits)?;
+                 (token, margin, margin < threshold, trace)
+             }
+             _ => (next_token(&proposed)?, 0.0, false, false),
+@@ -2464,7 +2464,7 @@
+         for (index, value) in [(0, 10.0), (248319, 11.0), (131071, 11.0), (9, f32::NEG_INFINITY), (14, f32::INFINITY)] {
+             values[index] = value;
+             let row = logits_row(&values);
+-            assert_eq!(super::proposal_token_and_margin(&row), row_token_and_margin(&row, 0));
++            assert_eq!(super::singleton_token_and_margin(&row), row_token_and_margin(&row, 0));
+         }
+         assert!(super::finite_host_top_two(&[0.0, f32::NAN]).is_none());
+         assert!(super::finite_host_top_two(&[1.0, f32::from_bits(1)]).is_none());

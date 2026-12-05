@@ -78,7 +78,18 @@ def run(
 
 
 def measure(
-    engine, target, cases, direct, control, routes, commands, comparisons, output
+    engine,
+    target,
+    cases,
+    direct,
+    control,
+    routes,
+    commands,
+    comparisons,
+    output,
+    *,
+    candidates=None,
+    same_counts=(DISK,),
 ):
     output.mkdir(parents=True, exist_ok=False)
     write(output / "plan.json", cases)
@@ -89,7 +100,8 @@ def measure(
     random.Random(512).shuffle(order)
     for idx, arm in enumerate((*routes, *reversed(routes))):
         perm = order if idx < len(routes) else order[::-1]
-        args = [engine, target, *commands[arm]]
+        binary = candidates.get(arm, engine) if candidates else engine
+        args = [binary, target, *commands[arm]]
         env = serving_env()
         if arm != "direct":
             env["AX_FLASH_NEXT_MTP_VERIFIER"] = "batched"
@@ -136,11 +148,11 @@ def measure(
             if row["token_ids"] != direct[i]["token_ids"]:
                 raise ValueError(f"{arm} differs from direct on {case['id']}")
             if (
-                arm == DISK
+                arm in same_counts
                 and control is not None
                 and counts(row) != counts(control[i])
             ):
-                raise ValueError("compact schedule differs from archived control")
+                raise ValueError(f"{arm} schedule differs from archived control")
             if arms[arm] and arm != "direct" and counts(row) != counts(arms[arm][0][i]):
                 raise ValueError("native schedule differs between repetitions")
         arms[arm].append(rows)
@@ -161,6 +173,9 @@ def measure(
         output / "summary.json",
         {
             "engine": digest(engine),
+            "alternate_binaries": {
+                a: digest(binary) for a, binary in (candidates or {}).items()
+            },
             "launch_order": [*routes, *reversed(routes)],
             "peak_rss_bytes": peaks,
             "peak_footprint_bytes": footprints,
