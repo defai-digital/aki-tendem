@@ -144,3 +144,9 @@ jq -c '[.cases[].request]' "$BENCH/multilingual-train.json" |
   --answers multilingual-direct.jsonl --scale scale-capture --capture nomination-capture \
   --output nomination-results.json
 ```
+
+## State-conditioned multilingual nomination
+
+Fit a linear readout on the same 72 multilingual training requests, tracing the released drafter and checking that all target outputs equal the pinned direct continuations. Use every reached verified label, including labels outside the released top 32. Predict its unit-normalized 256-dimensional successor codebook row from the unit-normalized predecessor-weighted transition already available to the selector. Give each prompt equal weight. Center features and labels with their training means and fit ridge regression in FP64 with penalty 1/256 on the squared coefficients. At inference, use FP32 cosine-ranking scores against the ordinary tokenizer vocabulary. Nominate the two highest scoring IDs (ties by lower token ID). Insert after rank 14 as in the preceding screen; retain the released selector.
+
+Score the same 24 previous multilingual confirmation prompts as a diagnostic and 12 separate prompts in `state-nomination-prompts.json` as confirmation. Compare against the released list, a constant mean-label predictor and the same ridge fit after circularly shifting labels one position within each training request. Use identical compute and candidate insertion for both fitted heads. Advance only when the matched-state fit has positive net coverage at 16 and 32 on both panels, exceeds both controls on both cutoffs on the new 12 and displaces no originally accepted proposal from the top 16 on either panel. Report recovered tokens unseen among training labels and full-path coverage counts. This screen measures candidate generation on fixed trajectories.
