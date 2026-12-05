@@ -606,3 +606,18 @@ The fitted selector used 107 verification rounds per pass on 12 fresh prompts. T
 The fitted throughput change against released width 16 was -1.70% (paired prompt-bootstrap 95% interval -3.54% to +0.20%). All 192 timed outputs matched direct decoding, with 540 tokens per route per pass. All four routes passed the same 4/12 short-format task checks. All six coding and arithmetic responses reached the 64-token cap on every route. The task scores describe these truncated responses. The interval conditions on these prompts and this host.
 
 Fixed-path FP32 replay recovered 33 choices and lost 13 on the 48 training prompts. On the 12 validation prompts it recovered two and lost five. Reloading the BF16 export on validation, 582 decisions had the same round anchor and slot in both runs. Of these, 0 fitted choices differed from their FP32 replay. The folded selector recovered 1 and lost 4 choices at these matched inputs. Across complete validation runs, verification rounds went from 184 to 185. These counts separate rounding effects from performance on newly reached states. The next training experiment should use a separate, larger set of verified prefixes and test whether the update helps across prompt splits before spending time on a CUDA port.
+
+## Selector trace validation and training-size comparison
+
+Two replay defects could feed incorrect examples into the fit. A reached label could disagree with the token the target emitted while the round counters still matched. A negative candidate ID could index the final PyTorch codebook row. The parser now checks candidate and target ID bounds. Before fitting, it replays each reached slot against the committed stream and checks the transition to the next round, EOS and the request cap.
+
+The original 48 training and 12 validation requests reproduced the prior traces byte for byte under the executable used for the new data. The prior BF16 checkpoint and validation audit also reproduced. The four arms below use the released width-16 selector as their common baseline. Each cell shows recovered choices minus lost choices on fixed verifier prefixes.
+
+| Training prompts | Covered-miss weight | Prior validation (12 prompts) | Separate confirmation (12 prompts) |
+| ---: | ---: | ---: | ---: |
+| 48 | 1× | 2 − 3 = -1 | 4 − 4 = +0 |
+| 48 | 2× | 2 − 5 = -3 | 7 − 5 = +2 |
+| 96 | 1× | 2 − 0 = +2 | 2 − 2 = +0 |
+| 96 | 2× | 1 − 3 = -2 | 5 − 5 = +0 |
+
+Equal weighting with 96 prompts reduced conditional loss on both splits and tied the released selector on confirmation choices. All four fits missed the predeclared requirement for positive net recoveries on both splits. Keep the released selector. This screen measured model choices on recorded prefixes, so it supplies no new throughput estimate. [Protocol and reproduction](selector-evolution.md#training-size-and-rejection-weight) · [Counts, losses and capture hashes](selector-ablation-results.json)
