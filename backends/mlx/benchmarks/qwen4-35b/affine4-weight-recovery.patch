@@ -1,0 +1,82 @@
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -42,6 +42,7 @@
+ pub(crate) const PACKED512: &str = "4667aa5557c984c92d032d7d4cf359d243c748959c65d1409c28f9952771aae1";
+ pub(crate) const PACKED512_Q4: &str = "eef7709632d24944322b747417f18ac6db99635811ca11a7918e7f30ddbc6f0a";
+ pub(crate) const RECOVERED_Q4: &str = "2c5b8fa09dae747604b92bc24c3473cd7f198a9b78cfa24dfcc92634a475763f";
++pub(crate) const WEIGHT_RECOVERY: &str = "1e95b31e7d63b6e125526b38b85e5dc6361e8dd82d90262bb06d2ecef567dab2";
+ const MTP_HEADER_MAX_BYTES: u64 = 64 * 1024 * 1024;
+
+ pub(crate) struct Qwen4ExpMtpWeights {
+@@ -510,7 +511,7 @@
+     let norm_layout = read_norm_layout(root, &canonical_root, compact_bundle.is_some())?;
+     let mut geometry = MtpGeometry::from_manifest(manifest)?;
+     if let Some((_, sha, width)) = compact_bundle {
+-        let admitted_width = matches!(width, 256 | 384) || (width == 512 && matches!(sha, PACKED512 | PACKED512_Q4 | RECOVERED_Q4));
++        let admitted_width = matches!(width, 256 | 384) || (width == 512 && matches!(sha, PACKED512 | PACKED512_Q4 | RECOVERED_Q4 | WEIGHT_RECOVERY));
+         if !admitted_width || manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
+             return Err(invalid(
+                 "compact MTP requires the Qwen4-35B 512-wide teacher".into(),
+@@ -585,7 +586,7 @@
+     }
+     let packed_bits = compact_bundle.and_then(|(_, sha, width)| match (sha, width) {
+         (PACKED384, 384) | (PACKED512, 512) => Some(8),
+-        (PACKED512_Q4 | RECOVERED_Q4, 512) => Some(4),
++        (PACKED512_Q4 | RECOVERED_Q4 | WEIGHT_RECOVERY, 512) => Some(4),
+         _ => None,
+     });
+     let specs = if let Some(bits) = packed_bits {
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -72,6 +72,9 @@
+     }
+     pub fn open_recovered_affine4(root: &Path, bundle: &Path) -> Result<Self, String> {
+         Self::open_packed_pair(root, bundle, qwen4_exp_mtp::RECOVERED_Q4, 512)
++    }
++    pub fn open_weight_recovery(root: &Path, bundle: &Path) -> Result<Self, String> {
++        Self::open_packed_pair(root, bundle, qwen4_exp_mtp::WEIGHT_RECOVERY, 512)
+     }
+     fn open_packed_pair(root: &Path, bundle: &Path, sha: &str, width: u64) -> Result<Self, String> {
+         let mut probe = Self::open_selected(root, Some(bundle), true, Some(sha), width)?;
+@@ -181,7 +184,8 @@
+                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+             let width = meta["ranked_channels"].as_u64().ok_or("missing compact width")?;
+             let recovered = released == Some(qwen4_exp_mtp::RECOVERED_Q4);
+-            let four_bit = recovered || released == Some(qwen4_exp_mtp::PACKED512_Q4);
++            let weight_fit = released == Some(qwen4_exp_mtp::WEIGHT_RECOVERY);
++            let four_bit = weight_fit || recovered || released == Some(qwen4_exp_mtp::PACKED512_Q4);
+             let original = four_bit || released == Some(qwen4_exp_mtp::PACKED512);
+             let prepacked = original || released == Some(qwen4_exp_mtp::PACKED384);
+             let packed_source = if original {
+@@ -190,13 +194,13 @@
+                 "574815000fc611617d98d27225afd7d3a809c3c14ac93c24adb42c3ce635bb6c"
+             };
+             let schema = if four_bit { "ax-tendem.compact-mtp.affine4.v1" } else if prepacked { "ax-tendem.compact-mtp.affine8.v1" } else { "ax-tendem.compact-mtp.v1" };
+-            let fit = if recovered { "affine4-down-recovery" } else if original { "original" } else { "fitted" };
+-            if recovered && (meta["packed_parent_sha256"] != qwen4_exp_mtp::PACKED512_Q4 ||
++            let fit = if weight_fit { "affine4-weight-recovery" } else if recovered { "affine4-down-recovery" } else if original { "original" } else { "fitted" };
++            if ((recovered || weight_fit) && meta["packed_parent_sha256"] != qwen4_exp_mtp::PACKED512_Q4) || (recovered &&
+                 meta["calibration_sha256"] != "118a6b6db99bb66100d3be6eea0bfd44c3b3c26ad7101566b9e58b1348938303") {
+                 return Err("invalid affine4 recovery provenance".into());
+             }
+             if meta["schema"] != schema
+-                || (matches!(meta["sha256"].as_str(), Some(qwen4_exp_mtp::PACKED384 | qwen4_exp_mtp::PACKED512 | qwen4_exp_mtp::PACKED512_Q4 | qwen4_exp_mtp::RECOVERED_Q4))) != prepacked
++                || (matches!(meta["sha256"].as_str(), Some(qwen4_exp_mtp::PACKED384 | qwen4_exp_mtp::PACKED512 | qwen4_exp_mtp::PACKED512_Q4 | qwen4_exp_mtp::RECOVERED_Q4 | qwen4_exp_mtp::WEIGHT_RECOVERY))) != prepacked
+                 || (prepacked && meta["source_sha256"] != packed_source)
+                 || width != expected_width
+                 || meta["parent_sha256"]
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -20,8 +20,10 @@
+         [target, mode, bundle] if mode == "compact-q4-shared-prompt" => Session::Mtp(
+             NativeMtpProbe::open_released_compact(Path::new(target), Path::new(bundle))?,
+         ),
+-        [target, mode, bundle] if mode == "original512-affine4" || mode == "recovered512-affine4" => {
+-            let mut probe = if mode == "recovered512-affine4" {
++        [target, mode, bundle] if mode == "original512-affine4" || mode == "recovered512-affine4" || mode == "weight512-affine4" => {
++            let mut probe = if mode == "weight512-affine4" {
++                NativeMtpProbe::open_weight_recovery(Path::new(target), Path::new(bundle))?
++            } else if mode == "recovered512-affine4" {
+                 NativeMtpProbe::open_recovered_affine4(Path::new(target), Path::new(bundle))?
+             } else {
+                 NativeMtpProbe::open_original_affine4(Path::new(target), Path::new(bundle))?
