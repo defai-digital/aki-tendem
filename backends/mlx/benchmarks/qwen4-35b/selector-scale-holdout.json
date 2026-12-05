@@ -1,0 +1,34 @@
+{
+  "coding": [
+    "Implement a function that groups consecutive train platform announcements with identical destination codes and reports each run length.",
+    "In a spreadsheet export, rows contain a tray ID and an inspection time. Write SQL that counts trays whose latest inspection falls on a Tuesday.",
+    "Explain how to merge two lists of labeled trail crossings in Python while keeping the first occurrence of each label.",
+    "Write a test case that distinguishes sorting bookmarks by chapter number from sorting them by the text of that number.",
+    "Design a JavaScript function to convert alternating light and dark bead counts into a single string pattern.",
+    "Use a Rust iterator to select the first nonempty line after a section heading in a text file."
+  ],
+  "math": [
+    "A field notebook has 90 numbered pages. Six pages are reserved for an index and each observation fills three pages. How many complete observations fit?",
+    "A crane folds 9 identical paper shapes every 14 minutes. If it starts at 08:10, when will it finish its 45th shape, assuming a steady rate?",
+    "A box holds 5 red counters, 7 yellow and 4 green. If two are picked without replacement, what is the probability that both are yellow?",
+    "The volume of a model cube is 216 cubic centimeters. Find the total length of all its edges.",
+    "A gardener spaces seven fence posts evenly across 33 meters from the first post to the last. How far apart are adjacent posts?",
+    "The mean of five drum beats measured in milliseconds is 420. Four measurements add up to 1650. Find the fifth measurement."
+  ],
+  "chat": [
+    "Explain how a theatre volunteer can label costume hangers so a replacement volunteer can find the matching hats.",
+    "Write a two-sentence invitation to a rooftop sketching afternoon that mentions a backup room if the weather changes.",
+    "Explain the difference between the date a field recording was made and the date the recording entered a sound archive.",
+    "Suggest a small experiment that lets a class see how shadows change from the morning to the afternoon.",
+    "Draft an encouraging note for a choir member learning to follow a conductor for the first time.",
+    "Describe three details a craft fair organizer could put on a map to help visitors find the quiet seating area."
+  ],
+  "multilingual": [
+    "用繁體中文說明，借用戲院的服裝樣本時，為甚麼應在登記簿記下布料的編號。",
+    "En français, rédige une consigne pour les bénévoles qui numérotent les boîtes d'une collection de coquillages.",
+    "日本語で、朝市で試食を配る人に、空になった皿を戻す場所を説明してください。",
+    "En español, escribe dos frases para presentar una exposición de cuadernos de viaje dibujados a lápiz.",
+    "Schreibe eine kurze Bitte an die Nachbarn, beim Sommerfest kleine Schilder neben die mitgebrachten Speisen zu stellen.",
+    "用廣東話寫一則短訊，提醒合唱團排練前將樂譜夾入有顏色標記嘅文件夾。"
+  ]
+}

@@ -1,0 +1,416 @@
+[
+  {
+    "domain": "coding",
+    "repository": "ise-uiuc/Magicoder-OSS-Instruct-75K",
+    "revision": "5f839b1f368a76b161028bb9edff055db34022b2",
+    "file": "data-oss_instruct-decontaminated.jsonl",
+    "field": "problem",
+    "prefix_sha256": "a275032fd6b74afa91f45ab69dfee2e9abb93dd9a1f8cdee8eeea38cdf5c44e2",
+    "rows": [
+      {
+        "row": 1422,
+        "sha256": "c27d3c60a5f7708ef503c8887f0f18f7f9ffb57a46cb1078c4f34c74a0a80019"
+      },
+      {
+        "row": 997,
+        "sha256": "537ae70a3af7a0ef7d7381d5fcbefcbd17f943fa297fc3c02c9e6daf3a13c49c"
+      },
+      {
+        "row": 431,
+        "sha256": "26d3cd6a9535932b0a43dcd10dad7eb209ca9be347f5b9798256a9c7687e0ea5"
+      },
+      {
+        "row": 360,
+        "sha256": "e3d660545f1a8f63818f06c90e179e52027a937f1c00bb308609b7ea36dbc963"
+      },
+      {
+        "row": 865,
+        "sha256": "80ef13852a76d2c48052328acaa31f192ef35c8af149479b2e13883c6bf70813"
+      },
+      {
+        "row": 1561,
+        "sha256": "e6a5986614a1a11e8363a3e8dc940ffb23de7fc37769d0dc01c1ab40e1df8091"
+      },
+      {
+        "row": 1478,
+        "sha256": "fbafea2537ffdb5091b623f09ad74905b3d2116670602b1c53bf76eb6fc8a5b3"
+      },
+      {
+        "row": 1577,
+        "sha256": "f3dc0255ab5e99ed6b94a0d9c4f01469b358223ac98a4b7412e5fc648e1637aa"
+      },
+      {
+        "row": 1228,
+        "sha256": "2cc93c9210562e1c4082cc03f5dbf5a123a12dfd6e6b6b5c4f3459b576ae289c"
+      },
+      {
+        "row": 638,
+        "sha256": "246bf11b0a8a52d59698b2accf02788733b788db11b868dfcb65bac6d91e50c2"
+      },
+      {
+        "row": 289,
+        "sha256": "7db8995898b896ab2b9ebad905c82c783f17e9c318558e5fba25d6d40170534a"
+      },
+      {
+        "row": 931,
+        "sha256": "2f3e4b754715dcac816bc3af69640784d134035af62a4a6443af058820093b61"
+      },
+      {
+        "row": 784,
+        "sha256": "0de334e7f3624fe305a76453c0d4e68c010c8861c8c1f0cc2af3d4170270dff8"
+      },
+      {
+        "row": 1537,
+        "sha256": "1ba308b1148809cf7fd4b2db71c7bb3caa1fbf60542c9570cc2e4d7b6135716f"
+      },
+      {
+        "row": 342,
+        "sha256": "3cdb6703803d094038be2208eaa4ee242fa95e777e4ee14394461d9c956cbe32"
+      },
+      {
+        "row": 1226,
+        "sha256": "4c4cf6739db6e4eb37f38fb16bc8478bd1b30f9ddff845c0578833f065f9f549"
+      },
+      {
+        "row": 872,
+        "sha256": "a96d1e6247c2f924baed4d5a9c85f3896798a48a07181560fd1ea849526069c4"
+      },
+      {
+        "row": 1103,
+        "sha256": "d601a152a30570be0e72a6b5147fa9c3c3bdf782cde3474366f83ff10f8e2c7d"
+      },
+      {
+        "row": 411,
+        "sha256": "0f88911c2f0f634f2c4b7864045510ab72e47f21ddf4c4d025ae8445f2ae7703"
+      },
+      {
+        "row": 1172,
+        "sha256": "89b624bcf1f76ef02c831d9c004042eb68ed3f912db11ea47f56d4e830b7c100"
+      },
+      {
+        "row": 902,
+        "sha256": "8988bb9ddc2e76b53f1bb97a3daae13338e8ca203f1f5f23e076ab3696d22ddb"
+      },
+      {
+        "row": 825,
+        "sha256": "086b3d087c6668339bb549b9f17819a3bf3c8bf7d4da4911cef26e4e070f34d6"
+      },
+      {
+        "row": 1261,
+        "sha256": "4228c8e17c6eb0ea215da20295bfa1acaa4c71bf4d1dcc39c60e783e1c1cec33"
+      },
+      {
+        "row": 277,
+        "sha256": "24b25c07c9b38451b8c6c68fa992748d333e81d5b12643f4e3269dd09e62f307"
+      },
+      {
+        "row": 234,
+        "sha256": "48407d0538a0fd2324c54e2f77f3a66699a00aa8ce0ce9253599864b3fff6fab"
+      },
+      {
+        "row": 459,
+        "sha256": "933ff0d0216b6f1d52a52f54ace7e954e52653bdade980ef44dccd71e2d627d5"
+      },
+      {
+        "row": 732,
+        "sha256": "70766142cb514756bcda4675d8252b248a4ba81c8452ff15feb38f49fb086558"
+      },
+      {
+        "row": 1273,
+        "sha256": "57568830f09ac02595653b18950771387b0152da818d74d695afd0f0eac04914"
+      },
+      {
+        "row": 1236,
+        "sha256": "f6cacef926170c78349b79ae6a4a10fef972f976a7eec15b89460dd58fa84f4b"
+      },
+      {
+        "row": 605,
+        "sha256": "a59bc85efd39dafde25150224f6782124b70a144566210824a1b93c980e7f239"
+      },
+      {
+        "row": 500,
+        "sha256": "6ed8bcc97a6aa33399692c5e5a5e6af4c3430607f5d10b126cfafd4980ff0c54"
+      },
+      {
+        "row": 340,
+        "sha256": "43d6c54a3bdf34eddac0318cd931f35e1b5fdca7655216ecdcd7ca89bf92c90a"
+      }
+    ]
+  },
+  {
+    "domain": "math",
+    "repository": "meta-math/MetaMathQA",
+    "revision": "aa4f34d3d2d3231299b5b03d9b3e5a20da45aa18",
+    "file": "MetaMathQA-395K.json",
+    "field": "query",
+    "prefix_sha256": "b94b0e17901d785d6a6f213627daf34ce1ffb2cf8ce9f45e02d60c5817ee7579",
+    "rows": [
+      {
+        "row": 2966,
+        "sha256": "9c79160fed3360736615dc67aee1926cc49473e5c3b001ede4ac8e1a423647f6"
+      },
+      {
+        "row": 413,
+        "sha256": "317554a460558526e6cb02ab5ad42dd51907019ad385a28c64f95e0c7e261724"
+      },
+      {
+        "row": 2351,
+        "sha256": "44d35dc683988e1dad8930a292f5b0d447ead3a12614b0d848e6cb167fa88249"
+      },
+      {
+        "row": 909,
+        "sha256": "1ab212fff2fd24d60836c6b2d588f3a2354a7daf905b220be6247e92e863b10b"
+      },
+      {
+        "row": 674,
+        "sha256": "b974c9df44464dde328510dc0ed9564cee0f2dbc60e476c316aca31ca75b2eea"
+      },
+      {
+        "row": 950,
+        "sha256": "5ef0159b70adf39f25b8261ee8ed35f1b2a57dede3177436b5931efd6053d6cb"
+      },
+      {
+        "row": 3851,
+        "sha256": "0ded786c182c45493724ef50dd64b4e584061156904a20237bf0174951607a88"
+      },
+      {
+        "row": 1755,
+        "sha256": "1ba552cdc70c1e1bb273b0d68cb291bf99ea5a00e3459c8cd975d1be3c23dee3"
+      },
+      {
+        "row": 2258,
+        "sha256": "da2a255a151ae01377748944c7dbc6732edcfba8fe35c2a3055031c9fbd1b5d8"
+      },
+      {
+        "row": 3705,
+        "sha256": "09a122ae14f8199c09bbcfb3e03439361b9580e9a09397ce37c3b60119630c7f"
+      },
+      {
+        "row": 3106,
+        "sha256": "b7407636c4d8f3d2d77365d1e1010b438c116ede210135ad895b130abf16ee9e"
+      },
+      {
+        "row": 2742,
+        "sha256": "1b52bc28a5a4864c3e38a8f2778b8cc40cda0d190295fef4246117dc6d21bcf4"
+      },
+      {
+        "row": 2908,
+        "sha256": "9a78911265e3b2983c0e8f3567a2589b6dfe2881a7593a3d7f069cb9439cacf8"
+      },
+      {
+        "row": 4060,
+        "sha256": "ff127a5c3a005386624c3b613c8e21cf5615cdf1cfbad08acc4d95cbe6bc7972"
+      },
+      {
+        "row": 4069,
+        "sha256": "2fbee66c0b6d0efc2b2262b020f5fbfb58f6db8d0508e434802846a99a9f512f"
+      },
+      {
+        "row": 2402,
+        "sha256": "f4667f2c444d14ac0be01de3ea84c35ba05239da34b6a9948362502cfb15e6f5"
+      },
+      {
+        "row": 3635,
+        "sha256": "8f66f6e81d26d4935f2fe133f5b5c01bf12a0dfbbbbfa89964f7c54393561faf"
+      },
+      {
+        "row": 3300,
+        "sha256": "fe2ffbf39da29f1ed23f0735bf6a9bc60dc0276dbd7ab8e8c4c0d6ec60038190"
+      },
+      {
+        "row": 1473,
+        "sha256": "23c1012d342448d05ebd7d8d76f8c6a021b8120774f971ce0088263b89d0c21b"
+      },
+      {
+        "row": 1479,
+        "sha256": "ff661c5b62e2a69496c5e8cf6bdfe44fa2f3cfab67c8b1249358b4279bee40ea"
+      },
+      {
+        "row": 3449,
+        "sha256": "c5056007477fb16b7e629ec24b041027dccef1eda92e1f72d05f68862f2a3c85"
+      },
+      {
+        "row": 287,
+        "sha256": "4dd09ded7e0950269bc37ea7916ff5c208b0a7d2b288384331a263c1fdfd8c65"
+      },
+      {
+        "row": 1961,
+        "sha256": "f4e55272b583e3785a08c88add8267ee3c1f0e420b685c2a016c006711e42b3e"
+      },
+      {
+        "row": 2680,
+        "sha256": "a999e6e3cf17f483e1081fee85fd73b2e761aefe5e224b78e0c4e91b0fb4b707"
+      },
+      {
+        "row": 3467,
+        "sha256": "f4203ecf286494f5c3a31ba1de27f6983267746bd2feb7d5874d1c4684225c6f"
+      },
+      {
+        "row": 685,
+        "sha256": "5fab8485083315a0355a66886b8b4eb1178c1e1587cb3eef3b3be89f161a4b09"
+      },
+      {
+        "row": 593,
+        "sha256": "4bfd9674946280989ab718d58e4aad0db6ed1ad88c0a75353f556abcd4dcbd5d"
+      },
+      {
+        "row": 1734,
+        "sha256": "7f5c515f7554162ff2781edd09469927963efa25fe0abdb23ab7e2969eb780ee"
+      },
+      {
+        "row": 1651,
+        "sha256": "2b4de0b2c75b3359da7f7ad6561797ca067c62c5e955e25fcc322769633c0692"
+      },
+      {
+        "row": 1628,
+        "sha256": "03e94462a279028a18d3c6118fb3f0ae183436a30d7215aaa5f687a35ff262ee"
+      },
+      {
+        "row": 2925,
+        "sha256": "c68a5e88ef8b156bbf69a21ee6bd44cde695bc72e1dafd5965eae7353d23589f"
+      },
+      {
+        "row": 3260,
+        "sha256": "0d6b06971f853588d1cbb07e21208ce87e6870f92d28e4196118261daa1d5ac9"
+      }
+    ]
+  },
+  {
+    "domain": "chat",
+    "repository": "databricks/databricks-dolly-15k",
+    "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+    "file": "databricks-dolly-15k.jsonl",
+    "field": "instruction",
+    "prefix_sha256": "2809625b68d9e4d467bd6b32f89bec7cffa265a0aaf8335e600855adf4627de6",
+    "rows": [
+      {
+        "row": 362,
+        "sha256": "1a9dc0f41bfb03e1055ea989e405c4a0c9bc5fb1c24879c69a975bc348b26be1"
+      },
+      {
+        "row": 1396,
+        "sha256": "c182d5905d7de8e4bb11894f00c61964ba3b294bcb9f779a1cf09eda8234e472"
+      },
+      {
+        "row": 3232,
+        "sha256": "25f3df0d0d2c44e84ad250ba796f59dd3545ba571720dbdecef880c249866a78"
+      },
+      {
+        "row": 4352,
+        "sha256": "8a4ef6b6a425e1b018f8e22f4cf420c84233f670ab958f5c681ef817ca433858"
+      },
+      {
+        "row": 2766,
+        "sha256": "ad48759f4ad4db174194238b1535e72e392ff6a92728b575033e2d23f46a0af7"
+      },
+      {
+        "row": 226,
+        "sha256": "a226c5a414a11d2202004cd5a26122d136c500a05964134430d969a519355783"
+      },
+      {
+        "row": 4657,
+        "sha256": "e0e435d6d9c58652b93895ca697234eb4732a35a6f2989157a692bc4ac8cf5a3"
+      },
+      {
+        "row": 741,
+        "sha256": "000f805871902439485f64383a997a5b1a35c52df2e18bffc41b576f5de33017"
+      },
+      {
+        "row": 816,
+        "sha256": "a1c70ee8c1b0811f72257155e8677ff18008be14d2174bb67f372a7f7767a550"
+      },
+      {
+        "row": 1687,
+        "sha256": "cb889e92112c92bcaa576bd9dfe0316e412b0fffa0c9a0dd0caa0a2a0bd5c67b"
+      },
+      {
+        "row": 2850,
+        "sha256": "3fcb59da3f2bc6056ff5030e6d96d4a2d95a0be66381cccb636a6966fae38190"
+      },
+      {
+        "row": 1910,
+        "sha256": "567df6cffe5f196114324099d06d5c9ff9c59611ff0e19bb785e946c8ed5237f"
+      },
+      {
+        "row": 2667,
+        "sha256": "5e5fdd20e4220fb7ded74837824870ad45f6752af86dbfc70bc0ad7172bc5f79"
+      },
+      {
+        "row": 499,
+        "sha256": "c67d7d2dc7c5026731d5670f940c8a931e75cb416eefacc2501920d044028499"
+      },
+      {
+        "row": 3539,
+        "sha256": "cd2d2228454cdb25a1ebb2362d59a0de5e7f7a68f544d2b729bcec9e534a2a19"
+      },
+      {
+        "row": 3816,
+        "sha256": "b1b1a1b59662a9fb67061c9cbe35f0b73173dba7ce347a2d9b2b0fcb2a3a3ccd"
+      },
+      {
+        "row": 2072,
+        "sha256": "1bfe8d1deda0bb241a051089cdf904d6921c24269fc692b0554852673444d29f"
+      },
+      {
+        "row": 3047,
+        "sha256": "ba983d7d9cd65d6362f76b38d49410d5cd28b7e7165c6d43f513269094c1db9c"
+      },
+      {
+        "row": 980,
+        "sha256": "3fea97c153e9d3a9addbfd7ce10fe4db4e2d4b2d2e9ebd8282ddde992caaa54f"
+      },
+      {
+        "row": 3401,
+        "sha256": "a22aed81b5d8fe905ee87e203019d51567ad8a2c73992a4a875cd26936e1d68e"
+      },
+      {
+        "row": 4619,
+        "sha256": "058064f2bf3de2c2fa7b7c49dba0d258e8e8360c58b6e0e4e796e120423f1918"
+      },
+      {
+        "row": 4141,
+        "sha256": "442691ccb23957dec1c2ff55fdf18fc3b99e7340f13171c0fc4ad257c496bea3"
+      },
+      {
+        "row": 3031,
+        "sha256": "8dab8b5efa31454b2e1f43a6f3f7ca407261a28224efd7d4c0884cdb9e44f972"
+      },
+      {
+        "row": 1048,
+        "sha256": "aea8c57ac3b568d9599f0538c17de9a2abb741960b9d45b0746d8fa0edd09af3"
+      },
+      {
+        "row": 4325,
+        "sha256": "cb2d0fc66540dbeb5f4553fcbc817cf3f1f5217cfcf05bc253eefa764d77bf18"
+      },
+      {
+        "row": 3786,
+        "sha256": "c049bb416aa0abe4c9ba36e8a3c0cbf115bd755a1697455198b9630de5c20808"
+      },
+      {
+        "row": 562,
+        "sha256": "319f3a4de62ba432f5930d49927dec506730c86ab24cf0d17ea11992a69b8534"
+      },
+      {
+        "row": 3542,
+        "sha256": "28b7c2635193ab9cdd6bbac4d801914af22b1ff8afd1a218a07701bd5045b9f5"
+      },
+      {
+        "row": 1723,
+        "sha256": "7138f18bcdbe7cd9cabb0978e348f05d7623a4fb10c1ae9e61009cfced92fdcb"
+      },
+      {
+        "row": 502,
+        "sha256": "ba0dbb099d8e007cd64aad9e4669f25db93f9fb3263be152057bea9e4b106a01"
+      },
+      {
+        "row": 414,
+        "sha256": "a7b08cae9f501d9d2e7be02df2a8bca55b9e82143e2f7aec7e95bfb4dc6f3bca"
+      },
+      {
+        "row": 1655,
+        "sha256": "1ab9c17386f3ee10e7e5ab2d2e755d667d9d02fb72fe2acfab3df9d05b682bd0"
+      }
+    ]
+  }
+]

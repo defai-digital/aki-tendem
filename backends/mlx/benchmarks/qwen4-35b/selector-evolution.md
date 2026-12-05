@@ -88,3 +88,9 @@ After the screen, run a separate diagnostic using only the original 96 training 
   --original ablation-original --extra ablation-extra --replication switch-replication \
   --fresh gap-fresh --new conditioned-new --output conditioned-results.json
 ```
+
+## Independent-source training learning curve
+
+Freeze the rank-eight context-conditioned selector, static control, optimizer, penalty 1, released top 16 and 56-token cap. Add 96 requests from three separately pinned collections (32 per source): Python problems from Magicoder-OSS-Instruct, MATH_AnsAug queries from MetaMathQA, and context-free brainstorming or creative-writing instructions from Dolly-15k. Only prompt fields are used. The original training mix contains MBPP, GSM8K and UltraChat. The source manifest pins row positions, revisions and text hashes. Exact tokenized requests must be disjoint across train and evaluation.
+
+Compare original 96, independent 96, mixed 96 (first 48 from each), 144 (original 96 plus first 48 independent), and 192 (all of both). Fit PCA from scratch using only each arm's training rows. The primary size comparison is nested mixed 96 versus mixed 192, keeping the source proportions constant. Retain the three earlier evaluation panels for diagnostics and score a new 24-prompt confirmation set once after fitting all arms. Advance the 192 fit to live qualification only if it passes the existing conditioned-selector gate on all four panels and has more net correct choices than the matched mixed-96 fit on the new panel. Also report domain-level and per-prompt paired differences there. Use these fixed-path outcomes to evaluate the tested learning curve.
