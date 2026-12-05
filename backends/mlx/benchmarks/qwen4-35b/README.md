@@ -634,3 +634,14 @@ On the original 12 confirmation prompts the 96-prompt equal-weight fit switched 
 On replication, 196 of the 292 covered misses had a score gap above 1 between the released choice and the target token. Only 27 had a gap of 0.25 or less. All four recovered tokens had gaps of at most 0.1875. The halves agreed with the full fit on two of the four recoveries and one of the two losses. This gives little basis for a rule that keeps only changes agreed on by both halves.
 
 Keep the released selector. A follow-up training experiment could sample by the released-to-gold score gap, include currently accepted examples, and measure recoveries and regressions by gap on fresh prompts. A change on these recorded prefixes can alter later live proposals, so the net gain of two local choices supplies no throughput estimate. [Per-choice token IDs, scores and split-half results](selector-switch-results.json) · [Capture and replay commands](selector-evolution.md#audit-of-changed-choices)
+
+## Does sampling more high-gap misses help?
+
+Six fits used the same released selector traces from 96 training requests. Per seed, the two arms retained the same 1,906 accepted decisions and sampled 522 covered misses. Uniform sampling included 335–340 misses where the released choice led the gold token by more than one point. Prioritizing those misses increased that count to 503. The projection architecture, update bounds and optimizer were fixed.
+
+| Evaluation panel | Released high-gap misses | High-gap recoveries, each enriched fit | Enriched net choices vs released, median | Enriched minus uniform net choices, paired median |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier 36 prompts | 196 | 0 | +6 | +1 |
+| Fresh 24 prompts | 206 | 0 | −1 | −3 |
+
+On the new prompts the enriched fits had 7 recoveries and 7 losses, 10 and 11, and 5 and 12 for seeds 17, 29 and 43 respectively. Every recovery in both arms came from the smaller-gap misses. Keep the released selector. The data support moving on from this sampling change for the tested bounded projection. An offline comparison with a more expressive selector on identical candidate sets would help distinguish limits of the update from limits of the input features. This screen measured fixed-path choices on M2 Ultra and supplies no end-to-end speed estimate. [Per-seed measurements](selector-gap-results.json) · [Method and commands](selector-evolution.md#sampling-by-target-score-gap)
