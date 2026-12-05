@@ -1,0 +1,65 @@
+--- a/crates/ax-engine-mlx/src/model/shared/qwen4_exp_moe.rs
++++ b/crates/ax-engine-mlx/src/model/shared/qwen4_exp_moe.rs
+@@ -407,6 +407,46 @@
+ }
+ 
+ impl Qwen4ExpMoe {
++    /// Pack the three dense expert stacks of the 384-wide diagnostic drafter.
++    pub(crate) fn pack_draft_experts_affine8(&mut self) -> Result<(usize, usize), String> {
++        if (self.experts, self.hidden, self.intermediate) != (256, 2048, 384) {
++            return Err("expected the 384-wide native MTP expert layer".into());
++        }
++        let Qwen4ExpExpertWeights::Resident(dense) = &self.weights.experts else {
++            return Err("draft expert study requires resident weights".into());
++        };
++        let pack = |name, src: &QuantizedWeight, out, input| {
++            if src.weight.dtype() != MlxDtype::Bfloat16
++                || src.weight.shape() != [256, out, input]
++                || src.scales.is_some() || src.biases.is_some() || src.linear_bias.is_some()
++            {
++                return Err(format!("unexpected dense MTP {name} layout"));
++            }
++            let arrays = mlx_sys::quantize(&src.weight, Some(64), Some(8),
++                                           mlx_sys::MlxQuantizationMode::Affine, None, None);
++            let [payload, scales, biases] = arrays.as_slice() else {
++                return Err(format!("missing affine8 components for {name}"));
++            };
++            if payload.dtype() != MlxDtype::Uint32 || payload.shape() != [256, out, input / 4]
++                || scales.dtype() != MlxDtype::Bfloat16 || biases.dtype() != MlxDtype::Bfloat16
++                || scales.shape() != [256, out, input / 64] || biases.shape() != scales.shape()
++            {
++                return Err(format!("unexpected affine8 shape or dtype for {name}"));
++            }
++            try_eval(&[payload, scales, biases])?;
++            let mut packed = QuantizedWeight::new(payload.clone(), Some(scales.clone()), Some(biases.clone()));
++            packed.bits = 8;
++            packed.group_size = 64;
++            validate_expert(name, &packed, 256, out, input)?;
++            Ok((packed, src.weight.nbytes(), payload.nbytes() + scales.nbytes() + biases.nbytes()))
++        };
++        let (gate, old_gate, new_gate) = pack("gate", &dense.gate, 384, 2048)?;
++        let (up, old_up, new_up) = pack("up", &dense.up, 384, 2048)?;
++        let (down, old_down, new_down) = pack("down", &dense.down, 2048, 384)?;
++        self.weights.experts = Qwen4ExpExpertWeights::Resident(Box::new(Qwen4ExpResidentExperts {gate, up, down}));
++        Ok((old_gate + old_up + old_down, new_gate + new_up + new_down))
++    }
++
+     pub(crate) fn new(
+         hidden: usize,
+         intermediate: usize,
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -61,6 +61,13 @@
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         Ok(probe)
+     }
++    pub fn pack_width384_experts(&mut self) -> Result<(usize, usize), String> {
++        let [layer] = self.head.graph.layers.as_mut_slice() else {
++            return Err("expected a single MTP layer".into());
++        };
++        layer.moe.pack_draft_experts_affine8()
++    }
++
+     /// Open the published compact checkpoint, on the pinned and admitted MXFP4 trunk.
+     pub fn open_released_compact(root: &Path, bundle: &Path) -> Result<Self, String> {
+         const RELEASED: &str = "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2";

@@ -1,6 +1,6 @@
 # Qwen4 compact MTP acceptance on multilingual requests
 
-These M2 Ultra studies use v0.3.6 as the compact baseline. The multilingual and confirmation panels contain twelve previously measured prompts each. All 24 responses reached the cap of 32 output tokens. Each timed arm ran in a fresh warmed process, then repeated with the arm and request order reversed. Every output matched the archived direct IDs. Paired 95% intervals resample requests within the panel and domain and keep both passes. These measurements cover one device, greedy text and one active request. CPU builds and review tools overlapped some timings.
+These M2 Ultra studies use v0.3.6 as the compact baseline. The multilingual and confirmation panels contain twelve previously measured prompts each. The multilingual screen covers two instructions. Six languages describe a tree in spring and another six compare digital and printed photographs. All 24 responses across the two panels reached the cap of 32 output tokens. Each timed arm ran in a fresh warmed process, then repeated with the arm and request order reversed. Every output matched the archived direct IDs. Paired 95% intervals resample requests within the panel and domain and keep both passes. These measurements cover one device, greedy text and one active request. CPU builds and review tools overlapped some timings.
 
 ## Switching to direct after eight proposals
 

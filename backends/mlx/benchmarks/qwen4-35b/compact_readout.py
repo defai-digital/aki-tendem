@@ -140,10 +140,13 @@ def stage(
             for arm in (
                 "compact-q4-shared-prompt-mixed",
                 "compact-width384",
+                "compact-width384-affine8",
                 "full-q4-shared-prompt",
             )
             if arm in routes
         )
+    if "compact-width384-affine8" in routes and "compact-width384" in routes:
+        comparisons.append(("compact-width384-affine8", "compact-width384"))
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]
     for panel in dict.fromkeys(r["panel"] for r in rows):
