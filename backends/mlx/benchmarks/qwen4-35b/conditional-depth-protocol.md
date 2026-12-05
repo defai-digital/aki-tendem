@@ -1,0 +1,9 @@
+# Proposal layer depth before the verification decision
+
+Qwen4 compact MTP on M2 Ultra spent 25.16 ms verifying each rejected proposal with the published conditional schedule. The verifier had already staged 36 of 40 proposal layers at the decision. A shorter staged prefix could save more work on rejection and reduce overlap on acceptance. [Measured control](compact-pair.md#conditional-final-verification-tile)
+
+Hold the fitted compact sidecar, affine4 draft readout, target weights and 12-layer anchor tiles fixed. Compare 0, 12 and 24 proposal layers before the decision against the released 36-layer schedule in the same executable. On acceptance, finish all remaining layers using the anchor's state for the corresponding layers. On rejection, keep the completed anchor.
+
+1. Check each mode on the existing 12 validation prompts at 48 singleton-reference prefixes. Force both decisions at each prefix. Require identical committed IDs, next tokens, full logits, resumed logits, cache arrays and history.
+2. Time direct and all eligible depths at a 32-token output limit on the 12 calibration-validation requests. Warm each new process, then reverse both route order and request order for the second pass. Both passes must reproduce direct and the 36-layer proposal counts on every request. Rank by total emitted tokens divided by total request time. A tie favors the released depth.
+3. Run the selected depth, the released depth and direct on the 88-request panel with the same crossover. Require the released direct IDs and speculative counts. Report paired within-panel/domain prompt intervals, p50/p95, accepted and rejected verifier times and multilingual results separately. Only a positive paired lower bound vs the released schedule advances a change to independent replication. Keep user-facing defaults subject to the existing platform and workload qualification criteria.
