@@ -702,3 +702,15 @@ The table learned 72 one-token and 26 two-token suffixes from 4,439 generated to
 | Frequency control on the new panel | 1,312 | 149 | −3 | −2 | 0 |
 
 The confirmation table recovered four candidates and lost two at width 16. At width 32 it recovered two on one Cantonese request and lost one each on Korean and Italian requests. Of 342 outside-32 gold tokens on this panel (counting occurrences), 65 occurred anywhere in training and seven had followed the same previous token. This coverage limits what a suffix table trained on these continuations can retrieve. Keep the released nomination path. The predeclared positive top-32 criterion failed. These are offline membership counts. [Protocol and reproduction](selector-evolution.md#multilingual-continuation-nominations) · [Prompt and language breakdown](continuation-nomination-results.json)
+
+## Can selector states nominate multilingual tokens beyond the training vocabulary?
+
+All 72 released-drafter training outputs matched the pinned direct continuations. The linear readout fitted 4,369 verified positions and 2,571 distinct target IDs, including labels absent from the original shortlist. At each slot it scored 248,044 ordinary tokenizer IDs against the successor codebook and inserted two proposals after rank 14. Of those rows, 4,808 had zero norm and received cosine score zero.
+
+| Panel | Net gold coverage at 16 | Net gold coverage at 32 | Previously accepted tokens displaced at 16 |
+| --- | ---: | ---: | ---: |
+| Training, 72 prompts | −36 | −19 | 2 |
+| Earlier multilingual panel, 24 prompts | −15 | −7 | 1 |
+| Separate multilingual panel, 12 prompts | −6 | −3 | 1 |
+
+On the separate panel, 1,170 of 1,306 proposals were outside the original top 32. These additions recovered one gold token and displaced four at that cutoff. The one recovery was on the English prompt and its token had appeared among the training labels. The shifted-label and constant controls both scored −4 net at 32. On the training data itself, the matched fit recovered three and displaced 22 at 32. Increasing the candidate supply offered little benefit with this scoring objective and fixed insertion rule. Keep the released readout and selector. A subsequent experiment can distinguish scoring from displacement by measuring gold-token rank against actual competing draft logits before changing shortlist membership. These counts come from offline replay on short M2 Ultra requests. [Protocol and commands](selector-evolution.md#state-conditioned-multilingual-nomination) · [Training and per-prompt results](state-nomination-results.json)

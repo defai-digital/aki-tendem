@@ -150,3 +150,13 @@ jq -c '[.cases[].request]' "$BENCH/multilingual-train.json" |
 Fit a linear readout on the same 72 multilingual training requests, tracing the released drafter and checking that all target outputs equal the pinned direct continuations. Use every reached verified label, including labels outside the released top 32. Predict its unit-normalized 256-dimensional successor codebook row from the unit-normalized predecessor-weighted transition already available to the selector. Give each prompt equal weight. Center features and labels with their training means and fit ridge regression in FP64 with penalty 1/256 on the squared coefficients. At inference, use FP32 cosine-ranking scores against the ordinary tokenizer vocabulary. Nominate the two highest scoring IDs (ties by lower token ID). Insert after rank 14 as in the preceding screen; retain the released selector.
 
 Score the same 24 previous multilingual confirmation prompts as a diagnostic and 12 separate prompts in `state-nomination-prompts.json` as confirmation. Compare against the released list, a constant mean-label predictor and the same ridge fit after circularly shifting labels one position within each training request. Use identical compute and candidate insertion for both fitted heads. Advance only when the matched-state fit has positive net coverage at 16 and 32 on both panels, exceeds both controls on both cutoffs on the new 12 and displaces no originally accepted proposal from the top 16 on either panel. Report recovered tokens unseen among training labels and full-path coverage counts. This screen measures candidate generation on fixed trajectories.
+
+For diagnostics, also replay the fitted readouts on their training positions and record how often proposed IDs were absent from the original top 32. A zero-norm codebook row has similarity zero. Special and padding IDs can provide training labels but only the tokenizer's 248,044 ordinary IDs can be nominated. Stable ties prefer the lower ID.
+
+```sh
+"$SF_PY" "$BENCH/state_nomination.py" capture --target "$TARGET" --base "$BASE" \
+  --engine "$RELEASE/qwen4_selector_panel" --output state-capture
+"$SF_PY" "$BENCH/state_nomination.py" compare --target "$TARGET" --base "$BASE" \
+  --answers multilingual-direct.jsonl --prior nomination-capture --capture state-capture \
+  --output state-results.json
+```

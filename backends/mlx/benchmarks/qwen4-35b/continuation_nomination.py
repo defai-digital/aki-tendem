@@ -65,6 +65,17 @@ def insert(top, suggestions):
     return list(dict.fromkeys([*top[:14], *suggestions, *top[14:]]))[:32]
 
 
+def record_membership(counts, name, top, additions, gold, proposal):
+    ranked = insert(top, additions)
+    for k in (16, 32):
+        before, after = gold in top[:k], gold in ranked[:k]
+        counts[f"{name}_recovered{k}"] += after and not before
+        counts[f"{name}_lost{k}"] += before and not after
+        counts[f"{name}_net{k}"] += int(after) - int(before)
+    counts[f"{name}_accepted_displaced"] += gold == proposal and gold not in ranked[:16]
+    return ranked
+
+
 def evaluate_prompt(run, tokens, limit, model):
     table, popular, seen, support = model
     counts = Counter()
@@ -87,15 +98,7 @@ def evaluate_prompt(run, tokens, limit, model):
             ("context", suggestions),
             ("frequency", popular[: len(suggestions)]),
         ):
-            ranked = insert(top, additions)
-            for k in (16, 32):
-                before, after = gold in top[:k], gold in ranked[:k]
-                counts[f"{name}_recovered{k}"] += after and not before
-                counts[f"{name}_lost{k}"] += before and not after
-                counts[f"{name}_net{k}"] += int(after) - int(before)
-            counts[f"{name}_accepted_displaced"] += (
-                gold == row["proposal"] and gold not in ranked[:16]
-            )
+            record_membership(counts, name, top, additions, gold, row["proposal"])
     return counts
 
 
