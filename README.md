@@ -25,7 +25,7 @@ below are development measurements.
 
 A post-release CUDA test halved the FP8 nomination pool. It gained 0.73% on the 36-prompt natural-stop panel and changed one response in each repeat. The experimental route keeps 1,024 nominees by default. [Paired results](backends/sglang/benchmarks/qwen4_35b/stable/README.md#fp8-nomination-width-experiment) · [Optuna tuning plan](backends/sglang/benchmarks/qwen4_35b/stable/optuna-plan.md)
 
-On M2 Ultra, a compact student derived from Qwen4’s native MTP reduced the dedicated checkpoint by **46.9%** and reproduced direct decoding on 52 short requests in both passes. Its throughput matched full MTP within 0.02% on both panels. The student was 7.62% slower than direct on the 16-prompt panel; the 36-prompt direct baseline varied between launches. CUDA native MTP stream agreement remains under investigation. [Independent drafter results](backends/mlx/benchmarks/qwen4-35b/native-mtp.md)
+On M2 Ultra, a compact student derived from Qwen4’s native MTP reduced the dedicated checkpoint by **46.9%** and reproduced direct decoding on 52 short requests in both passes. Its throughput matched full MTP within 0.02% on both panels. The student was 7.62% slower than direct on the 16-prompt panel; the 36-prompt direct baseline varied between launches. CUDA native MTP stream agreement remains under investigation. A separately trained 1.5 MiB feature drafter also matched all 52 direct outputs and ran 6.6–6.8% slower than direct on M2 Ultra. [Independent drafter results](backends/mlx/benchmarks/qwen4-35b/native-mtp.md)
 
 ## Quick start
 

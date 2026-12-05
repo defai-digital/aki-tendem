@@ -1,0 +1,53 @@
+--- a/crates/ax-engine-mlx/src/lib.rs
++++ b/crates/ax-engine-mlx/src/lib.rs
+@@ -33,6 +33,7 @@
+ pub mod qwen4_exp_qsa;
+ pub mod qwen4_moe;
+ pub mod native_mtp_probe;
++pub mod feature_student_probe;
+ #[cfg(any(test, feature = "qwen-replay-diagnostics"))]
+ #[doc(hidden)]
+ #[path = "qwen_mtp_logit_probe_tests.rs"]
+--- a/crates/ax-engine-mlx/src/bin/qwen4_native_panel.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_native_panel.rs
+@@ -1,5 +1,6 @@
+ //! Compare native Qwen MTP and direct decoding without a separate draft checkpoint.
+ use ax_engine_mlx::{
++    feature_student_probe::FeatureStudent,
+     native_mtp_probe::NativeMtpProbe,
+     qwen4_moe::{Qwen4MoeRequest, Qwen4MoeSession},
+ };
+@@ -9,6 +10,7 @@
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+     enum Lane {
+         Direct(Qwen4MoeSession),
++        Student(FeatureStudent),
+         Mtp(NativeMtpProbe),
+     }
+     let mut lane = match args.as_slice() {
+@@ -20,7 +22,13 @@
+             Path::new(root),
+             Some(Path::new(bundle)),
+         )?),
+-        _ => return Err("usage: qwen4_native_panel TARGET direct|mtp|compact [BUNDLE]".into()),
++        [root, mode, bundle] if mode == "feature" || mode == "feature-token" => Lane::Student(
++            FeatureStudent::open(Path::new(root), Path::new(bundle), mode == "feature-token")?,
++        ),
++        _ => return Err(
++            "usage: qwen4_native_panel TARGET direct|mtp|compact|feature|feature-token [BUNDLE]"
++                .into(),
++        ),
+     };
+     let mut input = Vec::new();
+     std::io::stdin()
+@@ -36,6 +44,10 @@
+         let started = Instant::now();
+         let (ids, stats) = match &mut lane {
+             Lane::Direct(session) => (session.generate(&request)?, None),
++            Lane::Student(student) => {
++                let (ids, stats) = student.generate(&request)?;
++                (ids, Some(stats))
++            }
+             Lane::Mtp(session) => {
+                 let (ids, stats) = session.generate(&request)?;
+                 (ids, Some(stats))

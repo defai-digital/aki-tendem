@@ -1,0 +1,1195 @@
+{
+  "platform": "M2 Ultra",
+  "target": "AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP",
+  "cap": 32,
+  "dedicated_params": 788480,
+  "checkpoint_bytes": 1577192,
+  "ax_engine_base": "659eec944076add38c6ca033efb6c040e61bdfa0",
+  "capture_engine": "46dee8051f8a38a55c6c8e851bef7cf9b476f15f495ff06a6df7270ad9fc9c0d",
+  "model": {
+    "schema": "ax-tendem.feature-student.v1",
+    "rank": 128,
+    "target_index": "015a6456b0b0b5bbc7ec9ede9f9e3b4134931dd5b4dd7121174de62a7e09306d",
+    "head_shard": "a96513da886db131a3d2b89d5bf7f047c92aa2e2cb3c6795ba40b2d6f356f821",
+    "seed": 7351,
+    "ridge_scale": 0.1,
+    "train_transitions": 1479,
+    "token_fit": {
+      "epochs": 6,
+      "lr": 0.0002,
+      "batch_size": 64,
+      "coordinate_penalty": 0.1,
+      "top_negatives_per_source": 8
+    },
+    "weights": {
+      "hidden": "990ee6f305302b0a7f807f52f71a94d1106b3cf8826590a0b44e068ef8c89c21",
+      "anchor": "07c6c2ccd0b52a93ac03e239d3a46e88354e0eea380e89205c000496e7475731",
+      "joint": "c3a20657dccb25726ccff45d68a5651264c9e507dc676c085b3f20cc7eef7026",
+      "token_fit": "51e50952b807a3c589d4fe2f7c8a71b7f2b6d71f1b6366a8fdf623dbc5c8b98c"
+    },
+    "capture_sha256": {
+      "train": "f01b68eaafd156e353687dd4e9d925baed0793278ea5265a53eb559f2a5d2551",
+      "validation": "4e7d6c5567a6ac029d4f1f5f14245c8c3b4effb6f3764b348f00602c87798750",
+      "evolution-panel": "7692ca6949c2fcd92482f4fc7302890bb60ac37629795e1c4d1edbe949e495bf",
+      "ranked-head-holdout": "90eb55e3f21170f655135061011bd5ff53ac1b0854755b09a39b1c630ca52e0d"
+    }
+  },
+  "offline": {
+    "train": {
+      "requests": 48,
+      "transitions": 1479,
+      "readout_matches": 1479,
+      "copy_hidden_matches": 2,
+      "repeat_anchor_matches": 2,
+      "projected_actual_next_hidden_matches": 942,
+      "arms": {
+        "hidden": {
+          "replayed_rounds_proposed_accepted": [
+            993,
+            958,
+            486
+          ],
+          "correct": 781,
+          "per_request": [
+            22,
+            22,
+            19,
+            24,
+            16,
+            12,
+            14,
+            12,
+            12,
+            22,
+            16,
+            19,
+            19,
+            8,
+            15,
+            16,
+            14,
+            7,
+            21,
+            18,
+            5,
+            20,
+            25,
+            16,
+            25,
+            18,
+            12,
+            18,
+            15,
+            13,
+            16,
+            20,
+            9,
+            14,
+            20,
+            9,
+            17,
+            22,
+            10,
+            21,
+            22,
+            11,
+            23,
+            14,
+            16,
+            16,
+            19,
+            7
+          ]
+        },
+        "anchor": {
+          "replayed_rounds_proposed_accepted": [
+            1072,
+            1034,
+            407
+          ],
+          "correct": 580,
+          "per_request": [
+            15,
+            21,
+            14,
+            14,
+            10,
+            14,
+            8,
+            8,
+            10,
+            18,
+            11,
+            16,
+            17,
+            6,
+            13,
+            14,
+            9,
+            10,
+            14,
+            12,
+            6,
+            16,
+            18,
+            11,
+            14,
+            13,
+            10,
+            14,
+            9,
+            11,
+            12,
+            13,
+            10,
+            9,
+            16,
+            6,
+            10,
+            12,
+            8,
+            13,
+            18,
+            8,
+            14,
+            11,
+            12,
+            10,
+            15,
+            7
+          ]
+        },
+        "joint": {
+          "replayed_rounds_proposed_accepted": [
+            968,
+            934,
+            511
+          ],
+          "correct": 845,
+          "per_request": [
+            22,
+            24,
+            20,
+            26,
+            19,
+            14,
+            18,
+            10,
+            12,
+            23,
+            18,
+            21,
+            23,
+            10,
+            17,
+            19,
+            14,
+            11,
+            21,
+            19,
+            6,
+            21,
+            27,
+            18,
+            24,
+            18,
+            14,
+            21,
+            17,
+            13,
+            17,
+            22,
+            12,
+            14,
+            23,
+            10,
+            16,
+            22,
+            9,
+            23,
+            23,
+            12,
+            25,
+            15,
+            18,
+            16,
+            20,
+            8
+          ]
+        },
+        "token_fit": {
+          "replayed_rounds_proposed_accepted": [
+            789,
+            758,
+            690
+          ],
+          "correct": 1352,
+          "per_request": [
+            29,
+            30,
+            27,
+            30,
+            28,
+            29,
+            27,
+            29,
+            30,
+            31,
+            29,
+            28,
+            28,
+            17,
+            29,
+            29,
+            28,
+            27,
+            31,
+            29,
+            26,
+            30,
+            31,
+            28,
+            30,
+            31,
+            28,
+            28,
+            27,
+            25,
+            27,
+            29,
+            26,
+            27,
+            30,
+            27,
+            29,
+            29,
+            27,
+            30,
+            30,
+            27,
+            29,
+            25,
+            28,
+            25,
+            30,
+            28
+          ]
+        }
+      }
+    },
+    "validation": {
+      "requests": 12,
+      "transitions": 372,
+      "readout_matches": 372,
+      "copy_hidden_matches": 0,
+      "repeat_anchor_matches": 0,
+      "projected_actual_next_hidden_matches": 175,
+      "arms": {
+        "hidden": {
+          "replayed_rounds_proposed_accepted": [
+            308,
+            298,
+            64
+          ],
+          "correct": 88,
+          "per_request": [
+            4,
+            13,
+            3,
+            11,
+            9,
+            4,
+            10,
+            11,
+            4,
+            11,
+            5,
+            3
+          ]
+        },
+        "anchor": {
+          "replayed_rounds_proposed_accepted": [
+            313,
+            304,
+            59
+          ],
+          "correct": 82,
+          "per_request": [
+            2,
+            13,
+            3,
+            9,
+            7,
+            4,
+            9,
+            11,
+            4,
+            10,
+            5,
+            5
+          ]
+        },
+        "joint": {
+          "replayed_rounds_proposed_accepted": [
+            296,
+            286,
+            76
+          ],
+          "correct": 109,
+          "per_request": [
+            4,
+            18,
+            3,
+            11,
+            11,
+            5,
+            12,
+            14,
+            6,
+            12,
+            7,
+            6
+          ]
+        },
+        "token_fit": {
+          "replayed_rounds_proposed_accepted": [
+            292,
+            283,
+            80
+          ],
+          "correct": 120,
+          "per_request": [
+            4,
+            19,
+            4,
+            10,
+            16,
+            6,
+            14,
+            16,
+            6,
+            12,
+            8,
+            5
+          ]
+        }
+      }
+    },
+    "evolution-panel": {
+      "requests": 16,
+      "transitions": 491,
+      "readout_matches": 491,
+      "copy_hidden_matches": 1,
+      "repeat_anchor_matches": 1,
+      "projected_actual_next_hidden_matches": 182,
+      "arms": {
+        "hidden": {
+          "replayed_rounds_proposed_accepted": [
+            427,
+            415,
+            64
+          ],
+          "correct": 85,
+          "per_request": [
+            5,
+            9,
+            1,
+            6,
+            2,
+            10,
+            3,
+            4,
+            7,
+            6,
+            5,
+            8,
+            5,
+            9,
+            0,
+            5
+          ]
+        },
+        "anchor": {
+          "replayed_rounds_proposed_accepted": [
+            438,
+            426,
+            53
+          ],
+          "correct": 71,
+          "per_request": [
+            3,
+            9,
+            2,
+            4,
+            0,
+            8,
+            3,
+            3,
+            8,
+            5,
+            5,
+            5,
+            1,
+            7,
+            4,
+            4
+          ]
+        },
+        "joint": {
+          "replayed_rounds_proposed_accepted": [
+            418,
+            406,
+            73
+          ],
+          "correct": 98,
+          "per_request": [
+            6,
+            13,
+            4,
+            5,
+            2,
+            9,
+            3,
+            5,
+            8,
+            7,
+            6,
+            8,
+            4,
+            10,
+            2,
+            6
+          ]
+        },
+        "token_fit": {
+          "replayed_rounds_proposed_accepted": [
+            416,
+            404,
+            75
+          ],
+          "correct": 107,
+          "per_request": [
+            5,
+            15,
+            2,
+            7,
+            4,
+            10,
+            3,
+            5,
+            9,
+            8,
+            6,
+            7,
+            6,
+            11,
+            3,
+            6
+          ]
+        }
+      }
+    },
+    "ranked-head-holdout": {
+      "requests": 36,
+      "transitions": 1095,
+      "readout_matches": 1095,
+      "copy_hidden_matches": 3,
+      "repeat_anchor_matches": 3,
+      "projected_actual_next_hidden_matches": 471,
+      "arms": {
+        "hidden": {
+          "replayed_rounds_proposed_accepted": [
+            950,
+            923,
+            145
+          ],
+          "correct": 210,
+          "per_request": [
+            10,
+            9,
+            2,
+            9,
+            5,
+            5,
+            6,
+            10,
+            2,
+            11,
+            6,
+            4,
+            7,
+            8,
+            2,
+            8,
+            6,
+            0,
+            9,
+            9,
+            0,
+            8,
+            12,
+            0,
+            12,
+            2,
+            0,
+            9,
+            5,
+            0,
+            9,
+            7,
+            1,
+            12,
+            2,
+            3
+          ]
+        },
+        "anchor": {
+          "replayed_rounds_proposed_accepted": [
+            953,
+            924,
+            142
+          ],
+          "correct": 199,
+          "per_request": [
+            9,
+            6,
+            2,
+            7,
+            7,
+            4,
+            6,
+            8,
+            2,
+            8,
+            5,
+            1,
+            4,
+            9,
+            6,
+            8,
+            9,
+            3,
+            7,
+            12,
+            0,
+            10,
+            12,
+            0,
+            10,
+            4,
+            1,
+            8,
+            4,
+            1,
+            6,
+            6,
+            0,
+            10,
+            3,
+            1
+          ]
+        },
+        "joint": {
+          "replayed_rounds_proposed_accepted": [
+            912,
+            885,
+            183
+          ],
+          "correct": 256,
+          "per_request": [
+            12,
+            10,
+            4,
+            12,
+            6,
+            6,
+            8,
+            11,
+            2,
+            11,
+            5,
+            4,
+            8,
+            8,
+            5,
+            11,
+            10,
+            4,
+            8,
+            14,
+            0,
+            10,
+            13,
+            0,
+            13,
+            6,
+            0,
+            11,
+            7,
+            1,
+            11,
+            8,
+            1,
+            10,
+            3,
+            3
+          ]
+        },
+        "token_fit": {
+          "replayed_rounds_proposed_accepted": [
+            910,
+            886,
+            185
+          ],
+          "correct": 272,
+          "per_request": [
+            15,
+            11,
+            2,
+            12,
+            9,
+            4,
+            8,
+            9,
+            1,
+            12,
+            9,
+            4,
+            7,
+            8,
+            8,
+            10,
+            11,
+            3,
+            9,
+            13,
+            0,
+            12,
+            13,
+            0,
+            14,
+            7,
+            0,
+            10,
+            9,
+            1,
+            10,
+            10,
+            1,
+            12,
+            6,
+            2
+          ]
+        }
+      }
+    }
+  },
+  "validation_data_curve": [
+    {
+      "seed": 7,
+      "prompts": [
+        10,
+        37,
+        44,
+        22,
+        20,
+        28,
+        0,
+        36,
+        6,
+        4,
+        19,
+        12
+      ],
+      "train_transitions": 372,
+      "correct": 77,
+      "validation_transitions": 372
+    },
+    {
+      "seed": 7,
+      "prompts": [
+        10,
+        37,
+        44,
+        22,
+        20,
+        28,
+        0,
+        36,
+        6,
+        4,
+        19,
+        12,
+        39,
+        40,
+        35,
+        24,
+        43,
+        9,
+        45,
+        14,
+        27,
+        3,
+        32,
+        47
+      ],
+      "train_transitions": 744,
+      "correct": 103,
+      "validation_transitions": 372
+    },
+    {
+      "seed": 17,
+      "prompts": [
+        30,
+        19,
+        46,
+        28,
+        26,
+        7,
+        37,
+        36,
+        13,
+        27,
+        25,
+        17
+      ],
+      "train_transitions": 363,
+      "correct": 104,
+      "validation_transitions": 372
+    },
+    {
+      "seed": 17,
+      "prompts": [
+        30,
+        19,
+        46,
+        28,
+        26,
+        7,
+        37,
+        36,
+        13,
+        27,
+        25,
+        17,
+        14,
+        2,
+        45,
+        16,
+        22,
+        38,
+        41,
+        6,
+        3,
+        47,
+        9,
+        32
+      ],
+      "train_transitions": 735,
+      "correct": 105,
+      "validation_transitions": 372
+    },
+    {
+      "seed": 27,
+      "prompts": [
+        46,
+        19,
+        16,
+        32,
+        18,
+        43,
+        37,
+        38,
+        33,
+        5,
+        34,
+        2
+      ],
+      "train_transitions": 372,
+      "correct": 97,
+      "validation_transitions": 372
+    },
+    {
+      "seed": 27,
+      "prompts": [
+        46,
+        19,
+        16,
+        32,
+        18,
+        43,
+        37,
+        38,
+        33,
+        5,
+        34,
+        2,
+        3,
+        31,
+        40,
+        44,
+        23,
+        29,
+        35,
+        0,
+        36,
+        7,
+        14,
+        11
+      ],
+      "train_transitions": 744,
+      "correct": 109,
+      "validation_transitions": 372
+    }
+  ],
+  "timing_binary_and_order": {
+    "engine": "cac4f157b219eae118b58e574a36267f3f78da7817a38a7dc1f6dbc01547e083",
+    "checkpoints": {
+      "fitted": "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2",
+      "feature": "c3a20657dccb25726ccff45d68a5651264c9e507dc676c085b3f20cc7eef7026"
+    },
+    "order": [
+      "direct",
+      "native",
+      "fitted",
+      "feature",
+      "feature",
+      "fitted",
+      "native",
+      "direct"
+    ]
+  },
+  "live": {
+    "panels": {
+      "evolution-panel": {
+        "direct": {
+          "aggregate_tps": 40.621682126020225,
+          "exact_direct": [
+            16,
+            16
+          ],
+          "prompts_each": 16,
+          "repeat_output_matches": 16,
+          "target_decode_forwards": [
+            491,
+            491
+          ],
+          "total_tokens": 1012,
+          "tps_by_launch": [
+            40.69113489569009,
+            40.55246604023993
+          ]
+        },
+        "feature": {
+          "accepted": [
+            73,
+            73
+          ],
+          "aggregate_tps": 37.85836973096325,
+          "exact_direct": [
+            16,
+            16
+          ],
+          "prompts_each": 16,
+          "proposed": [
+            406,
+            406
+          ],
+          "repeat_output_matches": 16,
+          "rounds": [
+            418,
+            418
+          ],
+          "target_decode_forwards": [
+            491,
+            491
+          ],
+          "total_tokens": 1012,
+          "tps_by_launch": [
+            37.916319048486095,
+            37.80059727653985
+          ],
+          "vs_direct": {
+            "gain_pct": -6.802555311432901,
+            "paired_prompt_95_pct": [
+              -6.963701369425245,
+              -6.630762718742623
+            ]
+          },
+          "vs_fitted": {
+            "gain_pct": 0.9474429473720125,
+            "paired_prompt_95_pct": [
+              0.6096932184383386,
+              1.274052651362736
+            ]
+          },
+          "vs_native": {
+            "gain_pct": 0.7451884191079339,
+            "paired_prompt_95_pct": [
+              0.40520914703972455,
+              1.0870493316330931
+            ]
+          }
+        },
+        "fitted": {
+          "accepted": [
+            227,
+            227
+          ],
+          "aggregate_tps": 37.503049731235244,
+          "exact_direct": [
+            16,
+            16
+          ],
+          "prompts_each": 16,
+          "proposed": [
+            255,
+            255
+          ],
+          "repeat_output_matches": 16,
+          "rounds": [
+            264,
+            264
+          ],
+          "target_decode_forwards": [
+            491,
+            491
+          ],
+          "total_tokens": 1012,
+          "tps_by_launch": [
+            37.61991196757407,
+            37.386911286612595
+          ],
+          "vs_direct": {
+            "gain_pct": -7.677260594748592,
+            "paired_prompt_95_pct": [
+              -7.962775436887325,
+              -7.414739310692248
+            ]
+          },
+          "vs_native": {
+            "gain_pct": -0.20035626694329123,
+            "paired_prompt_95_pct": [
+              -0.41077654719070933,
+              -0.0018303859413790478
+            ]
+          }
+        },
+        "native": {
+          "accepted": [
+            230,
+            230
+          ],
+          "aggregate_tps": 37.57834029102158,
+          "exact_direct": [
+            16,
+            16
+          ],
+          "prompts_each": 16,
+          "proposed": [
+            250,
+            250
+          ],
+          "repeat_output_matches": 16,
+          "rounds": [
+            261,
+            261
+          ],
+          "target_decode_forwards": [
+            491,
+            491
+          ],
+          "total_tokens": 1012,
+          "tps_by_launch": [
+            37.610531109142514,
+            37.546204529959134
+          ]
+        }
+      },
+      "ranked-head-holdout": {
+        "direct": {
+          "aggregate_tps": 39.86911286726624,
+          "exact_direct": [
+            36,
+            36
+          ],
+          "prompts_each": 36,
+          "repeat_output_matches": 36,
+          "target_decode_forwards": [
+            1095,
+            1095
+          ],
+          "total_tokens": 2258,
+          "tps_by_launch": [
+            39.86750429103951,
+            39.870721573304046
+          ]
+        },
+        "feature": {
+          "accepted": [
+            183,
+            183
+          ],
+          "aggregate_tps": 37.23982107502903,
+          "exact_direct": [
+            36,
+            36
+          ],
+          "prompts_each": 36,
+          "proposed": [
+            885,
+            885
+          ],
+          "repeat_output_matches": 36,
+          "rounds": [
+            912,
+            912
+          ],
+          "target_decode_forwards": [
+            1095,
+            1095
+          ],
+          "total_tokens": 2258,
+          "tps_by_launch": [
+            37.190841655614335,
+            37.28892967393995
+          ],
+          "vs_direct": {
+            "gain_pct": -6.59480887119498,
+            "paired_prompt_95_pct": [
+              -6.810836247447406,
+              -6.374883913292609
+            ]
+          },
+          "vs_fitted": {
+            "gain_pct": 1.9300717830535996,
+            "paired_prompt_95_pct": [
+              1.6662157976477106,
+              2.19573658247393
+            ]
+          },
+          "vs_native": {
+            "gain_pct": 1.7916699781328038,
+            "paired_prompt_95_pct": [
+              1.551996230245093,
+              2.0248127909321005
+            ]
+          }
+        },
+        "fitted": {
+          "accepted": [
+            477,
+            477
+          ],
+          "aggregate_tps": 36.5346756100493,
+          "exact_direct": [
+            36,
+            36
+          ],
+          "prompts_each": 36,
+          "proposed": [
+            598,
+            598
+          ],
+          "repeat_output_matches": 36,
+          "rounds": [
+            618,
+            618
+          ],
+          "target_decode_forwards": [
+            1095,
+            1095
+          ],
+          "total_tokens": 2258,
+          "tps_by_launch": [
+            36.53338545766193,
+            36.53596585356165
+          ],
+          "vs_direct": {
+            "gain_pct": -8.363459875112033,
+            "paired_prompt_95_pct": [
+              -8.591806425705283,
+              -8.126759116480768
+            ]
+          },
+          "vs_native": {
+            "gain_pct": -0.13578113161282213,
+            "paired_prompt_95_pct": [
+              -0.2853774144459176,
+              0.014668238370560941
+            ]
+          }
+        },
+        "native": {
+          "accepted": [
+            494,
+            494
+          ],
+          "aggregate_tps": 36.58435025481849,
+          "exact_direct": [
+            36,
+            36
+          ],
+          "prompts_each": 36,
+          "proposed": [
+            580,
+            580
+          ],
+          "repeat_output_matches": 36,
+          "rounds": [
+            601,
+            601
+          ],
+          "target_decode_forwards": [
+            1095,
+            1095
+          ],
+          "total_tokens": 2258,
+          "tps_by_launch": [
+            36.63787231356681,
+            36.53098434226312
+          ]
+        }
+      }
+    },
+    "plan_sha256": {
+      "evolution-panel": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61",
+      "ranked-head-holdout": "acf9e788230755b2f9461269918b5f589bf18ae556955bf363bc82fd4efdf062"
+    },
+    "raw_sha256": {
+      "0-direct.json": "3038554c5301ed7c2dd50a58fe18f552638aa2ffac615f49d21db93560195bae",
+      "1-native.json": "55c9de5949b65fdb0b087e6f845aa83138359a537afb7b61bee831d05797c549",
+      "2-fitted.json": "7b8ba587b41b7032483df8cc9744283168791666911b26317a8ea0438b19f87c",
+      "3-feature.json": "dcc961a21f907813cd33d1453ac2d22d3dcf0a812a4f16a9e3b2e2c40f7c3cd2",
+      "4-feature.json": "d97f1548fe8e6d4a94cd89b0490987f62fb61c8a2d5f363c89b272d7af05b761",
+      "5-fitted.json": "d22dcd21ab78faae9634589579f505839597a9a95c989dd05b7c40eac1d34a10",
+      "6-native.json": "cd4f77494635c8fa50fc3b2ddf2436c012be76ccd037e4be1b61ac8f07a1b756",
+      "7-direct.json": "8699ac92b87174accf6729af35e8e2f87423d1389bcf4f463f48bde2772815f7"
+    }
+  },
+  "token_fit_single_pass": {
+    "evolution-panel": {
+      "requests": 16,
+      "exact_direct": 16,
+      "rounds_proposed_accepted": [
+        416,
+        404,
+        75
+      ],
+      "replay_counts_equal_live": true,
+      "ridge_replay_counts_equal_live": true
+    },
+    "ranked-head-holdout": {
+      "requests": 36,
+      "exact_direct": 36,
+      "rounds_proposed_accepted": [
+        910,
+        886,
+        185
+      ],
+      "replay_counts_equal_live": true,
+      "ridge_replay_counts_equal_live": true
+    }
+  },
+  "token_fit_single_pass_sha256": "3c3b956a764a4bc45655f43b1d3caed3ff6f94f45e10458489d5b41d17eec65d"
+}

@@ -1,4 +1,4 @@
-"""Run a balanced direct/native/pruned/fitted MLX comparison on two frozen panels."""
+"""Run a balanced native drafter comparison with canonical singleton verification."""
 
 import argparse
 import json
@@ -9,6 +9,16 @@ import numpy as np
 from compact_mtp import HERE, PARENT, digest, requests, serving_env, validate_target
 
 ORDER = ("direct", "native", "pruned", "fitted", "fitted", "pruned", "native", "direct")
+FEATURE_ORDER = (
+    "direct",
+    "native",
+    "fitted",
+    "feature",
+    "feature",
+    "fitted",
+    "native",
+    "direct",
+)
 PANELS = {
     "evolution-panel": "48bab85e2faae3a8b8358b2acd5aa34f51d1fc20dbc4cc803daa6040bb560e61",
     "ranked-head-holdout": "acf9e788230755b2f9461269918b5f589bf18ae556955bf363bc82fd4efdf062",
@@ -54,8 +64,11 @@ def validate_row(row, arm):
 def run(args):
     order = cases()
     validate_target(args.target)
+    lanes = FEATURE_ORDER if args.feature_student else ORDER
     checkpoints = {}
     for arm in ("pruned", "fitted"):
+        if arm not in lanes:
+            continue
         root = args.students / arm
         meta = json.loads((root / "compact-mtp.json").read_bytes())
         if (
@@ -65,22 +78,31 @@ def run(args):
         ):
             raise ValueError(f"wrong {arm} checkpoint")
         checkpoints[arm] = meta["sha256"]
+    if args.feature_student:
+        meta = json.loads((args.feature_student / "student.json").read_bytes())
+        actual = digest(args.feature_student / "joint.safetensors")
+        if meta["weights"]["joint"] != actual:
+            raise ValueError("wrong feature student checkpoint")
+        checkpoints["feature"] = actual
     if len(set(checkpoints.values())) != 2:
-        raise ValueError("expected distinct treatment and pruning control")
+        raise ValueError("expected two distinct student checkpoints")
     args.output.mkdir()
     (args.output / "provenance.json").write_text(
         json.dumps(
-            {"engine": digest(args.engine), "checkpoints": checkpoints}, indent=2
+            {"engine": digest(args.engine), "checkpoints": checkpoints, "order": lanes},
+            indent=2,
         )
         + "\n"
     )
-    for i, arm in enumerate(ORDER):
+    for i, arm in enumerate(lanes):
         route = [arm]
         if arm == "native":
             route = ["mtp"]
         if arm in ("pruned", "fitted"):
             route = ["compact", args.students / arm]
-        selected = order if i < 4 else list(reversed(order))
+        if arm == "feature":
+            route = ["feature", args.feature_student]
+        selected = order if i < len(lanes) // 2 else list(reversed(order))
         warm = dict(order[0]["request"], max_new_tokens=4)
         proc = subprocess.run(
             [args.engine, args.target, *route],
@@ -106,19 +128,27 @@ def run(args):
 def summarize(directory):
     expected = cases()
     keys = [(r["panel"], r["domain"], r["id"]) for r in expected]
-    by_arm = {arm: [] for arm in ORDER}
+    manifest = directory / "provenance.json"
+    lanes = (
+        tuple(json.loads(manifest.read_bytes()).get("order", ORDER))
+        if manifest.exists()
+        else ORDER
+    )
+    if lanes not in (ORDER, FEATURE_ORDER):
+        raise ValueError("unknown launch order")
+    by_arm = {arm: [] for arm in lanes}
     hashes = {}
-    for i, arm in enumerate(ORDER):
+    for i, arm in enumerate(lanes):
         path = directory / f"{i}-{arm}.json"
         hashes[path.name] = digest(path)
         rows = json.loads(path.read_text())
         if [(r["panel"], r["domain"], r["id"]) for r in rows] != (
-            keys if i < 4 else keys[::-1]
+            keys if i < len(lanes) // 2 else keys[::-1]
         ):
             raise ValueError("serving identities do not match the launch order")
         for row in rows:
             validate_row(row, arm)
-        by_arm[arm].append(rows if i < 4 else rows[::-1])
+        by_arm[arm].append(rows if i < len(lanes) // 2 else rows[::-1])
     result = {}
     for name in PANELS:
         indices = [i for i, k in enumerate(keys) if k[0] == name]
@@ -162,12 +192,27 @@ def summarize(directory):
                         for k in ("rounds", "proposed", "accepted")
                     }
                 )
-        for arm in ("pruned", "fitted"):
-            for reference in (
-                ("native", "direct", "pruned")
-                if arm == "fitted"
-                else ("native", "direct")
-            ):
+            # verify_one runs the target on the verified primary every round,
+            # then on the accepted draft when there is one. Excludes prompt prefill.
+            metrics[arm]["target_decode_forwards"] = [
+                sum(
+                    min(len(r["token_ids"]), 31)
+                    if arm == "direct"
+                    else r["mtp"]["rounds"] + r["mtp"]["accepted"]
+                    for r in rep
+                )
+                for rep in rows
+            ]
+        for arm, refs in (
+            ("pruned", ("native", "direct")),
+            ("fitted", ("native", "direct", "pruned")),
+            ("feature", ("native", "direct", "fitted")),
+        ):
+            if arm not in metrics:
+                continue
+            for reference in refs:
+                if reference not in metrics:
+                    continue
                 diff = 100 * (boot_rates[arm] / boot_rates[reference] - 1)
                 metrics[arm]["vs_" + reference] = {
                     "gain_pct": 100
@@ -188,6 +233,11 @@ if __name__ == "__main__":
     p = subs.add_parser("run")
     for name in ("engine", "target", "students", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument(
+        "--feature-student",
+        type=Path,
+        help="replace the pruning control with a separately trained feature student",
+    )
     subs.add_parser("summarize").add_argument("directory", type=Path)
     args = parser.parse_args()
     if args.command == "run":

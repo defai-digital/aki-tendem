@@ -1,6 +1,6 @@
 # Qwen4-35B independent drafter experiments
 
-The first independent baseline uses Qwen's native MTP module and the deployed quantized target. It can run from the target pack alone on the benchmark CUDA and MLX paths. Neither runtime loads a DFlash2 checkpoint for this route. The first compact student has been fitted and evaluated on MLX. The independently initialized feature-conditioned student is a separate planned experiment. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920) · [Recorded measurements](native-mtp-results.json)
+The first independent baseline uses Qwen's native MTP module and the deployed quantized target. It can run from the target pack alone on the benchmark CUDA and MLX paths. Neither runtime loads a DFlash2 checkpoint for this route. The first compact student has been fitted and evaluated on MLX. A second MLX prototype trains its own feature-conditioned projections from direct target trajectories. It shares the target embedding and output head and loads no dedicated MTP or DFlash2 weights. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920) · [Recorded measurements](native-mtp-results.json)
 
 ## What actually loaded
 
@@ -81,9 +81,64 @@ For each route we located its first disagreement on each changed request, then r
 
 From the CUDA benchmark directory run `stable/native_prefix.py --target "$TARGET" --plan "$PLAN" --output ./native64`, then the same command with `--initial ./native64 --output ./prefix`. Set `PLAN` to the pinned 16-request Evolution panel. This uses the stable CUDA target setup from the parent benchmark. The separate `stable/native_mtp.py` timing runner accepts direct and MTP alone, or adds the public and W4A16+FP8 controls when all three comparison artifacts are supplied.
 
+## Independent feature-conditioned student
+
+This single-proposal student consumes the final mixer state that produced the verified anchor and the target embedding of that anchor. It independently learns two projections and a bias from direct trajectories on the MXFP4 pack. Their 788,480 BF16 parameters occupy 1,577,192 bytes on disk. The benchmark expands the student matrices to FP32 for inference and shares the target's full vocabulary head. Per-request generation uses the existing canonical singleton verifier. Only the target commits tokens.
+
+Each supervision pair spans consecutive positions in one request. For a prefix ending before anchor `a`, the inputs are the already-computed mixer state and the embedding of `a`. Processing `a` in the direct target supplies the *next* mixer state and reference token for training. Request boundaries and early EOS are checked against the captured direct output. The fit sees 1,479 transitions from 48 prompts. The 12 validation prompts and both live panels have disjoint prompt token sequences from training.
+
+The regression objective uses a rank-128 basis of normalized training target states and ridge regression to predict coordinates in that basis. The token objective starts from the identical fitted student and updates only the encoder, using the correct next token and hard negatives mined on training requests. All evaluations use the full vocabulary. The projected actual next state uses privileged future information and measures how well the fitted basis preserves the target's next-token decision. It cannot be used to propose a token during serving.
+
+| M2 Ultra, two launches per arm | Evolution (16 prompts) | Holdout (36 prompts) | Accepted / proposed per pass, combined |
+| --- | ---: | ---: | ---: |
+| Direct | 40.62 tokens/s | 39.87 tokens/s | — |
+| Full Qwen MTP | 37.58 tokens/s | 36.58 tokens/s | 724 / 830 |
+| Half-width fitted MTP | 37.50 tokens/s | 36.53 tokens/s | 704 / 853 |
+| Independent feature student, regression | 37.86 tokens/s | 37.24 tokens/s | 256 / 1,291 |
+
+The regression student matched all 1,635 directly emitted tokens in both passes. It ran 0.75% and 1.79% faster than full native MTP on Evolution and the holdout respectively. Its throughput relative to direct fell by 6.80% on Evolution (paired prompt 95% interval −6.96% to −6.63%) and 6.59% on the holdout (−6.81% to −6.37%). The comparator runs used the same MXFP4 pack, prompt order reversal, 32-token cap and warmup as the compact study.
+
+**On this verifier, matching more proposals cannot by itself eliminate a target forward.** The canonical singleton path advances the target on the anchor in every round and again on the accepted proposal. Full native MTP used 862 rounds plus 724 accepted proposals. The independent regression student used 1,330 plus 256. Both sum to the same 1,586 singleton target forwards after prefill as direct decoding. This is a property of this measured MLX execution schedule. The project's separate width-four experiment recovered greedy agreement on six prompts, but even deducting the entire measured rejection replay time left it slower than singleton verification. The next runtime experiment needs to reduce the initial multi-row target forward cost as well. [Verification measurements](window-replay-cost-results.json)
+
+| Correct next token on frozen direct prefixes | Training (1,479) | Validation (372) | Evolution (491) | Holdout (1,095) |
+| --- | ---: | ---: | ---: | ---: |
+| Repeat the verified anchor | 2 | 0 | 1 | 3 |
+| Last verified state only | 781 | 88 | 85 | 210 |
+| Anchor embedding only | 580 | 82 | 71 | 199 |
+| Both inputs, regression | 845 | 109 | 98 | 256 |
+| Both inputs, token objective | 1,352 | 120 | 107 | 272 |
+| Actual next hidden projected into the learned basis | 942 | 175 | 182 | 471 |
+
+Replaying the full head on actual next hidden states reproduced every reference token in all four splits. The projected next state preserves only 37.1% and 43.0% of the two serving panels' token decisions. Using the available prefix features introduces a further gap. This identifies two losses in the pipeline. The projected result is one reconstruction using future state and does not bound every possible score vector in that subspace.
+
+With fixed validation prompts, the regression student got 77–104 of 372 transitions correct on three 12-prompt training subsets, 103–109 on their nested 24-prompt subsets and 109 using all 48 training prompts. Switching to the token objective at 48 prompts raised validation accuracy to 120/372. The range at each size reflects three sampled subsets of one small dataset. The measurements support testing broader trajectories and a token-aware output basis before scaling this regression recipe unchanged. No M5, CUDA, long-context, sampled decoding or task-quality qualification was performed for this student. [Per-prompt results and model hashes](feature-student-results.json)
+
+In a separate untimed-for-comparison serving pass, the token-trained export reproduced all 52 direct outputs. Live acceptance moved from 256/1,291 (19.83%) to 260/1,290 (20.16%). Rounds fell from 1,330 to 1,326. Replaying singleton scheduling on offline proposals reproduced each panel’s live round, proposal and acceptance totals for both students. The token-trained checkpoint has no paired serving speed result.
+
+### Reproduce the feature-conditioned student
+
+Start from the native MLX benchmark and build the calibration and serving runners separately. Use absolute paths for the variables. `COMPACT` points to the compact study's exported `students` directory and is used only for the comparison arm. The feature capture and fitting commands require the target and the benchmark binary.
+
+```sh
+mkdir -p "$WORK"
+git -C "$ENGINE" apply "$BENCH/direct-feature-capture.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_native_panel)
+cp "$BIN" "$WORK/direct-feature-capture"
+python "$BENCH/direct_features.py" --engine "$WORK/direct-feature-capture" --target "$TARGET" --output "$WORK/rows"
+git -C "$ENGINE" apply -R "$BENCH/direct-feature-capture.patch"
+python "$BENCH/feature_student.py" --rows "$WORK/rows" --target "$TARGET" --output "$WORK/student"
+cp "$BENCH/feature_student_probe.rs" "$ENGINE/crates/ax-engine-mlx/src/"
+git -C "$ENGINE" apply "$BENCH/feature-student.patch"
+(cd "$ENGINE" && cargo build --locked --release -p ax-engine-mlx --bin qwen4_native_panel)
+python "$BENCH/compact_mtp_bench.py" run --engine "$BIN" --target "$TARGET" --students "$COMPACT" --feature-student "$WORK/student" --output "$WORK/bench"
+python "$BENCH/compact_mtp_bench.py" summarize "$WORK/bench"
+jq -s '[.[].cases[].request | .max_new_tokens=32]' "$BENCH/evolution-panel.json" "$BENCH/ranked-head-holdout.json" > "$WORK/requests.json"
+"$BIN" "$TARGET" feature-token "$WORK/student" < "$WORK/requests.json" > "$WORK/token-fit.jsonl"
+```
+
 ## Two student prototypes
 
 1. **Compact MTP.** Freeze the deployment target and use native MTP as teacher. The first single-proposal student establishes a runnable half-width control. Measure the bytes and latency of feature fusion, expert layers and the shared readout independently. Compare teacher-forced and student-induced prefixes with matched training and teacher-generation budgets. Re-evaluate the actual history after every mismatch before assigning a teacher target. Use direct greedy agreement, accepted prefixes, request latency and peak memory to decide whether to test two and four steps.
-2. **Feature-conditioned student.** Start with independent weights, the last verified token embedding and features the target already exposes at that prefix. Begin with the final target features. Compare an additional intermediate layer only after measuring the cost of exporting it. Keep the readout, teacher, data split and GPU-hour budget matched to the compact MTP study. Evaluate short chains before tree verification. Multi-level feature fusion, recurrent drafting and multi-step training have prior art. Attribute any AX contribution to an ablation on the deployed quantized target. [EAGLE-3](https://arxiv.org/abs/2503.01840) · [Apple ReDrafter](https://machinelearning.apple.com/research/recurrent-drafter)
+2. **Feature-conditioned student.** The first prototype uses independent projections, the verified anchor embedding and the final target mixer state. Compare an additional intermediate layer only after measuring the cost of exporting it. Keep the readout, teacher, data split and GPU-hour budget matched to the compact MTP study. Evaluate short chains before tree verification. Multi-level feature fusion, recurrent drafting and multi-step training have prior art. Attribute any AX contribution to an ablation on the deployed quantized target. [EAGLE-3](https://arxiv.org/abs/2503.01840) · [Apple ReDrafter](https://machinelearning.apple.com/research/recurrent-drafter)
 
 Select checkpoints using committed tokens divided by total elapsed time. Track data generation, training and hyperparameter search separately. Hold out problem families, translations and tool workflows. Log teacher probability outside any shortlist. For deployment, compare direct, public DFlash2, opt-in Tendem and the independent student on the same target. Keep the existing per-platform quality, speed, long-context, concurrency and fallback gates. [Qualification protocol](evolution-protocol.md)
