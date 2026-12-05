@@ -1,0 +1,114 @@
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -476,3 +476,68 @@
+         crate::pair_probe::matched(&self.trunk, request, mode, audit)
+     }
+ }
++
++/// Request-local copy proposals with singleton target steps on abstention.
++pub struct TargetCopyProbe {
++    target: Qwen4ExpWeights,
++    mask: u8,
++}
++
++impl TargetCopyProbe {
++    pub fn open(root: &Path, mask: u8) -> Result<Self, String> {
++        let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
++        let mut target = load_probe_trunk(root, &artifacts, true, true)?;
++        target.pair_mode = Some(PairMode::Conditional12);
++        Ok(Self { target, mask })
++    }
++
++    pub fn generate(&self, request: &Qwen4MoeRequest) -> Result<(Vec<u32>, NativeMtpStats), String> {
++        request.validate()?;
++        if !request.media.is_empty() {
++            return Err("prefix copy probe accepts text only".into());
++        }
++        let end = [248044, 248046];
++        let mut output = qwen4_exp::forward_with_rows(&self.target, &request.token_ids,
++            &Qwen4ExpState::new(&self.target, 0), 0, ProjectionBatchPolicy::Shared, LogitRows::Last)?;
++        let logits = astype(&output.logits, MlxDtype::Float32, None);
++        try_eval(&[&logits])?;
++        let mut anchor = greedy_id(logits.data_f32())?;
++        let mut history = request.token_ids.clone();
++        let mut ids = Vec::new();
++        let mut stats = NativeMtpStats { copied: Some(0), ..Default::default() };
++        while !end.contains(&anchor) {
++            ids.push(anchor);
++            history.push(anchor);
++            let remaining = request.max_new_tokens - ids.len();
++            if remaining == 0 { break; }
++            let started = std::time::Instant::now();
++            let draft = if remaining > 1 && self.mask != 0 {
++                crate::feature_student_probe::prefix_copy(&history, self.mask)
++            } else { None };
++            stats.draft_us += started.elapsed().as_micros() as u64;
++            let verify = std::time::Instant::now();
++            let step = crate::model::qwen4_exp_mtp::verify_one(&self.target, &output.state, 0,
++                anchor, draft.unwrap_or(0), if draft.is_some() { remaining } else { 1 }, &end)?;
++            let verify_us = verify.elapsed().as_micros() as u64;
++            stats.verify_us += verify_us;
++            if draft.is_some() {
++                if step.accepted { stats.accepted_verify_us += verify_us; }
++                else { stats.rejected_verify_us += verify_us; }
++            }
++            stats.rejection_us += u64::from(step.rejection_wall_us);
++            stats.rounds += 1;
++            if let Some(token) = draft {
++                stats.proposed += 1;
++                if step.accepted {
++                    ids.push(token);
++                    history.push(token);
++                    stats.accepted += 1;
++                }
++            }
++            anchor = step.next_primary;
++            output = step.after_draft.unwrap_or(step.after_primary);
++        }
++        stats.copied = Some(stats.proposed);
++        Ok((ids,stats))
++    }
++}
+--- a/crates/ax-engine-mlx/src/feature_student_probe.rs
++++ b/crates/ax-engine-mlx/src/feature_student_probe.rs
+@@ -211,7 +211,7 @@
+
+ /// Choose the successor of the most recent matching suffix. All successors are
+ /// already present in this request. One bit per (width, unanimous successors).
+-fn prefix_copy(history: &[u32], mask: u8) -> Option<u32> {
++pub(crate) fn prefix_copy(history: &[u32], mask: u8) -> Option<u32> {
+     for width in (1..=4.min(history.len())).rev() {
+         let suffix = &history[history.len() - width..];
+         let mut matches = history.windows(width + 1).rev()
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -9,6 +9,7 @@
+ enum Session {
+     Direct(Qwen4MoeSession),
+     Mtp(NativeMtpProbe),
++    TargetCopy(ax_engine_mlx::native_mtp_probe::TargetCopyProbe),
+     Feature(ax_engine_mlx::feature_student_probe::FeatureStudent),
+ }
+
+@@ -25,6 +26,10 @@
+             }
+             Session::Feature(model)
+         }
++        [target, mode, mask] if mode == "target-copy" => Session::TargetCopy(
++            ax_engine_mlx::native_mtp_probe::TargetCopyProbe::open(Path::new(target),
++                mask.to_str().ok_or("invalid mask")?.parse::<u8>().map_err(|_| "invalid mask")?)?
++        ),
+         [target, mode] if mode == "direct" => {
+             Session::Direct(Qwen4MoeSession::open(Path::new(target), false)?)
+         }
+@@ -104,6 +109,10 @@
+                 let ids = target.generate(&request)?;
+                 (ids, started.elapsed().as_nanos(), None)
+             }
++            Session::TargetCopy(model) => {
++                let (ids, stats) = model.generate(&request)?;
++                (ids, started.elapsed().as_nanos(), Some(stats))
++            }
+             Session::Feature(model) => {
+                 let (ids, stats) = model.generate(&request)?;
+                 (ids, started.elapsed().as_nanos(), Some(stats))

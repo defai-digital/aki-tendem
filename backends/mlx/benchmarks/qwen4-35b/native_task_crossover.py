@@ -110,7 +110,10 @@ def measure_tasks(
     candidate,
     panel_digest,
     output,
+    *,
+    additional_native=(),
 ):
+    native_routes = (Q4, candidate, *additional_native)
     validate_comparators(args["public"][1], args["tendem"][1])
     arms = {arm: [] for arm in args}
     perm = list(range(len(cases)))
@@ -119,7 +122,7 @@ def measure_tasks(
     write(output / "plan.json", cases)
     for index, arm in enumerate((*args, *reversed(args))):
         order = perm if index < len(args) else perm[::-1]
-        native = arm in (Q4, candidate)
+        native = arm in native_routes
         binary = compatible_engine if arm in ("tendem", "public") else engine
         warm, *rows = invoke(
             binary,
@@ -158,12 +161,8 @@ def measure_tasks(
     metrics = aggregate(
         cases,
         arms,
-        [
-            (arm, ref)
-            for arm in (Q4, candidate)
-            for ref in ("direct", "public", "tendem")
-        ]
-        + [(candidate, Q4)],
+        [(arm, ref) for arm in native_routes for ref in ("direct", "public", "tendem")]
+        + [(arm, Q4) for arm in (candidate, *additional_native)],
     )
     grades = {
         arm: [

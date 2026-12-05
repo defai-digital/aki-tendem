@@ -1,0 +1,132 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -9,11 +9,22 @@
+ enum Session {
+     Direct(Qwen4MoeSession),
+     Mtp(NativeMtpProbe),
++    Feature(ax_engine_mlx::feature_student_probe::FeatureStudent),
+ }
+
+ fn main() -> Result<(), String> {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+     let mut session = match args.as_slice() {
++        [target, mode, bundle, policy] if mode == "feature-prefix" => {
++            let mut model = ax_engine_mlx::feature_student_probe::FeatureStudent::open_pair(
++                Path::new(target), Path::new(bundle), PairMode::parse("conditional12")?,
++            )?;
++            if policy != "off" {
++                model.set_copy_mask(policy.to_str().ok_or("invalid copy mask")?
++                    .parse::<u8>().map_err(|_| "invalid copy mask")?);
++            }
++            Session::Feature(model)
++        }
+         [target, mode] if mode == "direct" => {
+             Session::Direct(Qwen4MoeSession::open(Path::new(target), false)?)
+         }
+@@ -93,6 +104,10 @@
+                 let ids = target.generate(&request)?;
+                 (ids, started.elapsed().as_nanos(), None)
+             }
++            Session::Feature(model) => {
++                let (ids, stats) = model.generate(&request)?;
++                (ids, started.elapsed().as_nanos(), Some(stats))
++            }
+             Session::Mtp(model) => {
+                 let (ids, stats) = model.generate(&request)?;
+                 (ids, started.elapsed().as_nanos(), Some(stats))
+--- a/crates/ax-engine-mlx/src/feature_student_probe.rs
++++ b/crates/ax-engine-mlx/src/feature_student_probe.rs
+@@ -17,6 +17,7 @@
+ use std::{path::Path, time::Instant};
+
+ pub struct FeatureStudent {
++    copy_mask: Option<u8>,
+     target: Qwen4ExpWeights,
+     encoder: MlxArray,
+     decoder: MlxArray,
+@@ -100,11 +101,16 @@
+         }
+         target.pair_mode = pair;
+         Ok(Self {
++            copy_mask: None,
+             target,
+             encoder,
+             decoder,
+             bias,
+         })
++    }
++
++    pub fn set_copy_mask(&mut self, mask: u8) {
++        self.copy_mask = Some(mask);
+     }
+
+     fn propose(&self, hidden: &MlxArray, anchor: u32) -> Result<u32, String> {
+@@ -153,10 +159,13 @@
+         let row = astype(&output.logits, MlxDtype::Float32, None);
+         try_eval(&[&row]).map_err(|e| e.to_string())?;
+         let mut anchor = greedy_id(row.data_f32())?;
++        let mut history = self.copy_mask.map(|_| req.token_ids.clone());
+         let mut ids = Vec::new();
+         let mut stats = NativeMtpStats::default();
++        stats.copied = self.copy_mask.map(|_| 0);
+         while !end.contains(&anchor) {
+             ids.push(anchor);
++            if let Some(h) = history.as_mut() { h.push(anchor); }
+             let remaining = req.max_new_tokens - ids.len();
+             if remaining == 0 {
+                 break;
+@@ -164,7 +173,13 @@
+             let mut draft = 0;
+             if remaining > 1 {
+                 let t = Instant::now();
+-                draft = self.propose(&output.hidden, anchor)?;
++                draft = match history.as_ref().and_then(|h| prefix_copy(h, self.copy_mask?)) {
++                    Some(id) => {
++                        *stats.copied.get_or_insert(0) += 1;
++                        id
++                    }
++                    None => self.propose(&output.hidden, anchor)?,
++                };
+                 stats.draft_us += t.elapsed().as_micros() as u64;
+                 stats.proposed += 1;
+             }
+@@ -184,6 +199,7 @@
+             stats.rounds += 1;
+             if step.accepted {
+                 ids.push(draft);
++                if let Some(h) = history.as_mut() { h.push(draft); }
+                 stats.accepted += 1;
+             }
+             anchor = step.next_primary;
+@@ -192,3 +208,20 @@
+         Ok((ids, stats))
+     }
+ }
++
++/// Choose the successor of the most recent matching suffix. All successors are
++/// already present in this request. One bit per (width, unanimous successors).
++fn prefix_copy(history: &[u32], mask: u8) -> Option<u32> {
++    for width in (1..=4.min(history.len())).rev() {
++        let suffix = &history[history.len() - width..];
++        let mut matches = history.windows(width + 1).rev()
++            .filter(|row| &row[..width] == suffix)
++            .map(|row| row[width]);
++        if let Some(candidate) = matches.next() {
++            let unanimous = matches.all(|id| id == candidate);
++            let bin = 2 * (width - 1) + usize::from(unanimous);
++            return (mask & (1 << bin) != 0).then_some(candidate);
++        }
++    }
++    None
++}
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -24,6 +24,8 @@
+
+ #[derive(Default, serde::Serialize)]
+ pub struct NativeMtpStats {
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub copied: Option<usize>,
+     pub rounds: usize,
+     pub proposed: usize,
+     pub accepted: usize,
