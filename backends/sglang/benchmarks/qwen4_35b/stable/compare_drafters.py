@@ -62,12 +62,16 @@ def main():
     p.add_argument(
         "--fp8-head", action="store_true", help="FP8 nomination in the Tendem lane"
     )
+    p.add_argument("--fp8-rank", type=int, choices=(256, 512), default=512)
+    p.add_argument("--fp8-nominees", type=int, choices=(512, 1024), default=1024)
     p.add_argument("--plans", type=Path, nargs=2, required=True)
     p.add_argument("--port", type=int, default=31465)
     p.add_argument("--stable-target", action="store_true")
     args = p.parse_args()
     if not (args.quantized or args.fp8_head):
         p.error("select --quantized, --fp8-head, or both")
+    if not args.fp8_head and (args.fp8_rank, args.fp8_nominees) != (512, 1024):
+        p.error("custom FP8 rank and nomination width require --fp8-head")
     panel.validate_artifacts(args)
     if args.quantized:
         check_quantized_artifacts(args.quantized)

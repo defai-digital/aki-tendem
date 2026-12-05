@@ -65,10 +65,13 @@ class RankedReadout:
         if mode == "fp8":
             from fp8_ranked import FP8Ranked
 
+            rank = int(os.environ.get("AX_TENDEM_CUDA_FP8_RANK", "512"))
             count = int(os.environ.get("AX_TENDEM_CUDA_FP8_NOMINEES", "1024"))
-            readout = FP8Ranked(ranked, 512, nominees=count)
+            readout = FP8Ranked(ranked, rank, nominees=count)
             print(
-                f"TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512 nominees={count}", flush=True
+                f"TENDEM_FP8_RANKED_HEAD_ACTIVE rank={readout.basis.shape[1]} "
+                f"nominees={readout.nominees}",
+                flush=True,
             )
             return readout
         if mode != "bf16":

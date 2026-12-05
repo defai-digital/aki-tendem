@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import sys
 from functools import partial
 from pathlib import Path
@@ -21,11 +20,7 @@ ORDER = (512, 1024, 1024, 512)
 
 def measure_width(base, cases, control, log, *, rep, width):
     check_draft_load(log, lane="ranked", quantized=True)
-    recorded = re.findall(
-        r"TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512 nominees=(\d+)\b", log.read_text()
-    )
-    if set(recorded) != {str(width)}:
-        raise ValueError("nomination width was not confirmed by the captured graph")
+    panel.check_fp8_readout(log.read_text(), (512, width))
     return [
         dict(row, arm=str(width)) for row in measure(base, cases, control, log, rep)
     ]
@@ -72,6 +67,7 @@ def main():
     for rep, width in enumerate(ORDER):
         launch = argparse.Namespace(**vars(args))
         launch.parent = args.quantized
+        launch.fp8_rank = 512
         launch.fp8_nominees = width
         panel.run(
             launch,

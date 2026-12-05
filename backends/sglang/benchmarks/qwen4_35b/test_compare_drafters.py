@@ -198,6 +198,43 @@ class TestDirectControl(unittest.TestCase):
 
 
 class NomineeWidthTests(unittest.TestCase):
+    def test_standalone_fp8_request_cannot_use_a_control_or_paired_graph(self):
+        for lane, shortlist in (
+            ("stock", None),
+            ("direct", None),
+            ("ranked", "paired"),
+        ):
+            with (
+                self.subTest(lane=lane),
+                self.assertRaisesRegex(ValueError, "single ranked"),
+            ):
+                runner.panel.run(
+                    runner.argparse.Namespace(paired_shortlist=shortlist),
+                    lane,
+                    [],
+                    fp8_nomination=True,
+                )
+
+    def test_readout_marker_excludes_mixed_ranks_and_control_leaks(self):
+        check = runner.panel.check_fp8_readout
+        marker = "TENDEM_FP8_RANKED_HEAD_ACTIVE"
+        actual = f"Capturing batches: {marker} rank=256 nominees=1024"
+        check(actual, (256, 1024))
+        check("", None)
+        for text, expected in (
+            (actual, None),
+            (actual + f"\n{marker} rank=512 nominees=1024", (256, 1024)),
+            (actual, (512, 1024)),
+            (actual, (256, 512)),
+            (actual + ".0", (256, 1024)),
+            (marker, None),
+        ):
+            with (
+                self.subTest(text=text, expected=expected),
+                self.assertRaises(ValueError),
+            ):
+                check(text, expected)
+
     def test_width_marker_is_exact_and_matches_only_one_width(self):
         from stable import compare_nominees as experiment
 

@@ -131,8 +131,28 @@ def runtime(args):
     }
 
 
+def check_fp8_readout(log_text, expected):
+    marker = "TENDEM_FP8_RANKED_HEAD_ACTIVE"
+    records = [
+        line.partition(marker)[2].strip()
+        for line in log_text.splitlines()
+        if marker in line
+    ]
+    if expected is None:
+        if records:
+            raise ValueError("unexpected standalone FP8 readout activation")
+        return
+    rank, nominees = expected
+    if set(records) != {f"rank={rank} nominees={nominees}"}:
+        raise ValueError(
+            "standalone FP8 readout rank and nomination width did not match"
+        )
+
+
 def run(args, label, cases, *, measurement=None, fp8_nomination=False):
     lane = label.split("-")[0]
+    if fp8_nomination and (lane != "ranked" or args.paired_shortlist):
+        raise ValueError("standalone FP8 nomination requires a single ranked readout")
     base = f"http://127.0.0.1:{args.port}"
     cmd = [
         sys.executable,
@@ -165,7 +185,25 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
         "bf16",
         "--skip-tokenizer-init",
     ]
-    if lane != "direct":
+    if lane == "mtp":
+        steps = args.mtp_steps
+        if steps not in (1, 2, 4):
+            raise ValueError("native MTP expects a chain of 1, 2 or 4 proposals")
+        cmd.extend(
+            [
+                "--speculative-algorithm",
+                "NEXTN",
+                "--speculative-num-steps",
+                str(steps),
+                "--speculative-eagle-topk",
+                "1",
+                "--speculative-num-draft-tokens",
+                str(steps + 1),
+                "--speculative-draft-model-quantization",
+                "unquant",
+            ]
+        )
+    elif lane != "direct":
         cmd.extend(
             [
                 "--speculative-algorithm",
@@ -189,6 +227,7 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
         "AX_TENDEM_CUDA_BASIS",
         "AX_TENDEM_CUDA_NOMINATION",
         "AX_TENDEM_CUDA_FP8_NOMINEES",
+        "AX_TENDEM_CUDA_FP8_RANK",
         "AX_TENDEM_GRAPH_CONTROL",
         "AX_TENDEM_COMPACT_PATH",
     ):
@@ -198,13 +237,16 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
     env["PYTHONPATH"] = os.pathsep.join(
         [str(Path(__file__).resolve().parent), *filter(None, inherited)]
     )
+    expected_fp8 = None
     if lane == "ranked":
         env["AX_TENDEM_CUDA_BASIS"] = str(args.basis.resolve())
         if fp8_nomination:
             env["AX_TENDEM_CUDA_NOMINATION"] = "fp8"
-            env["AX_TENDEM_CUDA_FP8_NOMINEES"] = str(
-                getattr(args, "fp8_nominees", 1024)
-            )
+            rank = getattr(args, "fp8_rank", 512)
+            nominees = getattr(args, "fp8_nominees", 1024)
+            expected_fp8 = (rank, nominees)
+            env["AX_TENDEM_CUDA_FP8_RANK"] = str(rank)
+            env["AX_TENDEM_CUDA_FP8_NOMINEES"] = str(nominees)
     if args.paired_shortlist and lane == "ranked":
         control = args.output / "graph-control.byte"
         control.write_bytes(bytes([0, 255]))
@@ -272,8 +314,10 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
                 raise RuntimeError(f"{label} did not log the FP4 Marlin expert scheme")
             if lane == "ranked" and "TENDEM_RANKED_HEAD_ACTIVE" not in text:
                 raise RuntimeError("ranked readout was never attached")
-            if fp8_nomination != ("TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512" in text):
-                raise RuntimeError("unexpected standalone FP8 readout activation")
+            check_fp8_readout(text, expected_fp8)
+            if expected_fp8:
+                for row in results:
+                    row["fp8_rank"], row["fp8_nominees"] = expected_fp8
             (args.output / f"{label}.json").write_text(json.dumps(results) + "\n")
         finally:
             stop(proc)
@@ -286,20 +330,28 @@ def validate_artifacts(args):
             args.parent / "config.json",
             "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
         ),
-        (
-            args.target / "axquant_cuda_manifest.json",
-            "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
-        ),
         (args.parent / "model.safetensors", PARENT),
-        (args.target / "model.safetensors.index.json", TARGET_INDEX),
     ):
         if digest(path) != expected:
             raise ValueError(f"unexpected artifact {path}")
-    manifest = json.loads((args.target / "axquant_cuda_manifest.json").read_text())
+    return validate_target(args.target)
+
+
+def validate_target(target):
+    for path, expected in (
+        (
+            target / "axquant_cuda_manifest.json",
+            "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
+        ),
+        (target / "model.safetensors.index.json", TARGET_INDEX),
+    ):
+        if digest(path) != expected:
+            raise ValueError(f"unexpected artifact {path}")
+    manifest = json.loads((target / "axquant_cuda_manifest.json").read_text())
     shards = 0
     for entry in manifest["files"]:
         if entry["path"].endswith(".safetensors"):
-            if digest(args.target / entry["path"]) != entry["sha256"]:
+            if digest(target / entry["path"]) != entry["sha256"]:
                 raise ValueError(f"target shard differs from manifest: {entry['path']}")
             shards += 1
     return shards

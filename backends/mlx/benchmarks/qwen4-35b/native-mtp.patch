@@ -1,0 +1,35 @@
+--- a/crates/ax-engine-mlx/src/lib.rs
++++ b/crates/ax-engine-mlx/src/lib.rs
+@@ -32,6 +32,7 @@
+ pub mod qwen4_exp_ngram;
+ pub mod qwen4_exp_qsa;
+ pub mod qwen4_moe;
++pub mod native_mtp_probe;
+ #[cfg(any(test, feature = "qwen-replay-diagnostics"))]
+ #[doc(hidden)]
+ #[path = "qwen_mtp_logit_probe_tests.rs"]
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
+@@ -302,7 +302,7 @@
+     spec.role == NativeTensorRole::NgramEmbedding || spec.name.contains("ngram_embedding")
+ }
+
+-fn load_with_schedule_admission(
++pub(crate) fn load_with_schedule_admission(
+     root: &Path,
+     manifest: &NativeModelManifest,
+     mode: crate::expert_stream::StreamExpertsMode,
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -474,9 +474,9 @@
+     manifest: &NativeModelManifest,
+     trunk: &Qwen4ExpWeights,
+ ) -> Result<Qwen4ExpMtpWeights, WeightLoadError> {
+-    if manifest.model_family != "qwen4_exp" {
++    if !matches!(manifest.model_family.as_str(), "qwen4_exp" | "qwen4_moe") {
+         return Err(invalid(format!(
+-            "requires model_family qwen4_exp, got {:?}",
++            "requires a validated qwen4_exp or qwen4_moe target, got {:?}",
+             manifest.model_family
+         )));
+     }
