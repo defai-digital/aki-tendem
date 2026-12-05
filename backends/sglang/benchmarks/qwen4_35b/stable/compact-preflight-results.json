@@ -1,0 +1,310 @@
+{
+  "checked_target_shards": 33,
+  "target_config_sha256": "9b78c14fe391660dab33c324891194df44dbeec22506d0d0358ec1d57458bd38",
+  "target_index_sha256": "63968d98280650ad301730b766d7b188eb6ae55100a58df08ddffc1187c9996e",
+  "compact_files": {
+    "config.json": "dbd5cc7df5a5b1c158c11607c47f1d611dcdb8c7d4a33f077f0596a2c649f5b6",
+    "model.safetensors": "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2",
+    "compact-mtp.json": "d33d8fed7d03ce877abc2afb2e78c0faeea4b8686d7067dfd044739cf25e7ebc",
+    "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "NOTICE": "ca2aabc6071acf94802d1febc9280f658423e537c829de2c39231894a8f71e81"
+  },
+  "mtp_shapes": {
+    "mtp.fc_embedding.weight": {
+      "full": [
+        2048,
+        2048
+      ],
+      "compact": [
+        2048,
+        2048
+      ]
+    },
+    "mtp.fc_hidden.weight": {
+      "full": [
+        2048,
+        2048
+      ],
+      "compact": [
+        2048,
+        2048
+      ]
+    },
+    "mtp.hyper_connection_mixer.hc_norm.weight": {
+      "full": [
+        8192
+      ],
+      "compact": [
+        8192
+      ]
+    },
+    "mtp.hyper_connection_mixer.input_mix_weight_down.weight": {
+      "full": [
+        256,
+        8192
+      ],
+      "compact": [
+        256,
+        8192
+      ]
+    },
+    "mtp.hyper_connection_mixer.input_mix_weight_up.weight": {
+      "full": [
+        8192,
+        256
+      ],
+      "compact": [
+        8192,
+        256
+      ]
+    },
+    "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight": {
+      "full": [
+        4,
+        8192
+      ],
+      "compact": [
+        4,
+        8192
+      ]
+    },
+    "mtp.layers.0.attn_hyper_connection.hc_norm.weight": {
+      "full": [
+        8192
+      ],
+      "compact": [
+        8192
+      ]
+    },
+    "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight": {
+      "full": [
+        256,
+        8192
+      ],
+      "compact": [
+        256,
+        8192
+      ]
+    },
+    "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight": {
+      "full": [
+        8192,
+        256
+      ],
+      "compact": [
+        8192,
+        256
+      ]
+    },
+    "mtp.layers.0.mlp.experts.down_proj": {
+      "full": [
+        256,
+        2048,
+        512
+      ],
+      "compact": [
+        256,
+        2048,
+        256
+      ]
+    },
+    "mtp.layers.0.mlp.experts.gate_up_proj": {
+      "full": [
+        256,
+        1024,
+        2048
+      ],
+      "compact": [
+        256,
+        512,
+        2048
+      ]
+    },
+    "mtp.layers.0.mlp.gate.weight": {
+      "full": [
+        256,
+        2048
+      ],
+      "compact": [
+        256,
+        2048
+      ]
+    },
+    "mtp.layers.0.mlp.shared_expert.down_proj.weight": {
+      "full": [
+        2048,
+        512
+      ],
+      "compact": [
+        2048,
+        512
+      ]
+    },
+    "mtp.layers.0.mlp.shared_expert.gate_proj.weight": {
+      "full": [
+        512,
+        2048
+      ],
+      "compact": [
+        512,
+        2048
+      ]
+    },
+    "mtp.layers.0.mlp.shared_expert.up_proj.weight": {
+      "full": [
+        512,
+        2048
+      ],
+      "compact": [
+        512,
+        2048
+      ]
+    },
+    "mtp.layers.0.mlp.shared_expert_gate.weight": {
+      "full": [
+        1,
+        2048
+      ],
+      "compact": [
+        1,
+        2048
+      ]
+    },
+    "mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight": {
+      "full": [
+        4,
+        8192
+      ],
+      "compact": [
+        4,
+        8192
+      ]
+    },
+    "mtp.layers.0.mlp_hyper_connection.hc_norm.weight": {
+      "full": [
+        8192
+      ],
+      "compact": [
+        8192
+      ]
+    },
+    "mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight": {
+      "full": [
+        256,
+        8192
+      ],
+      "compact": [
+        256,
+        8192
+      ]
+    },
+    "mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight": {
+      "full": [
+        8192,
+        256
+      ],
+      "compact": [
+        8192,
+        256
+      ]
+    },
+    "mtp.layers.0.self_attn.indexer.index_qk_proj.weight": {
+      "full": [
+        640,
+        2048
+      ],
+      "compact": [
+        640,
+        2048
+      ]
+    },
+    "mtp.layers.0.self_attn.indexer.k_layernorm.weight": {
+      "full": [
+        128
+      ],
+      "compact": [
+        128
+      ]
+    },
+    "mtp.layers.0.self_attn.indexer.q_layernorm.weight": {
+      "full": [
+        128
+      ],
+      "compact": [
+        128
+      ]
+    },
+    "mtp.layers.0.self_attn.k_norm.weight": {
+      "full": [
+        256
+      ],
+      "compact": [
+        256
+      ]
+    },
+    "mtp.layers.0.self_attn.k_proj.weight": {
+      "full": [
+        512,
+        2048
+      ],
+      "compact": [
+        512,
+        2048
+      ]
+    },
+    "mtp.layers.0.self_attn.o_proj.weight": {
+      "full": [
+        2048,
+        4096
+      ],
+      "compact": [
+        2048,
+        4096
+      ]
+    },
+    "mtp.layers.0.self_attn.q_norm.weight": {
+      "full": [
+        256
+      ],
+      "compact": [
+        256
+      ]
+    },
+    "mtp.layers.0.self_attn.q_proj.weight": {
+      "full": [
+        8192,
+        2048
+      ],
+      "compact": [
+        8192,
+        2048
+      ]
+    },
+    "mtp.layers.0.self_attn.v_proj.weight": {
+      "full": [
+        512,
+        2048
+      ],
+      "compact": [
+        512,
+        2048
+      ]
+    },
+    "mtp.pre_fc_norm_embedding.weight": {
+      "full": [
+        2048
+      ],
+      "compact": [
+        2048
+      ]
+    },
+    "mtp.pre_fc_norm_hidden.weight": {
+      "full": [
+        8192
+      ],
+      "compact": [
+        8192
+      ]
+    }
+  }
+}

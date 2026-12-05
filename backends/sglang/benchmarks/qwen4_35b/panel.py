@@ -149,7 +149,9 @@ def check_fp8_readout(log_text, expected):
         )
 
 
-def run(args, label, cases, *, measurement=None, fp8_nomination=False):
+def run(
+    args, label, cases, *, measurement=None, fp8_nomination=False, mtp_checkpoint=None
+):
     lane = label.split("-")[0]
     if fp8_nomination and (lane != "ranked" or args.paired_shortlist):
         raise ValueError("standalone FP8 nomination requires a single ranked readout")
@@ -203,6 +205,8 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
                 "unquant",
             ]
         )
+        if mtp_checkpoint is not None:
+            cmd.extend(["--speculative-draft-model-path", str(mtp_checkpoint)])
     elif lane != "direct":
         cmd.extend(
             [
@@ -323,7 +327,7 @@ def run(args, label, cases, *, measurement=None, fp8_nomination=False):
             stop(proc)
 
 
-def validate_artifacts(args):
+def validate_artifacts(args, *, published_target=False):
     for path, expected in (
         (args.basis, BASIS),
         (
@@ -334,20 +338,28 @@ def validate_artifacts(args):
     ):
         if digest(path) != expected:
             raise ValueError(f"unexpected artifact {path}")
-    return validate_target(args.target)
+    return validate_target(args.target, published_target=published_target)
 
 
-def validate_target(target):
-    for path, expected in (
-        (
-            target / "axquant_cuda_manifest.json",
-            "d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835",
-        ),
-        (target / "model.safetensors.index.json", TARGET_INDEX),
-    ):
-        if digest(path) != expected:
-            raise ValueError(f"unexpected artifact {path}")
+def validate_target(target, *, published_target=False):
+    manifests = {"d04f2c4b385a945d3455576a9145f07f0400c33f74d8e42bf7ca6fb538206835"}
+    if published_target:
+        # These public revisions differ only in the manifest's README entry.
+        manifests.update(
+            {
+                "ce9df4fede373ecaa2b63fa0075d807af84bde9bc5703c97f500eeeb4951693a",
+                "6f80c70e6c32f0714acfc843d36dbdc29589293a0b50efd046873d63f4f71b34",
+            }
+        )
+    if digest(target / "axquant_cuda_manifest.json") not in manifests:
+        raise ValueError("unexpected CUDA target manifest")
+    if digest(target / "model.safetensors.index.json") != TARGET_INDEX:
+        raise ValueError("unexpected CUDA target weight index")
     manifest = json.loads((target / "axquant_cuda_manifest.json").read_text())
+    if published_target:
+        configs = [f["sha256"] for f in manifest["files"] if f["path"] == "config.json"]
+        if configs != [digest(target / "config.json")]:
+            raise ValueError("unexpected CUDA target config")
     shards = 0
     for entry in manifest["files"]:
         if entry["path"].endswith(".safetensors"):
