@@ -1,0 +1,1020 @@
+{
+  "panel_sha256": "032dffb747dca8a10228075987291da5e074606d8d837b95e64b8f0865ab52ee",
+  "engine": "9db7ca8c6be6167b9ff259d304748046a2e78126ef3ecabea0e5db6a767065d8",
+  "compatible_engine": "8d35eac14cc30035363fe03488eb03109cfbc151f4b10499e560e7517db40232",
+  "metrics": {
+    "prompts": 5,
+    "direct_stream_sha256": "e0b189b91049c66403054aaddc3a48f0a84c4036c27fc7d0ec57728d839e4cca",
+    "arms": {
+      "direct": {
+        "tokens_per_second": 48.1953664426739,
+        "tps_by_launch": [
+          47.79387143566677,
+          48.60366415732302
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1631.9696875,
+          2110.2074103
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ]
+      },
+      "public": {
+        "tokens_per_second": 44.40652371399009,
+        "tps_by_launch": [
+          44.45669598954814,
+          44.35646455612972
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1781.2464585,
+          2290.5145413
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            334,
+            334
+          ],
+          "compared": [
+            360,
+            360
+          ],
+          "rounds": [
+            62,
+            62
+          ]
+        }
+      },
+      "feature-copy": {
+        "tokens_per_second": 51.632805785488564,
+        "tps_by_launch": [
+          51.696774580032546,
+          51.56899510330576
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1513.4682285,
+          1990.7860002999998
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            172,
+            172
+          ],
+          "accepted_verify_us": [
+            0,
+            0
+          ],
+          "copied": [
+            191,
+            191
+          ],
+          "draft_us": [
+            64231,
+            64329
+          ],
+          "proposed": [
+            223,
+            223
+          ],
+          "rejected_verify_us": [
+            0,
+            0
+          ],
+          "rejection_us": [
+            0,
+            0
+          ],
+          "rounds": [
+            223,
+            223
+          ],
+          "verify_us": [
+            6430511,
+            6446352
+          ]
+        }
+      },
+      "original512-affine4": {
+        "tokens_per_second": 51.847048078706244,
+        "tps_by_launch": [
+          51.56683880831949,
+          52.130319247912176
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1502.757292,
+          2003.5932685999999
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            194,
+            194
+          ],
+          "accepted_verify_us": [
+            5821320,
+            5788425
+          ],
+          "draft_us": [
+            497832,
+            459211
+          ],
+          "proposed": [
+            201,
+            201
+          ],
+          "rejected_verify_us": [
+            176632,
+            172201
+          ],
+          "rejection_us": [
+            0,
+            0
+          ],
+          "rounds": [
+            201,
+            201
+          ],
+          "verify_us": [
+            5997952,
+            5960626
+          ]
+        }
+      },
+      "tendem": {
+        "tokens_per_second": 45.275941026586175,
+        "tps_by_launch": [
+          45.25653293156519,
+          45.295365774926914
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1743.3767705,
+          2242.2262269
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            334,
+            334
+          ],
+          "compared": [
+            360,
+            360
+          ],
+          "rounds": [
+            62,
+            62
+          ]
+        }
+      },
+      "copy-only": {
+        "tokens_per_second": 53.299877199221676,
+        "tps_by_launch": [
+          53.549838564426906,
+          53.05223854466507
+        ],
+        "tokens_by_launch": [
+          395,
+          395
+        ],
+        "p50_p95_request_ms": [
+          1451.107729,
+          1919.3000715
+        ],
+        "exact_direct": [
+          5,
+          5
+        ],
+        "at_cap": [
+          0,
+          0
+        ],
+        "counts_by_launch": {
+          "accepted": [
+            169,
+            169
+          ],
+          "accepted_verify_us": [
+            5053707,
+            5111085
+          ],
+          "copied": [
+            191,
+            191
+          ],
+          "draft_us": [
+            91,
+            93
+          ],
+          "proposed": [
+            191,
+            191
+          ],
+          "rejected_verify_us": [
+            543549,
+            547601
+          ],
+          "rejection_us": [
+            0,
+            0
+          ],
+          "rounds": [
+            226,
+            226
+          ],
+          "verify_us": [
+            6234002,
+            6297427
+          ]
+        }
+      }
+    },
+    "comparisons": {
+      "original512-affine4_vs_direct": {
+        "pct": 7.576831354474378,
+        "paired_95_pct": [
+          6.237126747205424,
+          8.945503116698683
+        ]
+      },
+      "original512-affine4_vs_public": {
+        "pct": 16.755475868001902,
+        "paired_95_pct": [
+          15.227122189688401,
+          18.521051261703626
+        ]
+      },
+      "original512-affine4_vs_tendem": {
+        "pct": 14.513463228210966,
+        "paired_95_pct": [
+          13.018746474469944,
+          16.23202296824864
+        ]
+      },
+      "copy-only_vs_direct": {
+        "pct": 10.59128943986627,
+        "paired_95_pct": [
+          9.117261040212954,
+          11.928922173657908
+        ]
+      },
+      "copy-only_vs_public": {
+        "pct": 20.027132820644034,
+        "paired_95_pct": [
+          18.763716457850155,
+          21.504338628139188
+        ]
+      },
+      "copy-only_vs_tendem": {
+        "pct": 17.72229575068096,
+        "paired_95_pct": [
+          16.621549469244524,
+          18.973348037833304
+        ]
+      },
+      "feature-copy_vs_direct": {
+        "pct": 7.1323025355628955,
+        "paired_95_pct": [
+          5.239623098672119,
+          9.534855251130804
+        ]
+      },
+      "feature-copy_vs_public": {
+        "pct": 16.273019068191253,
+        "paired_95_pct": [
+          14.591131123549307,
+          18.12763099674566
+        ]
+      },
+      "feature-copy_vs_tendem": {
+        "pct": 14.040270869620631,
+        "paired_95_pct": [
+          12.470534386022102,
+          15.85478105408107
+        ]
+      },
+      "copy-only_vs_original512-affine4": {
+        "pct": 2.802144334832657,
+        "paired_95_pct": [
+          1.5155436966438174,
+          3.690721478104342
+        ]
+      },
+      "feature-copy_vs_original512-affine4": {
+        "pct": -0.4132198479119831,
+        "paired_95_pct": [
+          -1.8955448488563786,
+          0.8716380556707426
+        ]
+      }
+    }
+  },
+  "grades": {
+    "direct": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ],
+    "public": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ],
+    "feature-copy": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ],
+    "original512-affine4": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ],
+    "tendem": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ],
+    "copy-only": [
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    ]
+  },
+  "raw_sha256": {
+    "0-direct.json": "747c050754c3731c93adb026b8b18e4f84eb45698b95ec15ee5bcf2cc0ec71f1",
+    "1-public.json": "c608459637d012436eab83ec253071c9fdaabac7c213677b57f0bd3ad9d7c94e",
+    "10-public.json": "dcc02c4cb743b88d432eba8d490ee9ff0ddb529532cb9304f38d2d58f3b82669",
+    "11-direct.json": "65442dd9c69a8a2585c08ceaa0894fbb19a697fa020b691e5fc2bfd6655a8e58",
+    "2-feature-copy.json": "b07d4a611d80dd5ad24f636fcdc14bf882fb95145c1f033eac2cd40f6dbbed95",
+    "3-original512-affine4.json": "26b1b4ae7981a4b47cec3b10526d1a5178e9388690b34e54543991ffe1ddf1f2",
+    "4-tendem.json": "4fb5362e3f294e10569a3f321a44f421bc1e9e5d46168408e4087cbac39cf47b",
+    "5-copy-only.json": "9871a7198f58582084fbcc92050ce820350de422fdc298d99d64ddcc167aa744",
+    "6-copy-only.json": "9cbc9bf2646cac210b45fc41eb6c358f214ccf64c9af5eef53a46384ebdca517",
+    "7-tendem.json": "e05cbb19fe4ed565185ed8efee2eab7e723a05b5785d8519d4d1615cac236a17",
+    "8-original512-affine4.json": "e4090af36ce0156a4c8a8c7dead8a9901777d6beb6d45bda875ccc6bb60efaa3",
+    "9-feature-copy.json": "516239b0954db40d347ce317fab7388746f8496d48700feee37be9f5b53acdba",
+    "plan.json": "b0429360a13f78dce4a4aef8cb1316a68301dc70f1373a097ae915d1dc01d91c"
+  },
+  "longer_context_replays": {
+    "target-live": [
+      {
+        "panel": "fresh",
+        "id": "py-zip",
+        "recent": {
+          "rounds": 8,
+          "proposed": 3,
+          "accepted": 1
+        },
+        "longer": {
+          "rounds": 8,
+          "proposed": 3,
+          "accepted": 1
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "py-order",
+        "recent": {
+          "rounds": 7,
+          "proposed": 3,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 7,
+          "proposed": 3,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "py-copy",
+        "recent": {
+          "rounds": 20,
+          "proposed": 10,
+          "accepted": 5
+        },
+        "longer": {
+          "rounds": 20,
+          "proposed": 10,
+          "accepted": 5
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "py-chunks",
+        "recent": {
+          "rounds": 8,
+          "proposed": 1,
+          "accepted": 1
+        },
+        "longer": {
+          "rounds": 8,
+          "proposed": 1,
+          "accepted": 1
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "choose-printer",
+        "recent": {
+          "rounds": 14,
+          "proposed": 4,
+          "accepted": 1
+        },
+        "longer": {
+          "rounds": 14,
+          "proposed": 4,
+          "accepted": 1
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "calendar-page",
+        "recent": {
+          "rounds": 12,
+          "proposed": 4,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 12,
+          "proposed": 4,
+          "accepted": 2
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "stock-order",
+        "recent": {
+          "rounds": 10,
+          "proposed": 1,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 10,
+          "proposed": 1,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "book-return",
+        "recent": {
+          "rounds": 6,
+          "proposed": 2,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 6,
+          "proposed": 2,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "zh-meeting",
+        "recent": {
+          "rounds": 14,
+          "proposed": 7,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 14,
+          "proposed": 7,
+          "accepted": 2
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "fr-train",
+        "recent": {
+          "rounds": 14,
+          "proposed": 6,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 14,
+          "proposed": 6,
+          "accepted": 2
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "ja-parcel",
+        "recent": {
+          "rounds": 5,
+          "proposed": 2,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 5,
+          "proposed": 2,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "fresh",
+        "id": "es-lunch",
+        "recent": {
+          "rounds": 15,
+          "proposed": 1,
+          "accepted": 1
+        },
+        "longer": {
+          "rounds": 15,
+          "proposed": 1,
+          "accepted": 1
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "code-12",
+        "recent": {
+          "rounds": 31,
+          "proposed": 21,
+          "accepted": 17
+        },
+        "longer": {
+          "rounds": 31,
+          "proposed": 21,
+          "accepted": 17
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "tools-12",
+        "recent": {
+          "rounds": 35,
+          "proposed": 24,
+          "accepted": 18
+        },
+        "longer": {
+          "rounds": 35,
+          "proposed": 24,
+          "accepted": 18
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "zh-12",
+        "recent": {
+          "rounds": 27,
+          "proposed": 19,
+          "accepted": 16
+        },
+        "longer": {
+          "rounds": 27,
+          "proposed": 19,
+          "accepted": 16
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "code-32",
+        "recent": {
+          "rounds": 32,
+          "proposed": 21,
+          "accepted": 16
+        },
+        "longer": {
+          "rounds": 32,
+          "proposed": 21,
+          "accepted": 16
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "tools-32",
+        "recent": {
+          "rounds": 36,
+          "proposed": 24,
+          "accepted": 17
+        },
+        "longer": {
+          "rounds": 36,
+          "proposed": 24,
+          "accepted": 17
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "zh-32",
+        "recent": {
+          "rounds": 31,
+          "proposed": 18,
+          "accepted": 12
+        },
+        "longer": {
+          "rounds": 31,
+          "proposed": 18,
+          "accepted": 12
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "code-56",
+        "recent": {
+          "rounds": 33,
+          "proposed": 22,
+          "accepted": 15
+        },
+        "longer": {
+          "rounds": 33,
+          "proposed": 22,
+          "accepted": 15
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "tools-56",
+        "recent": {
+          "rounds": 37,
+          "proposed": 24,
+          "accepted": 16
+        },
+        "longer": {
+          "rounds": 37,
+          "proposed": 24,
+          "accepted": 16
+        }
+      },
+      {
+        "panel": "six-records",
+        "id": "zh-56",
+        "recent": {
+          "rounds": 32,
+          "proposed": 17,
+          "accepted": 11
+        },
+        "longer": {
+          "rounds": 32,
+          "proposed": 17,
+          "accepted": 11
+        }
+      }
+    ],
+    "workflows": [
+      {
+        "panel": "edit",
+        "id": "ci-edit",
+        "recent": {
+          "rounds": 18,
+          "proposed": 17,
+          "accepted": 15
+        },
+        "longer": {
+          "rounds": 18,
+          "proposed": 17,
+          "accepted": 15
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "ci-derive",
+        "recent": {
+          "rounds": 18,
+          "proposed": 5,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 18,
+          "proposed": 5,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "edit",
+        "id": "manifest-edit",
+        "recent": {
+          "rounds": 19,
+          "proposed": 17,
+          "accepted": 15
+        },
+        "longer": {
+          "rounds": 19,
+          "proposed": 17,
+          "accepted": 15
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "range-derive",
+        "recent": {
+          "rounds": 18,
+          "proposed": 4,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 18,
+          "proposed": 4,
+          "accepted": 2
+        }
+      },
+      {
+        "panel": "edit",
+        "id": "parcel-edit",
+        "recent": {
+          "rounds": 23,
+          "proposed": 19,
+          "accepted": 17
+        },
+        "longer": {
+          "rounds": 23,
+          "proposed": 19,
+          "accepted": 17
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "stock-derive",
+        "recent": {
+          "rounds": 15,
+          "proposed": 5,
+          "accepted": 0
+        },
+        "longer": {
+          "rounds": 15,
+          "proposed": 5,
+          "accepted": 0
+        }
+      },
+      {
+        "panel": "edit",
+        "id": "queue-edit",
+        "recent": {
+          "rounds": 22,
+          "proposed": 18,
+          "accepted": 16
+        },
+        "longer": {
+          "rounds": 22,
+          "proposed": 18,
+          "accepted": 16
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "slot-derive",
+        "recent": {
+          "rounds": 16,
+          "proposed": 7,
+          "accepted": 4
+        },
+        "longer": {
+          "rounds": 16,
+          "proposed": 7,
+          "accepted": 4
+        }
+      },
+      {
+        "panel": "edit",
+        "id": "handoff-edit",
+        "recent": {
+          "rounds": 19,
+          "proposed": 18,
+          "accepted": 16
+        },
+        "longer": {
+          "rounds": 19,
+          "proposed": 18,
+          "accepted": 16
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "shift-derive",
+        "recent": {
+          "rounds": 11,
+          "proposed": 5,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 11,
+          "proposed": 5,
+          "accepted": 2
+        }
+      },
+      {
+        "panel": "edit",
+        "id": "route-edit",
+        "recent": {
+          "rounds": 14,
+          "proposed": 13,
+          "accepted": 12
+        },
+        "longer": {
+          "rounds": 14,
+          "proposed": 13,
+          "accepted": 12
+        }
+      },
+      {
+        "panel": "derive",
+        "id": "train-derive",
+        "recent": {
+          "rounds": 15,
+          "proposed": 6,
+          "accepted": 2
+        },
+        "longer": {
+          "rounds": 15,
+          "proposed": 6,
+          "accepted": 2
+        }
+      }
+    ],
+    "repository-edits": [
+      {
+        "panel": "repository-edits",
+        "id": "aggregate",
+        "recent": {
+          "rounds": 45,
+          "proposed": 38,
+          "accepted": 36
+        },
+        "longer": {
+          "rounds": 45,
+          "proposed": 38,
+          "accepted": 36
+        }
+      },
+      {
+        "panel": "repository-edits",
+        "id": "validate_bundle",
+        "recent": {
+          "rounds": 61,
+          "proposed": 49,
+          "accepted": 43
+        },
+        "longer": {
+          "rounds": 61,
+          "proposed": 49,
+          "accepted": 43
+        }
+      },
+      {
+        "panel": "repository-edits",
+        "id": "requests",
+        "recent": {
+          "rounds": 39,
+          "proposed": 31,
+          "accepted": 25
+        },
+        "longer": {
+          "rounds": 39,
+          "proposed": 31,
+          "accepted": 25
+        }
+      },
+      {
+        "panel": "repository-edits",
+        "id": "measure_width",
+        "recent": {
+          "rounds": 44,
+          "proposed": 42,
+          "accepted": 37
+        },
+        "longer": {
+          "rounds": 42,
+          "proposed": 40,
+          "accepted": 39
+        }
+      },
+      {
+        "panel": "repository-edits",
+        "id": "select_rank",
+        "recent": {
+          "rounds": 37,
+          "proposed": 31,
+          "accepted": 28
+        },
+        "longer": {
+          "rounds": 36,
+          "proposed": 30,
+          "accepted": 29
+        }
+      }
+    ]
+  },
+  "archive_sha256": "bc34fa8d9ecb1baf5f26c52c2cc9164531a3facb0c3366a4d986ce0a9d941873"
+}

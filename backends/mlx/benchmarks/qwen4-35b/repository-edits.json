@@ -1,0 +1,42 @@
+[
+  {
+    "id": "aggregate",
+    "commit": "98a5229f289c126a85968a79603a24cfa39e014f",
+    "path": "backends/mlx/benchmarks/qwen4-35b/compact_pair.py",
+    "instruction": "Accept an optional keyword-only direct_ids parameter defaulting to None. Pass it by keyword to panel_metrics, preserving the existing stratification.",
+    "before": "def aggregate(cases, arms, comparisons=None):\n    # Resample within both panel and domain to preserve the measured request mix.\n    strata = [dict(c, domain=(c[\"panel\"] + \"/\" + c[\"domain\"])) for c in cases]\n    return panel_metrics(strata, arms, None, None, comparisons)",
+    "expected": "def aggregate(cases, arms, comparisons=None, *, direct_ids=None):\n    # Resample within both panel and domain to preserve the measured request mix.\n    strata = [dict(c, domain=(c[\"panel\"] + \"/\" + c[\"domain\"])) for c in cases]\n    return panel_metrics(strata, arms, None, None, comparisons, direct_ids=direct_ids)"
+  },
+  {
+    "id": "validate_bundle",
+    "commit": "19d8b00a05f53ac763b4928634697a1381b5c241",
+    "path": "backends/sglang/benchmarks/qwen4_35b/stable/compact_mtp_bundle.py",
+    "instruction": "Support channels, defaulting to 256. Obtain the mapping with expected_files(channels). Keep the exact directory-contents check and call check_digest(directory / filename, expected) for each file.",
+    "before": "def validate_bundle(directory):\n    if {p.name for p in directory.iterdir()} != set(FILES):\n        raise ValueError(\"unexpected compact CUDA bundle contents\")\n    for filename, expected in FILES.items():\n        with (directory / filename).open(\"rb\") as stream:\n            if hashlib.file_digest(stream, \"sha256\").hexdigest() != expected:\n                raise ValueError(f\"unexpected compact CUDA artifact {filename}\")",
+    "expected": "def validate_bundle(directory, channels=256):\n    files = expected_files(channels)\n    if {p.name for p in directory.iterdir()} != set(files):\n        raise ValueError(\"unexpected compact CUDA bundle contents\")\n    for filename, expected in files.items():\n        check_digest(directory / filename, expected)"
+  },
+  {
+    "id": "requests",
+    "commit": "bde6f19836140cecd935e9e651a13db25be19a04",
+    "path": "backends/mlx/benchmarks/qwen4-35b/compact_mtp.py",
+    "instruction": "Add a keyword-only mixed_train argument defaulting to False. Get the path and expected digest from calibration(split, mixed_train), then preserve the digest check and per-request token cap.",
+    "before": "def requests(split):\n    path = HERE / \"mlp-calibration.json\"\n    if digest(path) != PLAN:\n        raise ValueError(\"unexpected calibration plan\")\n    return [dict(r, max_new_tokens=32) for r in json.loads(path.read_bytes())[split]]",
+    "expected": "def requests(split, *, mixed_train=False):\n    path, expected = calibration(split, mixed_train)\n    if digest(path) != expected:\n        raise ValueError(\"unexpected calibration plan\")\n    return [dict(r, max_new_tokens=32) for r in json.loads(path.read_bytes())[split]]"
+  },
+  {
+    "id": "measure_width",
+    "commit": "463bb18c03962dcbd728501698f1cb2692d82c9c",
+    "path": "backends/sglang/benchmarks/qwen4_35b/stable/compare_nominees.py",
+    "instruction": "Replace the local regular expression and width check with panel.check_fp8_readout(log.read_text(), (512, width)). Preserve the other validation and per-row arm labels.",
+    "before": "def measure_width(base, cases, control, log, *, rep, width):\n    check_draft_load(log, lane=\"ranked\", quantized=True)\n    recorded = re.findall(\n        r\"TENDEM_FP8_RANKED_HEAD_ACTIVE rank=512 nominees=(\\d+)\\b\", log.read_text()\n    )\n    if set(recorded) != {str(width)}:\n        raise ValueError(\"nomination width was not confirmed by the captured graph\")\n    return [\n        dict(row, arm=str(width)) for row in measure(base, cases, control, log, rep)\n    ]",
+    "expected": "def measure_width(base, cases, control, log, *, rep, width):\n    check_draft_load(log, lane=\"ranked\", quantized=True)\n    panel.check_fp8_readout(log.read_text(), (512, width))\n    return [\n        dict(row, arm=str(width)) for row in measure(base, cases, control, log, rep)\n    ]"
+  },
+  {
+    "id": "select_rank",
+    "commit": "b02125903a38623fe1e46f1d22cf60a3d636fbb0",
+    "path": "backends/mlx/benchmarks/qwen4-35b/measure_context.py",
+    "instruction": "Allow the caller to pass ranks, defaulting to RANKS. Iterate through those ranks in the supplied order and preserve the selection threshold and fallback.",
+    "before": "def select_rank(groups):\n    return next(\n        (\n            r\n            for r in RANKS\n            if all(g[r] * 100 <= g[\"stock\"] * 102 for g in groups.values())\n        ),\n        None,\n    )",
+    "expected": "def select_rank(groups, ranks=RANKS):\n    return next(\n        (\n            r\n            for r in ranks\n            if all(g[r] * 100 <= g[\"stock\"] * 102 for g in groups.values())\n        ),\n        None,\n    )"
+  }
+]

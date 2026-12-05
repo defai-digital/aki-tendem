@@ -6,6 +6,8 @@ import random
 from collections import Counter
 from pathlib import Path
 
+from transformers import AutoTokenizer
+
 from calibrate import CONFIG
 from calibrate import PARENT as PUBLIC
 from compact_handoff import counts
@@ -18,7 +20,6 @@ from fit_ranked_head import AFFINE_CONFIG, RELEASE_ARTIFACT
 from mtp_mixed_experts import DOWN8
 from native_pair import invoke, write
 from original512_affine4 import Q4
-from transformers import AutoTokenizer
 
 PANEL = "c60d90cf9734bbd51b4ae5f8fb9f527083a56ecadbf840febbb051d999d2d264"
 
@@ -112,7 +113,10 @@ def measure_tasks(
     output,
     *,
     additional_native=(),
+    grader=grade,
 ):
+    if next(iter(args), None) != "direct":
+        raise ValueError("first crossover route must supply the direct reference")
     native_routes = (Q4, candidate, *additional_native)
     validate_comparators(args["public"][1], args["tendem"][1])
     arms = {arm: [] for arm in args}
@@ -167,7 +171,7 @@ def measure_tasks(
     grades = {
         arm: [
             [
-                grade(tokenizer.decode(r["token_ids"]), c["expected"])
+                grader(tokenizer.decode(r["token_ids"]), c["expected"])
                 for r, c in zip(rows, cases, strict=True)
             ]
             for rows in batches

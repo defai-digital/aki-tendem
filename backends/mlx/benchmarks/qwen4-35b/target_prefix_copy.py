@@ -17,12 +17,12 @@ from original512_affine4 import Q4
 from original512_prepacked import measure
 
 
-def observations(prompt, tokens):
+def observations(prompt, tokens, *, nominate=copy_candidate):
     history = list(prompt)
     steps = []
     for anchor, gold in itertools.pairwise(tokens):
         history.append(anchor)
-        token, bucket = copy_candidate(history)
+        token, bucket = nominate(history)
         steps.append((gold, token, bucket))
     return steps
 
