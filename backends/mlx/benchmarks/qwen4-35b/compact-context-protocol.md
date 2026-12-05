@@ -1,0 +1,9 @@
+# Compact MTP text context diagnostic
+
+Measure how much of the Qwen4 compact MTP speed survives when the prompt takes longer to process. The released inference command admits at most 512 total tokens and 128 generated tokens. A separate M2 Ultra benchmark build admits text requests up to 2,048 total tokens. The pinned target config declares 1,048,576 positions. All other input limits, media handling, weights, verifier and stopping rules use the released settings.
+
+The frozen nine-request panel has SHA-256 `6a9d3a6691b91447174c7ca091326cc09340ab62b6b81a152dffe4a6a3932fc4`. It has three synthetic identifier retrieval tasks per length: a code test log, tool-call results and a Traditional Chinese handoff log. The question asks for a record one third into each log. The actual input lengths are 369–379, 874–891 and 1,898–1,913 tokens. Every request has a 32-token output budget and uses natural greedy stopping. Compare the trimmed full answer with the exact requested identifier.
+
+1. Establish direct token equality between the release-equivalent build and the extended executable on all three short inputs. At one input per length, force acceptance and rejection and compare the full logits, resumed logits and cache arrays to singleton execution. Stop on a mismatch.
+2. Run direct, public DFlash2, released AX affine8 and the published compact model with the 36-layer verifier schedule. Warm each fresh process, then reverse both process and request order. Check both compact streams against direct on every request. Record output tokens, total request latency including prefill, latency per length, acceptance and answer accuracy per route.
+3. Report the nine observations as a bounded diagnostic. Their shared templates and small sample sizes cannot establish long-context serving speed, general retrieval quality or platform-wide default eligibility.
