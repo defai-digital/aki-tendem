@@ -58,3 +58,9 @@ Repeat the same audit on the existing 36 requests from `ranked-head-holdout.json
 "$SF_PY" "$BENCH/selector_switches.py" analyze --original ablation-original --extra ablation-extra \
   --replication switch-replication --target "$TARGET" --base "$BASE" --output switch-results.json
 ```
+
+## Sampling by target score gap
+
+Freeze both fits to the same 96 training requests, per-prompt weights, bounded projection, penalty 1 and width 16. For each prompt sample half the accepted decisions and half the covered misses, rounding each count up. Both arms use exactly the same accepted examples. The control draws misses uniformly without replacement. The other arm uses the same shuffled order but takes covered misses with a released proposal-to-gold score gap strictly above 1 first. Both arms have identical row counts per prompt and identical counts of accepted and missed rows. Repeat with seeds 17, 29 and 43.
+
+Evaluate on all covered rows of the earlier 36-prompt replication set and a new 24-prompt panel with six each from coding, math, chat and multilingual prompts. Cap requests at 56 tokens. For every arm report recoveries, losses, conditional loss and recoveries in the above-1 subset. Advance enriched sampling to live evaluation only if on each panel its median across the three paired seeds shows (a) more net correct choices than the sampled control, (b) positive net choices over the released selector and (c) at least one recovered above-1 miss. The seeds measure dependence on sampling a fixed training collection. They are not independent test panels.
