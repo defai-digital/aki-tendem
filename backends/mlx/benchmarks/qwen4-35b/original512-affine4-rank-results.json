@@ -1,0 +1,206 @@
+{
+  "scorer": "209c76a3e79121900fa9010a6cfdab30f42550c20f4392d529be1b061e5a339d",
+  "ranks_sha256": "1e5603163102a4fbb42d026b3f614b2723999952a7df4585e225e9cfb49640a0",
+  "counts": {
+    "both_wrong": 227,
+    "both_correct": 418,
+    "eight_only": 15,
+    "lost_in_four_top2": 15,
+    "lost_in_four_top4": 15,
+    "lost_also_missed_by_fitted": 9,
+    "four_only": 6
+  },
+  "cases": [
+    {
+      "id": "zh-Hant",
+      "counts": {
+        "both_wrong": 21,
+        "both_correct": 28,
+        "eight_only": 4,
+        "lost_in_four_top2": 4,
+        "lost_in_four_top4": 4,
+        "lost_also_missed_by_fitted": 0,
+        "four_only": 1
+      },
+      "ideal_rounds": {
+        "observed": 62,
+        "2": 60,
+        "4": 60,
+        "248320": 60
+      }
+    },
+    {
+      "id": "ja",
+      "counts": {
+        "both_wrong": 27,
+        "both_correct": 30,
+        "four_only": 2
+      },
+      "ideal_rounds": {
+        "observed": 62,
+        "2": 62,
+        "4": 62,
+        "248320": 62
+      }
+    },
+    {
+      "id": "en",
+      "counts": {
+        "both_correct": 41,
+        "both_wrong": 13
+      },
+      "ideal_rounds": {
+        "observed": 54,
+        "2": 54,
+        "4": 54,
+        "248320": 54
+      }
+    },
+    {
+      "id": "ko",
+      "counts": {
+        "both_correct": 29,
+        "both_wrong": 34,
+        "eight_only": 1,
+        "lost_in_four_top2": 1,
+        "lost_in_four_top4": 1,
+        "lost_also_missed_by_fitted": 0
+      },
+      "ideal_rounds": {
+        "observed": 66,
+        "2": 65,
+        "4": 65,
+        "248320": 65
+      }
+    },
+    {
+      "id": "fr",
+      "counts": {
+        "both_wrong": 34,
+        "both_correct": 27,
+        "eight_only": 2,
+        "lost_in_four_top2": 2,
+        "lost_in_four_top4": 2,
+        "lost_also_missed_by_fitted": 2
+      },
+      "ideal_rounds": {
+        "observed": 67,
+        "2": 65,
+        "4": 65,
+        "248320": 65
+      }
+    },
+    {
+      "id": "de",
+      "counts": {
+        "both_correct": 38,
+        "both_wrong": 13,
+        "eight_only": 2,
+        "lost_in_four_top2": 2,
+        "lost_in_four_top4": 2,
+        "lost_also_missed_by_fitted": 2
+      },
+      "ideal_rounds": {
+        "observed": 56,
+        "2": 55,
+        "4": 55,
+        "248320": 55
+      }
+    },
+    {
+      "id": "es",
+      "counts": {
+        "both_correct": 36,
+        "both_wrong": 13,
+        "eight_only": 2,
+        "lost_in_four_top2": 2,
+        "lost_in_four_top4": 2,
+        "lost_also_missed_by_fitted": 2
+      },
+      "ideal_rounds": {
+        "observed": 56,
+        "2": 54,
+        "4": 54,
+        "248320": 54
+      }
+    },
+    {
+      "id": "pt",
+      "counts": {
+        "both_wrong": 16,
+        "both_correct": 39
+      },
+      "ideal_rounds": {
+        "observed": 56,
+        "2": 56,
+        "4": 56,
+        "248320": 56
+      }
+    },
+    {
+      "id": "it",
+      "counts": {
+        "both_wrong": 23,
+        "both_correct": 29,
+        "eight_only": 4,
+        "lost_in_four_top2": 4,
+        "lost_in_four_top4": 4,
+        "lost_also_missed_by_fitted": 3,
+        "four_only": 1
+      },
+      "ideal_rounds": {
+        "observed": 64,
+        "2": 60,
+        "4": 60,
+        "248320": 60
+      }
+    },
+    {
+      "id": "ar",
+      "counts": {
+        "both_wrong": 16,
+        "both_correct": 37,
+        "four_only": 1
+      },
+      "ideal_rounds": {
+        "observed": 56,
+        "2": 56,
+        "4": 56,
+        "248320": 56
+      }
+    },
+    {
+      "id": "hi",
+      "counts": {
+        "both_correct": 44,
+        "both_wrong": 6
+      },
+      "ideal_rounds": {
+        "observed": 51,
+        "2": 51,
+        "4": 51,
+        "248320": 51
+      }
+    },
+    {
+      "id": "vi",
+      "counts": {
+        "both_correct": 40,
+        "both_wrong": 11,
+        "four_only": 1
+      },
+      "ideal_rounds": {
+        "observed": 53,
+        "2": 53,
+        "4": 53,
+        "248320": 53
+      }
+    }
+  ],
+  "ideal_rounds": {
+    "observed": 703,
+    "2": 691,
+    "4": 691,
+    "248320": 691
+  }
+}

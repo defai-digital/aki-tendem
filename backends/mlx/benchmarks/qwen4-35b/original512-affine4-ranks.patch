@@ -1,0 +1,21 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_width_attribution.rs
+@@ -23,6 +23,9 @@
+         (Some("prepacked384-affine4" | "readout-capture"), Some(path)) => {
+             NativeMtpProbe::open_prepacked_width384(Path::new(root), path)?
+         }
++        (Some("four-bit-512"), Some(path)) => {
++            NativeMtpProbe::open_original_affine4(Path::new(root), path)?
++        }
+         (Some("prepacked512-affine4"), Some(path)) => {
+             NativeMtpProbe::open_prepacked_original(Path::new(root), path)?
+         }
+@@ -36,7 +39,7 @@
+     match precision.to_str() {
+         Some("bf16") => (),
+         Some("affine4") => probe.quantize_draft_readout(4)?,
+-        Some("prepacked384-affine4" | "prepacked512-affine4" | "fitted384-affine4" | "readout-capture") if bundle.is_some() => {
++        Some("prepacked384-affine4" | "prepacked512-affine4" | "four-bit-512" | "fitted384-affine4" | "readout-capture") if bundle.is_some() => {
+             probe.quantize_draft_readout(4)?;
+         }
+         _ => return Err("unknown readout precision or missing bundle".into()),

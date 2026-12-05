@@ -54,3 +54,19 @@ Each pass emitted 1,152 identical tokens. The four-bit model needed eight more v
 The four-bit model reproduced 894 target tokens on each pass. Thirteen requests stopped before the cap. All routes produced the same answers as the previously graded direct reference (5/18 strict task successes). The new route was 3.87% faster than direct on this panel (paired 95% interval +2.36% to +5.04%). The changes relative to fitted 384 (−0.15%, −1.52% to +0.93%) and full-width affine8 (−0.54%, −1.58% to +0.30%) were within measurement uncertainty. Its peak process footprint was 0.31 GB lower than fitted 384 and 0.67 GB lower than original 512 affine8. Across both panels, this model offers lower memory use with throughput close to the eight-bit full-width model. Direct was fastest on the capped multilingual panel.
 
 [Quantized weights and inference instructions](original512-affine4-model-card.md) · [Detailed results](original512-affine4-results.json) · [Download per-request measurements](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.16/qwen4-35b-native-mtp-512-affine4-measurements.tar.gz)
+
+## Where four-bit experts lose a proposal
+
+A follow-up on the same 12 development requests scored the full vocabulary at identical target prefixes. Replaying the original and four-bit ranks reproduced each model's archived token stream and per-request counters. On 666 nonterminal positions actually attempted by both full-width models, both predicted correctly at 418 and both missed at 227. Eight-bit alone was correct at 15 and four-bit alone at six. On **all 15** of the eight-bit-only hits the four-bit model placed the target token second. The fitted 384-channel head also missed nine of those 15.
+
+A counterfactual replay preserves all four-bit hits and grants a correction only where the eight-bit model supplied the correct top-one token and the four-bit model ranked it second. Recomputing the trajectory after each correction would lower the four-bit schedule from 703 to 691 rounds. Allowing eight-bit corrections at any rank yields the same 691 rounds on this panel. Actual eight-bit serving used 695. This identifies a concrete quantization-recovery training target: preserve the eight-bit ordering on close competitors while retaining the four-bit model's existing hits. The ideal selector sees the reference answer and incurs no cost. Establish any deployable benefit on separate data with full-vocabulary decoding and end-to-end timing.
+
+Apply the precision overlay, the [packed-width scorer overlay](compact-packed-width-ranks.md), then `original512-affine4-ranks.patch` to the v0.3.14 research checkout and rebuild `qwen4_width_attribution`. Use the `serving` and `rejections` directories from the v0.3.16 measurements archive.
+
+```sh
+python "$BENCH/original512_affine4_ranks.py" --engine "$BINS/qwen4_width_attribution" \
+  --target "$TARGET" --bundle "$WORK/original512-affine4" --serving "$EVIDENCE/serving" \
+  --rejections "$EVIDENCE/rejections" --output "$WORK/four-bit-ranks"
+```
+
+[Per-request ranks and recovered rounds](original512-affine4-rank-results.json) · [Raw four-bit prefix records](https://github.com/defai-digital/ax-tendem/releases/download/v0.3.16/qwen4-35b-native-mtp-512-affine4-ranks.json.gz)
