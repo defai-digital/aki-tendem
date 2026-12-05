@@ -1,0 +1,805 @@
+{
+  "scorer_sha256": "dd73907a411df2e9b89a9058e16cb4a082e81dab1cc95dee32b2672e9ce9bdb8",
+  "weights": {
+    "384": "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80",
+    "512": "4667aa5557c984c92d032d7d4cf359d243c748959c65d1409c28f9952771aae1"
+  },
+  "ranks_sha256": {
+    "384": "776b791296bb12fc3f7b881a6908a83de34ed5d6e13699002dd1766897ef4ec9",
+    "512": "de41d60251939dd6a207f60a1e3367c1651c7f21beff15866317ca3c3c5263ff"
+  },
+  "reference": {
+    "plan.json": "9f7482bdbd02815a8d477deeba485146b6783bf28bb430444fefdcc748bb8b35",
+    "0-direct.json": "d330e21ea9d64e0e86364d3ae527f627162c181253b7c41932b116a3092696d6",
+    "1-compact-width384-prepacked.json": "48b09559fd84decccdb122cd6b6ad5a44ff214bdd57f4a9335167a903b3295d8",
+    "2-original512-prepacked.json": "7f0ee57d843bea930ab37f7bf748dea366ef010fc80daa4788d2f6e665484e0e"
+  },
+  "cases": {
+    "zh-Hant": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 95828,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 97955,
+            "512": 109119
+          },
+          "rank": {
+            "384": 87,
+            "512": 120
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 95828,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 97955,
+            "512": 109119
+          },
+          "rank": {
+            "384": 87,
+            "512": 120
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "different_wrong": 4,
+          "same_wrong": 16,
+          "only_384_correct": 2,
+          "both_correct": 33,
+          "only_512_correct": 4,
+          "shared_miss_in_either_top4": 10,
+          "shared_miss_in_either_top2": 7
+        },
+        "512": {
+          "different_wrong": 6,
+          "same_wrong": 17,
+          "only_384_correct": 1,
+          "both_correct": 32,
+          "shared_miss_in_either_top4": 12,
+          "shared_miss_in_either_top2": 7,
+          "only_512_correct": 3
+        },
+        "both_attempted": {
+          "different_wrong": 4,
+          "same_wrong": 16,
+          "only_384_correct": 1,
+          "shared_miss_in_either_top4": 10,
+          "both_correct": 29,
+          "shared_miss_in_either_top2": 7,
+          "only_512_correct": 3
+        }
+      },
+      "rounds": {
+        "384": 60,
+        "512": 60,
+        "ideal_union": 59
+      }
+    },
+    "ja": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 48543,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 148564,
+            "512": 148564
+          },
+          "rank": {
+            "384": 5,
+            "512": 4
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 48543,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 148564,
+            "512": 148564
+          },
+          "rank": {
+            "384": 5,
+            "512": 4
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "same_wrong": 21,
+          "shared_miss_in_either_top4": 14,
+          "only_512_correct": 14,
+          "shared_miss_in_either_top2": 10,
+          "both_correct": 23,
+          "different_wrong": 9,
+          "only_384_correct": 2
+        },
+        "512": {
+          "same_wrong": 18,
+          "shared_miss_in_either_top4": 11,
+          "only_512_correct": 12,
+          "both_correct": 20,
+          "different_wrong": 7,
+          "shared_miss_in_either_top2": 7,
+          "only_384_correct": 5
+        },
+        "both_attempted": {
+          "same_wrong": 17,
+          "shared_miss_in_either_top4": 10,
+          "only_512_correct": 11,
+          "both_correct": 17,
+          "different_wrong": 7,
+          "shared_miss_in_either_top2": 6,
+          "only_384_correct": 2
+        }
+      },
+      "rounds": {
+        "384": 70,
+        "512": 63,
+        "ideal_union": 60
+      }
+    },
+    "en": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 10,
+          "expected": 40619,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 27006,
+            "512": 3710
+          },
+          "rank": {
+            "384": 7,
+            "512": 6
+          }
+        },
+        "512": {
+          "anchor_offset": 10,
+          "expected": 40619,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 27006,
+            "512": 3710
+          },
+          "rank": {
+            "384": 7,
+            "512": 6
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 41,
+          "different_wrong": 1,
+          "same_wrong": 11,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 9,
+          "only_512_correct": 1
+        },
+        "512": {
+          "both_correct": 40,
+          "different_wrong": 1,
+          "same_wrong": 12,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 10,
+          "only_512_correct": 1
+        },
+        "both_attempted": {
+          "both_correct": 39,
+          "different_wrong": 1,
+          "same_wrong": 11,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 9,
+          "only_512_correct": 1
+        }
+      },
+      "rounds": {
+        "384": 54,
+        "512": 54,
+        "ideal_union": 54
+      }
+    },
+    "ko": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 10,
+          "expected": 225012,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 172829,
+            "512": 172829
+          },
+          "rank": {
+            "384": 3,
+            "512": 2
+          }
+        },
+        "512": {
+          "anchor_offset": 2,
+          "expected": 179626,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 179626,
+            "512": 173863
+          },
+          "rank": {
+            "384": 1,
+            "512": 2
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 26,
+          "only_384_correct": 4,
+          "same_wrong": 18,
+          "shared_miss_in_either_top2": 8,
+          "shared_miss_in_either_top4": 14,
+          "only_512_correct": 5,
+          "different_wrong": 11
+        },
+        "512": {
+          "both_correct": 26,
+          "only_384_correct": 4,
+          "different_wrong": 11,
+          "shared_miss_in_either_top2": 8,
+          "shared_miss_in_either_top4": 13,
+          "same_wrong": 19,
+          "only_512_correct": 4
+        },
+        "both_attempted": {
+          "both_correct": 25,
+          "only_384_correct": 4,
+          "same_wrong": 17,
+          "shared_miss_in_either_top2": 7,
+          "shared_miss_in_either_top4": 11,
+          "only_512_correct": 4,
+          "different_wrong": 9
+        }
+      },
+      "rounds": {
+        "384": 65,
+        "512": 65,
+        "ideal_union": 61
+      }
+    },
+    "fr": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 36200,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 1106,
+            "512": 1106
+          },
+          "rank": {
+            "384": 6,
+            "512": 6
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 36200,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 1106,
+            "512": 1106
+          },
+          "rank": {
+            "384": 6,
+            "512": 6
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "same_wrong": 22,
+          "both_correct": 26,
+          "different_wrong": 15,
+          "shared_miss_in_either_top4": 16,
+          "shared_miss_in_either_top2": 9,
+          "only_512_correct": 5
+        },
+        "512": {
+          "same_wrong": 19,
+          "both_correct": 26,
+          "different_wrong": 15,
+          "shared_miss_in_either_top4": 15,
+          "shared_miss_in_either_top2": 8,
+          "only_512_correct": 4
+        },
+        "both_attempted": {
+          "same_wrong": 19,
+          "both_correct": 24,
+          "different_wrong": 15,
+          "shared_miss_in_either_top4": 15,
+          "shared_miss_in_either_top2": 8,
+          "only_512_correct": 4
+        }
+      },
+      "rounds": {
+        "384": 69,
+        "512": 65,
+        "ideal_union": 65
+      }
+    },
+    "de": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 10,
+          "expected": 190284,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 1447,
+            "512": 1447
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        },
+        "512": {
+          "anchor_offset": 10,
+          "expected": 190284,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 1447,
+            "512": 1447
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 37,
+          "same_wrong": 6,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 11,
+          "different_wrong": 5,
+          "only_512_correct": 5,
+          "only_384_correct": 2
+        },
+        "512": {
+          "both_correct": 30,
+          "same_wrong": 7,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 11,
+          "different_wrong": 5,
+          "only_512_correct": 10,
+          "only_384_correct": 2
+        },
+        "both_attempted": {
+          "both_correct": 21,
+          "same_wrong": 6,
+          "shared_miss_in_either_top2": 5,
+          "shared_miss_in_either_top4": 10,
+          "different_wrong": 4,
+          "only_512_correct": 4,
+          "only_384_correct": 1
+        }
+      },
+      "rounds": {
+        "384": 56,
+        "512": 55,
+        "ideal_union": 53
+      }
+    },
+    "es": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 8,
+          "expected": 74160,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 1147,
+            "512": 74160
+          },
+          "rank": {
+            "384": 2,
+            "512": 1
+          }
+        },
+        "512": {
+          "anchor_offset": 14,
+          "expected": 213010,
+          "attempted_by_both": false,
+          "draft": {
+            "384": 34704,
+            "512": 34704
+          },
+          "rank": {
+            "384": 4,
+            "512": 4
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 37,
+          "only_512_correct": 5,
+          "same_wrong": 10,
+          "shared_miss_in_either_top2": 4,
+          "shared_miss_in_either_top4": 7,
+          "only_384_correct": 2,
+          "different_wrong": 2
+        },
+        "512": {
+          "both_correct": 35,
+          "only_512_correct": 5,
+          "same_wrong": 13,
+          "shared_miss_in_either_top4": 10,
+          "shared_miss_in_either_top2": 6,
+          "different_wrong": 1
+        },
+        "both_attempted": {
+          "both_correct": 30,
+          "only_512_correct": 5,
+          "same_wrong": 10,
+          "shared_miss_in_either_top2": 4,
+          "shared_miss_in_either_top4": 7,
+          "different_wrong": 1
+        }
+      },
+      "rounds": {
+        "384": 56,
+        "512": 55,
+        "ideal_union": 55
+      }
+    },
+    "pt": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 50,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 47,
+            "512": 47
+          },
+          "rank": {
+            "384": 14,
+            "512": 18
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 50,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 47,
+            "512": 47
+          },
+          "rank": {
+            "384": 14,
+            "512": 18
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "same_wrong": 13,
+          "both_correct": 33,
+          "only_512_correct": 9,
+          "different_wrong": 4,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 9,
+          "only_384_correct": 1
+        },
+        "512": {
+          "same_wrong": 14,
+          "both_correct": 32,
+          "only_512_correct": 7,
+          "shared_miss_in_either_top2": 8,
+          "shared_miss_in_either_top4": 9,
+          "different_wrong": 2
+        },
+        "both_attempted": {
+          "same_wrong": 12,
+          "both_correct": 28,
+          "only_512_correct": 7,
+          "shared_miss_in_either_top2": 6,
+          "shared_miss_in_either_top4": 7,
+          "different_wrong": 2
+        }
+      },
+      "rounds": {
+        "384": 61,
+        "512": 56,
+        "ideal_union": 56
+      }
+    },
+    "it": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 21817,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 2692,
+            "512": 2692
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 21817,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 2692,
+            "512": 2692
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "same_wrong": 18,
+          "shared_miss_in_either_top2": 9,
+          "shared_miss_in_either_top4": 18,
+          "both_correct": 30,
+          "different_wrong": 11,
+          "only_512_correct": 5
+        },
+        "512": {
+          "same_wrong": 14,
+          "shared_miss_in_either_top2": 7,
+          "shared_miss_in_either_top4": 15,
+          "both_correct": 30,
+          "different_wrong": 10,
+          "only_512_correct": 5
+        },
+        "both_attempted": {
+          "same_wrong": 14,
+          "shared_miss_in_either_top2": 7,
+          "shared_miss_in_either_top4": 15,
+          "both_correct": 29,
+          "different_wrong": 10,
+          "only_512_correct": 5
+        }
+      },
+      "rounds": {
+        "384": 65,
+        "512": 60,
+        "ideal_union": 60
+      }
+    },
+    "ar": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 0,
+          "expected": 5525,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 30350,
+            "512": 30350
+          },
+          "rank": {
+            "384": 50,
+            "512": 16
+          }
+        },
+        "512": {
+          "anchor_offset": 0,
+          "expected": 5525,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 30350,
+            "512": 30350
+          },
+          "rank": {
+            "384": 50,
+            "512": 16
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "same_wrong": 12,
+          "only_512_correct": 5,
+          "both_correct": 34,
+          "different_wrong": 9,
+          "shared_miss_in_either_top2": 9,
+          "shared_miss_in_either_top4": 10
+        },
+        "512": {
+          "same_wrong": 11,
+          "only_512_correct": 6,
+          "both_correct": 32,
+          "different_wrong": 7,
+          "shared_miss_in_either_top4": 8,
+          "shared_miss_in_either_top2": 7
+        },
+        "both_attempted": {
+          "same_wrong": 10,
+          "only_512_correct": 5,
+          "both_correct": 31,
+          "different_wrong": 7,
+          "shared_miss_in_either_top4": 7,
+          "shared_miss_in_either_top2": 6
+        }
+      },
+      "rounds": {
+        "384": 61,
+        "512": 57,
+        "ideal_union": 57
+      }
+    },
+    "hi": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 28,
+          "expected": 228448,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 69858,
+            "512": 160211
+          },
+          "rank": {
+            "384": 75,
+            "512": 53
+          }
+        },
+        "512": {
+          "anchor_offset": 26,
+          "expected": 197776,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 197776,
+            "512": 332
+          },
+          "rank": {
+            "384": 1,
+            "512": 2
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 41,
+          "only_384_correct": 1,
+          "different_wrong": 2,
+          "same_wrong": 4,
+          "shared_miss_in_either_top2": 4,
+          "shared_miss_in_either_top4": 5,
+          "only_512_correct": 5
+        },
+        "512": {
+          "both_correct": 40,
+          "only_384_correct": 1,
+          "same_wrong": 4,
+          "shared_miss_in_either_top2": 3,
+          "shared_miss_in_either_top4": 4,
+          "different_wrong": 1,
+          "only_512_correct": 4
+        },
+        "both_attempted": {
+          "both_correct": 30,
+          "only_384_correct": 1,
+          "different_wrong": 1,
+          "same_wrong": 3,
+          "shared_miss_in_either_top2": 2,
+          "shared_miss_in_either_top4": 3,
+          "only_512_correct": 4
+        }
+      },
+      "rounds": {
+        "384": 53,
+        "512": 51,
+        "ideal_union": 50
+      }
+    },
+    "vi": {
+      "first_rejection": {
+        "384": {
+          "anchor_offset": 16,
+          "expected": 169947,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 86360,
+            "512": 86360
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        },
+        "512": {
+          "anchor_offset": 16,
+          "expected": 169947,
+          "attempted_by_both": true,
+          "draft": {
+            "384": 86360,
+            "512": 86360
+          },
+          "rank": {
+            "384": 2,
+            "512": 2
+          }
+        }
+      },
+      "transitions": {
+        "384": {
+          "both_correct": 35,
+          "same_wrong": 13,
+          "shared_miss_in_either_top2": 5,
+          "shared_miss_in_either_top4": 9,
+          "only_384_correct": 1,
+          "different_wrong": 4,
+          "only_512_correct": 6
+        },
+        "512": {
+          "both_correct": 35,
+          "same_wrong": 8,
+          "shared_miss_in_either_top2": 3,
+          "shared_miss_in_either_top4": 6,
+          "only_384_correct": 1,
+          "different_wrong": 4,
+          "only_512_correct": 6
+        },
+        "both_attempted": {
+          "both_correct": 33,
+          "same_wrong": 8,
+          "shared_miss_in_either_top2": 3,
+          "shared_miss_in_either_top4": 5,
+          "only_384_correct": 1,
+          "different_wrong": 3,
+          "only_512_correct": 6
+        }
+      },
+      "rounds": {
+        "384": 59,
+        "512": 54,
+        "ideal_union": 54
+      }
+    }
+  },
+  "transitions": {
+    "384": {
+      "different_wrong": 77,
+      "same_wrong": 164,
+      "only_384_correct": 15,
+      "both_correct": 396,
+      "only_512_correct": 69,
+      "shared_miss_in_either_top4": 132,
+      "shared_miss_in_either_top2": 83
+    },
+    "512": {
+      "different_wrong": 70,
+      "same_wrong": 156,
+      "only_384_correct": 14,
+      "both_correct": 378,
+      "shared_miss_in_either_top4": 124,
+      "shared_miss_in_either_top2": 76,
+      "only_512_correct": 67
+    },
+    "both_attempted": {
+      "different_wrong": 64,
+      "same_wrong": 143,
+      "only_384_correct": 10,
+      "shared_miss_in_either_top4": 109,
+      "both_correct": 336,
+      "shared_miss_in_either_top2": 67,
+      "only_512_correct": 59
+    }
+  },
+  "rounds": {
+    "384": 729,
+    "512": 695,
+    "ideal_union": 684
+  }
+}
