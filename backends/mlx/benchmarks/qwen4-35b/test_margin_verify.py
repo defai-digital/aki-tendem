@@ -49,6 +49,35 @@ class ProposalHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "serving counters"):
             validate_trace(request, row, [])
 
+    def test_trace_accounts_for_prefill_stop_and_unproposed_cap_step(self):
+        def check(tokens, cap, rounds, events):
+            validate_trace(
+                {"token_ids": [1], "max_new_tokens": cap},
+                {
+                    "token_ids": tokens,
+                    "elapsed_ns": 1000,
+                    "stats": {
+                        "rounds": rounds,
+                        "proposed": len(events),
+                        "accepted": sum(e[4] for e in events),
+                        "draft_us": 0,
+                        "verify_us": 0,
+                        "rejection_us": 0,
+                    },
+                },
+                events,
+            )
+
+        check([], 4, 0, [])
+        check([10], 1, 0, [])
+        check([10], 2, 1, [])
+        check([10, 20], 2, 1, [])
+        check([10, 20], 4, 1, [[1, 10, 20, 0.5, 1, 5]])
+        with self.assertRaisesRegex(ValueError, "cover the serving trajectory"):
+            check([10, 20, 30], 4, 0, [])
+        with self.assertRaisesRegex(ValueError, "final singleton"):
+            check([10, 20], 2, 1, [[1, 10, 9, 0.5, 0, 5]])
+
     def test_minimum_cost_uses_both_passes_and_favors_smaller_threshold_at_tie(self):
         pair = [[(1, 5, 7, 0.3, 0, 30), (2, 4, 3, 1.5, 1, 20)]]
         serial = [[(1, 5, 7, 0.3, 0, 20), (2, 4, 3, 1.5, 1, 40)]]

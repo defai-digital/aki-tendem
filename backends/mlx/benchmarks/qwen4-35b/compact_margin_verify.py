@@ -50,7 +50,22 @@ def validate_trace(request, row, events):
         or sum(v[4] for v in events) != row["stats"]["accepted"]
     ):
         raise ValueError("trace and serving counters disagree")
+    length = len(row["token_ids"])
+    cap = request["max_new_tokens"]
+    rounds = row["stats"]["rounds"]
+    accepted = row["stats"]["accepted"]
+    # Prefill supplies the first token. Below the cap, the stream also contains
+    # one terminal token that the serving API excludes from token_ids.
+    advances = length - int(length == cap)
+    singleton = rounds - len(events)
+    if rounds + accepted != advances or not (
+        singleton == 0
+        or (singleton == 1 and length >= cap - 1 and len(events) + accepted == cap - 2)
+    ):
+        raise ValueError("proposal trace does not cover the serving trajectory")
     validate_history(request, row, events)
+    if events and events[-1][0] - len(request["token_ids"]) >= cap - 2:
+        raise ValueError("unexpected proposal at the final singleton")
 
 
 def capture(engine, target, bundle, prompts, threshold):
