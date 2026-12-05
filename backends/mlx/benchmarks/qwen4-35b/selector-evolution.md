@@ -132,3 +132,15 @@ Fit a small next-token table from the 72 pinned direct target continuations in t
 Replay every verified slot on the released path. Query the table using only the preceding generated tokens available from the anchor and earlier accepted draft slots. Insert suggestions immediately after the first 14 unary candidates, keeping the first occurrence of each token and preserving the resulting order through rank 32. At each slot, compare against the original list and a frequency control that inserts the same number of training-wide frequent successors at the same position. The control inherits the contextual arm's abstentions. Measure membership at 16 and 32, recoveries, displaced gold tokens, and previously accepted proposals displaced from the top 16.
 
 Use the six multilingual requests from the selector-scale holdout for diagnosis and the 24 separate prompts in `nomination-prompts.json` for confirmation (two per language, 56-token cap). Freeze all settings before the new capture. Advance to measuring selector scores for the added candidates only if both panels show positive net coverage at both cutoffs, the contextual fit exceeds the frequency control at both cutoffs on confirmation, and every originally accepted proposal stays within the top 16 on both panels. Report per-prompt and per-language results. These recall measurements do not establish live acceptance, latency, or throughput.
+
+Reproduce the training labels using the direct text-only panel binary with timing and tracing disabled. The fit checks the pinned token-stream digest. Capture and compare use the same released model and binary as the selector-scale holdout.
+
+```sh
+jq -c '[.cases[].request]' "$BENCH/multilingual-train.json" |
+  "$RELEASE/qwen4_selector_panel" "$TARGET" > multilingual-direct.jsonl
+"$SF_PY" "$BENCH/continuation_nomination.py" capture --target "$TARGET" --base "$BASE" \
+  --engine "$RELEASE/qwen4_selector_panel" --output nomination-capture
+"$SF_PY" "$BENCH/continuation_nomination.py" compare --target "$TARGET" --base "$BASE" \
+  --answers multilingual-direct.jsonl --scale scale-capture --capture nomination-capture \
+  --output nomination-results.json
+```

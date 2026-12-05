@@ -690,3 +690,15 @@ The public DFlash2 full-vocabulary head recovered **0 of 133** of the released r
 | Multilingual | 177 | 77 | 77 |
 
 For these misses, both heads ranked the correct next token below 32. Restoring the public head alone offers no recall improvement at that cutoff on these requests. On coding prompts, the released selector corrected 34 wrong unary first choices and displaced 11 correct ones. Keep that selector as a control. A subsequent candidate-generation experiment should test whether conditioning the draft's token scores on verified multilingual continuations raises gold-token ranks on separate prompts. The panel has six prompts per domain and this comparison measures ranks and choices on recorded paths. [Method and reproduction](selector-evolution.md#compare-first-rejections-with-the-public-full-head) · [Per-request counts and capture identities](selector-head-audit-results.json)
+
+## Can a multilingual continuation table restore missed candidates?
+
+The table learned 72 one-token and 26 two-token suffixes from 4,439 generated tokens across 72 requests. The six training topics each requested answers in 12 languages. Confirmation used separate prompts written in each language. At each reached slot the table can add up to two candidates after rank 14. The frequency control adds the same number at the same slots.
+
+| Evaluation panel | Reached slots | Table triggered | Net coverage at 16 | Net coverage at 32 | Accepted proposals displaced |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prior six multilingual prompts | 329 | 66 | +4 | +4 | 0 |
+| New 24 multilingual prompts | 1,312 | 149 | +2 | 0 | 0 |
+| Frequency control on the new panel | 1,312 | 149 | −3 | −2 | 0 |
+
+The confirmation table recovered four candidates and lost two at width 16. At width 32 it recovered two on one Cantonese request and lost one each on Korean and Italian requests. Of 342 outside-32 gold tokens on this panel (counting occurrences), 65 occurred anywhere in training and seven had followed the same previous token. This coverage limits what a suffix table trained on these continuations can retrieve. Keep the released nomination path. The predeclared positive top-32 criterion failed. These are offline membership counts. [Protocol and reproduction](selector-evolution.md#multilingual-continuation-nominations) · [Prompt and language breakdown](continuation-nomination-results.json)
