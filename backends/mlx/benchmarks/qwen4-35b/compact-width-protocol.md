@@ -1,0 +1,7 @@
+# Selecting compact Qwen4 routed-expert width
+
+The matched-prefix study found 261/372 multilingual top-1 hits for full BF16 MTP against 218/372 for compact BF16, with a much smaller readout-precision effect. Fit a 384-channel middle point between released compact (256) and original Qwen MTP (512). Fix the original 785 training rows, 204 validation rows, ranking, ridge fit and BF16 export. Check both existing capture hashes. Preserve the release loader's exact 256-channel weight hash. Only the research loader admits a separate 384-channel artifact.
+
+On M2 Ultra compare direct, released 256, fitted 384 and full 512 in the same executable. Run all MTP heads with affine4 vocabulary readout, shared initial prompt cache, identical conditional12 verifier, two warmed fresh processes per arm and reversed request order. Use v0.3.7's 12 multilingual and 12 confirmation requests and the archived direct streams. Require exactly matching tokens throughout, repeated counters and unchanged original compact counts. Report checkpoint bytes, expert reconstruction, accepted/proposed and both launch rates.
+
+Advance the 384 model to the disjoint 48-request multilingual panel only if it increases multilingual accepted proposals versus 256, beats 256 in multilingual throughput on both passes, has a positive paired 95% lower bound and is at least 99% as fast on confirmation. Full 512 is a capacity control. Default routing and release-weight replacement require independent replication, memory and task checks under the broader evolution protocol.
