@@ -45,3 +45,16 @@ Use the **same selector binary** and released affine-8 checkpoint for both captu
 "$SF_PY" "$BENCH/selector_ablation.py" compare --capture ablation-original --extra ablation-extra \
   --target "$TARGET" --base "$BASE" --output ablation-results.json
 ```
+
+## Audit of changed choices
+
+Replay the 96-request equal-weight fit and record every changed top-16 choice in the 12-request confirmation set. Record both candidates, the target, slot, unary ranks and the score margin before and after the update. Include changes where both proposals miss. Refit the two disjoint halves of the training collection separately, using the same loss and penalty, and report their choices on every change from the full fit. Agreement between halves is a descriptive measure of sensitivity to training examples.
+
+Repeat the same audit on the existing 36 requests from `ranked-head-holdout.json`, with the same 56-token cap as training and confirmation. This panel was previously used for readout research and is disjoint from the selector fitting and evaluation requests. All comparisons use reached decisions on the released drafter's paths. Each recovery or loss describes one local choice.
+
+```sh
+"$SF_PY" "$BENCH/selector_switches.py" capture --engine "$RELEASE/qwen4_selector_panel" \
+  --target "$TARGET" --base "$BASE" --output switch-replication
+"$SF_PY" "$BENCH/selector_switches.py" analyze --original ablation-original --extra ablation-extra \
+  --replication switch-replication --target "$TARGET" --base "$BASE" --output switch-results.json
+```
