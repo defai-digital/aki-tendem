@@ -14,12 +14,12 @@ from compact_pair import checked, plan, stream_digest
 from native_pair import write
 
 
-def score_cases(path, cases, engine, target, humaneval, gsm8k, image, decode):
+def score_tasks(path, cases, plan_hash, engine, target, humaneval, gsm8k, image):
     write(
         path,
         {
             "target_index_sha256": INDEX,
-            "plan_sha256": PANELS["ranked-head-holdout"],
+            "plan_sha256": plan_hash,
             "engine_sha256": engine,
             "cases": cases,
         },
@@ -43,7 +43,20 @@ def score_cases(path, cases, engine, target, humaneval, gsm8k, image, decode):
         text=True,
         check=True,
     )
-    results = json.loads(proc.stdout)["cases"]["direct"]
+    return json.loads(proc.stdout)["cases"]["direct"]
+
+
+def score_cases(path, cases, engine, target, humaneval, gsm8k, image, decode):
+    results = score_tasks(
+        path,
+        cases,
+        PANELS["ranked-head-holdout"],
+        engine,
+        target,
+        humaneval,
+        gsm8k,
+        image,
+    )
     # Two descriptive chat checks on prompts with explicit, verifiable requirements.
     text = {
         c["id"]: decode(c["token_ids"]).strip() for c in cases if c["domain"] == "chat"

@@ -1,0 +1,495 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
+@@ -1,6 +1,20 @@
+ //! Bounded local Qwen4-35B inference with an externally encoded request.
+ use ax_engine_mlx::qwen4_moe::{Qwen4MoeRequest, Qwen4MoeSession};
+ use std::{io::Read, path::Path, process::ExitCode};
++
++const USAGE: &str = "qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR | --try-compact-mtp BUNDLE [PUBLIC_DIR]] < request.json";
++
++enum Route<'a> {
++    Explicit {
++        draft: Option<&'a Path>,
++        spec: Option<&'a Path>,
++    },
++    Try {
++        primary: &'static str,
++        draft: &'a Path,
++        public: Option<&'a Path>,
++    },
++}
+
+ fn run() -> Result<(), String> {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+@@ -15,25 +29,52 @@
+         println!("Pack metadata validated.");
+         return Ok(());
+     }
+-    let (root, draft, spec, fallback) = match args.as_slice() {
+-        [root] => (root, None, None, None),
+-        [root, flag, draft] if flag == "--dflash2" => (root, Some(draft), None, None),
+-        [root, flag, draft, spec] if flag == "--tendem" => (root, Some(draft), Some(spec), None),
+-        [root, flag, draft, public] if flag == "--try-tendem" => {
+-            (root, Some(draft), None, Some(public))
+-        }
+-        _ => {
+-            return Err(
+-                "usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR] < request.json".into(),
+-            );
+-        }
+-    };
+-    if root == "--help" {
++    if matches!(args.as_slice(), [flag] if flag == "--help") {
+         println!(
+-            "Usage: qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR] < request.json\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. Speculative decoding accepts text only. Prints generated token IDs."
++            "Usage: {USAGE}\n       qwen4_35b_infer --check-pack|--check-vision-pack MODEL_DIR\nReads token_ids, max_new_tokens and optional media.images. Prints generated token IDs."
+         );
+         return Ok(());
+     }
++    let (root, route) = match args.as_slice() {
++        [root] => (
++            root,
++            Route::Explicit {
++                draft: None,
++                spec: None,
++            },
++        ),
++        [root, flag, draft] if flag == "--dflash2" => (
++            root,
++            Route::Explicit {
++                draft: Some(Path::new(draft)),
++                spec: None,
++            },
++        ),
++        [root, flag, draft, spec] if flag == "--tendem" => (
++            root,
++            Route::Explicit {
++                draft: Some(Path::new(draft)),
++                spec: Some(Path::new(spec)),
++            },
++        ),
++        [root, flag, draft, public] if flag == "--try-tendem" => (
++            root,
++            Route::Try {
++                primary: "evolution",
++                draft: Path::new(draft),
++                public: Some(Path::new(public)),
++            },
++        ),
++        [root, flag, bundle, public @ ..] if flag == "--try-compact-mtp" && public.len() <= 1 => (
++            root,
++            Route::Try {
++                primary: "compact-mtp",
++                draft: Path::new(bundle),
++                public: public.first().map(Path::new),
++            },
++        ),
++        _ => return Err(format!("usage: {USAGE}")),
++    };
+     let mut input = Vec::new();
+     const LIMIT: u64 = 40 * 1024 * 1024;
+     std::io::stdin()
+@@ -47,26 +88,42 @@
+     let request: Qwen4MoeRequest = serde_json::from_slice(&input).map_err(|e| e.to_string())?;
+     request.validate()?;
+     let root = Path::new(root);
+-    let draft = draft.map(Path::new);
+-    let spec = spec.map(Path::new);
+-    let result = if let Some(public) = fallback {
+-        let (route, mut result) = try_routes(!request.media.is_empty(), |route| {
+-            let dir = match route {
+-                "evolution" => draft,
+-                "public" => Some(Path::new(public)),
+-                _ => None,
+-            };
+-            if let Some(dir) = dir {
+-                if !dir.join("config.json").is_file() {
+-                    return Err(format!("missing configuration in {}", dir.display()));
+-                }
+-            }
+-            generate(root, dir, None, &request, Some(route))
+-        })?;
+-        result["route"] = serde_json::json!(route);
+-        result
+-    } else {
+-        generate(root, draft, spec, &request, None)?
++    let result = match route {
++        Route::Explicit { draft, spec } => generate(root, draft, spec, &request, None)?,
++        Route::Try {
++            primary,
++            draft,
++            public,
++        } => {
++            let (route, mut result) = try_routes(
++                !request.media.is_empty(),
++                primary,
++                public.is_some(),
++                |route| {
++                    if route == "compact-mtp" {
++                        let model =
++                            ax_engine_mlx::native_mtp_probe::NativeMtpProbe::open_released_compact(
++                                root, draft,
++                            )?;
++                        let (ids, stats) = model.generate(&request)?;
++                        return Ok(serde_json::json!({"token_ids": ids, "mtp": stats}));
++                    }
++                    let dir = match route {
++                        "evolution" => Some(draft),
++                        "public" => public,
++                        _ => None,
++                    };
++                    if let Some(dir) = dir
++                        && !dir.join("config.json").is_file()
++                    {
++                        return Err(format!("missing configuration in {}", dir.display()));
++                    }
++                    generate(root, dir, None, &request, Some(route))
++                },
++            )?;
++            result["route"] = serde_json::json!(route);
++            result
++        }
+     };
+     println!("{result}");
+     Ok(())
+@@ -75,14 +132,16 @@
+ // The CLI buffers a complete response. A retry replays the original request in a fresh session.
+ fn try_routes<T>(
+     media: bool,
++    primary: &'static str,
++    public: bool,
+     mut attempt: impl FnMut(&'static str) -> Result<T, String>,
+ ) -> Result<(&'static str, T), String> {
+-    let routes: &[&str] = if media {
+-        &["direct"]
+-    } else {
+-        &["evolution", "public", "direct"]
+-    };
+-    for &route in routes {
++    let routes = [
++        (!media).then_some(primary),
++        (!media && public).then_some("public"),
++        Some("direct"),
++    ];
++    for route in routes.into_iter().flatten() {
+         match attempt(route) {
+             Ok(result) => return Ok((route, result)),
+             Err(error) if route == "direct" => {
+@@ -130,7 +189,7 @@
+     fn retries_in_order_and_stops_on_success() {
+         for (wanted, expected) in [("evolution", 1), ("public", 2), ("direct", 3)] {
+             let mut calls = vec![];
+-            let (route, value) = try_routes(false, |r| {
++            let (route, value) = try_routes(false, "evolution", true, |r| {
+                 calls.push(r);
+                 if r == wanted {
+                     Ok(42)
+@@ -142,7 +201,19 @@
+             assert_eq!((route, value), (wanted, 42));
+             assert_eq!(calls, ["evolution", "public", "direct"][..expected]);
+         }
+-        let err = try_routes::<()>(true, |r| {
++        let mut calls = Vec::new();
++        let (route, ()) = try_routes(false, "compact-mtp", false, |r| {
++            calls.push(r);
++            if r == "direct" {
++                Ok(())
++            } else {
++                Err("unavailable".into())
++            }
++        })
++        .unwrap();
++        assert_eq!(route, "direct");
++        assert_eq!(calls, ["compact-mtp", "direct"]);
++        let err = try_routes::<()>(true, "compact-mtp", true, |r| {
+             assert_eq!(r, "direct");
+             Err("unavailable".into())
+         })
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -7,7 +7,7 @@
+     },
+     qwen4_moe::{Qwen4MoeRequest, greedy_id},
+     weights::{
+-        qwen4_exp::{Qwen4ExpTargetSchedule, Qwen4ExpWeights, load_with_schedule_admission},
++        qwen4_exp::{Qwen4ExpTargetSchedule, Qwen4ExpWeights, load_with_verifier_admission},
+         qwen4_exp_mtp,
+     },
+ };
+@@ -39,7 +39,7 @@
+     }
+
+     pub fn open_with_bundle(root: &Path, compact: Option<&Path>) -> Result<Self, String> {
+-        Self::open_selected(root, compact, false)
++        Self::open_selected(root, compact, false, None)
+     }
+     pub fn open_pair(root: &Path, mode: PairMode) -> Result<Self, String> {
+         Self::open_pair_with_bundle(root, None, mode)
+@@ -49,8 +49,16 @@
+         compact: Option<&Path>,
+         mode: PairMode,
+     ) -> Result<Self, String> {
+-        let mut probe = Self::open_selected(root, compact, true)?;
++        let mut probe = Self::open_selected(root, compact, true, None)?;
+         probe.trunk.pair_mode = Some(mode);
++        Ok(probe)
++    }
++    /// Open the published compact checkpoint, on the pinned and admitted MXFP4 trunk.
++    pub fn open_released_compact(root: &Path, bundle: &Path) -> Result<Self, String> {
++        const RELEASED: &str = "8f07e0c4e9fcc5b0997ec643e8856a640e6f27c5685b179d6b8286f3f74a9bf2";
++        let mut probe = Self::open_selected(root, Some(bundle), true, Some(RELEASED))?;
++        probe.trunk.pair_mode = Some(PairMode::Conditional12);
++        probe.quantize_draft_readout(4)?;
+         Ok(probe)
+     }
+     /// Pack the proposal projection once, leaving verification on the original target.
+@@ -89,18 +97,14 @@
+         self.head.graph.lm_head = packed;
+         Ok(())
+     }
+-    fn open_selected(root: &Path, compact: Option<&Path>, pair: bool) -> Result<Self, String> {
+-        use sha2::{Digest, Sha256};
++    fn open_selected(
++        root: &Path,
++        compact: Option<&Path>,
++        pair: bool,
++        released: Option<&str>,
++    ) -> Result<Self, String> {
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+-        let trunk = load_probe_trunk(root, &artifacts, pair)?;
+-        let head = if let Some(dir) = compact {
+-            let runtime =
+-                std::fs::read(dir.join("mtplx_runtime.json")).map_err(|e| e.to_string())?;
+-            if format!("{:x}", Sha256::digest(runtime))
+-                != "7da8fde052c125b5e242a493d6b142c080576d61bfde165ca8fa1b9616a9f567"
+-            {
+-                return Err("unexpected compact MTP normalization layout".into());
+-            }
++        let compact = if let Some(dir) = compact {
+             let bytes = std::fs::read(dir.join("compact-mtp.json")).map_err(|e| e.to_string())?;
+             let meta: serde_json::Value =
+                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+@@ -113,17 +117,25 @@
+             {
+                 return Err("invalid compact MTP provenance or channel count".into());
+             }
+-            let mut sha = Sha256::new();
+-            let mut file =
+-                std::fs::File::open(dir.join("mtp.safetensors")).map_err(|e| e.to_string())?;
+-            std::io::copy(&mut file, &mut sha).map_err(|e| e.to_string())?;
+-            if meta["sha256"] != format!("{:x}", sha.finalize()) {
+-                return Err("compact MTP sidecar hash differs from export".into());
+-            }
+-            qwen4_exp_mtp::load_sidecar(root, artifacts.manifest(), &trunk, Some(dir))
++            if let Some(expected) = released
++                && (meta["fit"] != "fitted" || meta["sha256"] != expected)
++            {
++                return Err("expected the released fitted Qwen4 compact MTP checkpoint".into());
++            }
++            let expected = meta["sha256"]
++                .as_str()
++                .ok_or("missing compact MTP digest")?;
++            Some((dir, expected.to_owned()))
+         } else {
+-            qwen4_exp_mtp::load(root, artifacts.manifest(), &trunk)
+-        }
++            None
++        };
++        let trunk = load_probe_trunk(root, &artifacts, pair, released.is_some())?;
++        let head = qwen4_exp_mtp::load_sidecar(
++            root,
++            artifacts.manifest(),
++            &trunk,
++            compact.as_ref().map(|(dir, hash)| (*dir, hash.as_str())),
++        )
+         .map_err(|e| e.to_string())?;
+         Ok(Self { trunk, head })
+     }
+@@ -207,6 +219,7 @@
+     root: &Path,
+     artifacts: &NativeModelArtifacts,
+     pair: bool,
++    request_batched: bool,
+ ) -> Result<Qwen4ExpWeights, String> {
+     use crate::expert_stream::ExpertQuantizationMode;
+     use sha2::{Digest, Sha256};
+@@ -225,13 +238,14 @@
+             return Err(format!("unexpected Qwen4-35B MXFP4 {name}"));
+         }
+     }
+-    let trunk = load_with_schedule_admission(
++    let trunk = load_with_verifier_admission(
+         root,
+         artifacts.manifest(),
+         crate::expert_stream::stream_experts_mode_checked().map_err(|e| e.to_string())?,
+         crate::expert_stream::expert_layer_budget(),
+         Some(ExpertQuantizationMode::Mxfp4),
+         None,
++        request_batched.then_some(crate::weights::qwen4_exp::Qwen4ExpMtpVerifierSelection::Batched),
+     )
+     .map_err(|e| e.to_string())?;
+     if !matches!(
+@@ -253,7 +267,7 @@
+     pub fn open(root: &Path) -> Result<Self, String> {
+         let artifacts = NativeModelArtifacts::open_qwen4_35b(root).map_err(|e| e.to_string())?;
+         Ok(Self {
+-            trunk: load_probe_trunk(root, &artifacts, true)?,
++            trunk: load_probe_trunk(root, &artifacts, true, false)?,
+         })
+     }
+     pub fn matched_pair(
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp.rs
+@@ -310,6 +310,26 @@
+     budget_layers: usize,
+     audited_mx: Option<ExpertQuantizationMode>,
+     session_budget: Option<crate::expert_stream::SessionResidencyBudget>,
++) -> Result<Qwen4ExpWeights, WeightLoadError> {
++    load_with_verifier_admission(
++        root,
++        manifest,
++        mode,
++        budget_layers,
++        audited_mx,
++        session_budget,
++        None,
++    )
++}
++
++pub(crate) fn load_with_verifier_admission(
++    root: &Path,
++    manifest: &NativeModelManifest,
++    mode: crate::expert_stream::StreamExpertsMode,
++    budget_layers: usize,
++    audited_mx: Option<ExpertQuantizationMode>,
++    session_budget: Option<crate::expert_stream::SessionResidencyBudget>,
++    requested: Option<Qwen4ExpMtpVerifierSelection>,
+ ) -> Result<Qwen4ExpWeights, WeightLoadError> {
+     let mut startup = StartupTrace::new();
+     if !matches!(manifest.model_family.as_str(), "qwen4_exp" | "qwen4_moe") {
+@@ -418,16 +438,32 @@
+     )?;
+     startup.phase("resident_tensors");
+     let mut schedule_index = weight_index.unwrap_or_default();
+-    let verifier = parse_mtp_verifier_selection(std::env::var(MTP_VERIFIER_ENV).ok().as_deref())
+-        .and_then(|selection| {
+-            if audited_mx == Some(ExpertQuantizationMode::Mxfp8)
+-                && selection != Qwen4ExpMtpVerifierSelection::Canonical
+-            {
+-                Err("Flash Next MXFP8 requires the canonical MTP verifier".into())
++    let operator = std::env::var(MTP_VERIFIER_ENV);
++    let verifier = match (requested, operator) {
++        (Some(wanted), Err(std::env::VarError::NotPresent)) => Ok(wanted),
++        (Some(wanted), Ok(raw)) => parse_mtp_verifier_selection(Some(&raw)).and_then(|actual| {
++            if actual == wanted {
++                Ok(actual)
+             } else {
+-                Ok(selection)
++                Err(format!(
++                    "{MTP_VERIFIER_ENV} conflicts with the requested verifier"
++                ))
+             }
+-        });
++        }),
++        (Some(_), Err(std::env::VarError::NotUnicode(_))) => {
++            Err(format!("invalid {MTP_VERIFIER_ENV}"))
++        }
++        (None, raw) => parse_mtp_verifier_selection(raw.ok().as_deref()),
++    }
++    .and_then(|selection| {
++        if audited_mx == Some(ExpertQuantizationMode::Mxfp8)
++            && selection != Qwen4ExpMtpVerifierSelection::Canonical
++        {
++            Err("Flash Next MXFP8 requires the canonical MTP verifier".into())
++        } else {
++            Ok(selection)
++        }
++    });
+     let target_schedule = match admit_implicit_affine_sidecars(
+         root,
+         &canonical_root,
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -483,9 +483,9 @@
+     target: &Path,
+     manifest: &NativeModelManifest,
+     trunk: &Qwen4ExpWeights,
+-    compact_bundle: Option<&Path>,
++    compact_bundle: Option<(&Path, &str)>,
+ ) -> Result<Qwen4ExpMtpWeights, WeightLoadError> {
+-    let root = compact_bundle.unwrap_or(target);
++    let root = compact_bundle.map_or(target, |(dir, _)| dir);
+     if !matches!(manifest.model_family.as_str(), "qwen4_exp" | "qwen4_moe") {
+         return Err(invalid(format!(
+             "requires a validated qwen4_exp or qwen4_moe target, got {:?}",
+@@ -502,7 +502,7 @@
+     let canonical_root = root.canonicalize().map_err(|e| {
+         WeightLoadError::FileMissing(format!("cannot resolve root {}: {e}", root.display()))
+     })?;
+-    let norm_layout = read_norm_layout(root, &canonical_root)?;
++    let norm_layout = read_norm_layout(root, &canonical_root, compact_bundle.is_some())?;
+     let mut geometry = MtpGeometry::from_manifest(manifest)?;
+     if compact_bundle.is_some() {
+         if manifest.model_family != "qwen4_moe" || geometry.expert_intermediate != 512 {
+@@ -527,7 +527,23 @@
+         .filter(|spec| spec.name.starts_with("mtp."))
+         .cloned()
+         .collect();
+-    let (declared, source) = read_sidecar_header_specs(&sidecar)?;
++    let (declared, mut source) = read_sidecar_header_specs(&sidecar)?;
++    if let Some((_, expected)) = compact_bundle {
++        use sha2::{Digest, Sha256};
++        use std::io::Seek;
++        let mut hash = Sha256::new();
++        source
++            .file
++            .rewind()
++            .and_then(|()| std::io::copy(&mut source.file, &mut hash))
++            .map_err(|e| invalid(format!("cannot verify compact MTP weights: {e}")))?;
++        if format!("{:x}", hash.finalize()) != expected {
++            return Err(invalid(
++                "compact MTP sidecar hash differs from export".into(),
++            ));
++        }
++        source.file.rewind().map_err(|e| invalid(e.to_string()))?;
++    }
+     let index = read_weight_index(root, &canonical_root)?;
+     if compact_bundle.is_none() && !manifest_specs.is_empty() {
+         let bound_manifest = bind_declared_specs(
+@@ -778,11 +794,22 @@
+ fn read_norm_layout(
+     root: &Path,
+     canonical_root: &Path,
++    compact: bool,
+ ) -> Result<Qwen4ExpMtpNormLayout, WeightLoadError> {
+     let path = resolve_in_root(root, canonical_root, Path::new(MTP_RUNTIME_FILE))?;
+     let bytes = std::fs::read(&path).map_err(|e| {
+         WeightLoadError::FileMissing(format!("cannot read {}: {e}", path.display()))
+     })?;
++    if compact {
++        use sha2::{Digest, Sha256};
++        if format!("{:x}", Sha256::digest(&bytes))
++            != "7da8fde052c125b5e242a493d6b142c080576d61bfde165ca8fa1b9616a9f567"
++        {
++            return Err(invalid(
++                "unexpected compact MTP normalization layout".into(),
++            ));
++        }
++    }
+     let value: serde_json::Value = serde_json::from_slice(&bytes)
+         .map_err(|e| invalid(format!("cannot parse {}: {e}", path.display())))?;
+     parse_norm_layout(&value)
+@@ -1392,11 +1419,11 @@
+         let root = temp_root("runtime");
+         let canonical = root.0.canonicalize().unwrap();
+         assert!(matches!(
+-            read_norm_layout(&root.0, &canonical),
++            read_norm_layout(&root.0, &canonical, false),
+             Err(WeightLoadError::FileMissing(_))
+         ));
+         std::fs::write(root.0.join(MTP_RUNTIME_FILE), br#"{"mtp_depth_max": 1}"#).unwrap();
+-        assert!(rejection(read_norm_layout(&root.0, &canonical)).contains("explicitly"));
++        assert!(rejection(read_norm_layout(&root.0, &canonical, false)).contains("explicitly"));
+     }
+
+     #[test]
