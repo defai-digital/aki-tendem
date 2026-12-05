@@ -200,3 +200,12 @@ To reproduce, apply `stable/multilingual-trace.patch` to the stable SGLang check
 ### FP8 nomination width experiment
 
 With the target, W4A16 draft, learned basis, exact BF16 reranking and top-16 selector held fixed, compare 512 versus 1,024 nominees per slot. The narrower pool halves the rows gathered for reranking before duplicate masking. Use the original 24- and 36-prompt panels, natural stopping and fixed 64, in 512/1024/1024/512 fresh-server order. Require positive paired 95% lower bounds on both natural panels and matching outputs, verification counts and task scores before recommending this as a drop-in optimization. The released configuration uses 1,024. Run `stable/compare_nominees.py` with the same arguments as the combined comparison except `--stable-target` and `--fp8-head`, which are implicit.
+
+| Panel and stopping rule | 512 nominees, tok/s | 1,024 nominees, tok/s | Paired change (95% interval) | Identical output pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 24 prompts, natural | 321.74 | 319.62 | +0.66% (+0.37% to +0.96%) | 48/48 |
+| 36 prompts, natural | 292.67 | 290.54 | +0.73% (+0.47% to +1.02%) | 70/72 |
+| 24 prompts, fixed 64 | 255.64 | 254.46 | +0.46% (−0.06% to +1.02%) | 46/48 |
+| 36 prompts, fixed 64 | 253.61 | 251.02 | +1.03% (+0.39% to +1.98%) | 70/72 |
+
+Keep 1,024 nominees as the default. The narrower pool reproduced the released output in 234 of 240 paired comparisons across both launches and stopping rules. Both widths earned the same graded scores on both passes. Each fresh 1,024 control reproduced all 120 archived token streams and verification counts. These marginal speed changes use the released combined configuration as their baseline. The follow-up study will test projection rank and pool width together on fresh prompts. [Width results and raw run digests](nominee-width-results.json) · [Optuna study plan](optuna-plan.md)

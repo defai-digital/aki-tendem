@@ -23,6 +23,8 @@ below are development measurements.
 
 **v0.3.0 makes Qwen4-35B Native Evolution the primary research track.** It keeps the public RadixArk DFlash2 backbone and tests AX changes to candidate selection, precision and output readout. On a second RTX PRO 6000, the smaller W4A16 drafter with FP8 candidate selection ran **3.55% faster** than public DFlash2 on the 36-prompt natural-stop holdout. This route is opt-in. The published BF16 27B checkpoint remains the recommended NVIDIA quick start. [Release notes](https://github.com/defai-digital/ax-tendem/releases/tag/v0.3.0) · [Qualification criteria](backends/mlx/benchmarks/qwen4-35b/evolution-protocol.md)
 
+A post-release CUDA test halved the FP8 nomination pool. It gained 0.73% on the 36-prompt natural-stop panel and changed one response in each repeat. The experimental route keeps 1,024 nominees by default. [Paired results](backends/sglang/benchmarks/qwen4_35b/stable/README.md#fp8-nomination-width-experiment) · [Optuna tuning plan](backends/sglang/benchmarks/qwen4_35b/stable/optuna-plan.md)
+
 ## Quick start
 
 Serve the [published BF16 drafter](https://huggingface.co/AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2)
