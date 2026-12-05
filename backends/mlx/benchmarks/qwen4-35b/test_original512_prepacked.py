@@ -1,6 +1,11 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from original512_prepacked import in_multilingual_split
+from original512_prepacked import in_multilingual_split, measure
 
 
 class MultilingualSplitTests(unittest.TestCase):
@@ -22,3 +27,44 @@ class MultilingualSplitTests(unittest.TestCase):
                     + in_multilingual_split(key, True),
                     1,
                 )
+
+    def test_new_panel_detects_repeated_direct_divergence(self):
+        # The warmup remains unchanged. Corrupt only a measured request in pass two.
+        case = {
+            "panel": "new",
+            "domain": "new",
+            "id": "case",
+            "request": {"token_ids": [1], "max_new_tokens": 8},
+        }
+        row = {"elapsed_ns": 100, "token_ids": [9, 8, 7, 6, 5], "stats": None}
+        warm = dict(row, token_ids=row["token_ids"][:4])
+
+        def response(ids):
+            return SimpleNamespace(
+                returncode=0,
+                stdout=json.dumps(warm)
+                + "\n"
+                + json.dumps(dict(row, token_ids=ids))
+                + "\n",
+                stderr="10 maximum resident set size\n12 peak memory footprint\n",
+            )
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch(
+                "original512_prepacked.subprocess.run",
+                side_effect=[response(row["token_ids"]), response([9, 8, 7, 6, 4])],
+            ),
+            self.assertRaisesRegex(ValueError, "differs from direct"),
+        ):
+            measure(
+                Path("unused"),
+                Path("unused"),
+                [case],
+                None,
+                None,
+                ("direct",),
+                {"direct": ["direct"]},
+                [],
+                Path(tmp) / "results",
+            )
