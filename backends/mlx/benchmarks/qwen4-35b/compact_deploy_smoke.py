@@ -11,7 +11,9 @@ from compact_mtp import HERE, digest, serving_env
 from native_pair import write
 
 
-def run(engine, target, bundle, public):
+def run(engine, target, bundle, public, *, prepacked=False):
+    flag = "--try-prepacked-mtp" if prepacked else "--try-compact-mtp"
+    native = "prepacked-mtp" if prepacked else "compact-mtp"
     if (target / "mtp.safetensors").exists() or (
         target / "mtplx_runtime.json"
     ).exists():
@@ -48,7 +50,7 @@ def run(engine, target, bundle, public):
         raise ValueError("unexpected direct CLI response")
 
     def check(label, req, expected, route, *paths, override=None, diagnostic=None):
-        result, err = success(req, "--try-compact-mtp", *paths, override=override)
+        result, err = success(req, flag, *paths, override=override)
         if (
             result.get("route") != route
             or result["token_ids"] != expected
@@ -56,7 +58,7 @@ def run(engine, target, bundle, public):
         ):
             raise ValueError(f"{label}: wrong route, fallback reason or emitted tokens")
         if (
-            route == "compact-mtp"
+            route == native
             and req["max_new_tokens"] > 2
             and result["mtp"]["proposed"] < 1
         ):
@@ -67,9 +69,9 @@ def run(engine, target, bundle, public):
                 k: result["mtp"][k] for k in ("rounds", "accepted", "proposed")
             }
 
-    check("native", request, ids, "compact-mtp", bundle)
-    check("one_token", dict(request, max_new_tokens=1), ids[:1], "compact-mtp", bundle)
-    check("explicit_batched", request, ids, "compact-mtp", bundle, override="batched")
+    check("native", request, ids, native, bundle)
+    check("one_token", dict(request, max_new_tokens=1), ids[:1], native, bundle)
+    check("explicit_batched", request, ids, native, bundle, override="batched")
     check(
         "explicit_canonical",
         request,
@@ -130,7 +132,7 @@ def run(engine, target, bundle, public):
     }
     visual_direct, _ = success(visual)
     check("image", visual, visual_direct["token_ids"], "direct", bundle, public)
-    invalid = call(dict(request, max_new_tokens=0), "--try-compact-mtp", bundle)
+    invalid = call(dict(request, max_new_tokens=0), flag, bundle)
     if (
         invalid.returncode == 0
         or invalid.stdout.strip()
@@ -149,6 +151,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("engine", "target", "bundle", "public", "output"):
         parser.add_argument("--" + k, type=Path, required=True)
+    parser.add_argument("--prepacked", action="store_true")
     args = vars(parser.parse_args())
     output = args.pop("output")
     write(output, run(**args))

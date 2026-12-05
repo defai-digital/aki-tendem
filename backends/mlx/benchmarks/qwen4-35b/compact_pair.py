@@ -213,7 +213,11 @@ def run_order(engine, target, bundle, drafters, output, receipt):
         if arm == "compact-q4-shared-prompt-mixed":
             # Both fits run the identical released projection and verifier code.
             args = ["compact-q4-shared-prompt", drafters[arm]]
-        elif arm in ("compact-width384", "compact-width384-affine8"):
+        elif arm in (
+            "compact-width384",
+            "compact-width384-affine8",
+            "compact-width384-prepacked",
+        ):
             args.append(drafters[arm])
         elif arm.startswith("compact"):
             args.append(bundle)

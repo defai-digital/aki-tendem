@@ -1,0 +1,146 @@
+--- a/crates/ax-engine-mlx/src/native_mtp_probe.rs
++++ b/crates/ax-engine-mlx/src/native_mtp_probe.rs
+@@ -58,6 +58,11 @@
+     /// Load the independently fitted three-quarter-width candidate for the width study.
+     pub fn open_width384(root: &Path, bundle: &Path) -> Result<Self, String> {
+         let mut probe = Self::open_selected(root, Some(bundle), true, None, 384)?;
++        probe.trunk.pair_mode = Some(PairMode::Conditional12);
++        Ok(probe)
++    }
++    pub fn open_prepacked_width384(root: &Path, bundle: &Path) -> Result<Self, String> {
++        let mut probe = Self::open_selected(root, Some(bundle), true, Some(qwen4_exp_mtp::PACKED384), 384)?;
+         probe.trunk.pair_mode = Some(PairMode::Conditional12);
+         Ok(probe)
+     }
+@@ -131,7 +136,11 @@
+             let meta: serde_json::Value =
+                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+             let width = meta["ranked_channels"].as_u64().ok_or("missing compact width")?;
+-            if meta["schema"] != "ax-tendem.compact-mtp.v1"
++            let prepacked = released == Some(qwen4_exp_mtp::PACKED384);
++            let schema = if prepacked { "ax-tendem.compact-mtp.affine8.v1" } else { "ax-tendem.compact-mtp.v1" };
++            if meta["schema"] != schema
++                || (meta["sha256"] == qwen4_exp_mtp::PACKED384) != prepacked
++                || (prepacked && meta["source_sha256"] != "574815000fc611617d98d27225afd7d3a809c3c14ac93c24adb42c3ce635bb6c")
+                 || width != expected_width
+                 || meta["parent_sha256"]
+                     != "d010f6c531bdff3db48de090fdc9d41dcb75a546cec910bb927e62b556cb610b"
+--- a/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
++++ b/crates/ax-engine-mlx/src/weights/qwen4_exp_mtp.rs
+@@ -38,6 +38,7 @@
+
+ const MTP_SIDECAR_FILE: &str = "mtp.safetensors";
+ const MTP_RUNTIME_FILE: &str = "mtplx_runtime.json";
++pub(crate) const PACKED384: &str = "a32d2ea108e47714856530f7987ed7d40342e9c6c5d541a0021309a21cfd5f80";
+ const MTP_HEADER_MAX_BYTES: u64 = 64 * 1024 * 1024;
+
+ pub(crate) struct Qwen4ExpMtpWeights {
+@@ -301,6 +302,7 @@
+ const FC_EMBEDDING: &str = "mtp.fc_embedding.weight";
+ const FC_HIDDEN: &str = "mtp.fc_hidden.weight";
+
++#[derive(Clone)]
+ struct ExpectedTensor {
+     name: &'static str,
+     role: NativeTensorRole,
+@@ -577,14 +579,15 @@
+             }
+         }
+     }
+-    let specs = bind_declared_specs(
+-        &expected,
+-        &declared,
+-        root,
+-        &canonical_root,
+-        &sidecar,
+-        index.as_ref(),
+-    )?;
++    let prepacked = compact_bundle.is_some_and(|(_, sha, width)| sha == PACKED384 && width == 384);
++    let specs = if prepacked {
++        if norm_layout != Qwen4ExpMtpNormLayout::RawHfDelta || index.is_some() {
++            return Err(invalid("unexpected prepacked MTP norm layout or index".into()));
++        }
++        bind_prepacked(&expected, &declared, root, &canonical_root, &sidecar)?
++    } else {
++        bind_declared_specs(&expected, &declared, root, &canonical_root, &sidecar, index.as_ref())?
++    };
+
+     // Payload IO starts only after the full metadata contract is admitted.
+     let mut name_map = load_sidecar_payload(
+@@ -1017,6 +1020,48 @@
+     ))
+ }
+
++/// Bind the two routed projections to affine8 and the remaining 29 tensors to the dense contract.
++fn bind_prepacked(
++    expected: &[ExpectedTensor], declared: &[NativeTensorSpec], root: &Path,
++    canonical_root: &Path, sidecar: &Path,
++) -> Result<Vec<NativeTensorSpec>, WeightLoadError> {
++    use NativeTensorRole::{FfnDownExps, FfnGateUpExpsPacked};
++    let (experts, dense): (Vec<_>, Vec<_>) = expected.iter().cloned()
++        .partition(|t| matches!(t.role, FfnDownExps | FfnGateUpExpsPacked));
++    let mut remaining = declared.to_vec();
++    let mut packed = Vec::new();
++    for tensor in experts {
++        let [n, out, input] = tensor.shape.as_slice() else {
++            return Err(invalid(format!("invalid expert geometry for {}", tensor.name)));
++        };
++        for (suffix, divisor, dtype) in [
++            ("", 4, NativeTensorDataType::U32),
++            (".scales", 64, NativeTensorDataType::Bf16),
++            (".biases", 64, NativeTensorDataType::Bf16),
++        ] {
++            let name = format!("{}{suffix}", tensor.name);
++            let pos = remaining.iter().position(|s| s.name == name)
++                .ok_or_else(|| invalid(format!("missing packed tensor {name}")))?;
++            let mut spec = remaining.swap_remove(pos);
++            if spec.shape != [*n, *out, input / divisor] || spec.dtype != dtype {
++                return Err(invalid(format!("invalid packed layout for {name}")));
++            }
++            if suffix.is_empty() {
++                spec.role = tensor.role;
++                spec.layer_index = tensor.layer_index;
++                spec.source_quantized = true;
++                spec.quantization = Some(ax_engine_core::NativeTensorQuantization {
++                    mode: "affine".into(), group_size: 64, bits: 8,
++                });
++            }
++            packed.push(spec);
++        }
++    }
++    let mut bound = bind_declared_specs(&dense, &remaining, root, canonical_root, sidecar, None)?;
++    bound.extend(packed);
++    Ok(bound)
++}
++
+ /// Admit the exact MTP tensor set and rebind each declared spec to its graph
+ /// role. Never opens payloads.
+ fn bind_declared_specs(
+@@ -1127,6 +1172,7 @@
+             NativeTensorDataType::Bf16 => MlxDtype::Bfloat16,
+             NativeTensorDataType::F16 => MlxDtype::Float16,
+             NativeTensorDataType::F32 => MlxDtype::Float32,
++            NativeTensorDataType::U32 => MlxDtype::Uint32,
+             _ => return Err(invalid(format!("{} has an unsupported dtype", spec.name))),
+         };
+         let shape: Vec<u64> = array.shape().iter().map(|&d| d as u64).collect();
+--- a/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_expert_precision.rs
+@@ -22,11 +22,15 @@
+         ),
+         [target, mode, rest @ ..]
+             if (mode == "full-q4-shared-prompt" && rest.is_empty())
+-                || ((mode == "compact-width384" || mode == "compact-width384-affine8")
++                || ((mode == "compact-width384" || mode == "compact-width384-affine8" || mode == "compact-width384-prepacked")
+                     && rest.len() == 1) =>
+         {
+             let mut probe = if let Some(path) = rest.first() {
+-                NativeMtpProbe::open_width384(Path::new(target), Path::new(path))?
++                if mode == "compact-width384-prepacked" {
++                    NativeMtpProbe::open_prepacked_width384(Path::new(target), Path::new(path))?
++                } else {
++                    NativeMtpProbe::open_width384(Path::new(target), Path::new(path))?
++                }
+             } else {
+                 NativeMtpProbe::open_pair(Path::new(target), PairMode::parse("conditional12")?)?
+             };

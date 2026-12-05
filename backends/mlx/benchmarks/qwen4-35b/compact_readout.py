@@ -7,7 +7,6 @@ from pathlib import Path
 from calibrate import CONFIG, PARENT
 from compact_mtp import HERE, INDEX, digest, requests
 from compact_pair import (
-    FITTED,
     aggregate,
     checked,
     launches,
@@ -66,7 +65,7 @@ def stage(
     protocol = {
         "engine": digest(engine),
         "target_index": INDEX,
-        "compact": FITTED,
+        "compact": digest(bundle / "mtp.safetensors"),
         "mode": "tiles12",
         "group_size": 64,
         "order": order,
@@ -147,6 +146,8 @@ def stage(
         )
     if "compact-width384-affine8" in routes and "compact-width384" in routes:
         comparisons.append(("compact-width384-affine8", "compact-width384"))
+    if "compact-width384-prepacked" in routes and "compact-width384-affine8" in routes:
+        comparisons.append(("compact-width384-prepacked", "compact-width384-affine8"))
     if not comparisons and "tendem" in routes:
         comparisons = [("compact-pair", b) for b in ("direct", "public", "tendem")]
     for panel in dict.fromkeys(r["panel"] for r in rows):
