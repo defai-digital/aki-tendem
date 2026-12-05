@@ -18,6 +18,19 @@ def valid_token_id(token):
     return type(token) is int and 0 <= token < VOCAB_SIZE
 
 
+def shadow_top32(row, width=16):
+    top = row["top32"]
+    if (
+        not isinstance(top, list)
+        or len(top) != 32
+        or not all(valid_token_id(token) for token in top)
+        or len(set(top)) != 32
+        or top[:width] != row["ids"]
+    ):
+        raise ValueError("invalid shadow rank list")
+    return top
+
+
 def decisions(stderr, *, candidate_width=16):
     rows, slots = [], []
     compared = 0

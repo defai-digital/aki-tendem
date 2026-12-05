@@ -3,7 +3,7 @@ import unittest
 
 from calibrate import PARENT, fit, loss
 from compare import first_slot_error
-from panel import decisions
+from panel import decisions, shadow_top32
 from ranking_diagnostics import summarize
 
 
@@ -65,6 +65,17 @@ class SelectorTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "target token ID"),
             ):
                 decisions("\n".join(slots() + [f"TENDEM_VERIFY 0 {gold}"]))
+
+    def test_shadow_ranks_reject_invalid_tail_ids(self):
+        ids = list(range(16))
+        for invalid in (True, 16.0, -1, 248320):
+            top = list(range(32))
+            top[16] = invalid
+            with (
+                self.subTest(invalid=invalid),
+                self.assertRaisesRegex(ValueError, "shadow rank"),
+            ):
+                shadow_top32({"ids": ids, "top32": top})
 
     def test_equal_scores(self):
         data = slots()

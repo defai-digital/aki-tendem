@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 
 import torch
-from safetensors import safe_open
-
 from calibrate import digest
 from fit_evolution_selector import HERE, check, check_artifacts, trace
 from fit_projection import solve
+from panel import shadow_top32
+from safetensors import safe_open
 from selector_ablation import checked_runs
 from selector_conditioned import (
     NEW_SHA,
@@ -135,9 +135,7 @@ def first_rejections(domains, runs):
     totals = {name: {"top16": 0, "rank17_32": 0, "outside32": 0} for name in domains}
     for (domain, _, _), run in zip(panel_items(domains), runs, strict=True):
         for row in run["decisions"]:
-            top = row["top32"]
-            if len(top) != 32 or len(set(top)) != 32 or top[:16] != row["ids"]:
-                raise ValueError("invalid shadow rank list")
+            top = shadow_top32(row)
             if row["proposal"] == row["gold"]:
                 continue
             if row["gold"] in row["ids"]:

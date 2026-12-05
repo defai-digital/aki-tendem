@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from calibrate import PARENT, digest
-from panel import decisions
+from panel import decisions, shadow_top32
 from shortlist_results import jsonl
 
 HERE = Path(__file__).resolve().parent
@@ -276,9 +276,7 @@ def recall(directory, cases, rows, width):
         )
         accepted = 0
         for item in parsed:
-            top = item["top32"]
-            if len(set(top)) != 32 or len(top) != 32 or top[:width] != item["ids"]:
-                raise ValueError("invalid shadow rank list")
+            top = shadow_top32(item, width)
             tail_proposal = item["proposal"] in top[16:]
             group["proposals_from_17_32"] += tail_proposal
             group["compared"] += 1

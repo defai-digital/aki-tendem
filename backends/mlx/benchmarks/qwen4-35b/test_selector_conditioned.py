@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import torch
 from fit_projection import solve
@@ -13,10 +14,6 @@ from selector_conditioned import (
     replay,
     train,
 )
-
-# Match the thread count the script's __main__ pins so solver runs are
-# reproducible between the tests and the recorded reports.
-torch.set_num_threads(4)
 
 VOCAB = 64
 DIMS = 256
@@ -77,6 +74,11 @@ def synthetic_runs(prompts, rows_per_prompt, seed, separable=False):
 
 
 class ConditionedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.addClassCleanup(torch.set_num_threads, torch.get_num_threads())
+        torch.set_num_threads(4)
+
     def test_whitening_uses_training_weights_and_is_row_local_at_evaluation(self):
         train = torch.tensor([[0.0, 0.0], [1.0, 1.0], [2.0, -1.0]])
         weights = torch.tensor([0.1, 0.2, 0.7])
@@ -132,9 +134,7 @@ class ConditionedTests(unittest.TestCase):
                             "zero_context": {"net": zero_net},
                         }
                         expected = (
-                            gap > 0
-                            and net > max(0, static_net, zero_net)
-                            and nll < 0.5
+                            gap > 0 and net > max(0, static_net, zero_net) and nll < 0.5
                         )
                         self.assertEqual(advances(panel), expected, panel)
 
@@ -158,18 +158,23 @@ class ConditionedTests(unittest.TestCase):
             self.assertEqual(scores[arm]["recovered"], scores["static"]["recovered"])
             self.assertEqual(scores[arm]["lost"], scores["static"]["lost"])
             self.assertAlmostEqual(
-                scores[arm]["conditional_nll"], scores["static"]["conditional_nll"], places=6
+                scores[arm]["conditional_nll"],
+                scores["static"]["conditional_nll"],
+                places=6,
             )
 
     def test_dataset_aligns_states_with_example_rows(self):
         book, runs = synthetic_runs(6, 4, seed=7)
+        # Hide an interior target so removing the covered-row filter shifts alignment.
+        skipped = runs[1]["decisions"][2]
+        skipped["gold"] = next(i for i in range(VOCAB) if i not in skipped["ids"])
         data, states = dataset(runs, book)
         features = data[0]
         self.assertEqual(features.shape[0], states.shape[0])
-        covered = [
-            r for run in runs for r in run["decisions"] if r["gold"] in r["ids"]
-        ]
+        covered = [r for run in runs for r in run["decisions"] if r["gold"] in r["ids"]]
+        self.assertEqual(len(states), 23)
         for i, row in enumerate(covered):
+            torch.testing.assert_close(states[i], torch.tensor(row["transition"]))
             expected = book[row["ids"]].float() * states[i]
             self.assertTrue(torch.allclose(features[i], expected, atol=1e-6))
 
@@ -196,9 +201,7 @@ class ConditionedTests(unittest.TestCase):
         static = solve(data, 1.0)
         params = train(data, coords)
         scores = replay(data, coords, static, params)
-        self.assertGreater(
-            scores["conditioned"]["net"], scores["static"]["net"]
-        )
+        self.assertGreater(scores["conditioned"]["net"], scores["static"]["net"])
         self.assertLess(
             scores["conditioned"]["conditional_nll"],
             scores["static"]["conditional_nll"],
@@ -207,9 +210,7 @@ class ConditionedTests(unittest.TestCase):
         # actually drop the context: wiring it to the real coords would
         # reproduce the conditioned arm and pass unnoticed otherwise.
         self.assertNotEqual(scores["zero_context"], scores["conditioned"])
-        self.assertLess(
-            scores["zero_context"]["net"], scores["conditioned"]["net"]
-        )
+        self.assertLess(scores["zero_context"]["net"], scores["conditioned"]["net"])
 
     def test_train_is_deterministic(self):
         book, runs = synthetic_runs(6, 4, seed=19)
@@ -223,7 +224,16 @@ class ConditionedTests(unittest.TestCase):
 
     def test_cross_validation_partitions_prompts(self):
         book, runs = synthetic_runs(8, 3, seed=23)
-        folds = cross_validate(runs, book)
+        with patch("selector_conditioned.dataset", wraps=dataset) as build:
+            folds = cross_validate(runs, book)
+        self.assertEqual(build.call_count, 8)
+        for fold in range(4):
+            for offset, held_out in enumerate((False, True)):
+                actual = build.call_args_list[2 * fold + offset].args[0]
+                expected = [
+                    r for i, r in enumerate(runs) if (i % 4 == fold) == held_out
+                ]
+                self.assertEqual([id(r) for r in actual], [id(r) for r in expected])
         self.assertEqual(len(folds), 4)
         self.assertEqual({f["fold"] for f in folds}, {0, 1, 2, 3})
         for fold in folds:
