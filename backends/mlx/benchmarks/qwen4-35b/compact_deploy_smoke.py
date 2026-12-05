@@ -11,9 +11,11 @@ from compact_mtp import HERE, digest, serving_env
 from native_pair import write
 
 
-def run(engine, target, bundle, public, *, prepacked=False):
+def run(engine, target, bundle, public, *, prepacked=False, original_affine4=False):
     flag = "--try-prepacked-mtp" if prepacked else "--try-compact-mtp"
     native = "prepacked-mtp" if prepacked else "compact-mtp"
+    if original_affine4:
+        flag, native = "--try-mtp-512-affine4", "mtp-512-affine4"
     if (target / "mtp.safetensors").exists() or (
         target / "mtplx_runtime.json"
     ).exists():
@@ -71,7 +73,7 @@ def run(engine, target, bundle, public, *, prepacked=False):
 
     check("native", request, ids, native, bundle)
     check("one_token", dict(request, max_new_tokens=1), ids[:1], native, bundle)
-    if prepacked:
+    if prepacked or original_affine4:
         check("two_tokens", dict(request, max_new_tokens=2), ids[:2], native, bundle)
         if reports["two_tokens"]["counts"] != {
             "rounds": 1,
@@ -159,7 +161,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("engine", "target", "bundle", "public", "output"):
         parser.add_argument("--" + k, type=Path, required=True)
-    parser.add_argument("--prepacked", action="store_true")
+    routes = parser.add_mutually_exclusive_group()
+    routes.add_argument("--prepacked", action="store_true")
+    routes.add_argument("--original-affine4", action="store_true")
     args = vars(parser.parse_args())
     output = args.pop("output")
     write(output, run(**args))

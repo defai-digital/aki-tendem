@@ -90,7 +90,11 @@ def measure(
     *,
     candidates=None,
     same_counts=(DISK,),
+    counts_by_arm=None,
 ):
+    expected = dict.fromkeys(same_counts, control) if control is not None else {}
+    if counts_by_arm is not None:
+        expected.update(counts_by_arm)
     output.mkdir(parents=True, exist_ok=False)
     write(output / "plan.json", cases)
     arms = {a: [] for a in routes}
@@ -147,11 +151,7 @@ def measure(
             )
             if row["token_ids"] != direct[i]["token_ids"]:
                 raise ValueError(f"{arm} differs from direct on {case['id']}")
-            if (
-                arm in same_counts
-                and control is not None
-                and counts(row) != counts(control[i])
-            ):
+            if arm in expected and counts(row) != counts(expected[arm][i]):
                 raise ValueError(f"{arm} schedule differs from archived control")
             if arms[arm] and arm != "direct" and counts(row) != counts(arms[arm][0][i]):
                 raise ValueError("native schedule differs between repetitions")

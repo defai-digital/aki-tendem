@@ -1,0 +1,55 @@
+--- a/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
++++ b/crates/ax-engine-mlx/src/bin/qwen4_35b_infer.rs
+@@ -2,7 +2,7 @@
+ use ax_engine_mlx::qwen4_moe::{Qwen4MoeRequest, Qwen4MoeSession};
+ use std::{io::Read, path::Path, process::ExitCode};
+
+-const USAGE: &str = "qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR | --try-compact-mtp BUNDLE [PUBLIC_DIR] | --try-prepacked-mtp BUNDLE [PUBLIC_DIR]] < request.json";
++const USAGE: &str = "qwen4_35b_infer MODEL_DIR [--dflash2 DRAFT_DIR | --tendem DRAFT_DIR SPEC_JSON | --try-tendem EVOLUTION_DIR PUBLIC_DIR | --try-compact-mtp BUNDLE [PUBLIC_DIR] | --try-prepacked-mtp BUNDLE [PUBLIC_DIR] | --try-mtp-512-affine4 BUNDLE [PUBLIC_DIR]] < request.json";
+
+ enum Route<'a> {
+     Explicit {
+@@ -65,10 +65,16 @@
+                 public: Some(Path::new(public)),
+             },
+         ),
+-        [root, flag, bundle, public @ ..] if (flag == "--try-compact-mtp" || flag == "--try-prepacked-mtp") && public.len() <= 1 => (
++        [root, flag, bundle, public @ ..]
++            if public.len() <= 1 && matches!(flag.to_str(),
++                Some("--try-compact-mtp" | "--try-prepacked-mtp" | "--try-mtp-512-affine4")) => (
+             root,
+             Route::Try {
+-                primary: if flag == "--try-prepacked-mtp" { "prepacked-mtp" } else { "compact-mtp" },
++                primary: match flag.to_str() {
++                    Some("--try-mtp-512-affine4") => "mtp-512-affine4",
++                    Some("--try-prepacked-mtp") => "prepacked-mtp",
++                    _ => "compact-mtp",
++                },
+                 draft: Path::new(bundle),
+                 public: public.first().map(Path::new),
+             },
+@@ -100,15 +106,19 @@
+                 primary,
+                 public.is_some(),
+                 |route| {
+-                    if matches!(route, "compact-mtp" | "prepacked-mtp") {
++                    if matches!(route, "compact-mtp" | "prepacked-mtp" | "mtp-512-affine4") {
+                         use ax_engine_mlx::native_mtp_probe::NativeMtpProbe;
+-                        let model = if route == "prepacked-mtp" {
+-                            let mut model = NativeMtpProbe::open_prepacked_width384(root, draft)?;
++                        let model = if route == "compact-mtp" {
++                            NativeMtpProbe::open_released_compact(root, draft)?
++                        } else {
++                            let mut model = if route == "mtp-512-affine4" {
++                                NativeMtpProbe::open_original_affine4(root, draft)?
++                            } else {
++                                NativeMtpProbe::open_prepacked_width384(root, draft)?
++                            };
+                             model.quantize_draft_readout(4)?;
+                             model.share_prompt_projections();
+                             model
+-                        } else {
+-                            NativeMtpProbe::open_released_compact(root, draft)?
+                         };
+                         let (ids, stats) = model.generate(&request)?;
+                         return Ok(serde_json::json!({"token_ids": ids, "mtp": stats}));
