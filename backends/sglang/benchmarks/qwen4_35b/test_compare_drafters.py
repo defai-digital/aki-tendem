@@ -102,22 +102,39 @@ class TestStandaloneDrafts(unittest.TestCase):
         live = "TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True"
         mlp = "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod"
         calib = "TENDEM_DRAFT_CALIB live: unexpected"
+        public_load = "Load weight end. elapsed=0.07 s, type=DFlash2DraftModel, avail mem=69.53 GB, mem usage=1.28 GB."
+        quant_load = "Load weight end. elapsed=0.08 s, type=DFlash2DraftModel, quant=modelopt_fp4, quant_algo=W4A16_NVFP4, avail mem=69.78 GB, mem usage=1.04 GB."
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(runner, "measure") as measure,
         ):
             log = Path(tmp) / "server.log"
             for lane, quantized, lines, valid in (
-                ("stock", True, [], True),
-                ("ranked", False, [], True),
-                ("ranked", True, [live, mlp], True),
-                ("stock", True, [live], False),
-                ("stock", True, [mlp], False),
-                ("ranked", False, [live, mlp], False),
-                ("ranked", True, [live], False),
-                ("ranked", True, [live.replace("True", "False"), mlp], False),
-                ("ranked", True, [mlp], False),
-                ("stock", False, [calib], False),
+                ("stock", True, [public_load], True),
+                ("ranked", False, [public_load], True),
+                ("ranked", True, [live, mlp, quant_load], True),
+                ("stock", True, [public_load, live], False),
+                ("stock", True, [public_load, mlp], False),
+                ("ranked", False, [public_load, live, mlp], False),
+                ("ranked", True, [quant_load, live], False),
+                (
+                    "ranked",
+                    True,
+                    [quant_load, live.replace("True", "False"), mlp],
+                    False,
+                ),
+                ("ranked", True, [quant_load, mlp], False),
+                ("stock", False, [public_load, calib], False),
+                ("stock", False, [], False),
+                ("stock", True, [quant_load], False),
+                ("ranked", True, [live, mlp, public_load], False),
+                ("ranked", True, [live, mlp, quant_load, public_load], False),
+                (
+                    "ranked",
+                    True,
+                    [live, mlp, quant_load.replace("W4A16_NVFP4", "NVFP4")],
+                    False,
+                ),
             ):
                 with self.subTest(lane=lane, lines=lines):
                     log.write_text("\n".join(lines))

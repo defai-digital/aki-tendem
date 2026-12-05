@@ -15,6 +15,18 @@ from bounded.crossover import measure
 def measure_draft(base, cases, control, log, *, rep, lane, quantized):
     header = log.read_text()
     expected = quantized and lane == "ranked"
+    loads = [
+        line.split("type=DFlash2DraftModel,", 1)[1]
+        for line in header.splitlines()
+        if "Load weight end." in line and "type=DFlash2DraftModel," in line
+    ]
+    load_prefix = (
+        "quant=modelopt_fp4, quant_algo=W4A16_NVFP4, avail mem="
+        if expected
+        else "avail mem="
+    )
+    if not loads or any(not load.lstrip().startswith(load_prefix) for load in loads):
+        raise RuntimeError(f"missing or unexpected drafter weight load in {lane}")
     for marker in (
         "TENDEM_DRAFT_QUANT live: DFlash2DraftModel.supports_quantization=True",
         "TENDEM_QUANT_MLP 5 ModelOptNvFp4A16LinearMethod",
